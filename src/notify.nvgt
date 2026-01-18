@@ -1,0 +1,72 @@
+// Notification System
+string[] notification_history;
+const int MAX_NOTIFICATIONS = 10;
+int current_notification_index = -1;
+
+void notify(string message) {
+    // Play notification sound
+    p.play_stationary("sounds/notify.ogg", false);
+
+    // Speak the message
+    screen_reader_speak(message, true);
+
+    // Add to history
+    notification_history.insert_last(message);
+
+    // Keep only last 10 notifications
+    if (notification_history.length() > MAX_NOTIFICATIONS) {
+        notification_history.remove_at(0);
+    }
+
+    // Reset index to most recent
+    current_notification_index = notification_history.length() - 1;
+}
+
+void check_notification_keys() {
+    // [ for previous notification (older) with position
+    if (key_pressed(KEY_LBRACKET)) {
+        if (notification_history.length() == 0) {
+            screen_reader_speak("No notifications.", true);
+            return;
+        }
+
+        current_notification_index--;
+        if (current_notification_index < 0) {
+            current_notification_index = 0;
+            screen_reader_speak("Oldest notification.", true);
+            return;
+        }
+        int position = current_notification_index + 1;
+        screen_reader_speak(notification_history[current_notification_index] + " " + position + " of " + notification_history.length(), true);
+        return;
+    }
+
+    // ] for next notification (newer) with position
+    if (key_pressed(KEY_RBRACKET)) {
+        if (notification_history.length() == 0) {
+            screen_reader_speak("No notifications.", true);
+            return;
+        }
+
+        current_notification_index++;
+        if (current_notification_index >= notification_history.length()) {
+            current_notification_index = notification_history.length() - 1;
+            screen_reader_speak("Most recent notification.", true);
+            return;
+        }
+        int position = current_notification_index + 1;
+        screen_reader_speak(notification_history[current_notification_index] + " " + position + " of " + notification_history.length(), true);
+        return;
+    }
+
+    // \ for most recent notification (without position)
+    if (key_pressed(KEY_BACKSLASH)) {
+        if (notification_history.length() == 0) {
+            screen_reader_speak("No notifications.", true);
+            return;
+        }
+        current_notification_index = notification_history.length() - 1;
+        screen_reader_speak(notification_history[current_notification_index], true);
+    }
+}
+

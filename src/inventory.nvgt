@@ -1,0 +1,886 @@
+// Inventory
+int inv_stones = 0;
+int inv_sticks = 0;
+int inv_vines = 0;
+int inv_logs = 0;
+int inv_small_game = 0; // Total small game caught (any type)
+string[] inv_small_game_types; // Array to track what types of small game we have
+
+int inv_meat = 0;
+int inv_skins = 0;
+
+int inv_spears = 0;
+int inv_snares = 0;
+int inv_axes = 0;
+int inv_knives = 0;
+int inv_fishing_poles = 0;
+int inv_slings = 0;
+
+bool spear_equipped = false;
+bool axe_equipped = false;
+bool sling_equipped = false;
+
+int add_to_stack(int current, int amount) {
+    if (amount <= 0) return 0;
+    int space = MAX_ITEM_STACK - current;
+    if (space <= 0) return 0;
+    if (amount > space) return space;
+    return amount;
+}
+
+void check_crafting_menu(int x, int base_end_tile) {
+    if (x <= base_end_tile) {
+        if (key_pressed(KEY_C)) {
+            run_crafting_menu();
+        }
+    }
+}
+
+void check_inventory_keys(int x) {
+    if (key_pressed(KEY_I)) {
+        run_inventory_menu();
+    }
+}
+
+void check_action_menu(int x) {
+    if (key_pressed(KEY_A)) {
+        run_action_menu(x);
+    }
+}
+
+void menu_background_tick() {
+    update_time();
+    update_environment();
+    update_snares();
+    update_fires();
+    update_zombies();
+
+    // Fire damage check (only if not jumping)
+    WorldFire@ fire_on_tile = get_fire_at(x);
+    if (fire_on_tile != null && !jumping && fire_damage_timer.elapsed > 1000) {
+        player_health--;
+        fire_damage_timer.restart();
+        screen_reader_speak("Burning! " + player_health + " health remaining.", true);
+    }
+
+    // Healing in base area
+    if (x <= BASE_END && player_health < max_health) {
+        WorldHerbGarden@ herb_garden = get_herb_garden_at_base();
+        int heal_interval = (herb_garden != null) ? 30000 : 150000; // 30 seconds with garden, 2.5 minutes without
+
+        if (healing_timer.elapsed > heal_interval) {
+            player_health++;
+            healing_timer.restart();
+            screen_reader_speak(player_health + " health.", true);
+        }
+    }
+
+    // Death check
+    if (player_health <= 0) {
+        screen_reader_speak("You have died.", true);
+        wait(2000);
+        exit();
+    }
+}
+
+void show_inventory() {
+    string info = "Inventory: ";
+    info += inv_sticks + " sticks, ";
+    info += inv_vines + " vines, ";
+    info += inv_stones + " stones, ";
+    info += inv_logs + " logs, ";
+    info += inv_small_game + " small game, ";
+    info += inv_meat + " meat, ";
+    info += inv_skins + " skins. ";
+    info += "Tools: " + inv_spears + " spears, " + inv_slings + " slings, " + inv_axes + " axes, " + inv_snares + " snares, " + inv_knives + " knives, " + inv_fishing_poles + " fishing poles.";
+    screen_reader_speak(info, true);
+}
+
+void run_inventory_menu() {
+    screen_reader_speak("Inventory menu.", true);
+
+    int selection = 0;
+    string[] options = {
+        "Sticks: " + inv_sticks,
+        "Vines: " + inv_vines,
+        "Stones: " + inv_stones,
+        "Logs: " + inv_logs,
+        "Small Game: " + inv_small_game,
+        "Meat: " + inv_meat,
+        "Skins: " + inv_skins,
+        "Spears: " + inv_spears,
+        "Slings: " + inv_slings,
+        "Axes: " + inv_axes,
+        "Snares: " + inv_snares,
+        "Knives: " + inv_knives,
+        "Fishing Poles: " + inv_fishing_poles
+    };
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+    }
+}
+
+void try_place_snare(int x) {
+    if (inv_snares > 0) {
+        // Prevent placing if one already exists here
+        if (get_snare_at(x) != null) {
+            screen_reader_speak("There is already a snare here.", true);
+            return;
+        }
+
+        inv_snares--;
+        add_world_snare(x);
+        screen_reader_speak("Snare set.", true);
+    } else {
+        screen_reader_speak("No snares to place.", true);
+    }
+}
+
+void try_feed_fire_stick(WorldFire@ fire) {
+    if (inv_sticks > 0 && fire != null) {
+        inv_sticks--;
+        fire.add_fuel(300000); // 5 minutes
+        screen_reader_speak("You dump an arm load of sticks into the fire.", true);
+        p.play_stationary("sounds/actions/fed_fire.ogg", false);
+    }
+}
+
+void try_feed_fire_vine(WorldFire@ fire) {
+    if (inv_vines > 0 && fire != null) {
+        inv_vines--;
+        fire.add_fuel(60000); // 1 minute
+        screen_reader_speak("You toss a fiew vines and leaves into the fire.", true);
+        p.play_stationary("sounds/actions/fed_fire.ogg", false);
+    }
+}
+
+void try_feed_fire_log(WorldFire@ fire) {
+    if (inv_logs > 0 && fire != null) {
+        inv_logs--;
+        fire.add_fuel(720000); // 12 minutes
+        screen_reader_speak("You heave a log into the fire.", true);
+        p.play_stationary("sounds/actions/fed_fire.ogg", false);
+    }
+}
+
+void check_equipment_menu() {
+    if (key_pressed(KEY_E)) {
+        // Check if player has any equipment
+        if (inv_spears == 0 && inv_axes == 0 && inv_slings == 0) {
+            screen_reader_speak("Nothing to equip.", true);
+        } else {
+            run_equipment_menu();
+        }
+    }
+}
+
+void run_action_menu(int x) {
+    screen_reader_speak("Action menu.", true);
+
+    int selection = 0;
+    string[] options;
+    int[] action_types; // Track what action each option corresponds to
+
+    // Check if fire is nearby
+    WorldFire@ nearby_fire = get_fire_near(x);
+    bool can_feed_fire = nearby_fire != null;
+
+    // Build menu options dynamically
+    options.insert_last("Place Snare");
+    action_types.insert_last(0);
+
+    if (can_feed_fire) {
+        if (inv_sticks > 0) {
+            options.insert_last("Feed fire with stick");
+            action_types.insert_last(1);
+        }
+        if (inv_vines > 0) {
+            options.insert_last("Feed fire with vine");
+            action_types.insert_last(2);
+        }
+        if (inv_logs > 0) {
+            options.insert_last("Feed fire with log");
+            action_types.insert_last(3);
+        }
+    }
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int action = action_types[selection];
+            if (action == 0) {
+                try_place_snare(x);
+            } else if (action == 1) {
+                try_feed_fire_stick(nearby_fire);
+            } else if (action == 2) {
+                try_feed_fire_vine(nearby_fire);
+            } else if (action == 3) {
+                try_feed_fire_log(nearby_fire);
+            }
+            break;
+        }
+    }
+}
+
+void run_crafting_menu() {
+    screen_reader_speak("Crafting menu.", true);
+
+    int selection = 0;
+    string[] categories = {"Weapons", "Tools", "Buildings", "Barricade"};
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= categories.length()) selection = 0;
+            screen_reader_speak(categories[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = categories.length() - 1;
+            screen_reader_speak(categories[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (selection == 0) run_weapons_menu();
+            else if (selection == 1) run_tools_menu();
+            else if (selection == 2) run_buildings_menu();
+            else if (selection == 3) run_barricade_menu();
+            break;
+        }
+    }
+}
+
+void run_weapons_menu() {
+    screen_reader_speak("Weapons.", true);
+
+    int selection = 0;
+    string[] options = {
+        "Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]",
+        "Sling (1 Skin, 2 Vines)"
+    };
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (selection == 0) craft_spear();
+            else if (selection == 1) craft_sling();
+            break;
+        }
+    }
+}
+
+void run_tools_menu() {
+    screen_reader_speak("Tools.", true);
+
+    int selection = 0;
+    string[] options = {
+        "Stone Knife (2 Stones)",
+        "Snare (1 Stick, 2 Vines)",
+        "Stone Axe (1 Stick, 1 Vine, 2 Stones) [Requires Knife]",
+        "Fishing Pole (1 Stick, 2 Vines)",
+        "Butcher Small Game (1 Small Game) [Requires Knife and Fire nearby]"
+    };
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (selection == 0) craft_knife();
+            else if (selection == 1) craft_snare();
+            else if (selection == 2) craft_axe();
+            else if (selection == 3) craft_fishing_pole();
+            else if (selection == 4) butcher_small_game();
+            break;
+        }
+    }
+}
+
+void run_buildings_menu() {
+    screen_reader_speak("Buildings.", true);
+
+    int selection = 0;
+    string[] options = {
+        "Firepit (9 Stones)",
+        "Fire (2 Sticks, 1 Log) [Requires Firepit]",
+        "Herb Garden (9 Stones, 3 Vines, 2 Logs) [Base Only]"
+    };
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (selection == 0) craft_firepit();
+            else if (selection == 1) craft_campfire();
+            else if (selection == 2) craft_herb_garden();
+            break;
+        }
+    }
+}
+
+void run_barricade_menu() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        screen_reader_speak("Barricade is already at full health.", true);
+        return;
+    }
+
+    screen_reader_speak("Barricade.", true);
+
+    int selection = 0;
+    string[] options;
+    int[] action_types; // 0 = sticks, 1 = vines, 2 = log, 3 = stones
+
+    if (inv_sticks >= BARRICADE_STICK_COST) {
+        options.insert_last("Reinforce with sticks (" + BARRICADE_STICK_COST + " sticks, +" + BARRICADE_STICK_HEALTH + " health)");
+        action_types.insert_last(0);
+    }
+    if (inv_vines >= BARRICADE_VINE_COST) {
+        options.insert_last("Reinforce with vines (" + BARRICADE_VINE_COST + " vines, +" + BARRICADE_VINE_HEALTH + " health)");
+        action_types.insert_last(1);
+    }
+    if (inv_logs >= BARRICADE_LOG_COST) {
+        options.insert_last("Reinforce with log (" + BARRICADE_LOG_COST + " log, +" + BARRICADE_LOG_HEALTH + " health)");
+        action_types.insert_last(2);
+    }
+    if (inv_stones >= BARRICADE_STONE_COST) {
+        options.insert_last("Reinforce with stones (" + BARRICADE_STONE_COST + " stones, +" + BARRICADE_STONE_HEALTH + " health)");
+        action_types.insert_last(3);
+    }
+
+    if (options.length() == 0) {
+        screen_reader_speak("No materials to reinforce the barricade.", true);
+        return;
+    }
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int action = action_types[selection];
+            if (action == 0) reinforce_barricade_with_sticks();
+            else if (action == 1) reinforce_barricade_with_vines();
+            else if (action == 2) reinforce_barricade_with_log();
+            else if (action == 3) reinforce_barricade_with_stones();
+            break;
+        }
+    }
+}
+
+void run_equipment_menu() {
+    screen_reader_speak("Equipment menu.", true);
+
+    int selection = 0;
+    string[] options;
+    int[] equipment_types; // 0 = spear, 1 = axe, 2 = sling
+
+    // Build menu dynamically based on what player has
+    if (inv_spears > 0) {
+        string status = spear_equipped ? " (equipped)" : "";
+        options.insert_last("Spear" + status);
+        equipment_types.insert_last(0);
+    }
+    if (inv_slings > 0) {
+        string status = sling_equipped ? " (equipped)" : "";
+        options.insert_last("Sling" + status);
+        equipment_types.insert_last(2);
+    }
+    if (inv_axes > 0) {
+        string status = axe_equipped ? " (equipped)" : "";
+        options.insert_last("Stone Axe" + status);
+        equipment_types.insert_last(1);
+    }
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            screen_reader_speak("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            screen_reader_speak(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int equip_type = equipment_types[selection];
+
+            if (equip_type == 0) {
+                // Spear
+                if (!spear_equipped) {
+                    spear_equipped = true;
+                    axe_equipped = false;
+                    sling_equipped = false;
+                    screen_reader_speak("Spear equipped.", true);
+                } else {
+                    spear_equipped = false;
+                    screen_reader_speak("Spear unequipped.", true);
+                }
+            } else if (equip_type == 1) {
+                // Axe
+                if (!axe_equipped) {
+                    axe_equipped = true;
+                    spear_equipped = false;
+                    sling_equipped = false;
+                    screen_reader_speak("Stone Axe equipped.", true);
+                } else {
+                    axe_equipped = false;
+                    screen_reader_speak("Stone Axe unequipped.", true);
+                }
+            } else if (equip_type == 2) {
+                // Sling
+                if (!sling_equipped) {
+                    sling_equipped = true;
+                    spear_equipped = false;
+                    axe_equipped = false;
+                    screen_reader_speak("Sling equipped.", true);
+                } else {
+                    sling_equipped = false;
+                    screen_reader_speak("Sling unequipped.", true);
+                }
+            }
+            break;
+        }
+    }
+}
+
+void simulate_crafting() {
+    screen_reader_speak("Crafting...", true);
+    timer t;
+    int duration = 4000;
+    int next_sound = 0;
+    
+    while(t.elapsed < duration) {
+        if(t.elapsed > next_sound) {
+            float pitch = random(85, 115);
+            p.play_stationary_extended("sounds/crafting.ogg", false, 0, 0, 0, pitch);
+            next_sound = t.elapsed + 800; 
+        }
+        wait(5);
+        menu_background_tick();
+    }
+    p.play_stationary("sounds/crafting_complete.ogg", false);
+}
+
+void craft_knife() {
+    string missing = "";
+    if (inv_stones < 2) missing += "2 stones ";
+    
+    if (missing == "") {
+        if (inv_knives >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more stone knives.", true);
+            return;
+        }
+        simulate_crafting();
+        inv_stones -= 2;
+        inv_knives++;
+        screen_reader_speak("Crafted a Stone Knife.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_spear() {
+    string missing = "";
+    if (inv_knives < 1) missing += "Stone Knife ";
+    if (inv_sticks < 1) missing += "1 stick ";
+    if (inv_vines < 1) missing += "1 vine ";
+    if (inv_stones < 1) missing += "1 stone ";
+
+    if (missing == "") {
+        if (inv_spears >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more spears.", true);
+            return;
+        }
+        simulate_crafting();
+        inv_sticks--;
+        inv_vines--;
+        inv_stones--;
+        inv_spears++;
+        screen_reader_speak("Crafted a Spear.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_sling() {
+    string missing = "";
+    if (inv_skins < 1) missing += "1 skin ";
+    if (inv_vines < 2) missing += "2 vines ";
+
+    if (missing == "") {
+        if (inv_slings >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more slings.", true);
+            return;
+        }
+        simulate_crafting();
+        inv_skins--;
+        inv_vines -= 2;
+        inv_slings++;
+        screen_reader_speak("Crafted a Sling.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_snare() {
+    string missing = "";
+    if (inv_sticks < 1) missing += "1 stick ";
+    if (inv_vines < 2) missing += "2 vines ";
+    
+    if (missing == "") {
+        if (inv_snares >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more snares.", true);
+            return;
+        }
+        simulate_crafting();
+        inv_sticks--;
+        inv_vines -= 2;
+        inv_snares++;
+        screen_reader_speak("Crafted a Snare.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_axe() {
+    string missing = "";
+    if (inv_knives < 1) missing += "Stone Knife ";
+    if (inv_sticks < 1) missing += "1 stick ";
+    if (inv_vines < 1) missing += "1 vine ";
+    if (inv_stones < 2) missing += "2 stones ";
+    
+    if (missing == "") {
+        if (inv_axes >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more stone axes.", true);
+            return;
+        }
+        simulate_crafting();
+        inv_sticks--;
+        inv_vines--;
+        inv_stones -= 2;
+        inv_axes++;
+        screen_reader_speak("Crafted a Stone Axe.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_firepit() {
+    // Check if there's already a firepit here
+    if (get_firepit_at(x) != null) {
+        screen_reader_speak("There is already a firepit here.", true);
+        return;
+    }
+
+    string missing = "";
+    if (inv_stones < 9) missing += "9 stones ";
+
+    if (missing == "") {
+        simulate_crafting();
+        inv_stones -= 9;
+        add_world_firepit(x);
+        screen_reader_speak("Firepit built here.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_campfire() {
+    // Check if there's a firepit within 2 tiles
+    WorldFirepit@ firepit = get_firepit_near(x, 2);
+    if (firepit == null) {
+        screen_reader_speak("You need a firepit within 2 tiles to build a fire.", true);
+        return;
+    }
+
+    string missing = "";
+    if (inv_logs < 1) missing += "1 log ";
+    if (inv_sticks < 2) missing += "2 sticks ";
+
+    if (missing == "") {
+        simulate_crafting();
+        inv_logs--;
+        inv_sticks -= 2;
+        // Build the fire at the firepit location, not player location
+        add_world_fire(firepit.position);
+        screen_reader_speak("Fire built at firepit.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void craft_herb_garden() {
+    // Can only build in base area
+    if (x > BASE_END) {
+        screen_reader_speak("Herb garden can only be built in the base area.", true);
+        return;
+    }
+
+    // Check if there's already an herb garden in the base
+    if (get_herb_garden_at_base() != null) {
+        screen_reader_speak("There is already an herb garden in the base.", true);
+        return;
+    }
+
+    string missing = "";
+    if (inv_stones < 9) missing += "9 stones ";
+    if (inv_vines < 3) missing += "3 vines ";
+    if (inv_logs < 2) missing += "2 logs ";
+
+    if (missing == "") {
+        simulate_crafting();
+        inv_stones -= 9;
+        inv_vines -= 3;
+        inv_logs -= 2;
+        add_world_herb_garden(x);
+        screen_reader_speak("Herb garden built. The base now heals faster.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void reinforce_barricade_with_sticks() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        screen_reader_speak("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_sticks < BARRICADE_STICK_COST) {
+        screen_reader_speak("Not enough sticks.", true);
+        return;
+    }
+
+    simulate_crafting();
+    inv_sticks -= BARRICADE_STICK_COST;
+    int gained = add_barricade_health(BARRICADE_STICK_HEALTH);
+    screen_reader_speak("Reinforced barricade with sticks. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_with_vines() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        screen_reader_speak("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_vines < BARRICADE_VINE_COST) {
+        screen_reader_speak("Not enough vines.", true);
+        return;
+    }
+
+    simulate_crafting();
+    inv_vines -= BARRICADE_VINE_COST;
+    int gained = add_barricade_health(BARRICADE_VINE_HEALTH);
+    screen_reader_speak("Reinforced barricade with vines. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_with_log() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        screen_reader_speak("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_logs < BARRICADE_LOG_COST) {
+        screen_reader_speak("Not enough logs.", true);
+        return;
+    }
+
+    simulate_crafting();
+    inv_logs -= BARRICADE_LOG_COST;
+    int gained = add_barricade_health(BARRICADE_LOG_HEALTH);
+    screen_reader_speak("Reinforced barricade with log. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_with_stones() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        screen_reader_speak("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_stones < BARRICADE_STONE_COST) {
+        screen_reader_speak("Not enough stones.", true);
+        return;
+    }
+
+    simulate_crafting();
+    inv_stones -= BARRICADE_STONE_COST;
+    int gained = add_barricade_health(BARRICADE_STONE_HEALTH);
+    screen_reader_speak("Reinforced barricade with stones. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void craft_fishing_pole() {
+    string missing = "";
+    if (inv_sticks < 1) missing += "1 stick ";
+    if (inv_vines < 2) missing += "2 vines ";
+
+    if (missing == "") {
+        if (inv_fishing_poles >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more fishing poles.", true);
+            return;
+        }
+        simulate_crafting();
+        inv_sticks--;
+        inv_vines -= 2;
+        inv_fishing_poles++;
+        screen_reader_speak("Crafted a Fishing Pole.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}
+
+void butcher_small_game() {
+    string missing = "";
+
+    // Check for knife
+    if (inv_knives < 1) missing += "Stone Knife ";
+
+    // Check for small game
+    if (inv_small_game < 1) missing += "Small Game ";
+
+    // Check for fire within 3 tiles (can hear it)
+    WorldFire@ fire = get_fire_within_range(x, 3);
+    if (fire == null) {
+        screen_reader_speak("You need a fire within 3 tiles to butcher.", true);
+        return;
+    }
+
+    if (missing == "") {
+        if (inv_meat >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more meat.", true);
+            return;
+        }
+        if (inv_skins >= MAX_ITEM_STACK) {
+            screen_reader_speak("You can't carry any more skins.", true);
+            return;
+        }
+        simulate_crafting();
+
+        // Get the type of game we're butchering (first in the list)
+        string game_type = inv_small_game_types[0];
+        inv_small_game_types.remove_at(0);
+
+        inv_small_game--;
+        inv_meat++;
+        inv_skins++;
+
+        screen_reader_speak("Butchered " + game_type + ". Got 1 meat and 1 skin.", true);
+    } else {
+        screen_reader_speak("Missing: " + missing, true);
+    }
+}

@@ -3,6 +3,7 @@ int inv_stones = 0;
 int inv_sticks = 0;
 int inv_vines = 0;
 int inv_logs = 0;
+int inv_clay = 0;
 int inv_small_game = 0; // Total small game caught (any type)
 string[] inv_small_game_types; // Array to track what types of small game we have
 
@@ -89,6 +90,7 @@ void show_inventory() {
     info += inv_vines + " vines, ";
     info += inv_stones + " stones, ";
     info += inv_logs + " logs, ";
+    info += inv_clay + " clay, ";
     info += inv_small_game + " small game, ";
     info += inv_meat + " meat, ";
     info += inv_skins + " skins. ";
@@ -105,6 +107,7 @@ void run_inventory_menu() {
         "Vines: " + inv_vines,
         "Stones: " + inv_stones,
         "Logs: " + inv_logs,
+        "Clay: " + inv_clay,
         "Small Game: " + inv_small_game,
         "Meat: " + inv_meat,
         "Skins: " + inv_skins,

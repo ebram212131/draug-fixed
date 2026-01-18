@@ -5,6 +5,11 @@ string get_footstep_sound(int current_x, int base_end, int grass_end)
         return "sounds/terrain/shallow_water.ogg";
     }
 
+    // Firepit uses hard stone sound
+    if (get_firepit_at(current_x) != null) {
+        return "sounds/terrain/hard_stone.ogg";
+    }
+
     if (current_x <= base_end)
     {
         // Base area

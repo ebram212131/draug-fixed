@@ -13,6 +13,7 @@ timer climb_timer; // For climb speed
 
 // Health System
 int player_health = 10;
+int base_max_health = 10;
 int max_health = 10;
 timer fire_damage_timer;
 timer healing_timer;
@@ -22,6 +23,11 @@ bool sling_charging = false;
 timer sling_charge_timer;
 int sling_sound_handle = -1;
 int last_sling_stage = -1; // Track which stage we're in to avoid duplicate sounds
+
+// Favor system
+double favor = 0.0;
+bool blessing_speed_active = false;
+timer blessing_speed_timer;
 
 // Timers
 timer walktimer;

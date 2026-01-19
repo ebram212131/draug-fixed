@@ -1,0 +1,99 @@
+// Bat Invasion quest game
+string[] bat_sounds = {"sounds/quests/bat1.ogg", "sounds/quests/bat2.ogg"};
+
+int run_bat_invasion() {
+    screen_reader_speak("Bat Invasion. Bats will fly past from left or right. Press space to throw your spear when the bat is centered. Press enter to continue.", true);
+
+    // Wait for enter
+    while (!key_pressed(KEY_RETURN)) {
+        wait(5);
+    }
+
+    screen_reader_speak("Starting.", true);
+    wait(500);
+
+    int turns = 10;
+    int score = 0;
+
+    // Position configuration
+    const int BAT_START_DISTANCE = 15; // How far left/right the bat starts
+    const int CENTER_TOLERANCE = 2; // How close to center counts as a hit
+    const int LISTENER_POS = 0; // Player is at center
+
+    for (int i = 0; i < turns; i++) {
+        // Pick random bat sound
+        string bat_sound = bat_sounds[random(0, bat_sounds.length() - 1)];
+
+        // Randomly start from left or right
+        int direction = (random(0, 1) == 0) ? 1 : -1; // 1 = left to right, -1 = right to left
+        int start_pos = -BAT_START_DISTANCE * direction;
+        int end_pos = BAT_START_DISTANCE * direction;
+
+        // Random flight speed (slower range with variation)
+        int flight_time = random(2200, 3400);
+        int update_interval = 30; // Update position every 30ms
+
+        // Start bat sound at starting position
+        int bat_handle = p.play_1d(bat_sound, LISTENER_POS, start_pos, true);
+
+        timer flight_timer;
+        flight_timer.restart();
+        bool threw = false;
+        bool hit = false;
+
+        while (flight_timer.elapsed < flight_time) {
+            wait(update_interval);
+
+            // Calculate current position based on elapsed time
+            float progress = float(flight_timer.elapsed) / float(flight_time);
+            int current_pos = int(start_pos + (progress * (end_pos - start_pos)));
+
+            // Update bat sound position
+            if (bat_handle != -1) {
+                p.update_sound_1d(bat_handle, current_pos);
+            }
+
+            // Check for throw
+            if (!threw && key_pressed(KEY_SPACE)) {
+                threw = true;
+                p.play_stationary("sounds/quests/spear_throw.ogg", false);
+
+                // Check if bat is centered (within tolerance)
+                int distance_from_center = current_pos;
+                if (distance_from_center < 0) distance_from_center = -distance_from_center;
+
+                if (distance_from_center <= CENTER_TOLERANCE) {
+                    hit = true;
+                    // Stop bat sound and play hit
+                    if (bat_handle != -1) {
+                        p.destroy_sound(bat_handle);
+                        bat_handle = -1;
+                    }
+                    wait(150);
+                    p.play_stationary("sounds/quests/spear_hit.ogg", false);
+                    score += 2;
+                    break;
+                } else {
+                    wait(150);
+                    p.play_stationary("sounds/quests/spear_miss.ogg", false);
+                }
+            }
+        }
+
+        // Clean up bat sound if still playing
+        if (bat_handle != -1) {
+            p.destroy_sound(bat_handle);
+            bat_handle = -1;
+        }
+
+        // If didn't throw at all, count as miss
+        if (!threw) {
+            p.play_stationary("sounds/quests/spear_miss.ogg", false);
+        }
+
+        wait(400);
+    }
+
+    screen_reader_speak("Bat invasion complete. Score " + score + ".", true);
+    return score;
+}

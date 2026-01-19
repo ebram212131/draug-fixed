@@ -10,9 +10,12 @@ A survival audio game built with NVGT.
 - **E**: Open Equipment Menu.
 - **A**: Open Action Menu (Place objects, feed fire).
 - **I**: Check Inventory.
+- **P**: Character info.
+- **Q**: Quests menu (base only).
 - **H**: Check Health.
 - **T**: Check Time.
 - **X**: Check Coordinates.
+- **B**: Base info menu (base only).
 - **Escape**: Exit game.
 
 ## Gameplay

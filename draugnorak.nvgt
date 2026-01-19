@@ -8,10 +8,13 @@ sound_pool p(100);
 #include "src/constants.nvgt"
 #include "src/player.nvgt"
 #include "src/world_state.nvgt"
+#include "src/ui.nvgt"
 #include "src/inventory.nvgt"
+#include "src/quest_system.nvgt"
 #include "src/environment.nvgt"
 #include "src/combat.nvgt"
 #include "src/save_system.nvgt"
+#include "src/base_system.nvgt"
 #include "src/time_system.nvgt"
 #include "src/audio_utils.nvgt"
 #include "src/notify.nvgt"
@@ -70,9 +73,11 @@ void main()
                 game_started = true;
             } else {
                 if (has_save_game()) {
-                    screen_reader_speak("Unable to load save.", true);
+                    string message = last_save_error;
+                    if (message == "") message = "Unable to load save.";
+                    ui_info_box("Draugnorak", "Load Game", message);
                 } else {
-                    screen_reader_speak("No save found.", true);
+                    ui_info_box("Draugnorak", "Load Game", "No save found.");
                 }
             }
         } else {
@@ -86,22 +91,23 @@ void main()
         
         if(key_pressed(KEY_ESCAPE))
         {
-            int really_exit = virtual_question("Draugnorak", "Really exit?");
+            int really_exit = ui_question("Draugnorak", "Really exit?");
             if (really_exit == 1) {
                 exit();
             }
-            // Restore focus to the game window
-            show_window("Draugnorak");
         }
         
         // Time & Environment updates
         update_time();
+        update_crossfade();
         update_environment();
         update_snares();
         update_streams();
         update_fires();
         update_zombies();
         update_bandits();
+        update_blessings();
+        update_notifications();
 
         // Fire damage check (only if not jumping)
         WorldFire@ fire_on_tile = get_fire_at(x);
@@ -135,6 +141,8 @@ void main()
         check_action_menu(x);
         check_crafting_menu(x, BASE_END);
         check_equipment_menu();
+        check_quest_menu();
+        check_quick_slot_keys();
         check_time_input();
         check_notification_keys();
 
@@ -149,13 +157,9 @@ void main()
             screen_reader_speak(direction_label + ", x " + x + ", y " + y, true);
         }
 
-        // Barricade Key (base only)
+        // Base Info Key (base only)
         if (key_pressed(KEY_B)) {
-            if (x <= BASE_END) {
-                screen_reader_speak("Barricade health " + barricade_health + " of " + BARRICADE_MAX_HEALTH, true);
-            } else {
-                screen_reader_speak("You are not in the base.", true);
-            }
+            run_base_info_menu();
         }
         
         // Climbing and Falling Updates
@@ -259,7 +263,14 @@ void main()
         }
 
         // Searching Logic
-        if((key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT)) && search_timer.elapsed > 2000 && !searching)
+        bool shift_down = (key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT));
+        if (!shift_down) {
+            if (searching) {
+                searching = false;
+            }
+            search_timer.restart();
+        }
+        if (shift_down && search_timer.elapsed > 2000 && !searching)
         {
             searching = true;
             search_delay_timer.restart();

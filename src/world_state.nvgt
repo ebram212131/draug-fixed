@@ -5,6 +5,7 @@ string[] small_game_types = {"rabbit", "squirrel", "raccoon", "opossum", "ground
 
 int barricade_health = 0;
 bool barricade_initialized = false;
+int residents_count = 0;
 
 string[] zombie_sounds = {"sounds/enemies/zombie1.ogg"};
 string[] bandit_sounds = {"sounds/enemies/bandit1.ogg", "sounds/enemies/bandit2.ogg"};
@@ -13,6 +14,7 @@ class Zombie {
     int position;
     int health;
     string voice_sound;
+    int sound_handle;
     timer move_timer;
     timer groan_timer;
     timer attack_timer;
@@ -23,6 +25,7 @@ class Zombie {
         health = ZOMBIE_HEALTH;
         int sound_index = random(0, zombie_sounds.length() - 1);
         voice_sound = zombie_sounds[sound_index];
+        sound_handle = -1;
         move_timer.restart();
         groan_timer.restart();
         attack_timer.restart();
@@ -41,6 +44,12 @@ class Bandit {
     timer attack_timer;
     int next_alert_delay;
     int move_interval;
+
+    // Wandering behavior properties
+    string behavior_state; // "aggressive" or "wandering"
+    int wander_direction; // -1, 0, or 1
+    timer wander_direction_timer;
+    int wander_direction_change_interval;
 
     Bandit(int pos, int expansion_start, int expansion_end) {
         // Spawn somewhere in the expanded area
@@ -61,6 +70,12 @@ class Bandit {
         alert_timer.restart();
         attack_timer.restart();
         next_alert_delay = random(BANDIT_ALERT_MIN_DELAY, BANDIT_ALERT_MAX_DELAY);
+
+        // Initialize wandering behavior (start aggressive during invasion)
+        behavior_state = "aggressive";
+        wander_direction = 0;
+        wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
+        wander_direction_timer.restart();
     }
 }
 Bandit@[] bandits;
@@ -122,10 +137,9 @@ class WorldSnare {
                 int roll = random(1, 100);
                 if (roll <= escape_chance) {
                     // Animal escaped!
-                    has_catch = false;
-                    notify("A " + catch_type + " escaped from your snare at " + position + "!");
-                    catch_type = "";
-                    catch_chance = 5;
+                    notify("A " + catch_type + " escaped from your snare at x " + position + " y 0!");
+                    remove_snare_at(position);
+                    return;
                 }
             } else {
                 // Trying to catch small game
@@ -243,6 +257,42 @@ class WorldHerbGarden {
 }
 WorldHerbGarden@[] world_herb_gardens;
 
+class WorldStorage {
+    int position;
+
+    WorldStorage(int pos) {
+        position = pos;
+    }
+}
+WorldStorage@[] world_storages;
+
+class WorldPasture {
+    int position;
+
+    WorldPasture(int pos) {
+        position = pos;
+    }
+}
+WorldPasture@[] world_pastures;
+
+class WorldStable {
+    int position;
+
+    WorldStable(int pos) {
+        position = pos;
+    }
+}
+WorldStable@[] world_stables;
+
+class WorldAltar {
+    int position;
+
+    WorldAltar(int pos) {
+        position = pos;
+    }
+}
+WorldAltar@[] world_altars;
+
 class WorldStream {
     int start_position;
     int end_position;
@@ -269,10 +319,14 @@ class WorldStream {
     void update() {
         int center = get_center_position();
 
-        // Play stream sound within 3 tiles distance from center
-        if (abs(x - center) <= 3) {
+        // Play stream sound within range of center
+        if (abs(x - center) <= STREAM_SOUND_RANGE) {
             if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
                 sound_handle = p.play_1d("sounds/terrain/stream.ogg", x, center, true);
+                if (sound_handle != -1) {
+                    p.update_sound_positioning_values(sound_handle, -1.0, STREAM_SOUND_VOLUME_STEP, true);
+                    p.update_sound_range_1d(sound_handle, STREAM_SOUND_RANGE, STREAM_SOUND_RANGE);
+                }
             }
         } else {
             if (sound_handle != -1) {
@@ -304,6 +358,62 @@ void add_world_fire(int pos) {
 void add_world_firepit(int pos) {
     WorldFirepit@ fp = WorldFirepit(pos);
     world_firepits.insert_last(fp);
+}
+
+void add_world_storage(int pos) {
+    WorldStorage@ s = WorldStorage(pos);
+    world_storages.insert_last(s);
+}
+
+void add_world_pasture(int pos) {
+    WorldPasture@ p = WorldPasture(pos);
+    world_pastures.insert_last(p);
+}
+
+void add_world_stable(int pos) {
+    WorldStable@ s = WorldStable(pos);
+    world_stables.insert_last(s);
+}
+
+void add_world_altar(int pos) {
+    WorldAltar@ a = WorldAltar(pos);
+    world_altars.insert_last(a);
+}
+
+WorldStorage@ get_storage_at(int pos) {
+    for (uint i = 0; i < world_storages.length(); i++) {
+        if (world_storages[i].position == pos) {
+            return @world_storages[i];
+        }
+    }
+    return null;
+}
+
+WorldPasture@ get_pasture_at(int pos) {
+    for (uint i = 0; i < world_pastures.length(); i++) {
+        if (world_pastures[i].position == pos) {
+            return @world_pastures[i];
+        }
+    }
+    return null;
+}
+
+WorldStable@ get_stable_at(int pos) {
+    for (uint i = 0; i < world_stables.length(); i++) {
+        if (world_stables[i].position == pos) {
+            return @world_stables[i];
+        }
+    }
+    return null;
+}
+
+WorldAltar@ get_altar_at(int pos) {
+    for (uint i = 0; i < world_altars.length(); i++) {
+        if (world_altars[i].position == pos) {
+            return @world_altars[i];
+        }
+    }
+    return null;
 }
 
 void update_world_objects() {
@@ -352,7 +462,7 @@ void check_snare_collision(int player_x) {
 }
 
 void update_snares() {
-    for (uint i = 0; i < world_snares.length(); i++) {
+    for (int i = int(world_snares.length()) - 1; i >= 0; i--) {
         world_snares[i].update();
     }
 }
@@ -461,6 +571,12 @@ int add_barricade_health(int amount) {
 void clear_zombies() {
     if (zombies.length() == 0) return;
 
+    for (uint i = 0; i < zombies.length(); i++) {
+        if (zombies[i].sound_handle != -1) {
+            p.destroy_sound(zombies[i].sound_handle);
+            zombies[i].sound_handle = -1;
+        }
+    }
     zombies.resize(0);
 }
 
@@ -488,7 +604,7 @@ void spawn_zombie() {
 
     Zombie@ z = Zombie(spawn_x);
     zombies.insert_last(z);
-    play_1d_with_volume_step(z.voice_sound, x, spawn_x, false, ZOMBIE_SOUND_VOLUME_STEP);
+    z.sound_handle = play_1d_with_volume_step(z.voice_sound, x, spawn_x, false, ZOMBIE_SOUND_VOLUME_STEP);
 }
 
 void try_attack_barricade(Zombie@ zombie) {
@@ -546,7 +662,7 @@ void update_zombie(Zombie@ zombie) {
     if (zombie.groan_timer.elapsed > zombie.next_groan_delay) {
         zombie.groan_timer.restart();
         zombie.next_groan_delay = random(ZOMBIE_GROAN_MIN_DELAY, ZOMBIE_GROAN_MAX_DELAY);
-        play_1d_with_volume_step(zombie.voice_sound, x, zombie.position, false, ZOMBIE_SOUND_VOLUME_STEP);
+        zombie.sound_handle = play_1d_with_volume_step(zombie.voice_sound, x, zombie.position, false, ZOMBIE_SOUND_VOLUME_STEP);
     }
 
     if (try_attack_player(zombie)) {
@@ -607,9 +723,12 @@ bool damage_zombie_at(int pos, int damage) {
         if (zombies[i].position == pos) {
             zombies[i].health -= damage;
             if (zombies[i].health <= 0) {
+                if (zombies[i].sound_handle != -1) {
+                    p.destroy_sound(zombies[i].sound_handle);
+                    zombies[i].sound_handle = -1;
+                }
                 play_1d_with_volume_step("sounds/enemies/enemy_falls.ogg", x, pos, false, ZOMBIE_SOUND_VOLUME_STEP);
                 zombies.remove_at(i);
-            } else {
             }
             return true;
         }
@@ -766,37 +885,79 @@ void update_bandit(Bandit@ bandit) {
         return;
     }
 
-    // Move toward player
-    int direction = 0;
-    if (x > BASE_END) {
-        // Player is outside base, move toward them
-        if (x > bandit.position) {
-            direction = 1;
-        } else if (x < bandit.position) {
-            direction = -1;
+    // State-based behavior
+    if (bandit.behavior_state == "wandering") {
+        // Check if player is within detection radius
+        int distance = abs(bandit.position - x);
+        if (distance <= BANDIT_DETECTION_RADIUS) {
+            // Player detected! Switch to aggressive
+            bandit.behavior_state = "aggressive";
         } else {
+            // Continue wandering
+            if (bandit.wander_direction_timer.elapsed > bandit.wander_direction_change_interval) {
+                // Time to change direction
+                bandit.wander_direction = random(-1, 1);
+                bandit.wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
+                bandit.wander_direction_timer.restart();
+            }
+
+            // Move in wander direction (if not 0)
+            if (bandit.wander_direction != 0) {
+                int target_x = bandit.position + bandit.wander_direction;
+
+                // Check bounds
+                if (target_x >= 0 && target_x < MAP_SIZE) {
+                    // Don't wander into base if barricade is up
+                    if (target_x <= BASE_END && barricade_health > 0) {
+                        // Change direction instead
+                        bandit.wander_direction = -bandit.wander_direction;
+                    } else {
+                        bandit.position = target_x;
+                        play_positional_footstep(x, bandit.position, BASE_END, GRASS_END, BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
+                    }
+                } else {
+                    // Hit map boundary, reverse direction
+                    bandit.wander_direction = -bandit.wander_direction;
+                }
+            }
             return;
         }
-    } else {
-        // Player is in base, move toward base edge
-        if (bandit.position > BASE_END + 1) {
-            direction = -1;
+    }
+
+    // Aggressive behavior (original logic)
+    if (bandit.behavior_state == "aggressive") {
+        // Move toward player
+        int direction = 0;
+        if (x > BASE_END) {
+            // Player is outside base, move toward them
+            if (x > bandit.position) {
+                direction = 1;
+            } else if (x < bandit.position) {
+                direction = -1;
+            } else {
+                return;
+            }
         } else {
-            return; // Already at base edge
+            // Player is in base, move toward base edge
+            if (bandit.position > BASE_END + 1) {
+                direction = -1;
+            } else {
+                return; // Already at base edge
+            }
         }
+
+        int target_x = bandit.position + direction;
+        if (target_x < 0 || target_x >= MAP_SIZE) return;
+
+        // Don't enter base if barricade is up
+        if (target_x <= BASE_END && barricade_health > 0) {
+            try_attack_barricade_bandit(bandit);
+            return;
+        }
+
+        bandit.position = target_x;
+        play_positional_footstep(x, bandit.position, BASE_END, GRASS_END, BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
     }
-
-    int target_x = bandit.position + direction;
-    if (target_x < 0 || target_x >= MAP_SIZE) return;
-
-    // Don't enter base if barricade is up
-    if (target_x <= BASE_END && barricade_health > 0) {
-        try_attack_barricade_bandit(bandit);
-        return;
-    }
-
-    bandit.position = target_x;
-    play_positional_footstep(x, bandit.position, BASE_END, GRASS_END, BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
 }
 
 void update_bandits() {

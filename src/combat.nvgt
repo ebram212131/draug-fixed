@@ -126,13 +126,13 @@ void release_sling_attack(int player_x) {
         return;
     }
 
-    // Find target in facing direction (5 tiles)
+    // Find target in facing direction
     int search_direction = (facing == 1) ? 1 : -1;
     int target_x = -1;
     bool hit_bandit = false;
 
     // Priority: Find nearest enemy (bandit or zombie) first
-    for (int dist = 1; dist <= 5; dist++) {
+    for (int dist = 1; dist <= SLING_RANGE; dist++) {
         int check_x = player_x + (dist * search_direction);
         if (check_x < 0 || check_x >= MAP_SIZE) break;
 
@@ -155,7 +155,7 @@ void release_sling_attack(int player_x) {
 
     // If no enemy found, check for trees (but don't damage them)
     if (target_x == -1) {
-        for (int dist = 1; dist <= 5; dist++) {
+        for (int dist = 1; dist <= SLING_RANGE; dist++) {
             int check_x = player_x + (dist * search_direction);
             if (check_x < 0 || check_x >= MAP_SIZE) break;
             Tree@ tree = get_tree_at(check_x);

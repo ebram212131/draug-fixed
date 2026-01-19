@@ -2,13 +2,14 @@
 string[] notification_history;
 const int MAX_NOTIFICATIONS = 10;
 int current_notification_index = -1;
+string[] notification_queue;
+int[] notification_sound_handles;
 
 void notify(string message) {
     // Play notification sound
-    p.play_stationary("sounds/notify.ogg", false);
-
-    // Speak the message
-    screen_reader_speak(message, true);
+    int sound_handle = p.play_stationary("sounds/notify.ogg", false);
+    notification_queue.insert_last(message);
+    notification_sound_handles.insert_last(sound_handle);
 
     // Add to history
     notification_history.insert_last(message);
@@ -20,6 +21,21 @@ void notify(string message) {
 
     // Reset index to most recent
     current_notification_index = notification_history.length() - 1;
+}
+
+void update_notifications() {
+    if (notification_queue.length() == 0) {
+        return;
+    }
+
+    int sound_handle = notification_sound_handles[0];
+    if (sound_handle != -1 && p.sound_is_playing(sound_handle)) {
+        return;
+    }
+
+    screen_reader_speak(notification_queue[0], true);
+    notification_queue.remove_at(0);
+    notification_sound_handles.remove_at(0);
 }
 
 void check_notification_keys() {
@@ -69,4 +85,3 @@ void check_notification_keys() {
         screen_reader_speak(notification_history[current_notification_index], true);
     }
 }
-

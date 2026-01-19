@@ -1,0 +1,117 @@
+// Escape from Hel quest game
+int run_escape_from_hel() {
+    screen_reader_speak("Escape from Hel. You are running from the Draugr, good luck. Press space to jump over open graves as you hear them approach. Press enter to continue.", true);
+
+    // Wait for enter
+    while (!key_pressed(KEY_RETURN)) {
+        wait(5);
+    }
+
+    screen_reader_speak("Starting.", true);
+    wait(500);
+
+    int score = 0;
+    int steps_until_pit = 10; // First pit after exactly 10 steps
+    int steps_taken = 0;
+    int total_steps = 0;
+    int base_step_time = 900;
+    string step_sound = "sounds/quests/footstep.ogg";
+
+    // Pit audio configuration
+    int pit_fade_start = 6; // Start pit sound 6 steps before the pit
+    float start_volume = -35.0; // Start very quiet
+    float max_volume = 0.0; // Full volume at pit
+    int pit_handle = -1;
+
+    // Jump state
+    bool jumping = false;
+    timer jump_timer;
+    const int JUMP_DURATION = 400; // How long a jump lasts
+
+    while (true) {
+        // Speed increases indefinitely until player can't keep up
+        int step_time = base_step_time - (total_steps * 8);
+        if (step_time < 50) step_time = 50; // Minimum to prevent audio/timing issues
+
+        // Check if jump finished
+        if (jumping && jump_timer.elapsed >= JUMP_DURATION) {
+            jumping = false;
+        }
+
+        // Process step with input checking
+        timer step_timer;
+        step_timer.restart();
+
+        // Play footstep at start of step
+        if (!jumping) {
+            p.play_stationary(step_sound, false);
+        }
+
+        // Wait for step duration, checking for jump input
+        while (step_timer.elapsed < step_time) {
+            wait(5);
+
+            // Allow jump anytime when not already jumping
+            if (!jumping && key_pressed(KEY_SPACE)) {
+                p.play_stationary("sounds/quests/jump.ogg", false);
+                jumping = true;
+                jump_timer.restart();
+            }
+
+            // Update jump state during wait
+            if (jumping && jump_timer.elapsed >= JUMP_DURATION) {
+                jumping = false;
+            }
+        }
+
+        steps_taken++;
+        total_steps++;
+
+        // Calculate steps remaining until pit
+        int steps_remaining = steps_until_pit - steps_taken;
+
+        // Start pit sound when approaching
+        if (steps_remaining <= pit_fade_start && steps_remaining >= 0 && pit_handle == -1) {
+            pit_handle = p.play_stationary("sounds/quests/pit.ogg", true);
+            if (pit_handle != -1) {
+                p.update_sound_start_values(pit_handle, 0.0, start_volume, 1.0);
+            }
+        }
+
+        // Update pit volume as we get closer
+        if (pit_handle != -1 && steps_remaining >= 0) {
+            float progress = float(pit_fade_start - steps_remaining) / float(pit_fade_start);
+            if (progress > 1.0) progress = 1.0;
+            float current_volume = start_volume + (progress * (max_volume - start_volume));
+            p.update_sound_start_values(pit_handle, 0.0, current_volume, 1.0);
+        }
+
+        // Reached the pit
+        if (steps_taken >= steps_until_pit) {
+            // Must be jumping to clear the pit
+            if (!jumping) {
+                // Fell in
+                if (pit_handle != -1) {
+                    p.destroy_sound(pit_handle);
+                    pit_handle = -1;
+                }
+                p.play_stationary("sounds/quests/fall.ogg", false);
+                screen_reader_speak("You fell in. Score " + score + ".", true);
+                return score;
+            }
+
+            // Successfully jumped over
+            if (pit_handle != -1) {
+                p.destroy_sound(pit_handle);
+                pit_handle = -1;
+            }
+
+            score += 2;
+
+            // Reset for next pit - random spacing between 5-15 steps
+            steps_taken = 0;
+            steps_until_pit = random(5, 15);
+        }
+    }
+    return score;
+}

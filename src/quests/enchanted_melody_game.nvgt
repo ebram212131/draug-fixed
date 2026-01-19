@@ -1,0 +1,87 @@
+// Enchanted Melody quest game
+string[] quest_notes = {
+    "sounds/quests/bone1.ogg",
+    "sounds/quests/bone2.ogg",
+    "sounds/quests/bone3.ogg",
+    "sounds/quests/bone4.ogg"
+};
+
+void play_note(int note_index) {
+    if (note_index < 0 || note_index >= int(quest_notes.length())) return;
+    p.play_stationary(quest_notes[note_index], false);
+}
+
+int get_note_from_key() {
+    if (key_pressed(KEY_F) || key_pressed(KEY_K)) return 0;
+    if (key_pressed(KEY_D) || key_pressed(KEY_J)) return 1;
+    if (key_pressed(KEY_R) || key_pressed(KEY_I)) return 2;
+    if (key_pressed(KEY_E) || key_pressed(KEY_U)) return 3;
+    return -1;
+}
+
+void run_practice_mode() {
+    screen_reader_speak("Enchanted Melody. Repeat the magical pattern using F D R E or K J I U, from lowest to highest pitch. Practice the notes now, then press enter to begin, or escape to cancel.", true);
+
+    while (true) {
+        wait(5);
+
+        // Check for practice note input
+        int note = get_note_from_key();
+        if (note != -1) {
+            play_note(note);
+        }
+
+        // Enter to start the game
+        if (key_pressed(KEY_RETURN)) {
+            return;
+        }
+
+        // Escape to cancel
+        if (key_pressed(KEY_ESCAPE)) {
+            return;
+        }
+    }
+}
+
+int run_enchanted_melody() {
+    // Practice mode first
+    run_practice_mode();
+
+    // Check if player pressed escape during practice
+    if (key_down(KEY_ESCAPE)) {
+        return 0;
+    }
+
+    screen_reader_speak("Starting. Repeat the pattern.", true);
+    wait(500);
+
+    int[] pattern;
+    pattern.insert_last(random(0, 3));
+    int rounds = 0;
+
+    while (true) {
+        for (uint i = 0; i < pattern.length(); i++) {
+            play_note(pattern[i]);
+            wait(600);
+        }
+
+        uint index = 0;
+        while (index < pattern.length()) {
+            wait(5);
+            int note = get_note_from_key();
+            if (note == -1) continue;
+            play_note(note);
+            if (note != pattern[index]) {
+                int score = rounds * 2;
+                screen_reader_speak("You matched " + rounds + " notes. Score " + score + ".", true);
+                return score;
+            }
+            index++;
+        }
+
+        rounds++;
+        pattern.insert_last(random(0, 3));
+        wait(500);
+    }
+    return 0;
+}

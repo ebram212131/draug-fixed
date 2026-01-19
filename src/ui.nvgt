@@ -1,0 +1,17 @@
+// UI helpers
+string ui_input_box(const string title, const string prompt, const string default_value) {
+    string result = virtual_input_box(title, prompt, default_value);
+    show_window("Draugnorak");
+    return result;
+}
+
+int ui_question(const string title, const string prompt) {
+    int result = virtual_question(title, prompt);
+    show_window("Draugnorak");
+    return result;
+}
+
+void ui_info_box(const string title, const string heading, const string message) {
+    virtual_info_box(title, heading, message);
+    show_window("Draugnorak");
+}

@@ -1,6 +1,6 @@
-#include "include/bgt_compat.nvgt"
-#include "include/sound_pool.nvgt"
-#include "include/virtual_dialogs.nvgt"
+#include "bgt_compat.nvgt"
+#include "sound_pool.nvgt"
+#include "virtual_dialogs.nvgt"
 
 // Audio
 sound_pool p(100);

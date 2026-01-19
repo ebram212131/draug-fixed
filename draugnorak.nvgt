@@ -1,4 +1,3 @@
-#include "bgt_compat.nvgt"
 #include "sound_pool.nvgt"
 #include "virtual_dialogs.nvgt"
 
@@ -57,6 +56,10 @@ int run_main_menu() {
 
 void main()
 {
+    // Configure sound pool for better spatial audio
+    p.volume_step = AUDIO_VOLUME_STEP / float(AUDIO_TILE_SCALE);  // Default falloff in audio units
+    p.pan_step = AUDIO_PAN_STEP;        // Panning strength for scaled tile distances
+
     show_window("Draugnorak");
 
     bool game_started = false;
@@ -154,7 +157,12 @@ void main()
         // Coordinates Key
         if (key_pressed(KEY_X)) {
             string direction_label = (facing == 1) ? "east" : "west";
-            screen_reader_speak(direction_label + ", x " + x + ", y " + y, true);
+            string terrain_info = "";
+            MountainRange@ mountain = get_mountain_at(x);
+            if (mountain !is null) {
+                terrain_info = ", elevation " + y + ", " + mountain.get_terrain_at(x);
+            }
+            screen_reader_speak(direction_label + ", x " + x + ", y " + y + terrain_info, true);
         }
 
         // Base Info Key (base only)
@@ -165,19 +173,41 @@ void main()
         // Climbing and Falling Updates
         update_climbing();
         update_falling();
+        update_rope_climbing();
+        check_rope_climb_fall();
+        update_mountains();
 
-        // Down arrow to climb down from tree
+        // Down arrow to climb down from tree or start rope climb down
         if (key_pressed(KEY_DOWN)) {
-            Tree@ tree = get_tree_at(x);
-            if (tree != null && !tree.is_chopped && y > 0 && !jumping && !climbing && !falling) {
-                climb_down_tree();
+            // Check for pending rope climb (going down)
+            if (pending_rope_climb_x != -1 && !rope_climbing && !climbing && !falling && !jumping) {
+                int elevation_change = pending_rope_climb_elevation - y;
+                if (elevation_change < 0) {
+                    start_rope_climb(false, pending_rope_climb_x, pending_rope_climb_elevation);
+                    pending_rope_climb_x = -1;
+                }
+            }
+            // Tree climbing down
+            else {
+                Tree@ tree = get_tree_at(x);
+                if (tree != null && !tree.is_chopped && y > 0 && !jumping && !climbing && !falling && !rope_climbing) {
+                    climb_down_tree();
+                }
             }
         }
 
         // Jumping Logic
         if(key_pressed(KEY_UP))
         {
-            if(!jumping && !climbing && !falling)
+            // Check for pending rope climb (going up)
+            if (pending_rope_climb_x != -1 && !rope_climbing && !climbing && !falling && !jumping) {
+                int elevation_change = pending_rope_climb_elevation - y;
+                if (elevation_change > 0) {
+                    start_rope_climb(true, pending_rope_climb_x, pending_rope_climb_elevation);
+                    pending_rope_climb_x = -1;
+                }
+            }
+            else if(!jumping && !climbing && !falling && !rope_climbing)
             {
                 // Check if on tree tile
                 Tree@ tree = get_tree_at(x);
@@ -210,46 +240,67 @@ void main()
         movetime = jumping ? jump_speed : walk_speed;
 
         // Movement Logic
-        if (key_pressed(KEY_LEFT) && facing != 0 && !climbing && !falling) {
+        if (key_pressed(KEY_LEFT) && facing != 0 && !climbing && !falling && !rope_climbing) {
             facing = 0;
             screen_reader_speak("west", true);
             walktimer.restart();
+            // Cancel pending rope climb when changing direction
+            pending_rope_climb_x = -1;
         }
-        if (key_pressed(KEY_RIGHT) && facing != 1 && !climbing && !falling) {
+        if (key_pressed(KEY_RIGHT) && facing != 1 && !climbing && !falling && !rope_climbing) {
             facing = 1;
             screen_reader_speak("east", true);
             walktimer.restart();
+            // Cancel pending rope climb when changing direction
+            pending_rope_climb_x = -1;
         }
 
         if(walktimer.elapsed > movetime)
         {
             int old_x = x;
 
-            // Check if trying to move left/right while in tree
-            if((key_down(KEY_LEFT) || key_down(KEY_RIGHT)) && y > 0 && !jumping && !falling) {
+            // Check if trying to move left/right while in tree (not in mountain)
+            MountainRange@ current_mountain = get_mountain_at(x);
+            if((key_down(KEY_LEFT) || key_down(KEY_RIGHT)) && y > 0 && !jumping && !falling && !rope_climbing && current_mountain is null) {
                 // Fall out of tree
                 climbing = false;
                 start_falling();
             }
 
-            if(key_down(KEY_LEFT) && x > 0 && !climbing && !falling)
+            if(key_down(KEY_LEFT) && x > 0 && !climbing && !falling && !rope_climbing)
             {
                 facing = 0;
-                x--;
-                walktimer.restart();
-                if(!jumping) {
-                    play_footstep(x, BASE_END, GRASS_END);
-                    check_snare_collision(x); // Check when moving onto a tile
+                // Check mountain movement
+                if (can_move_mountain(x, x - 1)) {
+                    x--;
+                    // Update elevation if in mountain
+                    int new_elevation = get_mountain_elevation_at(x);
+                    if (new_elevation != y && get_mountain_at(x) !is null) {
+                        y = new_elevation;
+                    }
+                    walktimer.restart();
+                    if(!jumping) {
+                        play_footstep(x, BASE_END, GRASS_END);
+                        check_snare_collision(x);
+                    }
                 }
             }
-            else if(key_down(KEY_RIGHT) && x < MAP_SIZE - 1 && !climbing && !falling)
+            else if(key_down(KEY_RIGHT) && x < MAP_SIZE - 1 && !climbing && !falling && !rope_climbing)
             {
                 facing = 1;
-                x++;
-                walktimer.restart();
-                if(!jumping) {
-                    play_footstep(x, BASE_END, GRASS_END);
-                    check_snare_collision(x); // Check when moving onto a tile
+                // Check mountain movement
+                if (can_move_mountain(x, x + 1)) {
+                    x++;
+                    // Update elevation if in mountain
+                    int new_elevation = get_mountain_elevation_at(x);
+                    if (new_elevation != y && get_mountain_at(x) !is null) {
+                        y = new_elevation;
+                    }
+                    walktimer.restart();
+                    if(!jumping) {
+                        play_footstep(x, BASE_END, GRASS_END);
+                        check_snare_collision(x);
+                    }
                 }
             }
         }
@@ -285,7 +336,7 @@ void main()
         }
         
         // Sling charge detection
-        if (sling_equipped && (key_down(KEY_LCONTROL) || key_down(KEY_RCONTROL)) && !sling_charging) {
+        if (sling_equipped && (key_down(KEY_LCTRL) || key_down(KEY_RCTRL)) && !sling_charging) {
             if (inv_stones > 0) {
                 sling_charging = true;
                 sling_charge_timer.restart();
@@ -297,12 +348,12 @@ void main()
         }
 
         // Update sling charge state while holding
-        if (sling_charging && (key_down(KEY_LCONTROL) || key_down(KEY_RCONTROL))) {
+        if (sling_charging && (key_down(KEY_LCTRL) || key_down(KEY_RCTRL))) {
             update_sling_charge();
         }
 
         // Sling release detection
-        if (sling_charging && (!key_down(KEY_LCONTROL) && !key_down(KEY_RCONTROL))) {
+        if (sling_charging && (!key_down(KEY_LCTRL) && !key_down(KEY_RCTRL))) {
             release_sling_attack(x);
             sling_charging = false;
             if (sling_sound_handle != -1) {
@@ -317,7 +368,7 @@ void main()
             if (spear_equipped) attack_cooldown = 800;
             if (axe_equipped) attack_cooldown = 1600;
 
-            if((key_down(KEY_LCONTROL) || key_down(KEY_RCONTROL)) && attack_timer.elapsed > attack_cooldown)
+            if((key_down(KEY_LCTRL) || key_down(KEY_RCTRL)) && attack_timer.elapsed > attack_cooldown)
             {
                 attack_timer.restart();
                 perform_attack(x);
@@ -325,6 +376,6 @@ void main()
         }
         
         // Audio Listener Update
-        p.update_listener_1d(x);
+        update_listener_tile(x);
     }
 }

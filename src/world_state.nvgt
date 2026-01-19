@@ -114,15 +114,11 @@ class WorldSnare {
             minute_timer.restart();
         }
 
-        // Limit snare sound to 2 tiles distance
-        if (abs(x - position) <= 2) {
-            if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
-                sound_handle = p.play_1d("sounds/actions/set_snare.ogg", x, position, true);
-            }
-        } else {
+        // Keep snare sound active so distance-based fade can work.
+        if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+            sound_handle = play_1d_tile("sounds/actions/set_snare.ogg", x, position, true);
             if (sound_handle != -1) {
-                p.destroy_sound(sound_handle);
-                sound_handle = -1;
+                p.update_sound_positioning_values(sound_handle, SNARE_SOUND_PAN_STEP, to_audio_volume_step(SNARE_SOUND_VOLUME_STEP), true);
             }
         }
 
@@ -200,13 +196,13 @@ class WorldFire {
             // Warn when fuel is low (30 seconds remaining)
             if (!low_fuel_warned && fuel_remaining <= 30000 && fuel_remaining > 0) {
                 low_fuel_warned = true;
-                notify("Fire at " + position + " is getting low!");
+                notify("Fire at x " + position + " y " + y + " is getting low!");
             }
 
             // Fire went out
             if (fuel_remaining <= 0) {
                 fuel_remaining = 0;
-                notify("Fire at " + position + " has gone out.");
+                notify("Fire at x " + position + " y " + y + " has gone out.");
                 if (sound_handle != -1) {
                     p.destroy_sound(sound_handle);
                     sound_handle = -1;
@@ -215,16 +211,12 @@ class WorldFire {
             }
         }
 
-        // Limit fire sound to 2 tiles distance (only if burning)
+        // Keep fire sound active while burning so distance-based fade can work.
         if (is_burning()) {
-            if (abs(x - position) <= 2) {
-                if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
-                    sound_handle = p.play_1d("sounds/items/fire.ogg", x, position, true);
-                }
-            } else {
+            if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+                sound_handle = play_1d_tile("sounds/items/fire.ogg", x, position, true);
                 if (sound_handle != -1) {
-                    p.destroy_sound(sound_handle);
-                    sound_handle = -1;
+                    p.update_sound_positioning_values(sound_handle, -1.0, to_audio_volume_step(FIRE_SOUND_VOLUME_STEP), true);
                 }
             }
         }
@@ -297,11 +289,13 @@ class WorldStream {
     int start_position;
     int end_position;
     int sound_handle;
+    int sound_position;
 
     WorldStream(int start_pos, int width) {
         start_position = start_pos;
         end_position = start_pos + width - 1;
         sound_handle = -1;
+        sound_position = -1;
     }
 
     bool contains_position(int pos) {
@@ -317,22 +311,25 @@ class WorldStream {
     }
 
     void update() {
-        int center = get_center_position();
-
-        // Play stream sound within range of center
-        if (abs(x - center) <= STREAM_SOUND_RANGE) {
-            if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
-                sound_handle = p.play_1d("sounds/terrain/stream.ogg", x, center, true);
-                if (sound_handle != -1) {
-                    p.update_sound_positioning_values(sound_handle, -1.0, STREAM_SOUND_VOLUME_STEP, true);
-                    p.update_sound_range_1d(sound_handle, STREAM_SOUND_RANGE, STREAM_SOUND_RANGE);
-                }
-            }
+        int sound_pos = 0;
+        if (x < start_position) {
+            sound_pos = start_position;
+        } else if (x > end_position) {
+            sound_pos = end_position;
         } else {
+            sound_pos = x;
+        }
+
+        // Keep stream sound active so distance-based fade can work.
+        if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+            sound_handle = play_1d_tile("sounds/terrain/stream.ogg", x, sound_pos, true);
+            sound_position = sound_pos;
             if (sound_handle != -1) {
-                p.destroy_sound(sound_handle);
-                sound_handle = -1;
+                p.update_sound_positioning_values(sound_handle, -1.0, to_audio_volume_step(STREAM_SOUND_VOLUME_STEP), true);
             }
+        } else if (sound_position != sound_pos) {
+            update_sound_1d_tile(sound_handle, sound_pos);
+            sound_position = sound_pos;
         }
     }
 
@@ -341,6 +338,7 @@ class WorldStream {
             p.destroy_sound(sound_handle);
             sound_handle = -1;
         }
+        sound_position = -1;
     }
 }
 WorldStream@[] world_streams;
@@ -1020,4 +1018,226 @@ WorldStream@ get_stream_at(int pos) {
 
 bool is_position_in_water(int pos) {
     return get_stream_at(pos) != null;
+}
+
+// Mountain Range Class
+class MountainRange {
+    int start_position;
+    int end_position;
+    int[] elevations;
+    string[] terrain_types;
+    int[] stream_positions;
+    int stream_sound_handle;
+    int stream_sound_position;
+
+    MountainRange(int start_pos, int size) {
+        start_position = start_pos;
+        end_position = start_pos + size - 1;
+        elevations.resize(size);
+        terrain_types.resize(size);
+        stream_sound_handle = -1;
+        stream_sound_position = -1;
+        generate_terrain();
+    }
+
+    void generate_terrain() {
+        int size = int(elevations.length());
+
+        // Initialize endpoints at moderate elevations
+        elevations[0] = random(5, 15);
+        elevations[size - 1] = random(5, 15);
+
+        // Use midpoint displacement for natural terrain
+        midpoint_displace(0, size - 1, 25);
+
+        // Clamp values to valid range
+        for (int i = 0; i < size; i++) {
+            if (elevations[i] < MOUNTAIN_MIN_ELEVATION) elevations[i] = MOUNTAIN_MIN_ELEVATION;
+            if (elevations[i] > MOUNTAIN_MAX_ELEVATION) elevations[i] = MOUNTAIN_MAX_ELEVATION;
+        }
+
+        // Smooth to enforce max slope constraint
+        smooth_slopes();
+
+        // Assign terrain types based on elevation
+        for (int i = 0; i < size; i++) {
+            if (elevations[i] > 30) {
+                terrain_types[i] = "snow";
+            } else if (elevations[i] > 15) {
+                terrain_types[i] = "stone";
+            } else {
+                terrain_types[i] = "gravel";
+            }
+        }
+
+        // Place streams in valley areas
+        place_streams();
+    }
+
+    void midpoint_displace(int left, int right, int roughness) {
+        if (right - left <= 1) return;
+
+        int mid = (left + right) / 2;
+        int avg = (elevations[left] + elevations[right]) / 2;
+        int displacement = random(-roughness, roughness);
+        elevations[mid] = avg + displacement;
+
+        int new_roughness = roughness * 7 / 10;
+        if (new_roughness < 1) new_roughness = 1;
+
+        midpoint_displace(left, mid, new_roughness);
+        midpoint_displace(mid, right, new_roughness);
+    }
+
+    void smooth_slopes() {
+        bool changed = true;
+        int iterations = 0;
+        while (changed && iterations < 100) {
+            changed = false;
+            iterations++;
+
+            for (int i = 1; i < int(elevations.length()); i++) {
+                int diff = elevations[i] - elevations[i-1];
+                if (diff > MOUNTAIN_MAX_SLOPE) {
+                    elevations[i] = elevations[i-1] + MOUNTAIN_MAX_SLOPE;
+                    changed = true;
+                } else if (diff < -MOUNTAIN_MAX_SLOPE) {
+                    elevations[i] = elevations[i-1] - MOUNTAIN_MAX_SLOPE;
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    void place_streams() {
+        // Find valley bottoms (local minima)
+        int[] valleys;
+        for (int i = 2; i < int(elevations.length()) - 2; i++) {
+            if (elevations[i] < elevations[i-1] && elevations[i] < elevations[i+1] &&
+                elevations[i] < elevations[i-2] && elevations[i] < elevations[i+2]) {
+                valleys.insert_last(i);
+            }
+        }
+
+        // Place 1-3 streams in valleys
+        int num_streams = random(1, 3);
+        if (num_streams > int(valleys.length())) num_streams = int(valleys.length());
+
+        for (int i = 0; i < num_streams && valleys.length() > 0; i++) {
+            int idx = random(0, int(valleys.length()) - 1);
+            stream_positions.insert_last(valleys[idx]);
+            valleys.remove_at(idx);
+        }
+    }
+
+    int get_elevation_at(int world_x) {
+        if (world_x < start_position || world_x > end_position) return 0;
+        int index = world_x - start_position;
+        return elevations[index];
+    }
+
+    string get_terrain_at(int world_x) {
+        if (world_x < start_position || world_x > end_position) return "stone";
+        int index = world_x - start_position;
+        return terrain_types[index];
+    }
+
+    int get_elevation_change(int from_x, int to_x) {
+        int from_elev = get_elevation_at(from_x);
+        int to_elev = get_elevation_at(to_x);
+        return to_elev - from_elev;
+    }
+
+    bool is_steep_section(int from_x, int to_x) {
+        int change = get_elevation_change(from_x, to_x);
+        if (change < 0) change = -change;
+        return change >= MOUNTAIN_STEEP_THRESHOLD;
+    }
+
+    bool contains_position(int world_x) {
+        return world_x >= start_position && world_x <= end_position;
+    }
+
+    bool is_stream_at(int world_x) {
+        if (!contains_position(world_x)) return false;
+        int index = world_x - start_position;
+        for (uint i = 0; i < stream_positions.length(); i++) {
+            if (stream_positions[i] == index) return true;
+        }
+        return false;
+    }
+
+    void update() {
+        if (stream_positions.length() == 0) return;
+
+        // Find nearest stream to player
+        int nearest_stream = -1;
+        int nearest_distance = 999;
+
+        for (uint i = 0; i < stream_positions.length(); i++) {
+            int stream_world_x = start_position + stream_positions[i];
+            int distance = abs(x - stream_world_x);
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest_stream = stream_world_x;
+            }
+        }
+
+        // Keep nearest stream sound active so distance-based fade can work.
+        if (nearest_stream != -1) {
+            if (stream_sound_handle == -1 || !p.sound_is_active(stream_sound_handle)) {
+                stream_sound_handle = play_1d_tile("sounds/terrain/stream.ogg", x, nearest_stream, true);
+                stream_sound_position = nearest_stream;
+                if (stream_sound_handle != -1) {
+                    p.update_sound_positioning_values(stream_sound_handle, -1.0, to_audio_volume_step(MOUNTAIN_STREAM_VOLUME_STEP), true);
+                }
+            } else if (stream_sound_position != nearest_stream) {
+                update_sound_1d_tile(stream_sound_handle, nearest_stream);
+                stream_sound_position = nearest_stream;
+            }
+        }
+    }
+
+    void destroy() {
+        if (stream_sound_handle != -1) {
+            p.destroy_sound(stream_sound_handle);
+            stream_sound_handle = -1;
+        }
+        stream_sound_position = -1;
+    }
+}
+MountainRange@[] world_mountains;
+
+MountainRange@ get_mountain_at(int world_x) {
+    for (uint i = 0; i < world_mountains.length(); i++) {
+        if (world_mountains[i].contains_position(world_x)) {
+            return @world_mountains[i];
+        }
+    }
+    return null;
+}
+
+int get_mountain_elevation_at(int world_x) {
+    MountainRange@ mountain = get_mountain_at(world_x);
+    if (mountain is null) return 0;
+    return mountain.get_elevation_at(world_x);
+}
+
+bool is_mountain_stream_at(int world_x) {
+    MountainRange@ mountain = get_mountain_at(world_x);
+    if (mountain is null) return false;
+    return mountain.is_stream_at(world_x);
+}
+
+void update_mountains() {
+    for (uint i = 0; i < world_mountains.length(); i++) {
+        world_mountains[i].update();
+    }
+}
+
+void clear_mountains() {
+    for (uint i = 0; i < world_mountains.length(); i++) {
+        world_mountains[i].destroy();
+    }
+    world_mountains.resize(0);
 }

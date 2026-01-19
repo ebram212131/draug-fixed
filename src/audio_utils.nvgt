@@ -1,7 +1,7 @@
 string get_footstep_sound(int current_x, int base_end, int grass_end)
 {
-    // Check if in water first (overrides all other terrain)
-    if (is_position_in_water(current_x)) {
+    // Check if in water first (regular streams or mountain streams)
+    if (is_position_in_water(current_x) || is_mountain_stream_at(current_x)) {
         return "sounds/terrain/shallow_water.ogg";
     }
 
@@ -27,17 +27,36 @@ string get_footstep_sound(int current_x, int base_end, int grass_end)
     }
     else if (expanded_area_start != -1 && current_x >= expanded_area_start && current_x <= expanded_area_end)
     {
-        // Expanded area - check terrain type
+        // Check for mountain terrain first
+        MountainRange@ mountain = get_mountain_at(current_x);
+        if (mountain !is null) {
+            string terrain = mountain.get_terrain_at(current_x);
+            if (terrain == "stone") {
+                return "sounds/terrain/stone.ogg";
+            } else if (terrain == "gravel") {
+                return "sounds/terrain/gravel.ogg";
+            } else if (terrain == "snow") {
+                return "sounds/terrain/snow.ogg";
+            }
+        }
+
+        // Regular expanded area - check terrain type
         int index = current_x - expanded_area_start;
-        if (index >= 0 && index < expanded_terrain_types.length())
+        if (index >= 0 && index < int(expanded_terrain_types.length()))
         {
             string terrain = expanded_terrain_types[index];
+            // Handle "mountain:terrain" format from older saves
+            if (terrain.find("mountain:") == 0) {
+                terrain = terrain.substr(9);
+            }
             if (terrain == "stone") {
                 return "sounds/terrain/stone.ogg";
             } else if (terrain == "grass") {
                 return "sounds/terrain/grass.ogg";
             } else if (terrain == "snow") {
                 return "sounds/terrain/snow.ogg";
+            } else if (terrain == "gravel") {
+                return "sounds/terrain/gravel.ogg";
             }
         }
     }
@@ -55,11 +74,41 @@ void play_footstep(int current_x, int base_end, int grass_end)
     }
 }
 
+int to_audio_position(int tile_x)
+{
+    return tile_x * AUDIO_TILE_SCALE;
+}
+
+float to_audio_volume_step(float volume_step)
+{
+    return volume_step / float(AUDIO_TILE_SCALE);
+}
+
+int play_1d_tile(string sound_file, int listener_x, int sound_x, bool looping, bool persistent = false)
+{
+    return p.play_1d(sound_file, to_audio_position(listener_x), to_audio_position(sound_x), looping, persistent);
+}
+
+bool update_sound_1d_tile(int slot, int sound_x)
+{
+    return p.update_sound_1d(slot, to_audio_position(sound_x));
+}
+
+void update_listener_tile(int listener_x)
+{
+    p.update_listener_1d(to_audio_position(listener_x));
+}
+
+void update_sound_range_1d_tile(int slot, int range_tiles)
+{
+    p.update_sound_range_1d(slot, range_tiles * AUDIO_TILE_SCALE, range_tiles * AUDIO_TILE_SCALE);
+}
+
 int play_1d_with_volume_step(string sound_file, int listener_x, int sound_x, bool looping, float volume_step)
 {
-    int slot = p.play_1d(sound_file, listener_x, sound_x, looping);
+    int slot = p.play_1d(sound_file, to_audio_position(listener_x), to_audio_position(sound_x), looping);
     if (slot != -1) {
-        p.update_sound_positioning_values(slot, -1.0, volume_step, true);
+        p.update_sound_positioning_values(slot, -1.0, to_audio_volume_step(volume_step), true);
     }
     return slot;
 }

@@ -161,7 +161,7 @@ void release_sling_attack(int player_x) {
             Tree@ tree = get_tree_at(check_x);
             if (tree != null && !tree.is_chopped) {
                 // Stone hits tree but doesn't damage it
-                p.play_1d("sounds/weapons/sling_hit.ogg", player_x, check_x, false);
+                play_1d_tile("sounds/weapons/sling_hit.ogg", player_x, check_x, false);
                 screen_reader_speak("Stone hit tree at " + check_x + ".", true);
                 return;
             }
@@ -179,11 +179,11 @@ void release_sling_attack(int player_x) {
     // Damage the correct enemy type
     if (hit_bandit) {
         damage_bandit_at(target_x, damage);
-        p.play_1d("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
+        play_1d_tile("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
         play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", player_x, target_x, false, BANDIT_SOUND_VOLUME_STEP);
     } else {
         damage_zombie_at(target_x, damage);
-        p.play_1d("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
+        play_1d_tile("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
         play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", player_x, target_x, false, ZOMBIE_SOUND_VOLUME_STEP);
     }
 }

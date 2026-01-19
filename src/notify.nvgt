@@ -40,7 +40,7 @@ void update_notifications() {
 
 void check_notification_keys() {
     // [ for previous notification (older) with position
-    if (key_pressed(KEY_LBRACKET)) {
+    if (key_pressed(KEY_LEFTBRACKET)) {
         if (notification_history.length() == 0) {
             screen_reader_speak("No notifications.", true);
             return;
@@ -58,7 +58,7 @@ void check_notification_keys() {
     }
 
     // ] for next notification (newer) with position
-    if (key_pressed(KEY_RBRACKET)) {
+    if (key_pressed(KEY_RIGHTBRACKET)) {
         if (notification_history.length() == 0) {
             screen_reader_speak("No notifications.", true);
             return;

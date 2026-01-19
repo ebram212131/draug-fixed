@@ -11,6 +11,16 @@ int fall_sound_handle = -1; // Handle for looping fall sound
 timer fall_timer; // For fall sound pitch
 timer climb_timer; // For climb speed
 
+// Rope climbing state
+bool rope_climbing = false;
+bool rope_climb_up = true;
+int rope_climb_target_x = 0;
+int rope_climb_target_y = 0;
+int rope_climb_start_y = 0;
+timer rope_climb_timer;
+int pending_rope_climb_x = -1;
+int pending_rope_climb_elevation = 0;
+
 // Health System
 int player_health = 10;
 int base_max_health = 10;

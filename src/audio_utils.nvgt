@@ -106,9 +106,9 @@ void update_sound_range_1d_tile(int slot, int range_tiles)
 
 int play_1d_with_volume_step(string sound_file, int listener_x, int sound_x, bool looping, float volume_step)
 {
-    int slot = p.play_1d(sound_file, to_audio_position(listener_x), to_audio_position(sound_x), looping);
+    int slot = p.play_1d(sound_file, listener_x, sound_x, looping);
     if (slot != -1) {
-        p.update_sound_positioning_values(slot, -1.0, to_audio_volume_step(volume_step), true);
+        p.update_sound_positioning_values(slot, -1.0, volume_step, true);
     }
     return slot;
 }

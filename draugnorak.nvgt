@@ -376,6 +376,6 @@ void main()
         }
         
         // Audio Listener Update
-        update_listener_tile(x);
+        p.update_listener_1d(x);
     }
 }

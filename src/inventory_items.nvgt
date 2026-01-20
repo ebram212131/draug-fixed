@@ -10,6 +10,9 @@ string[] inv_small_game_types; // Array to track what types of small game we hav
 
 int inv_meat = 0;
 int inv_skins = 0;
+int inv_feathers = 0;
+int inv_down = 0;
+int inv_incense = 0;
 
 int inv_spears = 0;
 int inv_snares = 0;
@@ -37,6 +40,10 @@ int storage_small_game = 0;
 string[] storage_small_game_types;
 int storage_meat = 0;
 int storage_skins = 0;
+int storage_feathers = 0;
+int storage_down = 0;
+int storage_incense = 0;
+
 int storage_spears = 0;
 int storage_snares = 0;
 int storage_axes = 0;
@@ -91,6 +98,9 @@ const int ITEM_SKIN_POUCHES = 20;
 const int ITEM_ROPES = 21;
 const int ITEM_REED_BASKETS = 22;
 const int ITEM_CLAY_POTS = 23;
+const int ITEM_FEATHERS = 24;
+const int ITEM_DOWN = 25;
+const int ITEM_INCENSE = 26;
 const int HAT_MAX_HEALTH_BONUS = 1;
 const int GLOVES_MAX_HEALTH_BONUS = 1;
 const int PANTS_MAX_HEALTH_BONUS = 3;
@@ -273,6 +283,9 @@ int get_personal_count(int item_type) {
     if (item_type == ITEM_SMALL_GAME) return inv_small_game;
     if (item_type == ITEM_MEAT) return inv_meat;
     if (item_type == ITEM_SKINS) return inv_skins;
+    if (item_type == ITEM_FEATHERS) return inv_feathers;
+    if (item_type == ITEM_DOWN) return inv_down;
+    if (item_type == ITEM_INCENSE) return inv_incense;
     if (item_type == ITEM_SPEARS) return inv_spears;
     if (item_type == ITEM_SLINGS) return inv_slings;
     if (item_type == ITEM_AXES) return inv_axes;
@@ -301,6 +314,9 @@ int get_storage_count(int item_type) {
     if (item_type == ITEM_SMALL_GAME) return storage_small_game;
     if (item_type == ITEM_MEAT) return storage_meat;
     if (item_type == ITEM_SKINS) return storage_skins;
+    if (item_type == ITEM_FEATHERS) return storage_feathers;
+    if (item_type == ITEM_DOWN) return storage_down;
+    if (item_type == ITEM_INCENSE) return storage_incense;
     if (item_type == ITEM_SPEARS) return storage_spears;
     if (item_type == ITEM_SLINGS) return storage_slings;
     if (item_type == ITEM_AXES) return storage_axes;
@@ -329,6 +345,9 @@ string get_item_label(int item_type) {
     if (item_type == ITEM_SMALL_GAME) return "small game";
     if (item_type == ITEM_MEAT) return "meat";
     if (item_type == ITEM_SKINS) return "skins";
+    if (item_type == ITEM_FEATHERS) return "feathers";
+    if (item_type == ITEM_DOWN) return "down";
+    if (item_type == ITEM_INCENSE) return "incense";
     if (item_type == ITEM_SPEARS) return "spears";
     if (item_type == ITEM_SLINGS) return "slings";
     if (item_type == ITEM_AXES) return "axes";
@@ -366,6 +385,9 @@ string get_item_label_singular(int item_type) {
     if (item_type == ITEM_SMALL_GAME) return "small game";
     if (item_type == ITEM_MEAT) return "meat";
     if (item_type == ITEM_SKINS) return "skin";
+    if (item_type == ITEM_FEATHERS) return "feather";
+    if (item_type == ITEM_DOWN) return "down";
+    if (item_type == ITEM_INCENSE) return "incense stick";
     if (item_type == ITEM_SPEARS) return "spear";
     if (item_type == ITEM_SLINGS) return "sling";
     if (item_type == ITEM_AXES) return "axe";
@@ -394,6 +416,9 @@ double get_item_favor_value(int item_type) {
     if (item_type == ITEM_SMALL_GAME) return 0.20;
     if (item_type == ITEM_MEAT) return 0.15;
     if (item_type == ITEM_SKINS) return 0.15;
+    if (item_type == ITEM_FEATHERS) return 0.05;
+    if (item_type == ITEM_DOWN) return 0.05;
+    if (item_type == ITEM_INCENSE) return 0.10;
     if (item_type == ITEM_SPEARS) return 1.00;
     if (item_type == ITEM_SLINGS) return 2.00;
     if (item_type == ITEM_AXES) return 1.50;

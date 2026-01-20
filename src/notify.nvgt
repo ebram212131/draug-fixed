@@ -1,17 +1,18 @@
 // Notification System
 string[] notification_history;
 const int MAX_NOTIFICATIONS = 10;
+const int NOTIFICATION_DELAY = 3000;  // 3 seconds between notifications
 int current_notification_index = -1;
 string[] notification_queue;
-int[] notification_sound_handles;
+timer notification_timer;
+bool notification_active = false;
+int notification_sound_handle = -1;
 
 void notify(string message) {
-    // Play notification sound
-    int sound_handle = p.play_stationary("sounds/notify.ogg", false);
+    // Add to queue (don't play yet)
     notification_queue.insert_last(message);
-    notification_sound_handles.insert_last(sound_handle);
 
-    // Add to history
+    // Add to history immediately so it appears in history even if queued
     notification_history.insert_last(message);
 
     // Keep only last 10 notifications
@@ -25,17 +26,35 @@ void notify(string message) {
 
 void update_notifications() {
     if (notification_queue.length() == 0) {
+        notification_active = false;
+        notification_sound_handle = -1;
         return;
     }
 
-    int sound_handle = notification_sound_handles[0];
-    if (sound_handle != -1 && p.sound_is_playing(sound_handle)) {
+    // If a notification is currently active, wait for delay
+    if (notification_active && notification_timer.elapsed < NOTIFICATION_DELAY) {
         return;
     }
 
-    screen_reader_speak(notification_queue[0], true);
-    notification_queue.remove_at(0);
-    notification_sound_handles.remove_at(0);
+    // If we're waiting for the notification sound to finish playing
+    if (notification_sound_handle != -1) {
+        // Check if sound is still playing
+        if (p.sound_is_active(notification_sound_handle)) {
+            return; // Still playing, wait
+        }
+        // Sound finished, now speak
+        screen_reader_speak(notification_queue[0], true);
+        notification_queue.remove_at(0);
+        notification_sound_handle = -1;
+
+        // Start timer for next notification
+        notification_timer.restart();
+        notification_active = true;
+        return;
+    }
+
+    // Play next notification sound (don't speak yet)
+    notification_sound_handle = p.play_stationary("sounds/notify.ogg", false);
 }
 
 void check_notification_keys() {

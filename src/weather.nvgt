@@ -1,0 +1,492 @@
+// Weather System
+// Provides ambient wind, rain, and thunder effects
+
+// Weather states
+const int WEATHER_CLEAR = 0;
+const int WEATHER_WINDY = 1;
+const int WEATHER_RAINY = 2;
+const int WEATHER_STORMY = 3;
+
+// Intensity levels (0 = none, 1-3 = low/medium/high)
+const int INTENSITY_NONE = 0;
+const int INTENSITY_LOW = 1;
+const int INTENSITY_MEDIUM = 2;
+const int INTENSITY_HIGH = 3;
+
+// Audio fade settings
+const int WEATHER_FADE_DURATION = 8000;  // 8 seconds for smooth transitions
+const float WEATHER_MIN_VOLUME = -30.0;
+const float WEATHER_MAX_VOLUME = 0.0;
+
+// Rain volume levels by intensity
+const float RAIN_VOLUME_LIGHT = -18.0;
+const float RAIN_VOLUME_MODERATE = -10.0;
+const float RAIN_VOLUME_HEAVY = -3.0;
+
+// Wind gust settings
+const int WIND_GUST_MIN_DELAY = 10000;   // Min 10 seconds between gusts
+const int WIND_GUST_MAX_DELAY = 25000;   // Max 25 seconds between gusts
+
+// Thunder timing
+const int THUNDER_MIN_INTERVAL = 8000;   // Min 8 seconds between thunder
+const int THUNDER_MAX_INTERVAL = 35000;  // Max 35 seconds between thunder
+const int THUNDER_MOVEMENT_SPEED = 2000;  // ms per tile movement (slow roll across sky)
+const float THUNDER_SOUND_VOLUME_STEP = 2.0;  // Gentler volume falloff
+const int THUNDER_SPAWN_DISTANCE_MIN = 20;  // Min distance from player
+const int THUNDER_SPAWN_DISTANCE_MAX = 40;  // Max distance from player
+
+// Weather transition chances (out of 100)
+const int CHANCE_CLEAR_TO_WINDY = 15;
+const int CHANCE_CLEAR_TO_RAINY = 4;
+const int CHANCE_CLEAR_TO_STORMY = 2;
+const int CHANCE_WINDY_STAY = 55;
+const int CHANCE_WINDY_TO_CLEAR = 25;
+const int CHANCE_WINDY_TO_STORMY = 12;
+const int CHANCE_RAINY_STAY = 45;
+const int CHANCE_RAINY_TO_STORMY = 25;
+const int CHANCE_STORMY_STAY = 40;
+const int CHANCE_STORMY_TO_RAINY = 35;
+
+// State variables
+int weather_state = WEATHER_CLEAR;
+int wind_intensity = INTENSITY_NONE;
+int rain_intensity = INTENSITY_NONE;
+bool thunder_enabled = false;
+
+// Wind gust state
+timer wind_gust_timer;
+int next_wind_gust_delay = 0;
+int wind_sound_handle = -1;
+
+// Rain state
+int rain_sound_handle = -1;
+
+// Fade state for rain
+bool rain_fading = false;
+float rain_fade_from_volume = WEATHER_MIN_VOLUME;
+float rain_fade_to_volume = WEATHER_MIN_VOLUME;
+timer rain_fade_timer;
+
+// Thunder object state
+class ThunderStrike {
+    int position;
+    int direction;  // -1 = moving west, 1 = moving east
+    int sound_handle;
+    timer movement_timer;
+
+    ThunderStrike(int pos, int dir, int handle) {
+        position = pos;
+        direction = dir;
+        sound_handle = handle;
+        movement_timer.restart();
+    }
+
+    void update() {
+        if (movement_timer.elapsed >= THUNDER_MOVEMENT_SPEED) {
+            position += direction;
+            movement_timer.restart();
+        }
+
+        // Update sound position
+        if (sound_handle != -1 && p.sound_is_active(sound_handle)) {
+            p.update_sound_1d(sound_handle, position);
+        }
+    }
+
+    bool is_finished() {
+        return sound_handle == -1 || !p.sound_is_active(sound_handle);
+    }
+}
+
+ThunderStrike@[] active_thunder;
+timer thunder_timer;
+int next_thunder_interval = 0;
+
+// Sound file paths
+string[] wind_sounds = {
+    "",  // INTENSITY_NONE placeholder
+    "sounds/nature/wind_low.ogg",
+    "sounds/nature/wind_medium.ogg",
+    "sounds/nature/wind_high.ogg"
+};
+
+string[] thunder_sounds = {
+    "sounds/nature/thunder_low.ogg",
+    "sounds/nature/thunder_medium.ogg",
+    "sounds/nature/thunder_high.ogg"
+};
+
+const string RAIN_SOUND = "sounds/nature/rain.ogg";
+
+void init_weather() {
+    weather_state = WEATHER_CLEAR;
+    wind_intensity = INTENSITY_NONE;
+    rain_intensity = INTENSITY_NONE;
+    thunder_enabled = false;
+    wind_sound_handle = -1;
+    rain_sound_handle = -1;
+    rain_fading = false;
+    wind_gust_timer.restart();
+    next_wind_gust_delay = 0;
+    active_thunder.resize(0);
+    thunder_timer.restart();
+    next_thunder_interval = random(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+}
+
+void update_weather() {
+    update_wind_gusts();
+    update_rain_fade();
+    update_thunder();
+}
+
+// Called each game hour from time_system
+void check_weather_transition() {
+    int roll = random(1, 100);
+
+    if (weather_state == WEATHER_CLEAR) {
+        if (roll <= CHANCE_CLEAR_TO_STORMY) {
+            start_storm();
+        } else if (roll <= CHANCE_CLEAR_TO_STORMY + CHANCE_CLEAR_TO_RAINY) {
+            start_rain();
+        } else if (roll <= CHANCE_CLEAR_TO_STORMY + CHANCE_CLEAR_TO_RAINY + CHANCE_CLEAR_TO_WINDY) {
+            start_wind();
+        }
+    } else if (weather_state == WEATHER_WINDY) {
+        if (roll <= CHANCE_WINDY_TO_CLEAR) {
+            clear_weather();
+        } else if (roll <= CHANCE_WINDY_TO_CLEAR + CHANCE_WINDY_TO_STORMY) {
+            start_storm();
+        } else if (roll <= CHANCE_WINDY_TO_CLEAR + CHANCE_WINDY_TO_STORMY + CHANCE_WINDY_STAY) {
+            // Stay windy, maybe change intensity
+            maybe_change_wind_intensity();
+        }
+    } else if (weather_state == WEATHER_RAINY) {
+        if (roll <= CHANCE_RAINY_TO_STORMY) {
+            // Escalate to storm
+            weather_state = WEATHER_STORMY;
+            thunder_enabled = true;
+            thunder_timer.restart();
+            next_thunder_interval = random(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+            // Maybe increase rain
+            if (rain_intensity < INTENSITY_HIGH && random(1, 100) <= 50) {
+                fade_rain_to_intensity(rain_intensity + 1);
+            }
+        } else if (roll <= CHANCE_RAINY_TO_STORMY + CHANCE_RAINY_STAY) {
+            // Stay rainy, maybe change intensity
+            maybe_change_rain_intensity();
+        } else {
+            // Clear up
+            clear_weather();
+        }
+    } else if (weather_state == WEATHER_STORMY) {
+        if (roll <= CHANCE_STORMY_TO_RAINY) {
+            // De-escalate to just rain
+            weather_state = WEATHER_RAINY;
+            thunder_enabled = false;
+            // Clear any active thunder
+            for (uint i = 0; i < active_thunder.length(); i++) {
+                if (active_thunder[i].sound_handle != -1) {
+                    p.destroy_sound(active_thunder[i].sound_handle);
+                }
+            }
+            active_thunder.resize(0);
+            // Maybe reduce rain
+            if (rain_intensity > INTENSITY_LOW && random(1, 100) <= 40) {
+                fade_rain_to_intensity(rain_intensity - 1);
+            }
+            // Stop wind if present
+            if (wind_intensity > INTENSITY_NONE) {
+                wind_intensity = INTENSITY_NONE;
+                if (wind_sound_handle != -1) {
+                    p.destroy_sound(wind_sound_handle);
+                    wind_sound_handle = -1;
+                }
+            }
+        } else if (roll <= CHANCE_STORMY_TO_RAINY + CHANCE_STORMY_STAY) {
+            // Stay stormy, maybe change intensities
+            maybe_change_storm_intensity();
+        } else {
+            // Clear up
+            clear_weather();
+        }
+    }
+}
+
+void start_wind() {
+    weather_state = WEATHER_WINDY;
+    wind_intensity = random(INTENSITY_LOW, INTENSITY_MEDIUM);
+    wind_gust_timer.restart();
+    next_wind_gust_delay = random(WIND_GUST_MIN_DELAY, WIND_GUST_MAX_DELAY);
+}
+
+void start_rain() {
+    weather_state = WEATHER_RAINY;
+    int new_intensity = random(INTENSITY_LOW, INTENSITY_MEDIUM);
+    fade_rain_to_intensity(new_intensity);
+}
+
+void start_storm() {
+    weather_state = WEATHER_STORMY;
+
+    // Start or increase wind
+    wind_intensity = random(INTENSITY_MEDIUM, INTENSITY_HIGH);
+    wind_gust_timer.restart();
+    next_wind_gust_delay = random(WIND_GUST_MIN_DELAY, WIND_GUST_MAX_DELAY);
+
+    // Start rain
+    int new_rain = random(INTENSITY_MEDIUM, INTENSITY_HIGH);
+    fade_rain_to_intensity(new_rain);
+
+    // Enable thunder
+    thunder_enabled = true;
+    thunder_timer.restart();
+    next_thunder_interval = random(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+}
+
+void clear_weather() {
+    weather_state = WEATHER_CLEAR;
+    thunder_enabled = false;
+
+    wind_intensity = INTENSITY_NONE;
+    if (wind_sound_handle != -1) {
+        p.destroy_sound(wind_sound_handle);
+        wind_sound_handle = -1;
+    }
+
+    if (rain_intensity > INTENSITY_NONE) {
+        fade_rain_to_intensity(INTENSITY_NONE);
+    }
+
+    // Clear any active thunder
+    for (uint i = 0; i < active_thunder.length(); i++) {
+        if (active_thunder[i].sound_handle != -1) {
+            p.destroy_sound(active_thunder[i].sound_handle);
+        }
+    }
+    active_thunder.resize(0);
+}
+
+void maybe_change_wind_intensity() {
+    if (random(1, 100) <= 30) {
+        int change = random(-1, 1);
+        int new_intensity = wind_intensity + change;
+        if (new_intensity < INTENSITY_LOW) new_intensity = INTENSITY_LOW;
+        if (new_intensity > INTENSITY_HIGH) new_intensity = INTENSITY_HIGH;
+        wind_intensity = new_intensity;
+    }
+}
+
+void maybe_change_rain_intensity() {
+    if (random(1, 100) <= 30) {
+        int change = random(-1, 1);
+        int new_intensity = rain_intensity + change;
+        if (new_intensity < INTENSITY_LOW) new_intensity = INTENSITY_LOW;
+        if (new_intensity > INTENSITY_HIGH) new_intensity = INTENSITY_HIGH;
+        if (new_intensity != rain_intensity) {
+            fade_rain_to_intensity(new_intensity);
+        }
+    }
+}
+
+void maybe_change_storm_intensity() {
+    // Possibly change wind
+    if (random(1, 100) <= 25) {
+        int new_wind = wind_intensity + random(-1, 1);
+        if (new_wind < INTENSITY_LOW) new_wind = INTENSITY_LOW;
+        if (new_wind > INTENSITY_HIGH) new_wind = INTENSITY_HIGH;
+        wind_intensity = new_wind;
+    }
+    // Possibly change rain
+    if (random(1, 100) <= 25) {
+        int new_rain = rain_intensity + random(-1, 1);
+        if (new_rain < INTENSITY_LOW) new_rain = INTENSITY_LOW;
+        if (new_rain > INTENSITY_HIGH) new_rain = INTENSITY_HIGH;
+        if (new_rain != rain_intensity) {
+            fade_rain_to_intensity(new_rain);
+        }
+    }
+}
+
+// Wind gust implementation
+void update_wind_gusts() {
+    if (wind_intensity == INTENSITY_NONE) return;
+
+    // Check if it's time for next gust
+    if (wind_gust_timer.elapsed >= next_wind_gust_delay) {
+        play_wind_gust();
+        wind_gust_timer.restart();
+        next_wind_gust_delay = random(WIND_GUST_MIN_DELAY, WIND_GUST_MAX_DELAY);
+    }
+}
+
+void play_wind_gust() {
+    if (wind_intensity == INTENSITY_NONE || wind_intensity > INTENSITY_HIGH) return;
+
+    // Play the appropriate wind sound once (non-looping)
+    wind_sound_handle = p.play_stationary(wind_sounds[wind_intensity], false);
+}
+
+// Rain fade implementation
+float get_rain_target_volume(int intensity) {
+    if (intensity == INTENSITY_NONE) return WEATHER_MIN_VOLUME;
+    if (intensity == INTENSITY_LOW) return RAIN_VOLUME_LIGHT;
+    if (intensity == INTENSITY_MEDIUM) return RAIN_VOLUME_MODERATE;
+    return RAIN_VOLUME_HEAVY;
+}
+
+void fade_rain_to_intensity(int new_intensity) {
+    if (new_intensity == rain_intensity && !rain_fading) return;
+
+    // Complete any current fade
+    if (rain_fading) {
+        complete_rain_fade();
+    }
+
+    rain_fade_from_volume = get_rain_target_volume(rain_intensity);
+    rain_fade_to_volume = get_rain_target_volume(new_intensity);
+
+    // Start rain sound if not playing
+    if (rain_sound_handle == -1 && new_intensity != INTENSITY_NONE) {
+        rain_sound_handle = p.play_stationary(RAIN_SOUND, true);
+        p.update_sound_start_values(rain_sound_handle, 0.0, WEATHER_MIN_VOLUME, 1.0);
+        rain_fade_from_volume = WEATHER_MIN_VOLUME;
+    }
+
+    rain_fading = true;
+    rain_fade_timer.restart();
+    rain_intensity = new_intensity;  // Track target intensity
+}
+
+void update_rain_fade() {
+    if (!rain_fading) return;
+    if (rain_sound_handle == -1) {
+        rain_fading = false;
+        return;
+    }
+
+    float progress = float(rain_fade_timer.elapsed) / float(WEATHER_FADE_DURATION);
+    if (progress > 1.0) progress = 1.0;
+
+    float current_vol = rain_fade_from_volume + ((rain_fade_to_volume - rain_fade_from_volume) * progress);
+    p.update_sound_start_values(rain_sound_handle, 0.0, current_vol, 1.0);
+
+    if (progress >= 1.0) {
+        complete_rain_fade();
+    }
+}
+
+void complete_rain_fade() {
+    rain_fading = false;
+
+    // If faded to silence, destroy sound
+    if (rain_fade_to_volume <= WEATHER_MIN_VOLUME && rain_sound_handle != -1) {
+        p.destroy_sound(rain_sound_handle);
+        rain_sound_handle = -1;
+        rain_intensity = INTENSITY_NONE;
+    }
+}
+
+// Thunder implementation
+void update_thunder() {
+    // Update existing thunder strikes
+    for (uint i = 0; i < active_thunder.length(); i++) {
+        active_thunder[i].update();
+    }
+
+    // Remove finished thunder strikes
+    for (uint i = 0; i < active_thunder.length(); i++) {
+        if (active_thunder[i].is_finished()) {
+            active_thunder.remove_at(i);
+            i--;
+        }
+    }
+
+    if (!thunder_enabled) return;
+
+    // Check if it's time for new thunder
+    if (thunder_timer.elapsed >= next_thunder_interval) {
+        spawn_thunder();
+        thunder_timer.restart();
+        next_thunder_interval = random(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+    }
+}
+
+void spawn_thunder() {
+    // Pick random thunder sound
+    int thunder_type = random(0, thunder_sounds.length() - 1);
+    string thunder_file = thunder_sounds[thunder_type];
+
+    // Spawn thunder at random distance from player
+    int distance = random(THUNDER_SPAWN_DISTANCE_MIN, THUNDER_SPAWN_DISTANCE_MAX);
+    // Randomly place to left or right of player
+    int direction = random(0, 1) == 0 ? -1 : 1;
+    int thunder_pos = x + (distance * direction);
+
+    // Play sound at position with custom volume step
+    int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
+
+    if (handle != -1) {
+        ThunderStrike@ strike = ThunderStrike(thunder_pos, direction, handle);
+        active_thunder.insert_last(strike);
+    }
+}
+
+void stop_all_weather_sounds() {
+    if (wind_sound_handle != -1) {
+        p.destroy_sound(wind_sound_handle);
+        wind_sound_handle = -1;
+    }
+    if (rain_sound_handle != -1) {
+        p.destroy_sound(rain_sound_handle);
+        rain_sound_handle = -1;
+    }
+    for (uint i = 0; i < active_thunder.length(); i++) {
+        if (active_thunder[i].sound_handle != -1) {
+            p.destroy_sound(active_thunder[i].sound_handle);
+        }
+    }
+    active_thunder.resize(0);
+    rain_fading = false;
+    wind_intensity = INTENSITY_NONE;
+    rain_intensity = INTENSITY_NONE;
+    thunder_enabled = false;
+}
+
+// Save/Load functions
+string serialize_weather() {
+    return weather_state + "|" + wind_intensity + "|" + rain_intensity + "|" + (thunder_enabled ? 1 : 0);
+}
+
+void deserialize_weather(string data) {
+    string[]@ parts = data.split("|");
+    if (parts.length() < 4) {
+        init_weather();
+        return;
+    }
+
+    // Stop any current sounds first
+    stop_all_weather_sounds();
+
+    weather_state = parse_int(parts[0]);
+    wind_intensity = parse_int(parts[1]);
+    int saved_rain = parse_int(parts[2]);
+    thunder_enabled = parse_int(parts[3]) == 1;
+
+    // Restore wind gust timer
+    if (wind_intensity > INTENSITY_NONE && wind_intensity <= INTENSITY_HIGH) {
+        wind_gust_timer.restart();
+        next_wind_gust_delay = random(WIND_GUST_MIN_DELAY, WIND_GUST_MAX_DELAY);
+    }
+
+    // Restore rain at saved intensity (no fade, instant)
+    if (saved_rain > INTENSITY_NONE && saved_rain <= INTENSITY_HIGH) {
+        rain_sound_handle = p.play_stationary(RAIN_SOUND, true);
+        float vol = get_rain_target_volume(saved_rain);
+        p.update_sound_start_values(rain_sound_handle, 0.0, vol, 1.0);
+        rain_intensity = saved_rain;
+    }
+
+    // Reset thunder timer
+    thunder_timer.restart();
+    next_thunder_interval = random(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+}

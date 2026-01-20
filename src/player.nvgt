@@ -36,6 +36,8 @@ int last_sling_stage = -1; // Track which stage we're in to avoid duplicate soun
 
 // Favor system
 double favor = 0.0;
+int incense_hours_remaining = 0;
+bool incense_burning = false;
 bool blessing_speed_active = false;
 timer blessing_speed_timer;
 

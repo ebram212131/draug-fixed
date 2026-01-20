@@ -1,11 +1,14 @@
 // Unified creature/enemy audio system
 // Ensures consistent panning and distance behavior for all animated entities
 //
-// USAGE GUIDE:
+// *** IMPORTANT: See src/creature_template.nvgt for complete step-by-step guide ***
+// The template file has code examples, a checklist, and enforces consistency.
+//
+// QUICK USAGE GUIDE:
 // This system provides standardized audio functions for all creatures (zombies, bandits, animals).
 // Using these functions ensures all creatures sound consistent to the player.
 //
-// When adding new creatures (sheep, cattle, horses, etc):
+// When adding new creatures (goblins, sheep, cattle, horses, etc):
 // 1. Define creature-specific constants in constants.nvgt:
 //    const float SHEEP_SOUND_VOLUME_STEP = 3.0;
 //    const int SHEEP_FOOTSTEP_MAX_DISTANCE = 5;

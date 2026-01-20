@@ -130,6 +130,7 @@ void release_sling_attack(int player_x) {
     int search_direction = (facing == 1) ? 1 : -1;
     int target_x = -1;
     bool hit_bandit = false;
+    bool hit_flying_creature = false;
 
     // Priority: Find nearest enemy (bandit or zombie) first
     for (int dist = 1; dist <= SLING_RANGE; dist++) {
@@ -151,6 +152,14 @@ void release_sling_attack(int player_x) {
             hit_bandit = false;
             break;
         }
+
+        // Then check for flying creature (only if flying)
+        FlyingCreature@ creature = get_flying_creature_at(check_x);
+        if (creature != null && creature.state == "flying") {
+            target_x = check_x;
+            hit_flying_creature = true;
+            break;
+        }
     }
 
     // If no enemy found, check for trees (but don't damage them)
@@ -161,7 +170,7 @@ void release_sling_attack(int player_x) {
             Tree@ tree = get_tree_at(check_x);
             if (tree != null && !tree.is_chopped) {
                 // Stone hits tree but doesn't damage it
-                p.play_1d("sounds/weapons/sling_hit.ogg", player_x, check_x, false);
+                play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, check_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
                 screen_reader_speak("Stone hit tree at " + check_x + ".", true);
                 return;
             }
@@ -179,11 +188,15 @@ void release_sling_attack(int player_x) {
     // Damage the correct enemy type
     if (hit_bandit) {
         damage_bandit_at(target_x, damage);
-        p.play_1d("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, BANDIT_SOUND_VOLUME_STEP);
+    } else if (hit_flying_creature) {
+        damage_flying_creature_at(target_x, damage);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        // Falling sound handled by damage_flying_creature_at
     } else {
         damage_zombie_at(target_x, damage);
-        p.play_1d("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, ZOMBIE_SOUND_VOLUME_STEP);
     }
 }

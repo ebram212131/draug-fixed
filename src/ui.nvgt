@@ -6,7 +6,8 @@ string ui_input_box(const string title, const string prompt, const string defaul
 }
 
 int ui_question(const string title, const string prompt) {
-    int result = virtual_question(title, prompt);
+    // Put the prompt in both title (for screen reader) and message (for dialog to work)
+    int result = virtual_question(prompt, prompt);
     show_window("Draugnorak");
     return result;
 }

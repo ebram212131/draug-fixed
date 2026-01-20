@@ -15,6 +15,7 @@ sound_pool p(100);
 #include "src/save_system.nvgt"
 #include "src/base_system.nvgt"
 #include "src/time_system.nvgt"
+#include "src/weather.nvgt"
 #include "src/audio_utils.nvgt"
 #include "src/creature_audio.nvgt"
 #include "src/notify.nvgt"
@@ -62,12 +63,20 @@ void main()
     p.pan_step = AUDIO_PAN_STEP;        // Panning strength for scaled tile distances
 
     show_window("Draugnorak");
+    init_flying_creature_configs();
 
     bool game_started = false;
     while (!game_started) {
         int selection = run_main_menu();
 
         if (selection == 0) {
+            // Check if save file exists and confirm before overwriting
+            if (has_save_game()) {
+                int confirm = ui_question("", "Save found. Are you sure you want to start a new game?");
+                if (confirm != 1) {
+                    continue; // Return to main menu
+                }
+            }
             start_new_game();
             screen_reader_speak("New game started.", true);
             game_started = true;
@@ -95,7 +104,7 @@ void main()
         
         if(key_pressed(KEY_ESCAPE))
         {
-            int really_exit = ui_question("Draugnorak", "Really exit?");
+            int really_exit = ui_question("", "Really exit?");
             if (really_exit == 1) {
                 exit();
             }
@@ -104,12 +113,15 @@ void main()
         // Time & Environment updates
         update_time();
         update_crossfade();
+        update_weather();
         update_environment();
         update_snares();
         update_streams();
         update_fires();
         update_zombies();
         update_bandits();
+        update_flying_creatures();
+        update_world_drops();
         update_blessings();
         update_notifications();
 
@@ -144,6 +156,7 @@ void main()
         check_inventory_keys(x);
         check_action_menu(x);
         check_crafting_menu(x, BASE_END);
+        check_altar_menu(x);
         check_equipment_menu();
         check_quest_menu();
         check_quick_slot_keys();

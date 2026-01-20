@@ -42,9 +42,9 @@ void perform_spear_attack(int current_x) {
         p.play_stationary("sounds/weapons/spear_hit.ogg", false);
         // Play hit sound based on enemy type (both use same hit sound for now)
         if (get_bandit_at(hit_pos) != null) {
-            play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", x, hit_pos, false, BANDIT_SOUND_VOLUME_STEP);
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BANDIT_SOUND_VOLUME_STEP);
         } else {
-            play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", x, hit_pos, false, ZOMBIE_SOUND_VOLUME_STEP);
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, ZOMBIE_SOUND_VOLUME_STEP);
         }
         return;
     }
@@ -60,9 +60,9 @@ void perform_axe_attack(int current_x) {
         p.play_stationary("sounds/weapons/axe_hit.ogg", false);
         // Play hit sound based on enemy type
         if (get_bandit_at(current_x) != null) {
-            play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", x, current_x, false, BANDIT_SOUND_VOLUME_STEP);
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, BANDIT_SOUND_VOLUME_STEP);
         } else {
-            play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", x, current_x, false, ZOMBIE_SOUND_VOLUME_STEP);
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, ZOMBIE_SOUND_VOLUME_STEP);
         }
         return;
     }
@@ -180,10 +180,10 @@ void release_sling_attack(int player_x) {
     if (hit_bandit) {
         damage_bandit_at(target_x, damage);
         p.play_1d("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
-        play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", player_x, target_x, false, BANDIT_SOUND_VOLUME_STEP);
+        play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, BANDIT_SOUND_VOLUME_STEP);
     } else {
         damage_zombie_at(target_x, damage);
         p.play_1d("sounds/weapons/sling_hit.ogg", player_x, target_x, false);
-        play_1d_with_volume_step("sounds/enemies/zombie_hit.ogg", player_x, target_x, false, ZOMBIE_SOUND_VOLUME_STEP);
+        play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, ZOMBIE_SOUND_VOLUME_STEP);
     }
 }

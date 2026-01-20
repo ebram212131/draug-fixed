@@ -1,0 +1,83 @@
+// Unified creature/enemy audio system
+// Ensures consistent panning and distance behavior for all animated entities
+//
+// USAGE GUIDE:
+// This system provides standardized audio functions for all creatures (zombies, bandits, animals).
+// Using these functions ensures all creatures sound consistent to the player.
+//
+// When adding new creatures (sheep, cattle, horses, etc):
+// 1. Define creature-specific constants in constants.nvgt:
+//    const float SHEEP_SOUND_VOLUME_STEP = 3.0;
+//    const int SHEEP_FOOTSTEP_MAX_DISTANCE = 5;
+//
+// 2. Use these functions in your creature update code:
+//    - play_creature_voice() for periodic sounds (bleats, moos, neighs) - returns handle, store it!
+//    - play_creature_footstep() when creature moves
+//    - play_creature_attack_sound() when creature attacks player/barricade
+//    - play_creature_death_sound() when creature dies
+//    - play_creature_hit_sound() when player damages creature
+//
+// 3. IMPORTANT: When creature dies, stop its sound before playing death sound:
+//    if (creature.sound_handle != -1) {
+//        p.destroy_sound(creature.sound_handle);
+//        creature.sound_handle = -1;
+//    }
+//    play_creature_death_sound("sounds/enemies/enemy_falls.ogg", x, pos, volume_step);
+//
+// 4. All sounds automatically use consistent panning/volume falloff
+//
+// Example for sheep:
+//   sheep.sound_handle = play_creature_voice("sounds/animals/sheep_bleat.ogg", x, sheep.position, SHEEP_SOUND_VOLUME_STEP);
+//   play_creature_footstep(x, sheep.position, BASE_END, GRASS_END, SHEEP_FOOTSTEP_MAX_DISTANCE, SHEEP_SOUND_VOLUME_STEP);
+//
+// Death handling example:
+//   if (sheep.sound_handle != -1) {
+//       p.destroy_sound(sheep.sound_handle);
+//       sheep.sound_handle = -1;
+//   }
+//   play_creature_death_sound("sounds/animals/sheep_death.ogg", x, sheep.position, SHEEP_SOUND_VOLUME_STEP);
+
+// Default audio parameters for creatures
+const float CREATURE_DEFAULT_VOLUME_STEP = 3.0;
+const int CREATURE_DEFAULT_FOOTSTEP_DISTANCE = 6;
+
+// Plays a creature's voice/alert sound with consistent positioning
+// Returns the sound handle for tracking
+int play_creature_voice(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
+{
+    return play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
+}
+
+// Plays a creature's footstep sound with consistent positioning
+// Only plays if within max_distance to avoid cluttering the soundscape
+void play_creature_footstep(int listener_x, int creature_x, int base_end, int grass_end, int max_distance = CREATURE_DEFAULT_FOOTSTEP_DISTANCE, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
+{
+    int distance = creature_x - listener_x;
+    if (distance < 0) {
+        distance = -distance;
+    }
+
+    if (distance > max_distance) {
+        return;
+    }
+
+    play_positional_footstep(listener_x, creature_x, base_end, grass_end, max_distance, volume_step);
+}
+
+// Plays a creature attack sound (hitting player, hitting barricade, etc.)
+void play_creature_attack_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
+{
+    play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
+}
+
+// Plays a creature death/fall sound
+void play_creature_death_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
+{
+    play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
+}
+
+// Plays a creature hit/damage sound (when player damages the creature)
+void play_creature_hit_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
+{
+    play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
+}

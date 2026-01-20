@@ -16,6 +16,7 @@ sound_pool p(100);
 #include "src/base_system.nvgt"
 #include "src/time_system.nvgt"
 #include "src/audio_utils.nvgt"
+#include "src/creature_audio.nvgt"
 #include "src/notify.nvgt"
 
 int run_main_menu() {

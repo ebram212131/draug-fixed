@@ -159,7 +159,7 @@ void release_sling_attack(int player_x) {
         }
         
         // Then check for boar
-        GameBoar@ boar = get_boar_at(check_x);
+        GroundGame@ boar = get_boar_at(check_x);
         if (boar != null) {
             target_x = check_x;
             hit_boar = true;

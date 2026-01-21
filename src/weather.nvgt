@@ -21,6 +21,7 @@ bool rain_fading = false;
 float rain_fade_from_volume = WEATHER_MIN_VOLUME;
 float rain_fade_to_volume = WEATHER_MIN_VOLUME;
 timer rain_fade_timer;
+int rain_fade_duration = 0;  // Custom duration per fade
 
 // Thunder object state
 class ThunderStrike {
@@ -302,6 +303,10 @@ void fade_rain_to_intensity(int new_intensity) {
     rain_fade_from_volume = get_rain_target_volume(rain_intensity);
     rain_fade_to_volume = get_rain_target_volume(new_intensity);
 
+    // Randomize fade duration: 10-20 seconds for more natural transitions
+    // Longer fades feel more realistic for rain intensity changes
+    rain_fade_duration = random(10000, 20000);
+
     // Start rain sound if not playing
     if (rain_sound_handle == -1 && new_intensity != INTENSITY_NONE) {
         rain_sound_handle = p.play_stationary(RAIN_SOUND, true);
@@ -321,7 +326,7 @@ void update_rain_fade() {
         return;
     }
 
-    float progress = float(rain_fade_timer.elapsed) / float(WEATHER_FADE_DURATION);
+    float progress = float(rain_fade_timer.elapsed) / float(rain_fade_duration);
     if (progress > 1.0) progress = 1.0;
 
     float current_vol = rain_fade_from_volume + ((rain_fade_to_volume - rain_fade_from_volume) * progress);
@@ -375,24 +380,37 @@ void spawn_thunder() {
 
     // Spawn thunder at random distance from player
     int distance = random(THUNDER_SPAWN_DISTANCE_MIN, THUNDER_SPAWN_DISTANCE_MAX);
-    
-    // Determine movement: 20% stationary, 80% moving
+
+    // Determine movement: 20% stationary, 80% moving (randomly toward or away from player)
     int direction = 0;
     if (random(1, 100) > 20) {
-        direction = random(0, 1) == 0 ? -1 : 1;
-    }
-    
-    // Random speed: 50ms (fast rip) to 600ms (slow roll)
-    int speed = random(50, 600);
+        // Thunder moves in random direction - may move toward or away from player
+        int spawn_direction = random(0, 1) == 0 ? -1 : 1;
+        direction = spawn_direction;  // Movement direction matches spawn side
+        int thunder_pos = x + (distance * spawn_direction);
 
-    int thunder_pos = x + (distance * ((direction == 0) ? (random(0, 1) == 0 ? -1 : 1) : direction));
+        // Random speed: 100ms (fast rip) to 1200ms (slow roll) - halved from original
+        int speed = random(100, 1200);
 
-    // Play sound at position with custom volume step
-    int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
+        // Play sound at position with custom volume step
+        int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
 
-    if (handle != -1) {
-        ThunderStrike@ strike = ThunderStrike(thunder_pos, direction, handle, speed);
-        active_thunder.insert_last(strike);
+        if (handle != -1) {
+            ThunderStrike@ strike = ThunderStrike(thunder_pos, direction, handle, speed);
+            active_thunder.insert_last(strike);
+        }
+    } else {
+        // Stationary thunder - randomly place on either side
+        int spawn_side = random(0, 1) == 0 ? -1 : 1;
+        int thunder_pos = x + (distance * spawn_side);
+
+        // Play sound at position with custom volume step
+        int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
+
+        if (handle != -1) {
+            ThunderStrike@ strike = ThunderStrike(thunder_pos, 0, handle, 0);
+            active_thunder.insert_last(strike);
+        }
     }
 }
 

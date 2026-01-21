@@ -277,18 +277,18 @@ void activate_quick_slot(int slot_index) {
 
     int equip_type = quick_slots[slot_index];
     if (equip_type < 0) {
-        screen_reader_speak("No item bound to slot " + slot_index + ".", true);
+        speak_with_history("No item bound to slot " + slot_index + ".", true);
         return;
     }
 
     if (!equipment_available(equip_type)) {
-        screen_reader_speak("Item not available.", true);
+        speak_with_history("Item not available.", true);
         return;
     }
 
     equip_equipment_type(equip_type);
     update_max_health_from_equipment();
-    screen_reader_speak(get_equipment_name(equip_type) + " equipped.", true);
+    speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
 }
 
 void check_quick_slot_keys() {

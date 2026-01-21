@@ -2,14 +2,14 @@
 string[] bat_sounds = {"sounds/quests/bat1.ogg", "sounds/quests/bat2.ogg"};
 
 int run_bat_invasion() {
-    screen_reader_speak("Bat Invasion. Bats will fly past from left or right. Press space to throw your spear when the bat is centered. Press enter to continue.", true);
+    speak_with_history("Bat Invasion. Bats will fly past from left or right. Press space to throw your spear when the bat is centered. Press enter to continue.", true);
 
     // Wait for enter
     while (!key_pressed(KEY_RETURN)) {
         wait(5);
     }
 
-    screen_reader_speak("Starting.", true);
+    speak_with_history("Starting.", true);
     wait(500);
 
     int turns = 10;
@@ -94,6 +94,6 @@ int run_bat_invasion() {
         wait(400);
     }
 
-    screen_reader_speak("Bat invasion complete. Score " + score + ".", true);
+    speak_with_history("Bat invasion complete. Score " + score + ".", true);
     return score;
 }

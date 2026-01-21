@@ -10,7 +10,7 @@ void check_inventory_keys(int x) {
             run_inventory_root_menu();
         } else {
             if (in_base && world_storages.length() == 0) {
-                screen_reader_speak("No storage built.", true);
+                speak_with_history("No storage built.", true);
             }
             run_inventory_menu(false);
         }
@@ -37,7 +37,7 @@ void menu_background_tick() {
     if (fire_on_tile != null && !jumping && fire_damage_timer.elapsed > 1000) {
         player_health--;
         fire_damage_timer.restart();
-        screen_reader_speak("Burning! " + player_health + " health remaining.", true);
+        speak_with_history("Burning! " + player_health + " health remaining.", true);
     }
 
     // Healing in base area
@@ -48,13 +48,13 @@ void menu_background_tick() {
         if (healing_timer.elapsed > heal_interval) {
             player_health++;
             healing_timer.restart();
-            screen_reader_speak(player_health + " health.", true);
+            speak_with_history(player_health + " health.", true);
         }
     }
 
     // Death check
     if (player_health <= 0) {
-        screen_reader_speak("You have died.", true);
+        speak_with_history("You have died.", true);
         wait(2000);
         exit();
     }
@@ -106,11 +106,11 @@ string get_base_fire_status() {
 
 void run_base_info_menu() {
     if (x > BASE_END) {
-        screen_reader_speak("You are not in the base.", true);
+        speak_with_history("You are not in the base.", true);
         return;
     }
 
-    screen_reader_speak("Base info.", true);
+    speak_with_history("Base info.", true);
 
     int selection = 0;
     string[] options;
@@ -143,20 +143,20 @@ void run_base_info_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
     }
 }
@@ -200,7 +200,7 @@ void show_character_info() {
     }
     info += "Favor " + format_favor(favor) + ". ";
     info += "Speed " + get_speed_status() + ".";
-    screen_reader_speak(info, true);
+    speak_with_history(info, true);
 }
 
 int prompt_transfer_amount(const string prompt, int max_amount) {
@@ -236,12 +236,12 @@ void move_small_game_to_personal(int amount) {
 void deposit_item(int item_type) {
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        screen_reader_speak("Nothing to deposit.", true);
+        speak_with_history("Nothing to deposit.", true);
         return;
     }
     int capacity = BASE_STORAGE_MAX - get_storage_count(item_type);
     if (capacity <= 0) {
-        screen_reader_speak("Storage for that item is full.", true);
+        speak_with_history("Storage for that item is full.", true);
         return;
     }
     int max_transfer = (available < capacity) ? available : capacity;
@@ -277,27 +277,23 @@ void deposit_item(int item_type) {
     else if (item_type == ITEM_SKIN_POUCHES) { inv_skin_pouches -= amount; storage_skin_pouches += amount; }
 
     cleanup_equipment_after_inventory_change();
-    screen_reader_speak("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
+    speak_with_history("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
 }
 
 void deposit_item_max(int item_type) {
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        screen_reader_speak("Nothing to deposit.", true);
+        speak_with_history("Nothing to deposit.", true);
         return;
     }
 
-    int storage_total = get_storage_total_items();
-    if (storage_total >= BASE_STORAGE_MAX) {
-        screen_reader_speak("Storage is full.", true);
+    int capacity = BASE_STORAGE_MAX - get_storage_count(item_type);
+    if (capacity <= 0) {
+        speak_with_history("Storage for that item is full.", true);
         return;
     }
 
-    int capacity = BASE_STORAGE_MAX - storage_total;
-    int item_storage = get_storage_count(item_type);
-    int item_capacity = BASE_STORAGE_MAX - item_storage;
     int amount = (available < capacity) ? available : capacity;
-    if (amount > item_capacity) amount = item_capacity;
 
     if (item_type == ITEM_STICKS) { inv_sticks -= amount; storage_sticks += amount; }
     else if (item_type == ITEM_VINES) { inv_vines -= amount; storage_vines += amount; }
@@ -328,18 +324,18 @@ void deposit_item_max(int item_type) {
     else if (item_type == ITEM_SKIN_POUCHES) { inv_skin_pouches -= amount; storage_skin_pouches += amount; }
 
     cleanup_equipment_after_inventory_change();
-    screen_reader_speak("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
+    speak_with_history("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
 }
 
 void withdraw_item(int item_type) {
     int available = get_storage_count(item_type);
     if (available <= 0) {
-        screen_reader_speak("Nothing to withdraw.", true);
+        speak_with_history("Nothing to withdraw.", true);
         return;
     }
     int capacity = get_personal_stack_limit() - get_personal_count(item_type);
     if (capacity <= 0) {
-        screen_reader_speak("You can't carry any more " + get_item_label(item_type) + ".", true);
+        speak_with_history("You can't carry any more " + get_item_label(item_type) + ".", true);
         return;
     }
     int max_transfer = (available < capacity) ? available : capacity;
@@ -374,13 +370,13 @@ void withdraw_item(int item_type) {
     else if (item_type == ITEM_MOCCASINS) { storage_moccasins -= amount; inv_moccasins += amount; }
     else if (item_type == ITEM_SKIN_POUCHES) { storage_skin_pouches -= amount; inv_skin_pouches += amount; }
 
-    screen_reader_speak("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
+    speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
 }
 
 void withdraw_item_max(int item_type) {
     int available = get_storage_count(item_type);
     if (available <= 0) {
-        screen_reader_speak("Nothing to withdraw.", true);
+        speak_with_history("Nothing to withdraw.", true);
         return;
     }
 
@@ -389,7 +385,7 @@ void withdraw_item_max(int item_type) {
     int space = personal_limit - current_personal;
 
     if (space <= 0) {
-        screen_reader_speak("Can't carry any more.", true);
+        speak_with_history("Can't carry any more.", true);
         return;
     }
 
@@ -423,13 +419,13 @@ void withdraw_item_max(int item_type) {
     else if (item_type == ITEM_MOCCASINS) { storage_moccasins -= amount; inv_moccasins += amount; }
     else if (item_type == ITEM_SKIN_POUCHES) { storage_skin_pouches -= amount; inv_skin_pouches += amount; }
 
-    screen_reader_speak("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
+    speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
 }
 
 void sacrifice_item(int item_type) {
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        screen_reader_speak("Nothing to sacrifice.", true);
+        speak_with_history("Nothing to sacrifice.", true);
         return;
     }
 
@@ -469,13 +465,13 @@ void sacrifice_item(int item_type) {
     cleanup_equipment_after_inventory_change();
     double favor_gain = get_item_favor_value(item_type);
     favor += favor_gain;
-    screen_reader_speak("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" + format_favor(favor_gain) + ". Total " + format_favor(favor) + ".", true);
+    speak_with_history("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" + format_favor(favor_gain) + ". Total " + format_favor(favor) + ".", true);
 }
 
 void sacrifice_item_max(int item_type) {
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        screen_reader_speak("Nothing to sacrifice.", true);
+        speak_with_history("Nothing to sacrifice.", true);
         return;
     }
 
@@ -516,7 +512,7 @@ void sacrifice_item_max(int item_type) {
     double total_favor = favor_per_item * available;
     favor += total_favor;
 
-    screen_reader_speak("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" + format_favor(total_favor) + ". Total " + format_favor(favor) + ".", true);
+    speak_with_history("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" + format_favor(total_favor) + ". Total " + format_favor(favor) + ".", true);
 }
 
 void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
@@ -599,11 +595,11 @@ void show_inventory() {
     info += inv_incense + " incense. ";
     info += "Tools: " + inv_spears + " spears, " + inv_slings + " slings, " + inv_axes + " axes, " + inv_snares + " snares, " + inv_knives + " knives, " + inv_fishing_poles + " fishing poles, " + inv_ropes + " ropes, " + inv_reed_baskets + " reed baskets, " + inv_clay_pots + " clay pots. ";
     info += "Clothing: " + inv_skin_hats + " hats, " + inv_skin_gloves + " gloves, " + inv_skin_pants + " pants, " + inv_skin_tunics + " tunics, " + inv_moccasins + " moccasins, " + inv_skin_pouches + " skin pouches.";
-    screen_reader_speak(info, true);
+    speak_with_history(info, true);
 }
 
 void run_inventory_root_menu() {
-    screen_reader_speak("Inventory menu.", true);
+    speak_with_history("Inventory menu.", true);
 
     int selection = 0;
     string[] options = {"Personal inventory", "Base storage"};
@@ -612,20 +608,20 @@ void run_inventory_root_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -637,7 +633,7 @@ void run_inventory_root_menu() {
 }
 
 void run_inventory_menu(bool allow_deposit) {
-    screen_reader_speak("Inventory menu.", true);
+    speak_with_history("Inventory menu.", true);
 
     int selection = 0;
     string[] options;
@@ -648,45 +644,45 @@ void run_inventory_menu(bool allow_deposit) {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (allow_deposit && key_pressed(KEY_RETURN)) {
             deposit_item(item_types[selection]);
             build_personal_inventory_options(options, item_types);
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (allow_deposit && key_pressed(KEY_TAB)) {
             deposit_item_max(item_types[selection]);
             build_personal_inventory_options(options, item_types);
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
     }
 }
 
 void run_storage_menu() {
     if (world_storages.length() == 0) {
-        screen_reader_speak("No storage built.", true);
+        speak_with_history("No storage built.", true);
         return;
     }
 
-    screen_reader_speak("Base storage.", true);
+    speak_with_history("Base storage.", true);
 
     int selection = 0;
     string[] options;
@@ -697,34 +693,34 @@ void run_storage_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             withdraw_item(item_types[selection]);
             build_storage_inventory_options(options, item_types);
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_TAB)) {
             withdraw_item_max(item_types[selection]);
             build_storage_inventory_options(options, item_types);
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
     }
 }
@@ -734,13 +730,13 @@ void check_altar_menu(int player_x) {
 
     // Must be in base
     if (player_x > BASE_END) {
-        screen_reader_speak("Must be in base to use altar.", true);
+        speak_with_history("Must be in base to use altar.", true);
         return;
     }
 
     // Must have altar
     if (world_altars.length() == 0) {
-        screen_reader_speak("No altar built.", true);
+        speak_with_history("No altar built.", true);
         return;
     }
 
@@ -748,7 +744,7 @@ void check_altar_menu(int player_x) {
 }
 
 void run_altar_menu() {
-    screen_reader_speak("Altar. Favor " + format_favor(favor) + ".", true);
+    speak_with_history("Altar. Favor " + format_favor(favor) + ".", true);
 
     int selection = 0;
     string[] options;
@@ -759,34 +755,34 @@ void run_altar_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             sacrifice_item(item_types[selection]);
             build_personal_inventory_options(options, item_types);
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_TAB)) {
             sacrifice_item_max(item_types[selection]);
             build_personal_inventory_options(options, item_types);
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
     }
 }
@@ -795,15 +791,15 @@ void try_place_snare(int x) {
     if (inv_snares > 0) {
         // Prevent placing if one already exists here
         if (get_snare_at(x) != null) {
-            screen_reader_speak("There is already a snare here.", true);
+            speak_with_history("There is already a snare here.", true);
             return;
         }
 
         inv_snares--;
         add_world_snare(x);
-        screen_reader_speak("Snare set.", true);
+        speak_with_history("Snare set.", true);
     } else {
-        screen_reader_speak("No snares to place.", true);
+        speak_with_history("No snares to place.", true);
     }
 }
 
@@ -811,7 +807,7 @@ void try_feed_fire_stick(WorldFire@ fire) {
     if (inv_sticks > 0 && fire != null) {
         inv_sticks--;
         fire.add_fuel(300000); // 5 minutes
-        screen_reader_speak("You dump an arm load of sticks into the fire.", true);
+        speak_with_history("You dump an arm load of sticks into the fire.", true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
     }
 }
@@ -820,7 +816,7 @@ void try_feed_fire_vine(WorldFire@ fire) {
     if (inv_vines > 0 && fire != null) {
         inv_vines--;
         fire.add_fuel(60000); // 1 minute
-        screen_reader_speak("You toss a fiew vines and leaves into the fire.", true);
+        speak_with_history("You toss a fiew vines and leaves into the fire.", true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
     }
 }
@@ -829,34 +825,34 @@ void try_feed_fire_log(WorldFire@ fire) {
     if (inv_logs > 0 && fire != null) {
         inv_logs--;
         fire.add_fuel(720000); // 12 minutes
-        screen_reader_speak("You heave a log into the fire.", true);
+        speak_with_history("You heave a log into the fire.", true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
     }
 }
 
 void try_burn_incense() {
     if (world_altars.length() == 0) {
-        screen_reader_speak("No altar built.", true);
+        speak_with_history("No altar built.", true);
         return;
     }
     if (inv_clay_pots <= 0) {
-        screen_reader_speak("You need a clay pot to burn incense.", true);
+        speak_with_history("You need a clay pot to burn incense.", true);
         return;
     }
     if (inv_incense <= 0) {
-        screen_reader_speak("No incense to burn.", true);
+        speak_with_history("No incense to burn.", true);
         return;
     }
 
     inv_incense--;
     incense_hours_remaining += INCENSE_HOURS_PER_STICK;
     incense_burning = true;
-    screen_reader_speak("Incense burning. " + incense_hours_remaining + " hours remaining.", true);
+    speak_with_history("Incense burning. " + incense_hours_remaining + " hours remaining.", true);
 }
 
 void try_feed_fire_stick_max(WorldFire@ fire) {
     if (inv_sticks <= 0 || fire == null) {
-        screen_reader_speak("No sticks to feed fire.", true);
+        speak_with_history("No sticks to feed fire.", true);
         return;
     }
 
@@ -866,12 +862,12 @@ void try_feed_fire_stick_max(WorldFire@ fire) {
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
-    screen_reader_speak("Dumped " + amount + " sticks into the fire.", true);
+    speak_with_history("Dumped " + amount + " sticks into the fire.", true);
 }
 
 void try_feed_fire_vine_max(WorldFire@ fire) {
     if (inv_vines <= 0 || fire == null) {
-        screen_reader_speak("No vines to feed fire.", true);
+        speak_with_history("No vines to feed fire.", true);
         return;
     }
 
@@ -881,12 +877,12 @@ void try_feed_fire_vine_max(WorldFire@ fire) {
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
-    screen_reader_speak("Dumped " + amount + " vines into the fire.", true);
+    speak_with_history("Dumped " + amount + " vines into the fire.", true);
 }
 
 void try_feed_fire_log_max(WorldFire@ fire) {
     if (inv_logs <= 0 || fire == null) {
-        screen_reader_speak("No logs to feed fire.", true);
+        speak_with_history("No logs to feed fire.", true);
         return;
     }
 
@@ -896,20 +892,20 @@ void try_feed_fire_log_max(WorldFire@ fire) {
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
-    screen_reader_speak("Dumped " + amount + " logs into the fire.", true);
+    speak_with_history("Dumped " + amount + " logs into the fire.", true);
 }
 
 void try_burn_incense_max() {
     if (world_altars.length() == 0) {
-        screen_reader_speak("No altar built.", true);
+        speak_with_history("No altar built.", true);
         return;
     }
     if (inv_clay_pots <= 0) {
-        screen_reader_speak("You need a clay pot to burn incense.", true);
+        speak_with_history("You need a clay pot to burn incense.", true);
         return;
     }
     if (inv_incense <= 0) {
-        screen_reader_speak("No incense to burn.", true);
+        speak_with_history("No incense to burn.", true);
         return;
     }
 
@@ -921,7 +917,7 @@ void try_burn_incense_max() {
     incense_hours_remaining += total_hours;
     incense_burning = true;
 
-    screen_reader_speak("Burned " + amount + " incense. +" + total_hours + " hours.", true);
+    speak_with_history("Burned " + amount + " incense. +" + total_hours + " hours.", true);
 }
 
 void check_equipment_menu() {
@@ -930,7 +926,7 @@ void check_equipment_menu() {
         if (inv_spears == 0 && inv_axes == 0 && inv_slings == 0 &&
             inv_skin_hats == 0 && inv_skin_gloves == 0 && inv_skin_pants == 0 &&
             inv_skin_tunics == 0 && inv_moccasins == 0 && inv_skin_pouches == 0) {
-            screen_reader_speak("Nothing to equip.", true);
+            speak_with_history("Nothing to equip.", true);
         } else {
             run_equipment_menu();
         }
@@ -938,7 +934,7 @@ void check_equipment_menu() {
 }
 
 void run_action_menu(int x) {
-    screen_reader_speak("Action menu.", true);
+    speak_with_history("Action menu.", true);
 
     int selection = 0;
     string[] options;
@@ -976,20 +972,20 @@ void run_action_menu(int x) {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -1011,7 +1007,7 @@ void run_action_menu(int x) {
         if (key_pressed(KEY_TAB)) {
             int action = action_types[selection];
             if (action == 0) {
-                screen_reader_speak("Can't do that.", true);
+                speak_with_history("Can't do that.", true);
             } else if (action == 1) {
                 try_feed_fire_stick_max(nearby_fire);
             } else if (action == 2) {
@@ -1027,7 +1023,7 @@ void run_action_menu(int x) {
 }
 
 void run_equipment_menu() {
-    screen_reader_speak("Equipment menu.", true);
+    speak_with_history("Equipment menu.", true);
 
     int selection = 0;
     string[] options;
@@ -1084,37 +1080,37 @@ void run_equipment_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         int slot_index = get_quick_slot_key();
         if (slot_index != -1) {
             int equip_type = equipment_types[selection];
             quick_slots[slot_index] = equip_type;
-            screen_reader_speak(get_equipment_name(equip_type) + " set to slot " + slot_index + ".", true);
+            speak_with_history(get_equipment_name(equip_type) + " set to slot " + slot_index + ".", true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             int equip_type = equipment_types[selection];
             if (equipment_is_equipped(equip_type)) {
                 unequip_equipment_type(equip_type);
-                screen_reader_speak(get_equipment_name(equip_type) + " unequipped.", true);
+                speak_with_history(get_equipment_name(equip_type) + " unequipped.", true);
             } else {
                 equip_equipment_type(equip_type);
-                screen_reader_speak(get_equipment_name(equip_type) + " equipped.", true);
+                speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
             }
             update_max_health_from_equipment();
             break;

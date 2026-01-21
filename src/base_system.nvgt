@@ -255,7 +255,7 @@ void attempt_resident_collection() {
 
         // Announce only if player is in base
         if (x <= BASE_END) {
-            screen_reader_speak("Resident added " + item_name + " to storage.", true);
+            speak_with_history("Resident added " + item_name + " to storage.", true);
         }
     }
 }

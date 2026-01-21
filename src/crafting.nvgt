@@ -8,7 +8,7 @@ void check_crafting_menu(int x, int base_end_tile) {
 }
 
 void run_crafting_menu() {
-    screen_reader_speak("Crafting menu.", true);
+    speak_with_history("Crafting menu.", true);
 
     int selection = 0;
     string[] categories = {"Weapons", "Tools", "Materials", "Clothing", "Buildings", "Barricade"};
@@ -18,20 +18,20 @@ void run_crafting_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= categories.length()) selection = 0;
-            screen_reader_speak(categories[selection], true);
+            speak_with_history(categories[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = categories.length() - 1;
-            screen_reader_speak(categories[selection], true);
+            speak_with_history(categories[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -48,7 +48,7 @@ void run_crafting_menu() {
 }
 
 void run_weapons_menu() {
-    screen_reader_speak("Weapons.", true);
+    speak_with_history("Weapons.", true);
 
     int selection = 0;
     string[] options = {
@@ -60,20 +60,20 @@ void run_weapons_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -91,7 +91,7 @@ void run_weapons_menu() {
 }
 
 void run_tools_menu() {
-    screen_reader_speak("Tools.", true);
+    speak_with_history("Tools.", true);
 
     int selection = 0;
     string[] options = {
@@ -108,20 +108,20 @@ void run_tools_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -149,7 +149,7 @@ void run_tools_menu() {
 }
 
 void run_materials_menu() {
-    screen_reader_speak("Materials.", true);
+    speak_with_history("Materials.", true);
 
     int selection = 0;
     string[] options = {
@@ -161,20 +161,20 @@ void run_materials_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -191,7 +191,7 @@ void run_materials_menu() {
     }
 }
 void run_clothing_menu() {
-    screen_reader_speak("Clothing.", true);
+    speak_with_history("Clothing.", true);
 
     int selection = 0;
     string[] options = {
@@ -207,20 +207,20 @@ void run_clothing_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -246,7 +246,7 @@ void run_clothing_menu() {
 }
 
 void run_buildings_menu() {
-    screen_reader_speak("Buildings.", true);
+    speak_with_history("Buildings.", true);
 
     int selection = 0;
     string[] options;
@@ -292,20 +292,20 @@ void run_buildings_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -324,11 +324,11 @@ void run_buildings_menu() {
 
 void run_barricade_menu() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
 
-    screen_reader_speak("Barricade.", true);
+    speak_with_history("Barricade.", true);
 
     int selection = 0;
     string[] options;
@@ -352,7 +352,7 @@ void run_barricade_menu() {
     }
 
     if (options.length() == 0) {
-        screen_reader_speak("No materials to reinforce the barricade.", true);
+        speak_with_history("No materials to reinforce the barricade.", true);
         return;
     }
 
@@ -360,20 +360,20 @@ void run_barricade_menu() {
         wait(5);
         menu_background_tick();
         if (key_pressed(KEY_ESCAPE)) {
-            screen_reader_speak("Closed.", true);
+            speak_with_history("Closed.", true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
             if (selection >= options.length()) selection = 0;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
             if (selection < 0) selection = options.length() - 1;
-            screen_reader_speak(options[selection], true);
+            speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -397,7 +397,7 @@ void run_barricade_menu() {
 }
 
 void simulate_crafting(int item_count) {
-    screen_reader_speak("Crafting...", true);
+    speak_with_history("Crafting...", true);
     // Nothing should take less than 4.
     if(item_count < 4) {
         item_count = 4;
@@ -421,21 +421,21 @@ void craft_knife() {
 
     if (missing == "") {
         if (inv_knives >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more stone knives.", true);
+            speak_with_history("You can't carry any more stone knives.", true);
             return;
         }
         simulate_crafting(2);
         inv_stones -= 2;
         inv_knives++;
-        screen_reader_speak("Crafted a Stone Knife.", true);
+        speak_with_history("Crafted a Stone Knife.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_knife_max() {
     if (inv_knives >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more stone knives.", true);
+        speak_with_history("You can't carry any more stone knives.", true);
         return;
     }
 
@@ -444,7 +444,7 @@ void craft_knife_max() {
     if (max_possible > space) max_possible = space;
 
     if (max_possible <= 0) {
-        screen_reader_speak("Missing: 2 stones", true);
+        speak_with_history("Missing: 2 stones", true);
         return;
     }
 
@@ -453,7 +453,7 @@ void craft_knife_max() {
     simulate_crafting(craft_time);
     inv_stones -= (max_possible * 2);
     inv_knives += max_possible;
-    screen_reader_speak("Crafted " + max_possible + " Stone Knives.", true);
+    speak_with_history("Crafted " + max_possible + " Stone Knives.", true);
 }
 
 void craft_spear() {
@@ -465,7 +465,7 @@ void craft_spear() {
 
     if (missing == "") {
         if (inv_spears >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more spears.", true);
+            speak_with_history("You can't carry any more spears.", true);
             return;
         }
         simulate_crafting(3);
@@ -473,19 +473,19 @@ void craft_spear() {
         inv_vines--;
         inv_stones--;
         inv_spears++;
-        screen_reader_speak("Crafted a Spear.", true);
+        speak_with_history("Crafted a Spear.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_spear_max() {
     if (inv_knives < 1) {
-        screen_reader_speak("Missing: Stone Knife", true);
+        speak_with_history("Missing: Stone Knife", true);
         return;
     }
     if (inv_spears >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more spears.", true);
+        speak_with_history("You can't carry any more spears.", true);
         return;
     }
 
@@ -504,7 +504,7 @@ void craft_spear_max() {
         if (inv_sticks < 1) missing += "1 stick ";
         if (inv_vines < 1) missing += "1 vine ";
         if (inv_stones < 1) missing += "1 stone ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -515,7 +515,7 @@ void craft_spear_max() {
     inv_vines -= max_craft;
     inv_stones -= max_craft;
     inv_spears += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Spears.", true);
+    speak_with_history("Crafted " + max_craft + " Spears.", true);
 }
 
 void craft_sling() {
@@ -525,22 +525,22 @@ void craft_sling() {
 
     if (missing == "") {
         if (inv_slings >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more slings.", true);
+            speak_with_history("You can't carry any more slings.", true);
             return;
         }
         simulate_crafting(3);
         inv_skins--;
         inv_vines -= 2;
         inv_slings++;
-        screen_reader_speak("Crafted a Sling.", true);
+        speak_with_history("Crafted a Sling.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_sling_max() {
     if (inv_slings >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more slings.", true);
+        speak_with_history("You can't carry any more slings.", true);
         return;
     }
 
@@ -556,7 +556,7 @@ void craft_sling_max() {
         string missing = "";
         if (inv_skins < 1) missing += "1 skin ";
         if (inv_vines < 2) missing += "2 vines ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -566,7 +566,7 @@ void craft_sling_max() {
     inv_skins -= max_craft;
     inv_vines -= (max_craft * 2);
     inv_slings += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Slings.", true);
+    speak_with_history("Crafted " + max_craft + " Slings.", true);
 }
 
 void craft_skin_hat() {
@@ -576,22 +576,22 @@ void craft_skin_hat() {
 
     if (missing == "") {
         if (inv_skin_hats >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more skin hats.", true);
+            speak_with_history("You can't carry any more skin hats.", true);
             return;
         }
         simulate_crafting(2);
         inv_skins--;
         inv_vines--;
         inv_skin_hats++;
-        screen_reader_speak("Crafted a Skin Hat.", true);
+        speak_with_history("Crafted a Skin Hat.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_skin_hat_max() {
     if (inv_skin_hats >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more skin hats.", true);
+        speak_with_history("You can't carry any more skin hats.", true);
         return;
     }
 
@@ -607,7 +607,7 @@ void craft_skin_hat_max() {
         string missing = "";
         if (inv_skins < 1) missing += "1 skin ";
         if (inv_vines < 1) missing += "1 vine ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -617,7 +617,7 @@ void craft_skin_hat_max() {
     inv_skins -= max_craft;
     inv_vines -= max_craft;
     inv_skin_hats += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Skin Hats.", true);
+    speak_with_history("Crafted " + max_craft + " Skin Hats.", true);
 }
 
 void craft_skin_gloves() {
@@ -627,22 +627,22 @@ void craft_skin_gloves() {
 
     if (missing == "") {
         if (inv_skin_gloves >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more skin gloves.", true);
+            speak_with_history("You can't carry any more skin gloves.", true);
             return;
         }
         simulate_crafting(2);
         inv_skins--;
         inv_vines--;
         inv_skin_gloves++;
-        screen_reader_speak("Crafted Skin Gloves.", true);
+        speak_with_history("Crafted Skin Gloves.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_skin_gloves_max() {
     if (inv_skin_gloves >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more skin gloves.", true);
+        speak_with_history("You can't carry any more skin gloves.", true);
         return;
     }
 
@@ -658,7 +658,7 @@ void craft_skin_gloves_max() {
         string missing = "";
         if (inv_skins < 1) missing += "1 skin ";
         if (inv_vines < 1) missing += "1 vine ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -668,7 +668,7 @@ void craft_skin_gloves_max() {
     inv_skins -= max_craft;
     inv_vines -= max_craft;
     inv_skin_gloves += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Skin Gloves.", true);
+    speak_with_history("Crafted " + max_craft + " Skin Gloves.", true);
 }
 
 void craft_skin_pants() {
@@ -678,22 +678,22 @@ void craft_skin_pants() {
 
     if (missing == "") {
         if (inv_skin_pants >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more skin pants.", true);
+            speak_with_history("You can't carry any more skin pants.", true);
             return;
         }
         simulate_crafting(9);
         inv_skins -= 6;
         inv_vines -= 3;
         inv_skin_pants++;
-        screen_reader_speak("Crafted Skin Pants.", true);
+        speak_with_history("Crafted Skin Pants.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_skin_pants_max() {
     if (inv_skin_pants >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more skin pants.", true);
+        speak_with_history("You can't carry any more skin pants.", true);
         return;
     }
 
@@ -709,7 +709,7 @@ void craft_skin_pants_max() {
         string missing = "";
         if (inv_skins < 6) missing += "6 skins ";
         if (inv_vines < 3) missing += "3 vines ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -718,7 +718,7 @@ void craft_skin_pants_max() {
     inv_skins -= (max_craft * 6);
     inv_vines -= (max_craft * 3);
     inv_skin_pants += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Skin Pants.", true);
+    speak_with_history("Crafted " + max_craft + " Skin Pants.", true);
 }
 
 void craft_skin_tunic() {
@@ -728,22 +728,22 @@ void craft_skin_tunic() {
 
     if (missing == "") {
         if (inv_skin_tunics >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more skin tunics.", true);
+            speak_with_history("You can't carry any more skin tunics.", true);
             return;
         }
         simulate_crafting(6);
         inv_skins -= 4;
         inv_vines -= 2;
         inv_skin_tunics++;
-        screen_reader_speak("Crafted a Skin Tunic.", true);
+        speak_with_history("Crafted a Skin Tunic.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_skin_tunic_max() {
     if (inv_skin_tunics >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more skin tunics.", true);
+        speak_with_history("You can't carry any more skin tunics.", true);
         return;
     }
 
@@ -759,7 +759,7 @@ void craft_skin_tunic_max() {
         string missing = "";
         if (inv_skins < 4) missing += "4 skins ";
         if (inv_vines < 2) missing += "2 vines ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -768,7 +768,7 @@ void craft_skin_tunic_max() {
     inv_skins -= (max_craft * 4);
     inv_vines -= (max_craft * 2);
     inv_skin_tunics += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Skin Tunics.", true);
+    speak_with_history("Crafted " + max_craft + " Skin Tunics.", true);
 }
 
 void craft_moccasins() {
@@ -778,22 +778,22 @@ void craft_moccasins() {
 
     if (missing == "") {
         if (inv_moccasins >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more moccasins.", true);
+            speak_with_history("You can't carry any more moccasins.", true);
             return;
         }
         simulate_crafting(3);
         inv_skins -= 2;
         inv_vines--;
         inv_moccasins++;
-        screen_reader_speak("Crafted moccasins.", true);
+        speak_with_history("Crafted moccasins.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_moccasins_max() {
     if (inv_moccasins >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more moccasins.", true);
+        speak_with_history("You can't carry any more moccasins.", true);
         return;
     }
 
@@ -809,7 +809,7 @@ void craft_moccasins_max() {
         string missing = "";
         if (inv_skins < 2) missing += "2 skins ";
         if (inv_vines < 1) missing += "1 vine ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -819,7 +819,7 @@ void craft_moccasins_max() {
     inv_skins -= (max_craft * 2);
     inv_vines -= max_craft;
     inv_moccasins += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Moccasins.", true);
+    speak_with_history("Crafted " + max_craft + " Moccasins.", true);
 }
 
 void craft_skin_pouch() {
@@ -829,22 +829,22 @@ void craft_skin_pouch() {
 
     if (missing == "") {
         if (inv_skin_pouches >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more skin pouches.", true);
+            speak_with_history("You can't carry any more skin pouches.", true);
             return;
         }
         simulate_crafting(3);
         inv_skins -= 2;
         inv_vines--;
         inv_skin_pouches++;
-        screen_reader_speak("Crafted a Skin Pouch.", true);
+        speak_with_history("Crafted a Skin Pouch.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_skin_pouch_max() {
     if (inv_skin_pouches >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more skin pouches.", true);
+        speak_with_history("You can't carry any more skin pouches.", true);
         return;
     }
 
@@ -860,7 +860,7 @@ void craft_skin_pouch_max() {
         string missing = "";
         if (inv_skins < 2) missing += "2 skins ";
         if (inv_vines < 1) missing += "1 vine ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -870,7 +870,7 @@ void craft_skin_pouch_max() {
     inv_skins -= (max_craft * 2);
     inv_vines -= max_craft;
     inv_skin_pouches += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Skin Pouches.", true);
+    speak_with_history("Crafted " + max_craft + " Skin Pouches.", true);
 }
 
 void craft_snare() {
@@ -880,22 +880,22 @@ void craft_snare() {
 
     if (missing == "") {
         if (inv_snares >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more snares.", true);
+            speak_with_history("You can't carry any more snares.", true);
             return;
         }
         simulate_crafting(3);
         inv_sticks--;
         inv_vines -= 2;
         inv_snares++;
-        screen_reader_speak("Crafted a Snare.", true);
+        speak_with_history("Crafted a Snare.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_snare_max() {
     if (inv_snares >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more snares.", true);
+        speak_with_history("You can't carry any more snares.", true);
         return;
     }
 
@@ -911,7 +911,7 @@ void craft_snare_max() {
         string missing = "";
         if (inv_sticks < 1) missing += "1 stick ";
         if (inv_vines < 2) missing += "2 vines ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -921,7 +921,7 @@ void craft_snare_max() {
     inv_sticks -= max_craft;
     inv_vines -= (max_craft * 2);
     inv_snares += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Snares.", true);
+    speak_with_history("Crafted " + max_craft + " Snares.", true);
 }
 
 void craft_axe() {
@@ -933,7 +933,7 @@ void craft_axe() {
 
     if (missing == "") {
         if (inv_axes >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more stone axes.", true);
+            speak_with_history("You can't carry any more stone axes.", true);
             return;
         }
         simulate_crafting(4);
@@ -941,19 +941,19 @@ void craft_axe() {
         inv_vines--;
         inv_stones -= 2;
         inv_axes++;
-        screen_reader_speak("Crafted a Stone Axe.", true);
+        speak_with_history("Crafted a Stone Axe.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_axe_max() {
     if (inv_knives < 1) {
-        screen_reader_speak("Missing: Stone Knife", true);
+        speak_with_history("Missing: Stone Knife", true);
         return;
     }
     if (inv_axes >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more stone axes.", true);
+        speak_with_history("You can't carry any more stone axes.", true);
         return;
     }
 
@@ -972,7 +972,7 @@ void craft_axe_max() {
         if (inv_sticks < 1) missing += "1 stick ";
         if (inv_vines < 1) missing += "1 vine ";
         if (inv_stones < 2) missing += "2 stones ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -982,13 +982,13 @@ void craft_axe_max() {
     inv_vines -= max_craft;
     inv_stones -= (max_craft * 2);
     inv_axes += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Stone Axes.", true);
+    speak_with_history("Crafted " + max_craft + " Stone Axes.", true);
 }
 
 void craft_firepit() {
     // Check if there's already a firepit here
     if (get_firepit_at(x) != null) {
-        screen_reader_speak("There is already a firepit here.", true);
+        speak_with_history("There is already a firepit here.", true);
         return;
     }
 
@@ -999,9 +999,9 @@ void craft_firepit() {
         simulate_crafting(9);
         inv_stones -= 9;
         add_world_firepit(x);
-        screen_reader_speak("Firepit built here.", true);
+        speak_with_history("Firepit built here.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
@@ -1009,7 +1009,7 @@ void craft_campfire() {
     // Check if there's a firepit within 2 tiles
     WorldFirepit@ firepit = get_firepit_near(x, 2);
     if (firepit == null) {
-        screen_reader_speak("You need a firepit within 2 tiles to build a fire.", true);
+        speak_with_history("You need a firepit within 2 tiles to build a fire.", true);
         return;
     }
 
@@ -1023,22 +1023,22 @@ void craft_campfire() {
         inv_sticks -= 2;
         // Build the fire at the firepit location, not player location
         add_world_fire(firepit.position);
-        screen_reader_speak("Fire built at firepit.", true);
+        speak_with_history("Fire built at firepit.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_herb_garden() {
     // Can only build in base area
     if (x > BASE_END) {
-        screen_reader_speak("Herb garden can only be built in the base area.", true);
+        speak_with_history("Herb garden can only be built in the base area.", true);
         return;
     }
 
     // Check if there's already an herb garden in the base
     if (get_herb_garden_at_base() != null) {
-        screen_reader_speak("There is already an herb garden in the base.", true);
+        speak_with_history("There is already an herb garden in the base.", true);
         return;
     }
 
@@ -1053,19 +1053,19 @@ void craft_herb_garden() {
         inv_vines -= 3;
         inv_logs -= 2;
         add_world_herb_garden(x);
-        screen_reader_speak("Herb garden built. The base now heals faster.", true);
+        speak_with_history("Herb garden built. The base now heals faster.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_storage() {
     if (x > BASE_END) {
-        screen_reader_speak("Storage must be built in the base.", true);
+        speak_with_history("Storage must be built in the base.", true);
         return;
     }
     if (world_storages.length() > 0) {
-        screen_reader_speak("Storage already built.", true);
+        speak_with_history("Storage already built.", true);
         return;
     }
     string missing = "";
@@ -1079,19 +1079,19 @@ void craft_storage() {
         inv_stones -= STORAGE_STONE_COST;
         inv_vines -= STORAGE_VINE_COST;
         add_world_storage(x);
-        screen_reader_speak("Storage built.", true);
+        speak_with_history("Storage built.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_pasture() {
     if (x > BASE_END) {
-        screen_reader_speak("Pasture must be built in the base.", true);
+        speak_with_history("Pasture must be built in the base.", true);
         return;
     }
     if (world_pastures.length() > 0) {
-        screen_reader_speak("Pasture already built.", true);
+        speak_with_history("Pasture already built.", true);
         return;
     }
     string missing = "";
@@ -1103,19 +1103,19 @@ void craft_pasture() {
         inv_logs -= PASTURE_LOG_COST;
         inv_vines -= PASTURE_VINE_COST;
         add_world_pasture(x);
-        screen_reader_speak("Pasture built.", true);
+        speak_with_history("Pasture built.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_stable() {
     if (x > BASE_END) {
-        screen_reader_speak("Stable must be built in the base.", true);
+        speak_with_history("Stable must be built in the base.", true);
         return;
     }
     if (world_stables.length() > 0) {
-        screen_reader_speak("Stable already built.", true);
+        speak_with_history("Stable already built.", true);
         return;
     }
     string missing = "";
@@ -1129,19 +1129,19 @@ void craft_stable() {
         inv_stones -= STABLE_STONE_COST;
         inv_vines -= STABLE_VINE_COST;
         add_world_stable(x);
-        screen_reader_speak("Stable built.", true);
+        speak_with_history("Stable built.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_altar() {
     if (x > BASE_END) {
-        screen_reader_speak("Altar must be built in the base.", true);
+        speak_with_history("Altar must be built in the base.", true);
         return;
     }
     if (world_altars.length() > 0) {
-        screen_reader_speak("Altar already built.", true);
+        speak_with_history("Altar already built.", true);
         return;
     }
     string missing = "";
@@ -1153,84 +1153,84 @@ void craft_altar() {
         inv_stones -= ALTAR_STONE_COST;
         inv_sticks -= ALTAR_STICK_COST;
         add_world_altar(x);
-        screen_reader_speak("Altar built.", true);
+        speak_with_history("Altar built.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void reinforce_barricade_with_sticks() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
     if (inv_sticks < BARRICADE_STICK_COST) {
-        screen_reader_speak("Not enough sticks.", true);
+        speak_with_history("Not enough sticks.", true);
         return;
     }
 
     simulate_crafting(BARRICADE_STICK_COST);
     inv_sticks -= BARRICADE_STICK_COST;
     int gained = add_barricade_health(BARRICADE_STICK_HEALTH);
-    screen_reader_speak("Reinforced barricade with sticks. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with sticks. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
 }
 
 void reinforce_barricade_with_vines() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
     if (inv_vines < BARRICADE_VINE_COST) {
-        screen_reader_speak("Not enough vines.", true);
+        speak_with_history("Not enough vines.", true);
         return;
     }
 
     simulate_crafting(BARRICADE_VINE_COST);
     inv_vines -= BARRICADE_VINE_COST;
     int gained = add_barricade_health(BARRICADE_VINE_HEALTH);
-    screen_reader_speak("Reinforced barricade with vines. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with vines. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
 }
 
 void reinforce_barricade_with_log() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
     if (inv_logs < BARRICADE_LOG_COST) {
-        screen_reader_speak("Not enough logs.", true);
+        speak_with_history("Not enough logs.", true);
         return;
     }
 
     simulate_crafting(BARRICADE_LOG_COST);
     inv_logs -= BARRICADE_LOG_COST;
     int gained = add_barricade_health(BARRICADE_LOG_HEALTH);
-    screen_reader_speak("Reinforced barricade with log. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with log. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
 }
 
 void reinforce_barricade_with_stones() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
     if (inv_stones < BARRICADE_STONE_COST) {
-        screen_reader_speak("Not enough stones.", true);
+        speak_with_history("Not enough stones.", true);
         return;
     }
 
     simulate_crafting(BARRICADE_STONE_COST);
     inv_stones -= BARRICADE_STONE_COST;
     int gained = add_barricade_health(BARRICADE_STONE_HEALTH);
-    screen_reader_speak("Reinforced barricade with stones. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with stones. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
 }
 
 void reinforce_barricade_max_with_sticks() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
 
     if (inv_sticks < BARRICADE_STICK_COST) {
-        screen_reader_speak("Missing: " + BARRICADE_STICK_COST + " sticks", true);
+        speak_with_history("Missing: " + BARRICADE_STICK_COST + " sticks", true);
         return;
     }
 
@@ -1246,17 +1246,17 @@ void reinforce_barricade_max_with_sticks() {
     barricade_health += (to_do * BARRICADE_STICK_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
 
-    screen_reader_speak("Reinforced barricade " + to_do + " times with sticks. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with sticks. Health now " + barricade_health + ".", true);
 }
 
 void reinforce_barricade_max_with_vines() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
 
     if (inv_vines < BARRICADE_VINE_COST) {
-        screen_reader_speak("Missing: " + BARRICADE_VINE_COST + " vines", true);
+        speak_with_history("Missing: " + BARRICADE_VINE_COST + " vines", true);
         return;
     }
 
@@ -1272,17 +1272,17 @@ void reinforce_barricade_max_with_vines() {
     barricade_health += (to_do * BARRICADE_VINE_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
 
-    screen_reader_speak("Reinforced barricade " + to_do + " times with vines. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with vines. Health now " + barricade_health + ".", true);
 }
 
 void reinforce_barricade_max_with_log() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
 
     if (inv_logs < BARRICADE_LOG_COST) {
-        screen_reader_speak("Missing: " + BARRICADE_LOG_COST + " log", true);
+        speak_with_history("Missing: " + BARRICADE_LOG_COST + " log", true);
         return;
     }
 
@@ -1298,17 +1298,17 @@ void reinforce_barricade_max_with_log() {
     barricade_health += (to_do * BARRICADE_LOG_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
 
-    screen_reader_speak("Reinforced barricade " + to_do + " times with log. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with log. Health now " + barricade_health + ".", true);
 }
 
 void reinforce_barricade_max_with_stones() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
-        screen_reader_speak("Barricade is already at full health.", true);
+        speak_with_history("Barricade is already at full health.", true);
         return;
     }
 
     if (inv_stones < BARRICADE_STONE_COST) {
-        screen_reader_speak("Missing: " + BARRICADE_STONE_COST + " stones", true);
+        speak_with_history("Missing: " + BARRICADE_STONE_COST + " stones", true);
         return;
     }
 
@@ -1324,7 +1324,7 @@ void reinforce_barricade_max_with_stones() {
     barricade_health += (to_do * BARRICADE_STONE_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
 
-    screen_reader_speak("Reinforced barricade " + to_do + " times with stones. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with stones. Health now " + barricade_health + ".", true);
 }
 
 void craft_fishing_pole() {
@@ -1334,22 +1334,22 @@ void craft_fishing_pole() {
 
     if (missing == "") {
         if (inv_fishing_poles >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more fishing poles.", true);
+            speak_with_history("You can't carry any more fishing poles.", true);
             return;
         }
         simulate_crafting(3);
         inv_sticks--;
         inv_vines -= 2;
         inv_fishing_poles++;
-        screen_reader_speak("Crafted a Fishing Pole.", true);
+        speak_with_history("Crafted a Fishing Pole.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_fishing_pole_max() {
     if (inv_fishing_poles >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more fishing poles.", true);
+        speak_with_history("You can't carry any more fishing poles.", true);
         return;
     }
 
@@ -1365,7 +1365,7 @@ void craft_fishing_pole_max() {
         string missing = "";
         if (inv_sticks < 1) missing += "1 stick ";
         if (inv_vines < 2) missing += "2 vines ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -1375,7 +1375,7 @@ void craft_fishing_pole_max() {
     inv_sticks -= max_craft;
     inv_vines -= (max_craft * 2);
     inv_fishing_poles += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Fishing Poles.", true);
+    speak_with_history("Crafted " + max_craft + " Fishing Poles.", true);
 }
 
 void craft_rope() {
@@ -1384,21 +1384,21 @@ void craft_rope() {
 
     if (missing == "") {
         if (inv_ropes >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more rope.", true);
+            speak_with_history("You can't carry any more rope.", true);
             return;
         }
         simulate_crafting(3);
         inv_vines -= 3;
         inv_ropes++;
-        screen_reader_speak("Crafted rope.", true);
+        speak_with_history("Crafted rope.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_rope_max() {
     if (inv_ropes >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more rope.", true);
+        speak_with_history("You can't carry any more rope.", true);
         return;
     }
 
@@ -1408,7 +1408,7 @@ void craft_rope_max() {
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
-        screen_reader_speak("Missing: 3 vines", true);
+        speak_with_history("Missing: 3 vines", true);
         return;
     }
 
@@ -1417,7 +1417,7 @@ void craft_rope_max() {
     simulate_crafting(craft_time);
     inv_vines -= (max_craft * 3);
     inv_ropes += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Rope.", true);
+    speak_with_history("Crafted " + max_craft + " Rope.", true);
 }
 
 void craft_reed_basket() {
@@ -1426,21 +1426,21 @@ void craft_reed_basket() {
 
     if (missing == "") {
         if (inv_reed_baskets >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more reed baskets.", true);
+            speak_with_history("You can't carry any more reed baskets.", true);
             return;
         }
         simulate_crafting(3);
         inv_reeds -= 3;
         inv_reed_baskets++;
-        screen_reader_speak("Crafted a reed basket.", true);
+        speak_with_history("Crafted a reed basket.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_reed_basket_max() {
     if (inv_reed_baskets >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more reed baskets.", true);
+        speak_with_history("You can't carry any more reed baskets.", true);
         return;
     }
 
@@ -1450,7 +1450,7 @@ void craft_reed_basket_max() {
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
-        screen_reader_speak("Missing: 3 reeds", true);
+        speak_with_history("Missing: 3 reeds", true);
         return;
     }
 
@@ -1459,7 +1459,7 @@ void craft_reed_basket_max() {
     simulate_crafting(craft_time);
     inv_reeds -= (max_craft * 3);
     inv_reed_baskets += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Reed Baskets.", true);
+    speak_with_history("Crafted " + max_craft + " Reed Baskets.", true);
 }
 
 void craft_clay_pot() {
@@ -1469,21 +1469,21 @@ void craft_clay_pot() {
     // Check for fire within 3 tiles (can hear it)
     WorldFire@ fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        screen_reader_speak("You need a fire within 3 tiles to craft a clay pot.", true);
+        speak_with_history("You need a fire within 3 tiles to craft a clay pot.", true);
         return;
     }
 
     if (missing == "") {
         if (inv_clay_pots >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more clay pots.", true);
+            speak_with_history("You can't carry any more clay pots.", true);
             return;
         }
         simulate_crafting(3);
         inv_clay -= 3;
         inv_clay_pots++;
-        screen_reader_speak("Crafted a clay pot.", true);
+        speak_with_history("Crafted a clay pot.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
@@ -1491,12 +1491,12 @@ void craft_clay_pot_max() {
     // Check for fire within 3 tiles (can hear it)
     WorldFire@ fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        screen_reader_speak("You need a fire within 3 tiles to craft clay pots.", true);
+        speak_with_history("You need a fire within 3 tiles to craft clay pots.", true);
         return;
     }
 
     if (inv_clay_pots >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more clay pots.", true);
+        speak_with_history("You can't carry any more clay pots.", true);
         return;
     }
 
@@ -1506,7 +1506,7 @@ void craft_clay_pot_max() {
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
-        screen_reader_speak("Missing: 3 clay", true);
+        speak_with_history("Missing: 3 clay", true);
         return;
     }
 
@@ -1515,12 +1515,12 @@ void craft_clay_pot_max() {
     simulate_crafting(craft_time);
     inv_clay -= (max_craft * 3);
     inv_clay_pots += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Clay Pots.", true);
+    speak_with_history("Crafted " + max_craft + " Clay Pots.", true);
 }
 
 void craft_incense() {
     if (world_altars.length() == 0) {
-        screen_reader_speak("You need an altar to craft incense.", true);
+        speak_with_history("You need an altar to craft incense.", true);
         return;
     }
 
@@ -1531,7 +1531,7 @@ void craft_incense() {
 
     if (missing == "") {
         if (inv_incense >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more incense.", true);
+            speak_with_history("You can't carry any more incense.", true);
             return;
         }
         simulate_crafting(INCENSE_STICK_COST + INCENSE_VINE_COST + INCENSE_REED_COST);
@@ -1539,20 +1539,20 @@ void craft_incense() {
         inv_vines -= INCENSE_VINE_COST;
         inv_reeds -= INCENSE_REED_COST;
         inv_incense++;
-        screen_reader_speak("Crafted incense.", true);
+        speak_with_history("Crafted incense.", true);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
 void craft_incense_max() {
     if (world_altars.length() == 0) {
-        screen_reader_speak("You need an altar to craft incense.", true);
+        speak_with_history("You need an altar to craft incense.", true);
         return;
     }
 
     if (inv_incense >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more incense.", true);
+        speak_with_history("You can't carry any more incense.", true);
         return;
     }
 
@@ -1571,7 +1571,7 @@ void craft_incense_max() {
         if (inv_sticks < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
         if (inv_vines < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
         if (inv_reeds < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
         return;
     }
 
@@ -1581,7 +1581,7 @@ void craft_incense_max() {
     inv_vines -= (max_craft * INCENSE_VINE_COST);
     inv_reeds -= (max_craft * INCENSE_REED_COST);
     inv_incense += max_craft;
-    screen_reader_speak("Crafted " + max_craft + " Incense.", true);
+    speak_with_history("Crafted " + max_craft + " Incense.", true);
 }
 
 void butcher_small_game() {
@@ -1596,17 +1596,17 @@ void butcher_small_game() {
     // Check for fire within 3 tiles (can hear it)
     WorldFire@ fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        screen_reader_speak("You need a fire within 3 tiles to butcher.", true);
+        speak_with_history("You need a fire within 3 tiles to butcher.", true);
         return;
     }
 
     if (missing == "") {
         if (inv_meat >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more meat.", true);
+            speak_with_history("You can't carry any more meat.", true);
             return;
         }
         if (inv_skins >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more skins.", true);
+            speak_with_history("You can't carry any more skins.", true);
             return;
         }
         simulate_crafting(1);
@@ -1625,22 +1625,22 @@ void butcher_small_game() {
             inv_meat++;
             inv_feathers += random(3, 6);
             inv_down += random(1, 3);
-            screen_reader_speak("Butchered goose. Got 1 meat, feathers, and down.", true);
+            speak_with_history("Butchered goose. Got 1 meat, feathers, and down.", true);
         } else if (game_type == "boar carcass") {
             inv_meat += random(2, 3);
             inv_skins += 3;
             inv_sinew += 2;
-            screen_reader_speak("Butchered boar. Got meat, 3 skins, and 2 sinew.", true);
+            speak_with_history("Butchered boar. Got meat, 3 skins, and 2 sinew.", true);
         } else {
             inv_meat++;
             inv_skins++;
-            screen_reader_speak("Butchered " + game_type + ". Got 1 meat and 1 skin.", true);
+            speak_with_history("Butchered " + game_type + ". Got 1 meat and 1 skin.", true);
         }
 
         // Play sound
         p.play_stationary("sounds/items/miscellaneous.ogg", false);
     } else {
-        screen_reader_speak("Missing: " + missing, true);
+        speak_with_history("Missing: " + missing, true);
     }
 }
 
@@ -1649,20 +1649,20 @@ void butcher_small_game_max() {
 
     // Check for knife
     if (inv_knives < 1) {
-        screen_reader_speak("Missing: Stone Knife", true);
+        speak_with_history("Missing: Stone Knife", true);
         return;
     }
 
     // Check for small game or boar
     if (inv_small_game < 1 && inv_boar_carcasses < 1) {
-        screen_reader_speak("Missing: Game", true);
+        speak_with_history("Missing: Game", true);
         return;
     }
 
     // Check for fire within 3 tiles (can hear it)
     WorldFire@ fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        screen_reader_speak("You need a fire within 3 tiles to butcher.", true);
+        speak_with_history("You need a fire within 3 tiles to butcher.", true);
         return;
     }
 
@@ -1671,11 +1671,11 @@ void butcher_small_game_max() {
     int skins_space = get_personal_stack_limit() - inv_skins;
 
     if (meat_space <= 0) {
-        screen_reader_speak("You can't carry any more meat.", true);
+        speak_with_history("You can't carry any more meat.", true);
         return;
     }
     if (skins_space <= 0) {
-        screen_reader_speak("You can't carry any more skins.", true);
+        speak_with_history("You can't carry any more skins.", true);
         return;
     }
 
@@ -1688,7 +1688,7 @@ void butcher_small_game_max() {
     if (skins_space < max_craft) max_craft = skins_space;
 
     if (max_craft <= 0) {
-        screen_reader_speak("No space for outputs.", true);
+        speak_with_history("No space for outputs.", true);
         return;
     }
 
@@ -1748,6 +1748,6 @@ void butcher_small_game_max() {
     if (total_sinew > 0) result += ", and " + total_sinew + " sinew";
     result += ".";
 
-    screen_reader_speak(result, true);
+    speak_with_history(result, true);
     p.play_stationary("sounds/items/miscellaneous.ogg", false);
 }

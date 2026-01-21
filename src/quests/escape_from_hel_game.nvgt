@@ -1,13 +1,13 @@
 // Escape from Hel quest game
 int run_escape_from_hel() {
-    screen_reader_speak("Escape from Hel. You are running from the Draugr, good luck. Press space to jump over open graves as you hear them approach. Press enter to continue.", true);
+    speak_with_history("Escape from Hel. You are running from the Draugr, good luck. Press space to jump over open graves as you hear them approach. Press enter to continue.", true);
 
     // Wait for enter
     while (!key_pressed(KEY_RETURN)) {
         wait(5);
     }
 
-    screen_reader_speak("Starting.", true);
+    speak_with_history("Starting.", true);
     wait(500);
 
     int score = 0;
@@ -96,7 +96,7 @@ int run_escape_from_hel() {
                     pit_handle = -1;
                 }
                 p.play_stationary("sounds/quests/fall.ogg", false);
-                screen_reader_speak("You fell in. Score " + score + ".", true);
+                speak_with_history("You fell in. Score " + score + ".", true);
                 return score;
             }
 

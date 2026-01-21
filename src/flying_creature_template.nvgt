@@ -67,5 +67,5 @@
 //     inv_meat++;
 //     inv_feathers += random(2, 4);
 //     inv_down += random(1, 2);
-//     screen_reader_speak("Butchered duck. Got 1 meat, feathers, and down.", true);
+//     speak_with_history("Butchered duck. Got 1 meat, feathers, and down.", true);
 // }

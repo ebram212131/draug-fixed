@@ -43,7 +43,7 @@ void update_notifications() {
             return; // Still playing, wait
         }
         // Sound finished, now speak
-        screen_reader_speak(notification_queue[0], true);
+        speak_with_history(notification_queue[0], true);
         notification_queue.remove_at(0);
         notification_sound_handle = -1;
 
@@ -61,46 +61,46 @@ void check_notification_keys() {
     // [ for previous notification (older) with position
     if (key_pressed(KEY_LEFTBRACKET)) {
         if (notification_history.length() == 0) {
-            screen_reader_speak("No notifications.", true);
+            speak_with_history("No notifications.", true);
             return;
         }
 
         current_notification_index--;
         if (current_notification_index < 0) {
             current_notification_index = 0;
-            screen_reader_speak("Oldest notification.", true);
+            speak_with_history("Oldest notification. " + notification_history[current_notification_index], true);
             return;
         }
         int position = current_notification_index + 1;
-        screen_reader_speak(notification_history[current_notification_index] + " " + position + " of " + notification_history.length(), true);
+        speak_with_history(notification_history[current_notification_index] + " " + position + " of " + notification_history.length(), true);
         return;
     }
 
     // ] for next notification (newer) with position
     if (key_pressed(KEY_RIGHTBRACKET)) {
         if (notification_history.length() == 0) {
-            screen_reader_speak("No notifications.", true);
+            speak_with_history("No notifications.", true);
             return;
         }
 
         current_notification_index++;
         if (current_notification_index >= notification_history.length()) {
             current_notification_index = notification_history.length() - 1;
-            screen_reader_speak("Most recent notification.", true);
+            speak_with_history("Newest notification. " + notification_history[current_notification_index], true);
             return;
         }
         int position = current_notification_index + 1;
-        screen_reader_speak(notification_history[current_notification_index] + " " + position + " of " + notification_history.length(), true);
+        speak_with_history(notification_history[current_notification_index] + " " + position + " of " + notification_history.length(), true);
         return;
     }
 
     // \ for most recent notification (without position)
     if (key_pressed(KEY_BACKSLASH)) {
         if (notification_history.length() == 0) {
-            screen_reader_speak("No notifications.", true);
+            speak_with_history("No notifications.", true);
             return;
         }
         current_notification_index = notification_history.length() - 1;
-        screen_reader_speak(notification_history[current_notification_index], true);
+        speak_with_history(notification_history[current_notification_index], true);
     }
 }

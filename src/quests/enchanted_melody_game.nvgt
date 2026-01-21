@@ -20,7 +20,7 @@ int get_note_from_key() {
 }
 
 void run_practice_mode() {
-    screen_reader_speak("Enchanted Melody. Repeat the magical pattern using F D R E or K J I U, from lowest to highest pitch. Practice the notes now, then press enter to begin, or escape to cancel.", true);
+    speak_with_history("Enchanted Melody. Repeat the magical pattern using F D R E or K J I U, from lowest to highest pitch. Practice the notes now, then press enter to begin, or escape to cancel.", true);
 
     while (true) {
         wait(5);
@@ -52,7 +52,7 @@ int run_enchanted_melody() {
         return 0;
     }
 
-    screen_reader_speak("Starting. Repeat the pattern.", true);
+    speak_with_history("Starting. Repeat the pattern.", true);
     wait(500);
 
     int[] pattern;
@@ -73,7 +73,7 @@ int run_enchanted_melody() {
             play_note(note);
             if (note != pattern[index]) {
                 int score = rounds * 2;
-                screen_reader_speak("You matched " + rounds + " notes. Score " + score + ".", true);
+                speak_with_history("You matched " + rounds + " notes. Score " + score + ".", true);
                 return score;
             }
             index++;

@@ -271,12 +271,12 @@ void clear_world_drops() {
 
 bool try_pickup_small_game(string game_type) {
     if (inv_small_game >= get_personal_stack_limit()) {
-        screen_reader_speak("You can't carry any more small game.", true);
+        speak_with_history("You can't carry any more small game.", true);
         return false;
     }
     inv_small_game++;
     inv_small_game_types.insert_last(game_type);
-    screen_reader_speak("Picked up " + game_type + ".", true);
+    speak_with_history("Picked up " + game_type + ".", true);
     return true;
 }
 
@@ -286,14 +286,14 @@ bool try_pickup_world_drop(WorldDrop@ drop) {
     }
     if (drop.type == "boar carcass") {
         if (inv_boar_carcasses >= get_personal_stack_limit()) {
-            screen_reader_speak("You can't carry any more boar carcasses.", true);
+            speak_with_history("You can't carry any more boar carcasses.", true);
             return false;
         }
         inv_boar_carcasses++;
-        screen_reader_speak("Picked up boar carcass.", true);
+        speak_with_history("Picked up boar carcass.", true);
         return true;
     }
-    screen_reader_speak("Picked up " + drop.type + ".", true);
+    speak_with_history("Picked up " + drop.type + ".", true);
     return true;
 }
 
@@ -676,9 +676,9 @@ void check_snare_collision(int player_x) {
         p.play_stationary("sounds/actions/break_snare.ogg", false);
 
         if (s.has_catch) {
-            screen_reader_speak("You stepped on your snare! The " + s.catch_type + " escaped.", true);
+            speak_with_history("You stepped on your snare! The " + s.catch_type + " escaped.", true);
         } else {
-            screen_reader_speak("You stepped on your snare and broke it!", true);
+            speak_with_history("You stepped on your snare and broke it!", true);
         }
 
         remove_snare_at(player_x);
@@ -848,7 +848,7 @@ void try_attack_barricade(Zombie@ zombie) {
         if (counterDamage > 0) {
             zombie.health -= counterDamage;
             if (zombie.health <= 0 && x <= BASE_END) {
-                screen_reader_speak("Residents killed an attacking zombie.", true);
+                speak_with_history("Residents killed an attacking zombie.", true);
             }
         }
     }
@@ -994,6 +994,12 @@ WorldHerbGarden@ get_herb_garden_at_base() {
 void clear_bandits() {
     if (bandits.length() == 0) return;
 
+    for (uint i = 0; i < bandits.length(); i++) {
+        if (bandits[i].sound_handle != -1) {
+            p.destroy_sound(bandits[i].sound_handle);
+            bandits[i].sound_handle = -1;
+        }
+    }
     bandits.resize(0);
 }
 
@@ -1271,7 +1277,7 @@ void try_attack_barricade_bandit(Bandit@ bandit) {
         if (counterDamage > 0) {
             bandit.health -= counterDamage;
             if (bandit.health <= 0 && x <= BASE_END) {
-                screen_reader_speak("Residents killed an attacking bandit.", true);
+                speak_with_history("Residents killed an attacking bandit.", true);
             }
         }
     }
@@ -1394,7 +1400,6 @@ bool damage_bandit_at(int pos, int damage) {
                 }
                 play_creature_death_sound("sounds/enemies/enemy_falls.ogg", x, pos, BANDIT_SOUND_VOLUME_STEP);
                 bandits.remove_at(i);
-            } else {
             }
             return true;
         }
@@ -1444,9 +1449,9 @@ class MountainRange {
     void generate_terrain() {
         int size = int(elevations.length());
 
-        // Initialize endpoints at moderate elevations
-        elevations[0] = random(5, 15);
-        elevations[size - 1] = random(5, 15);
+        // Initialize endpoints at low elevations (easier transition from flat ground)
+        elevations[0] = random(0, 5);
+        elevations[size - 1] = random(0, 5);
 
         // Use midpoint displacement for natural terrain
         midpoint_displace(0, size - 1, 25);
@@ -1460,11 +1465,14 @@ class MountainRange {
         // Smooth to enforce max slope constraint
         smooth_slopes();
 
+        // Ensure at least one steep climb (≥7 feet) reaches into 10-20 elevation range
+        ensure_steep_climb();
+
         // Assign terrain types based on elevation
         for (int i = 0; i < size; i++) {
-            if (elevations[i] > 30) {
+            if (elevations[i] > 20) {
                 terrain_types[i] = "snow";
-            } else if (elevations[i] > 15) {
+            } else if (elevations[i] > 8) {
                 terrain_types[i] = "stone";
             } else {
                 terrain_types[i] = "gravel";
@@ -1528,6 +1536,82 @@ class MountainRange {
             int idx = random(0, int(valleys.length()) - 1);
             stream_positions.insert_last(valleys[idx]);
             valleys.remove_at(idx);
+        }
+    }
+
+    void ensure_steep_climb() {
+        int size = int(elevations.length());
+
+        // Check if we already have a steep climb (≥7) to/from 10-20 elevation
+        bool has_steep_climb = false;
+        for (int i = 1; i < size; i++) {
+            int diff = elevations[i] - elevations[i-1];
+            if (diff < 0) diff = -diff;
+
+            if (diff >= MOUNTAIN_STEEP_THRESHOLD) {
+                // Check if either elevation is in 10-20 range
+                if ((elevations[i] >= 10 && elevations[i] <= 20) ||
+                    (elevations[i-1] >= 10 && elevations[i-1] <= 20)) {
+                    has_steep_climb = true;
+                    break;
+                }
+            }
+        }
+
+        // If no steep climb to 10-20 range, create one
+        if (!has_steep_climb && size >= 10) {
+            // Pick a random position in the middle 60% of the mountain
+            int pos = random(int(size * 0.2), int(size * 0.8));
+
+            // Set up a steep climb: create elevation 15-18 with steep approach
+            int target_elevation = random(15, 18);
+            elevations[pos] = target_elevation;
+
+            // Make the approach from left steep (if possible)
+            if (pos > 0) {
+                elevations[pos - 1] = target_elevation - MOUNTAIN_STEEP_THRESHOLD - 1;
+                if (elevations[pos - 1] < MOUNTAIN_MIN_ELEVATION) {
+                    elevations[pos - 1] = MOUNTAIN_MIN_ELEVATION;
+                }
+            }
+
+            // Make the approach from right steep (if possible)
+            if (pos < size - 1) {
+                elevations[pos + 1] = target_elevation - MOUNTAIN_STEEP_THRESHOLD - 1;
+                if (elevations[pos + 1] < MOUNTAIN_MIN_ELEVATION) {
+                    elevations[pos + 1] = MOUNTAIN_MIN_ELEVATION;
+                }
+            }
+
+            // Re-smooth to ensure slopes aren't too extreme elsewhere
+            smooth_slopes();
+        }
+
+        // Ensure edge transitions aren't too steep (max 20 feet from flat ground)
+        // First transition: tile 0 to tile 1
+        if (size >= 2) {
+            int first_diff = elevations[1] - elevations[0];
+            if (first_diff < 0) first_diff = -first_diff;
+            if (first_diff > 20) {
+                if (elevations[1] > elevations[0]) {
+                    elevations[1] = elevations[0] + 20;
+                } else {
+                    elevations[1] = elevations[0] - 20;
+                }
+            }
+        }
+
+        // Last transition: tile size-2 to tile size-1
+        if (size >= 2) {
+            int last_diff = elevations[size-1] - elevations[size-2];
+            if (last_diff < 0) last_diff = -last_diff;
+            if (last_diff > 20) {
+                if (elevations[size-2] > elevations[size-1]) {
+                    elevations[size-2] = elevations[size-1] + 20;
+                } else {
+                    elevations[size-2] = elevations[size-1] - 20;
+                }
+            }
         }
     }
 

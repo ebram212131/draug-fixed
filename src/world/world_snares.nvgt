@@ -1,0 +1,141 @@
+// World snares - traps for catching small game
+// Includes snare placement, catch mechanics, escape logic, and collision detection
+
+// Small game types that can be caught in snares
+string[] small_game_types = {"rabbit", "squirrel", "raccoon", "opossum", "groundhog"};
+
+string get_random_small_game() {
+    int index = random(0, small_game_types.length() - 1);
+    return small_game_types[index];
+}
+
+class WorldSnare {
+    int position;
+    bool has_catch;
+    string catch_type; // What type of small game was caught
+    int catch_chance;
+    int escape_chance;
+    int sound_handle;
+    timer minute_timer;
+    bool active; // To prevent immediate breakage on placement
+
+    WorldSnare(int pos) {
+        position = pos;
+        has_catch = false;
+        catch_type = "";
+        catch_chance = 5;
+        escape_chance = 5;
+        active = false; // Becomes active when player steps off
+        sound_handle = -1;
+
+        minute_timer.restart();
+    }
+
+    void update() {
+        // Activate if player moves away
+        if (!active && x != position) {
+            active = true;
+            minute_timer.restart();
+        }
+
+        int snare_distance = x - position;
+        if (snare_distance < 0) snare_distance = -snare_distance;
+
+        if (snare_distance <= SNARE_SOUND_RANGE) {
+            if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+                sound_handle = p.play_1d("sounds/actions/set_snare.ogg", x, position, true);
+                if (sound_handle != -1) {
+                    p.update_sound_positioning_values(sound_handle, SNARE_SOUND_PAN_STEP, SNARE_SOUND_VOLUME_STEP, true);
+                }
+            }
+        } else if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+
+        // Every minute logic (only when active)
+        if (active && minute_timer.elapsed >= 60000) {
+            minute_timer.restart();
+
+            if (has_catch) {
+                // Animal trying to escape
+                if (escape_chance < 95) escape_chance += 5;
+
+                int roll = random(1, 100);
+                if (roll <= escape_chance) {
+                    // Animal escaped!
+                    notify("A " + catch_type + " escaped from your snare at x " + position + " y 0!");
+                    remove_snare_at(position);
+                    return;
+                }
+            } else {
+                // Trying to catch small game
+                if (catch_chance < 75) catch_chance += 5;
+
+                int roll = random(1, 100);
+                if (roll <= catch_chance) {
+                    // Caught something!
+                    has_catch = true;
+                    catch_type = get_random_small_game();
+                    escape_chance = 5; // Reset escape chance
+                    notify(catch_type + " caught in snare at x " + position + " y 0!");
+                }
+            }
+        }
+    }
+
+    void destroy() {
+        if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+    }
+}
+WorldSnare@[] world_snares;
+
+void add_world_snare(int pos) {
+    WorldSnare@ s = WorldSnare(pos);
+    world_snares.insert_last(s);
+}
+
+WorldSnare@ get_snare_at(int pos) {
+    for (uint i = 0; i < world_snares.length(); i++) {
+        if (world_snares[i].position == pos) {
+            return @world_snares[i];
+        }
+    }
+    return null;
+}
+
+void remove_snare_at(int pos) {
+    for (uint i = 0; i < world_snares.length(); i++) {
+        if (world_snares[i].position == pos) {
+            world_snares[i].destroy();
+            world_snares.remove_at(i);
+            return;
+        }
+    }
+}
+
+// Called when player moves onto a tile
+void check_snare_collision(int player_x) {
+    WorldSnare@ s = get_snare_at(player_x);
+    if (s != null && s.active) {
+        // Break the snare
+        p.play_stationary("sounds/actions/break_snare.ogg", false);
+
+        if (s.has_catch) {
+            speak_with_history("You stepped on your snare! The " + s.catch_type + " escaped.", true);
+        } else {
+            speak_with_history("You stepped on your snare and broke it!", true);
+        }
+
+        remove_snare_at(player_x);
+    }
+}
+
+void update_snares() {
+    for (int i = int(world_snares.length()) - 1; i >= 0; i--) {
+        world_snares[i].update();
+    }
+}

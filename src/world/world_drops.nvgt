@@ -1,0 +1,104 @@
+// World drops - items that can be picked up from the world
+// Includes item placement, sound management, and pickup logic
+
+class WorldDrop {
+    int position;
+    string type;
+    int sound_handle;
+
+    WorldDrop(int pos, string t) {
+        position = pos;
+        type = t;
+        sound_handle = -1;
+        // Start looping item sound at position
+        sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
+        if (sound_handle != -1) {
+             p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
+        }
+    }
+
+    void update() {
+        if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+             sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
+             if (sound_handle != -1) {
+                 p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
+             }
+        } else {
+             // Update source position for 1d sound
+             p.update_sound_1d(sound_handle, position);
+        }
+    }
+
+    void destroy() {
+        if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+    }
+}
+WorldDrop@[] world_drops;
+
+void add_world_drop(int pos, string type) {
+    WorldDrop@ d = WorldDrop(pos, type);
+    world_drops.insert_last(d);
+}
+
+void update_world_drops() {
+    for (uint i = 0; i < world_drops.length(); i++) {
+        world_drops[i].update();
+    }
+}
+
+WorldDrop@ get_drop_at(int pos) {
+    for (uint i = 0; i < world_drops.length(); i++) {
+        if (world_drops[i].position == pos) {
+            return @world_drops[i];
+        }
+    }
+    return null;
+}
+
+void remove_drop_at(int pos) {
+    for (uint i = 0; i < world_drops.length(); i++) {
+        if (world_drops[i].position == pos) {
+            world_drops[i].destroy();
+            world_drops.remove_at(i);
+            return;
+        }
+    }
+}
+
+void clear_world_drops() {
+    for (uint i = 0; i < world_drops.length(); i++) {
+        world_drops[i].destroy();
+    }
+    world_drops.resize(0);
+}
+
+bool try_pickup_small_game(string game_type) {
+    if (inv_small_game >= get_personal_stack_limit()) {
+        speak_with_history("You can't carry any more small game.", true);
+        return false;
+    }
+    inv_small_game++;
+    inv_small_game_types.insert_last(game_type);
+    speak_with_history("Picked up " + game_type + ".", true);
+    return true;
+}
+
+bool try_pickup_world_drop(WorldDrop@ drop) {
+    if (get_flying_creature_config_by_drop_type(drop.type) !is null) {
+        return try_pickup_small_game(drop.type);
+    }
+    if (drop.type == "boar carcass") {
+        if (inv_boar_carcasses >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more boar carcasses.", true);
+            return false;
+        }
+        inv_boar_carcasses++;
+        speak_with_history("Picked up boar carcass.", true);
+        return true;
+    }
+    speak_with_history("Picked up " + drop.type + ".", true);
+    return true;
+}

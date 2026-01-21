@@ -1,0 +1,84 @@
+// World streams - flowing water for fishing and geese spawning
+// Includes stream placement, sound management, and position queries
+
+class WorldStream {
+    int start_position;
+    int end_position;
+    int sound_handle;
+    int sound_position;
+
+    WorldStream(int start_pos, int width) {
+        start_position = start_pos;
+        end_position = start_pos + width - 1;
+        sound_handle = -1;
+        sound_position = -1;
+    }
+
+    bool contains_position(int pos) {
+        return pos >= start_position && pos <= end_position;
+    }
+
+    int get_width() {
+        return end_position - start_position + 1;
+    }
+
+    int get_center_position() {
+        return (start_position + end_position) / 2;
+    }
+
+    void update() {
+        int sound_pos = 0;
+        if (x < start_position) {
+            sound_pos = start_position;
+        } else if (x > end_position) {
+            sound_pos = end_position;
+        } else {
+            sound_pos = x;
+        }
+
+        // Keep stream sound active so distance-based fade can work.
+        if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+            sound_handle = p.play_1d("sounds/terrain/stream.ogg", x, sound_pos, true);
+            sound_position = sound_pos;
+            if (sound_handle != -1) {
+                p.update_sound_positioning_values(sound_handle, -1.0, STREAM_SOUND_VOLUME_STEP, true);
+            }
+        } else if (sound_position != sound_pos) {
+            p.update_sound_1d(sound_handle, sound_pos);
+            sound_position = sound_pos;
+        }
+    }
+
+    void destroy() {
+        if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+        sound_position = -1;
+    }
+}
+WorldStream@[] world_streams;
+
+void add_world_stream(int start_pos, int width) {
+    WorldStream@ s = WorldStream(start_pos, width);
+    world_streams.insert_last(s);
+}
+
+void update_streams() {
+    for (uint i = 0; i < world_streams.length(); i++) {
+        world_streams[i].update();
+    }
+}
+
+WorldStream@ get_stream_at(int pos) {
+    for (uint i = 0; i < world_streams.length(); i++) {
+        if (world_streams[i].contains_position(pos)) {
+            return @world_streams[i];
+        }
+    }
+    return null;
+}
+
+bool is_position_in_water(int pos) {
+    return get_stream_at(pos) != null;
+}

@@ -1,0 +1,130 @@
+// World fires - burning fires that require fuel
+// Includes fire placement, fuel management, burnout logic, and sound
+
+class WorldFire {
+    int position;
+    int sound_handle;
+    timer fuel_timer;
+    int fuel_remaining;
+    bool low_fuel_warned;
+
+    WorldFire(int pos) {
+        position = pos;
+        sound_handle = -1;
+        fuel_remaining = 720000; // Start with 12 minutes (12 hours in-game)
+        low_fuel_warned = false;
+        fuel_timer.restart();
+    }
+
+    void add_fuel(int amount) {
+        fuel_remaining += amount;
+        low_fuel_warned = false;
+    }
+
+    bool is_burning() {
+        return fuel_remaining > 0;
+    }
+
+    void update() {
+        // Update fuel
+        if (fuel_remaining > 0) {
+            int elapsed = fuel_timer.elapsed;
+            fuel_timer.restart();
+            fuel_remaining -= elapsed;
+
+            // Warn when fuel is low (30 seconds remaining)
+            if (!low_fuel_warned && fuel_remaining <= 30000 && fuel_remaining > 0) {
+                low_fuel_warned = true;
+                notify("Fire at x " + position + " y " + y + " is getting low!");
+            }
+
+            // Fire went out
+            if (fuel_remaining <= 0) {
+                fuel_remaining = 0;
+                notify("Fire at x " + position + " y " + y + " has gone out.");
+                if (sound_handle != -1) {
+                    p.destroy_sound(sound_handle);
+                    sound_handle = -1;
+                }
+                return;
+            }
+        }
+
+        // Hard cutoff for fire sound.
+        if (is_burning()) {
+            int fire_distance = x - position;
+            if (fire_distance < 0) fire_distance = -fire_distance;
+            if (fire_distance <= FIRE_SOUND_RANGE) {
+                if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+                    sound_handle = p.play_1d("sounds/items/fire.ogg", x, position, true);
+                    if (sound_handle != -1) {
+                        p.update_sound_positioning_values(sound_handle, -1.0, FIRE_SOUND_VOLUME_STEP, true);
+                    }
+                }
+            } else if (sound_handle != -1) {
+                p.destroy_sound(sound_handle);
+                sound_handle = -1;
+            }
+        }
+    }
+
+    void destroy() {
+        if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+    }
+}
+WorldFire@[] world_fires;
+
+void add_world_fire(int pos) {
+    WorldFire@ f = WorldFire(pos);
+    world_fires.insert_last(f);
+}
+
+void update_fires() {
+    // Update all fires and remove any that have burned out
+    for (uint i = 0; i < world_fires.length(); i++) {
+        world_fires[i].update();
+    }
+
+    // Remove dead fires
+    for (uint i = 0; i < world_fires.length(); i++) {
+        if (!world_fires[i].is_burning()) {
+            world_fires[i].destroy();
+            world_fires.remove_at(i);
+            i--;
+        }
+    }
+}
+
+WorldFire@ get_fire_at(int pos) {
+    for (uint i = 0; i < world_fires.length(); i++) {
+        if (world_fires[i].position == pos) {
+            return @world_fires[i];
+        }
+    }
+    return null;
+}
+
+WorldFire@ get_fire_near(int pos) {
+    // Check for fire at current position or adjacent tiles
+    for (int check_x = pos - 1; check_x <= pos + 1; check_x++) {
+        WorldFire@ fire = get_fire_at(check_x);
+        if (fire != null && fire.is_burning()) {
+            return @fire;
+        }
+    }
+    return null;
+}
+
+WorldFire@ get_fire_within_range(int pos, int range) {
+    // Check for fire within specified range
+    for (int check_x = pos - range; check_x <= pos + range; check_x++) {
+        WorldFire@ fire = get_fire_at(check_x);
+        if (fire != null && fire.is_burning()) {
+            return @fire;
+        }
+    }
+    return null;
+}

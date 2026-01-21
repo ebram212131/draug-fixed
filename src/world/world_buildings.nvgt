@@ -1,0 +1,163 @@
+// World buildings - base structures that provide various benefits
+// Includes Firepit, HerbGarden, Storage, Pasture, Stable, and Altar
+
+class WorldFirepit {
+    int position;
+
+    WorldFirepit(int pos) {
+        position = pos;
+    }
+}
+WorldFirepit@[] world_firepits;
+
+class WorldHerbGarden {
+    int position;
+
+    WorldHerbGarden(int pos) {
+        position = pos;
+    }
+}
+WorldHerbGarden@[] world_herb_gardens;
+
+class WorldStorage {
+    int position;
+
+    WorldStorage(int pos) {
+        position = pos;
+    }
+}
+WorldStorage@[] world_storages;
+
+class WorldPasture {
+    int position;
+
+    WorldPasture(int pos) {
+        position = pos;
+    }
+}
+WorldPasture@[] world_pastures;
+
+class WorldStable {
+    int position;
+
+    WorldStable(int pos) {
+        position = pos;
+    }
+}
+WorldStable@[] world_stables;
+
+class WorldAltar {
+    int position;
+
+    WorldAltar(int pos) {
+        position = pos;
+    }
+}
+WorldAltar@[] world_altars;
+
+// Add functions
+void add_world_firepit(int pos) {
+    WorldFirepit@ fp = WorldFirepit(pos);
+    world_firepits.insert_last(fp);
+}
+
+void add_world_herb_garden(int pos) {
+    WorldHerbGarden@ hg = WorldHerbGarden(pos);
+    world_herb_gardens.insert_last(hg);
+}
+
+void add_world_storage(int pos) {
+    WorldStorage@ s = WorldStorage(pos);
+    world_storages.insert_last(s);
+}
+
+void add_world_pasture(int pos) {
+    WorldPasture@ p = WorldPasture(pos);
+    world_pastures.insert_last(p);
+}
+
+void add_world_stable(int pos) {
+    WorldStable@ s = WorldStable(pos);
+    world_stables.insert_last(s);
+}
+
+void add_world_altar(int pos) {
+    WorldAltar@ a = WorldAltar(pos);
+    world_altars.insert_last(a);
+}
+
+// Getter functions
+WorldFirepit@ get_firepit_at(int pos) {
+    for (uint i = 0; i < world_firepits.length(); i++) {
+        if (world_firepits[i].position == pos) {
+            return @world_firepits[i];
+        }
+    }
+    return null;
+}
+
+WorldFirepit@ get_firepit_near(int pos, int range) {
+    // Check for firepit within specified range
+    for (int check_x = pos - range; check_x <= pos + range; check_x++) {
+        WorldFirepit@ firepit = get_firepit_at(check_x);
+        if (firepit != null) {
+            return @firepit;
+        }
+    }
+    return null;
+}
+
+WorldHerbGarden@ get_herb_garden_at(int pos) {
+    for (uint i = 0; i < world_herb_gardens.length(); i++) {
+        if (world_herb_gardens[i].position == pos) {
+            return @world_herb_gardens[i];
+        }
+    }
+    return null;
+}
+
+WorldHerbGarden@ get_herb_garden_at_base() {
+    // Check if herb garden exists anywhere in base area (0-4)
+    for (uint i = 0; i < world_herb_gardens.length(); i++) {
+        if (world_herb_gardens[i].position <= BASE_END) {
+            return @world_herb_gardens[i];
+        }
+    }
+    return null;
+}
+
+WorldStorage@ get_storage_at(int pos) {
+    for (uint i = 0; i < world_storages.length(); i++) {
+        if (world_storages[i].position == pos) {
+            return @world_storages[i];
+        }
+    }
+    return null;
+}
+
+WorldPasture@ get_pasture_at(int pos) {
+    for (uint i = 0; i < world_pastures.length(); i++) {
+        if (world_pastures[i].position == pos) {
+            return @world_pastures[i];
+        }
+    }
+    return null;
+}
+
+WorldStable@ get_stable_at(int pos) {
+    for (uint i = 0; i < world_stables.length(); i++) {
+        if (world_stables[i].position == pos) {
+            return @world_stables[i];
+        }
+    }
+    return null;
+}
+
+WorldAltar@ get_altar_at(int pos) {
+    for (uint i = 0; i < world_altars.length(); i++) {
+        if (world_altars[i].position == pos) {
+            return @world_altars[i];
+        }
+    }
+    return null;
+}

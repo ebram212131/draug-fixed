@@ -6,3 +6,4 @@ lib_windows/
 stub/
 include/
 save.dat
+.aider*

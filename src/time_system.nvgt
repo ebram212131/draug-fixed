@@ -403,6 +403,7 @@ void update_time() {
         keep_base_fires_fed();
         update_incense_burning();
         attempt_hourly_flying_creature_spawn();
+        attempt_hourly_boar_spawn();
         check_scheduled_invasion();
         attempt_blessing();
         check_weather_transition();

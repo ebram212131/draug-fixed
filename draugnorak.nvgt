@@ -101,7 +101,26 @@ void main()
     while(true)
     {
         wait(5);
-        
+
+        // Pause toggle
+        if(key_pressed(KEY_BACK))
+        {
+            game_paused = !game_paused;
+            if (game_paused) {
+                p.pause_all();
+                screen_reader_speak("Paused. Press backspace to resume.", true);
+            } else {
+                p.resume_all();
+                screen_reader_speak("Resumed.", true);
+            }
+            continue;
+        }
+
+        // Skip all game logic while paused
+        if (game_paused) {
+            continue;
+        }
+
         if(key_pressed(KEY_ESCAPE))
         {
             int really_exit = ui_question("", "Really exit?");
@@ -120,6 +139,7 @@ void main()
         update_fires();
         update_zombies();
         update_bandits();
+        update_boars();
         update_flying_creatures();
         update_world_drops();
         update_blessings();

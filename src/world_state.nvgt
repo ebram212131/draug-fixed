@@ -1141,15 +1141,17 @@ void update_boar(GameBoar@ boar) {
 }
 
 void update_boars() {
-    // Only spawn if map is expanded
-    if (expanded_area_start != -1) {
-         while (boars.length() < BOAR_MAX_COUNT) {
-            spawn_boar(expanded_area_start, expanded_area_end);
-        }
-    }
-
     for (uint i = 0; i < boars.length(); i++) {
         update_boar(boars[i]);
+    }
+}
+
+void attempt_hourly_boar_spawn() {
+    if (expanded_area_start == -1) return;
+    if (boars.length() >= BOAR_MAX_COUNT) return;
+    
+    if (random(1, 100) <= BOAR_SPAWN_CHANCE_PER_HOUR) {
+        spawn_boar(expanded_area_start, expanded_area_end);
     }
 }
 

@@ -50,3 +50,6 @@ timer attack_timer;
 
 // Search state
 bool searching = false;
+
+// Pause state
+bool game_paused = false;

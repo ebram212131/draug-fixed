@@ -166,9 +166,9 @@ void release_sling_attack(int player_x) {
             break;
         }
 
-        // Then check for zombie
-        Zombie@ zombie = get_zombie_at(check_x);
-        if (zombie != null) {
+        // Then check for undead
+        Undead@ undead = get_zombie_at(check_x);
+        if (undead != null) {
             target_x = check_x;
             hit_bandit = false;
             break;

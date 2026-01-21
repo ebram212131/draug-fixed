@@ -1,0 +1,18 @@
+// Base class for ground creatures (enemies and game animals)
+// Provides common fields and methods for creatures that move on the ground
+
+class CreatureBase {
+    int position;
+    int health;
+    int sound_handle = -1;
+    timer move_timer;
+    timer attack_timer;
+
+    // Common sound cleanup method
+    void destroy_sound() {
+        if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+    }
+}

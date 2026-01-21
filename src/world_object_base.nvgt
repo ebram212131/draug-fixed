@@ -1,0 +1,10 @@
+// Base class for simple world objects (buildings and structures)
+// Provides common position field for world objects that only need to track location
+
+class WorldLocationBase {
+    int position;
+
+    WorldLocationBase(int pos) {
+        position = pos;
+    }
+}

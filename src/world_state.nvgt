@@ -10,6 +10,7 @@ int residents_count = 0;
 string[] zombie_sounds = {"sounds/enemies/zombie1.ogg"};
 string[] bandit_sounds = {"sounds/enemies/bandit1.ogg", "sounds/enemies/bandit2.ogg"};
 string[] goose_sounds = {"sounds/game/goose.ogg"};
+string[] boar_sounds = {"sounds/game/boar.ogg"};
 
 class Zombie {
     int position;
@@ -82,6 +83,42 @@ class Bandit {
     }
 }
 Bandit@[] bandits;
+
+class GameBoar {
+    int position;
+    int health;
+    int sound_handle;
+    timer move_timer;
+    timer sound_timer;
+    timer attack_timer;
+    int next_move_delay;
+    int next_sound_delay;
+    string voice_sound;
+    string state; // "wandering" or "charging"
+    int area_start;
+    int area_end;
+    int wander_direction; // -1, 0, 1
+
+    GameBoar(int pos, int start, int end) {
+        position = pos;
+        area_start = start;
+        area_end = end;
+        health = BOAR_HEALTH;
+        sound_handle = -1;
+        state = "wandering";
+        wander_direction = 0;
+        
+        voice_sound = boar_sounds[random(0, boar_sounds.length() - 1)];
+        
+        move_timer.restart();
+        sound_timer.restart();
+        attack_timer.restart();
+        
+        next_move_delay = random(BOAR_MOVE_INTERVAL_MIN, BOAR_MOVE_INTERVAL_MAX);
+        next_sound_delay = random(BOAR_SOUND_MIN_DELAY, BOAR_SOUND_MAX_DELAY);
+    }
+}
+GameBoar@[] boars;
 
 class FlyingCreatureConfig {
     string id;
@@ -246,6 +283,15 @@ bool try_pickup_small_game(string game_type) {
 bool try_pickup_world_drop(WorldDrop@ drop) {
     if (get_flying_creature_config_by_drop_type(drop.type) !is null) {
         return try_pickup_small_game(drop.type);
+    }
+    if (drop.type == "boar carcass") {
+        if (inv_boar_carcasses >= get_personal_stack_limit()) {
+            screen_reader_speak("You can't carry any more boar carcasses.", true);
+            return false;
+        }
+        inv_boar_carcasses++;
+        screen_reader_speak("Picked up boar carcass.", true);
+        return true;
     }
     screen_reader_speak("Picked up " + drop.type + ".", true);
     return true;
@@ -958,6 +1004,175 @@ Bandit@ get_bandit_at(int pos) {
         }
     }
     return null;
+}
+
+// Boar Functions
+void clear_boars() {
+    if (boars.length() == 0) return;
+
+    for (uint i = 0; i < boars.length(); i++) {
+        if (boars[i].sound_handle != -1) {
+            p.destroy_sound(boars[i].sound_handle);
+            boars[i].sound_handle = -1;
+        }
+    }
+    boars.resize(0);
+}
+
+GameBoar@ get_boar_at(int pos) {
+    for (uint i = 0; i < boars.length(); i++) {
+        if (boars[i].position == pos) {
+            return @boars[i];
+        }
+    }
+    return null;
+}
+
+void spawn_boar(int expansion_start, int expansion_end) {
+    int spawn_x = -1;
+    // Try to find a valid spawn position in grass/snow (expanded area)
+    for (int attempts = 0; attempts < 20; attempts++) {
+        int candidate = random(expansion_start, expansion_end);
+        
+        // Don't spawn too close to base (keep away from BASE_END)
+        if (candidate <= BASE_END + 5) continue;
+        
+        if (get_boar_at(candidate) == null) {
+            spawn_x = candidate;
+            break;
+        }
+    }
+    if (spawn_x == -1) return; // Failed to find spot
+
+    GameBoar@ b = GameBoar(spawn_x, expansion_start, expansion_end);
+    boars.insert_last(b);
+    b.sound_handle = play_creature_voice(b.voice_sound, x, spawn_x, BOAR_SOUND_VOLUME_STEP);
+}
+
+bool can_boar_attack_player(GameBoar@ boar) {
+    if (player_health <= 0) return false;
+    
+    // Check if player is on ground (boars can't fly/climb)
+    if (y > 0) return false;
+
+    if (abs(boar.position - x) > 1) return false;
+
+    return true;
+}
+
+bool try_attack_player_boar(GameBoar@ boar) {
+    if (!can_boar_attack_player(boar)) return false;
+    
+    if (boar.attack_timer.elapsed < BOAR_ATTACK_INTERVAL) return false;
+
+    boar.attack_timer.restart();
+
+    // Attack!
+    // TODO: Add specific boar attack sound? For now re-use zombie hit as generic impact
+    play_creature_attack_sound("sounds/enemies/zombie_hits_player.ogg", x, boar.position, BOAR_SOUND_VOLUME_STEP);
+
+    int damage = random(BOAR_DAMAGE_MIN, BOAR_DAMAGE_MAX);
+    player_health -= damage;
+    if (player_health < 0) player_health = 0;
+
+    return true;
+}
+
+void update_boar(GameBoar@ boar) {
+    // Sound logic
+    if (boar.sound_timer.elapsed > boar.next_sound_delay) {
+        boar.sound_timer.restart();
+        boar.next_sound_delay = random(BOAR_SOUND_MIN_DELAY, BOAR_SOUND_MAX_DELAY);
+        // Only play if wandering or occasionally while charging
+        boar.sound_handle = play_creature_voice(boar.voice_sound, x, boar.position, BOAR_SOUND_VOLUME_STEP);
+    }
+
+    // Combat logic
+    if (try_attack_player_boar(boar)) {
+        return;
+    }
+
+    // Movement logic
+    int move_speed = (boar.state == "charging") ? BOAR_CHARGE_SPEED : boar.next_move_delay;
+    
+    if (boar.move_timer.elapsed < move_speed) return;
+    boar.move_timer.restart();
+    if (boar.state == "wandering") {
+        boar.next_move_delay = random(BOAR_MOVE_INTERVAL_MIN, BOAR_MOVE_INTERVAL_MAX);
+    }
+
+    // Detection Logic
+    int dist_to_player = x - boar.position;
+    int abs_dist = abs(dist_to_player);
+    
+    // If player is close, on ground, and boar can see them -> Charge
+    if (y == 0 && abs_dist <= BOAR_SIGHT_RANGE && x > BASE_END) {
+        boar.state = "charging";
+    } else {
+        boar.state = "wandering";
+    }
+
+    if (boar.state == "charging") {
+        int dir = (dist_to_player > 0) ? 1 : -1;
+        int target = boar.position + dir;
+        
+        // Don't leave area or enter base
+        if (target >= boar.area_start && target <= boar.area_end && target > BASE_END) {
+             boar.position = target;
+             play_creature_footstep(x, boar.position, BASE_END, GRASS_END, BOAR_FOOTSTEP_MAX_DISTANCE, BOAR_SOUND_VOLUME_STEP);
+        }
+    } else {
+        // Wandering
+        if (random(1, 100) <= 20) {
+            boar.wander_direction = random(-1, 1);
+        }
+        
+        if (boar.wander_direction != 0) {
+            int target = boar.position + boar.wander_direction;
+             // Don't leave area or enter base
+            if (target >= boar.area_start && target <= boar.area_end && target > BASE_END) {
+                 boar.position = target;
+                 play_creature_footstep(x, boar.position, BASE_END, GRASS_END, BOAR_FOOTSTEP_MAX_DISTANCE, BOAR_SOUND_VOLUME_STEP);
+            } else {
+                boar.wander_direction = -boar.wander_direction; // Turn around
+            }
+        }
+    }
+}
+
+void update_boars() {
+    // Only spawn if map is expanded
+    if (expanded_area_start != -1) {
+         while (boars.length() < BOAR_MAX_COUNT) {
+            spawn_boar(expanded_area_start, expanded_area_end);
+        }
+    }
+
+    for (uint i = 0; i < boars.length(); i++) {
+        update_boar(boars[i]);
+    }
+}
+
+bool damage_boar_at(int pos, int damage) {
+    for (uint i = 0; i < boars.length(); i++) {
+        if (boars[i].position == pos) {
+            boars[i].health -= damage;
+            if (boars[i].health <= 0) {
+                if (boars[i].sound_handle != -1) {
+                    p.destroy_sound(boars[i].sound_handle);
+                    boars[i].sound_handle = -1;
+                }
+                play_creature_death_sound("sounds/game/game_falls.ogg", x, pos, BOAR_SOUND_VOLUME_STEP);
+                
+                // Drop carcass
+                add_world_drop(pos, "boar carcass");
+                
+                boars.remove_at(i);
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 void spawn_bandit(int expansion_start, int expansion_end) {

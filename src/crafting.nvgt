@@ -949,8 +949,8 @@ void butcher_small_game() {
     // Check for knife
     if (inv_knives < 1) missing += "Stone Knife ";
 
-    // Check for small game
-    if (inv_small_game < 1) missing += "Small Game ";
+    // Check for small game or boar
+    if (inv_small_game < 1 && inv_boar_carcasses < 1) missing += "Game ";
 
     // Check for fire within 3 tiles (can hear it)
     WorldFire@ fire = get_fire_within_range(x, 3);
@@ -970,15 +970,26 @@ void butcher_small_game() {
         }
         simulate_crafting(1);
 
-        string game_type = inv_small_game_types[0];
-        inv_small_game_types.remove_at(0);
-        inv_small_game--;
+        string game_type = "";
+        if (inv_boar_carcasses > 0) {
+            game_type = "boar carcass";
+            inv_boar_carcasses--;
+        } else {
+            game_type = inv_small_game_types[0];
+            inv_small_game_types.remove_at(0);
+            inv_small_game--;
+        }
 
         if (game_type == "goose") {
             inv_meat++;
             inv_feathers += random(3, 6);
             inv_down += random(1, 3);
             screen_reader_speak("Butchered goose. Got 1 meat, feathers, and down.", true);
+        } else if (game_type == "boar carcass") {
+            inv_meat += random(2, 3);
+            inv_skins += 3;
+            inv_sinew += 2;
+            screen_reader_speak("Butchered boar. Got meat, 3 skins, and 2 sinew.", true);
         } else {
             inv_meat++;
             inv_skins++;

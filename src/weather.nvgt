@@ -2,18 +2,6 @@
 // Provides ambient wind, rain, and thunder effects
 // Tunable constants are in src/constants.nvgt
 
-// Weather states
-const int WEATHER_CLEAR = 0;
-const int WEATHER_WINDY = 1;
-const int WEATHER_RAINY = 2;
-const int WEATHER_STORMY = 3;
-
-// Intensity levels (0 = none, 1-3 = low/medium/high)
-const int INTENSITY_NONE = 0;
-const int INTENSITY_LOW = 1;
-const int INTENSITY_MEDIUM = 2;
-const int INTENSITY_HIGH = 3;
-
 // State variables
 int weather_state = WEATHER_CLEAR;
 int wind_intensity = INTENSITY_NONE;
@@ -37,26 +25,30 @@ timer rain_fade_timer;
 // Thunder object state
 class ThunderStrike {
     int position;
-    int direction;  // -1 = moving west, 1 = moving east
+    int direction;  // -1 = moving west, 1 = moving east, 0 = stationary
     int sound_handle;
     timer movement_timer;
+    int movement_speed;
 
-    ThunderStrike(int pos, int dir, int handle) {
+    ThunderStrike(int pos, int dir, int handle, int speed) {
         position = pos;
         direction = dir;
         sound_handle = handle;
+        movement_speed = speed;
         movement_timer.restart();
     }
 
     void update() {
-        if (movement_timer.elapsed >= THUNDER_MOVEMENT_SPEED) {
+        if (direction == 0) return; // Stationary thunder
+
+        if (movement_timer.elapsed >= movement_speed) {
             position += direction;
             movement_timer.restart();
-        }
-
-        // Update sound position
-        if (sound_handle != -1 && p.sound_is_active(sound_handle)) {
-            p.update_sound_1d(sound_handle, position);
+            
+            // Update sound position
+            if (sound_handle != -1 && p.sound_is_active(sound_handle)) {
+                p.update_sound_1d(sound_handle, position);
+            }
         }
     }
 
@@ -82,8 +74,6 @@ string[] thunder_sounds = {
     "sounds/nature/thunder_medium.ogg",
     "sounds/nature/thunder_high.ogg"
 };
-
-const string RAIN_SOUND = "sounds/nature/rain.ogg";
 
 void init_weather() {
     weather_state = WEATHER_CLEAR;
@@ -385,15 +375,23 @@ void spawn_thunder() {
 
     // Spawn thunder at random distance from player
     int distance = random(THUNDER_SPAWN_DISTANCE_MIN, THUNDER_SPAWN_DISTANCE_MAX);
-    // Randomly place to left or right of player
-    int direction = random(0, 1) == 0 ? -1 : 1;
-    int thunder_pos = x + (distance * direction);
+    
+    // Determine movement: 20% stationary, 80% moving
+    int direction = 0;
+    if (random(1, 100) > 20) {
+        direction = random(0, 1) == 0 ? -1 : 1;
+    }
+    
+    // Random speed: 50ms (fast rip) to 600ms (slow roll)
+    int speed = random(50, 600);
+
+    int thunder_pos = x + (distance * ((direction == 0) ? (random(0, 1) == 0 ? -1 : 1) : direction));
 
     // Play sound at position with custom volume step
     int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
 
     if (handle != -1) {
-        ThunderStrike@ strike = ThunderStrike(thunder_pos, direction, handle);
+        ThunderStrike@ strike = ThunderStrike(thunder_pos, direction, handle, speed);
         active_thunder.insert_last(strike);
     }
 }

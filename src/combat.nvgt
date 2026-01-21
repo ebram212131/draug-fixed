@@ -21,6 +21,10 @@ int attack_enemy_ranged(int start_x, int end_x, int damage) {
         if (damage_zombie_at(check_x, damage)) {
             return check_x;
         }
+        // Then check boars
+        if (damage_boar_at(check_x, damage)) {
+            return check_x;
+        }
     }
     return -1;
 }
@@ -28,6 +32,10 @@ int attack_enemy_ranged(int start_x, int end_x, int damage) {
 bool attack_enemy(int target_x, int damage) {
     // Check for bandits first
     if (damage_bandit_at(target_x, damage)) {
+        return true;
+    }
+    // Check boars
+    if (damage_boar_at(target_x, damage)) {
         return true;
     }
     // Then check zombies
@@ -43,6 +51,8 @@ void perform_spear_attack(int current_x) {
         // Play hit sound based on enemy type (both use same hit sound for now)
         if (get_bandit_at(hit_pos) != null) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BANDIT_SOUND_VOLUME_STEP);
+        } else if (get_boar_at(hit_pos) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BOAR_SOUND_VOLUME_STEP);
         } else {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, ZOMBIE_SOUND_VOLUME_STEP);
         }
@@ -61,6 +71,8 @@ void perform_axe_attack(int current_x) {
         // Play hit sound based on enemy type
         if (get_bandit_at(current_x) != null) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, BANDIT_SOUND_VOLUME_STEP);
+        } else if (get_boar_at(current_x) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, BOAR_SOUND_VOLUME_STEP);
         } else {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, ZOMBIE_SOUND_VOLUME_STEP);
         }
@@ -131,6 +143,7 @@ void release_sling_attack(int player_x) {
     int target_x = -1;
     bool hit_bandit = false;
     bool hit_flying_creature = false;
+    bool hit_boar = false;
 
     // Priority: Find nearest enemy (bandit or zombie) first
     for (int dist = 1; dist <= SLING_RANGE; dist++) {
@@ -142,6 +155,14 @@ void release_sling_attack(int player_x) {
         if (bandit != null) {
             target_x = check_x;
             hit_bandit = true;
+            break;
+        }
+        
+        // Then check for boar
+        GameBoar@ boar = get_boar_at(check_x);
+        if (boar != null) {
+            target_x = check_x;
+            hit_boar = true;
             break;
         }
 
@@ -190,6 +211,10 @@ void release_sling_attack(int player_x) {
         damage_bandit_at(target_x, damage);
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, BANDIT_SOUND_VOLUME_STEP);
+    } else if (hit_boar) {
+        damage_boar_at(target_x, damage);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, BOAR_SOUND_VOLUME_STEP);
     } else if (hit_flying_creature) {
         damage_flying_creature_at(target_x, damage);
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);

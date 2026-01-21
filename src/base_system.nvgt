@@ -91,7 +91,6 @@ int perform_resident_defense() {
 
 // Proactive resident sling defense
 timer resident_sling_timer;
-const int RESIDENT_SLING_COOLDOWN = 4000;  // 4 seconds between shots
 
 void attempt_resident_sling_defense() {
     // Only if residents exist and have slings with stones
@@ -213,7 +212,6 @@ void process_daily_weapon_breakage() {
 }
 
 // Resident resource collection
-const int RESIDENT_COLLECTION_CHANCE = 10; // 10% chance per basket per hour
 
 void attempt_resident_collection() {
     // Only during daytime

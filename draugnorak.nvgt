@@ -12,6 +12,7 @@ sound_pool p(100);
 #include "src/enemies/undead.nvgt"
 #include "src/enemies/bandit.nvgt"
 #include "src/enemies/ground_game.nvgt"
+#include "src/enemies/flying_creatures.nvgt"
 #include "src/world_state.nvgt"
 #include "src/ui.nvgt"
 #include "src/inventory.nvgt"

@@ -126,6 +126,8 @@ void main()
                 speak_with_history("Paused. Press backspace to resume.", true);
             } else {
                 p.resume_all();
+                // Restart all timers to prevent time from accumulating while paused
+                restart_all_timers();
                 speak_with_history("Resumed.", true);
             }
             continue;

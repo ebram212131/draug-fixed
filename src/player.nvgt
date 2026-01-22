@@ -53,3 +53,17 @@ bool searching = false;
 
 // Pause state
 bool game_paused = false;
+
+// Restart all game timers when resuming from pause
+// Prevents time from accumulating while paused
+void restart_all_timers() {
+    // Player timers
+    fire_damage_timer.restart();
+    healing_timer.restart();
+    sling_charge_timer.restart();
+
+    // Fire fuel timers
+    for (uint i = 0; i < world_fires.length(); i++) {
+        world_fires[i].fuel_timer.restart();
+    }
+}

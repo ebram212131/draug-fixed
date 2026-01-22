@@ -1,0 +1,29 @@
+// Barricade - base defense system
+// Protects base from zombies and bandits with reinforceable health
+
+int barricade_health = 0;
+bool barricade_initialized = false;
+int residents_count = 0;
+
+void init_barricade() {
+    if (barricade_initialized) {
+        return;
+    }
+
+    barricade_health = BARRICADE_BASE_HEALTH;
+    barricade_initialized = true;
+}
+
+int add_barricade_health(int amount) {
+    if (amount <= 0) {
+        return 0;
+    }
+
+    int before = barricade_health;
+    barricade_health += amount;
+    if (barricade_health > BARRICADE_MAX_HEALTH) {
+        barricade_health = BARRICADE_MAX_HEALTH;
+    }
+
+    return barricade_health - before;
+}

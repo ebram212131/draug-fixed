@@ -35,6 +35,7 @@ int inv_skin_pants = 0;
 int inv_skin_tunics = 0;
 int inv_moccasins = 0;
 int inv_skin_pouches = 0;
+int inv_backpacks = 0;
 
 int storage_stones = 0;
 int storage_sticks = 0;
@@ -71,6 +72,7 @@ int storage_skin_pants = 0;
 int storage_skin_tunics = 0;
 int storage_moccasins = 0;
 int storage_skin_pouches = 0;
+int storage_backpacks = 0;
 
 bool spear_equipped = false;
 bool axe_equipped = false;
@@ -88,6 +90,7 @@ const int EQUIP_PANTS = 5;
 const int EQUIP_TUNIC = 6;
 const int EQUIP_MOCCASINS = 7;
 const int EQUIP_POUCH = 8;
+const int EQUIP_BACKPACK = 10;
 const int ITEM_STICKS = 0;
 const int ITEM_VINES = 1;
 const int ITEM_REEDS = 2;
@@ -121,6 +124,7 @@ const int ITEM_QUIVERS = 29;
 const int ITEM_BOWSTRINGS = 30;
 const int ITEM_SINEW = 31;
 const int ITEM_BOAR_CARCASSES = 32;
+const int ITEM_BACKPACKS = 33;
 const int HAT_MAX_HEALTH_BONUS = 1;
 const int GLOVES_MAX_HEALTH_BONUS = 1;
 const int PANTS_MAX_HEALTH_BONUS = 3;
@@ -144,6 +148,8 @@ int get_personal_stack_limit() {
     int limit = MAX_ITEM_STACK;
     if (equipped_arms == EQUIP_POUCH) {
         limit += POUCH_STACK_BONUS;
+    } else if (equipped_arms == EQUIP_BACKPACK) {
+        limit += 9;
     }
     return limit;
 }
@@ -166,6 +172,7 @@ string get_equipment_name(int equip_type) {
     if (equip_type == EQUIP_TUNIC) return "Skin Tunic";
     if (equip_type == EQUIP_MOCCASINS) return "Moccasins";
     if (equip_type == EQUIP_POUCH) return "Skin Pouch";
+    if (equip_type == EQUIP_BACKPACK) return "Backpack";
     return "Unknown";
 }
 
@@ -180,6 +187,7 @@ bool equipment_available(int equip_type) {
     if (equip_type == EQUIP_TUNIC) return inv_skin_tunics > 0;
     if (equip_type == EQUIP_MOCCASINS) return inv_moccasins > 0;
     if (equip_type == EQUIP_POUCH) return inv_skin_pouches > 0;
+    if (equip_type == EQUIP_BACKPACK) return inv_backpacks > 0;
     return false;
 }
 
@@ -198,6 +206,7 @@ void equip_equipment_type(int equip_type) {
     else if (equip_type == EQUIP_PANTS) equipped_legs = EQUIP_PANTS;
     else if (equip_type == EQUIP_MOCCASINS) equipped_feet = EQUIP_MOCCASINS;
     else if (equip_type == EQUIP_POUCH) equipped_arms = EQUIP_POUCH;
+    else if (equip_type == EQUIP_BACKPACK) equipped_arms = EQUIP_BACKPACK;
 }
 
 bool equipment_is_equipped(int equip_type) {
@@ -211,6 +220,7 @@ bool equipment_is_equipped(int equip_type) {
     if (equip_type == EQUIP_PANTS) return equipped_legs == EQUIP_PANTS;
     if (equip_type == EQUIP_MOCCASINS) return equipped_feet == EQUIP_MOCCASINS;
     if (equip_type == EQUIP_POUCH) return equipped_arms == EQUIP_POUCH;
+    if (equip_type == EQUIP_BACKPACK) return equipped_arms == EQUIP_BACKPACK;
     return false;
 }
 
@@ -234,6 +244,8 @@ void unequip_equipment_type(int equip_type) {
     } else if (equip_type == EQUIP_MOCCASINS && equipped_feet == EQUIP_MOCCASINS) {
         equipped_feet = EQUIP_NONE;
     } else if (equip_type == EQUIP_POUCH && equipped_arms == EQUIP_POUCH) {
+        equipped_arms = EQUIP_NONE;
+    } else if (equip_type == EQUIP_BACKPACK && equipped_arms == EQUIP_BACKPACK) {
         equipped_arms = EQUIP_NONE;
     }
 }
@@ -340,6 +352,7 @@ int get_personal_count(int item_type) {
     if (item_type == ITEM_SKIN_TUNICS) return inv_skin_tunics;
     if (item_type == ITEM_MOCCASINS) return inv_moccasins;
     if (item_type == ITEM_SKIN_POUCHES) return inv_skin_pouches;
+    if (item_type == ITEM_BACKPACKS) return inv_backpacks;
     return 0;
 }
 
@@ -377,6 +390,7 @@ int get_storage_count(int item_type) {
     if (item_type == ITEM_SKIN_TUNICS) return storage_skin_tunics;
     if (item_type == ITEM_MOCCASINS) return storage_moccasins;
     if (item_type == ITEM_SKIN_POUCHES) return storage_skin_pouches;
+    if (item_type == ITEM_BACKPACKS) return storage_backpacks;
     return 0;
 }
 
@@ -414,6 +428,7 @@ string get_item_label(int item_type) {
     if (item_type == ITEM_SKIN_TUNICS) return "skin tunics";
     if (item_type == ITEM_MOCCASINS) return "moccasins";
     if (item_type == ITEM_SKIN_POUCHES) return "skin pouches";
+    if (item_type == ITEM_BACKPACKS) return "backpacks";
     return "items";
 }
 
@@ -456,6 +471,7 @@ string get_item_label_singular(int item_type) {
     if (item_type == ITEM_SKIN_TUNICS) return "skin tunic";
     if (item_type == ITEM_MOCCASINS) return "moccasin";
     if (item_type == ITEM_SKIN_POUCHES) return "skin pouch";
+    if (item_type == ITEM_BACKPACKS) return "backpack";
     return "item";
 }
 
@@ -493,6 +509,7 @@ double get_item_favor_value(int item_type) {
     if (item_type == ITEM_SKIN_TUNICS) return 1.20;
     if (item_type == ITEM_MOCCASINS) return 0.80;
     if (item_type == ITEM_SKIN_POUCHES) return 0.80;
+    if (item_type == ITEM_BACKPACKS) return 2.50;
     return 0.01;
 }
 
@@ -520,6 +537,7 @@ void cleanup_equipment_after_inventory_change() {
     if (inv_skin_pants <= 0) equipped_legs = EQUIP_NONE;
     if (inv_skin_tunics <= 0) equipped_torso = EQUIP_NONE;
     if (inv_moccasins <= 0) equipped_feet = EQUIP_NONE;
-    if (inv_skin_pouches <= 0) equipped_arms = EQUIP_NONE;
+    if (inv_skin_pouches <= 0 && equipped_arms == EQUIP_POUCH) equipped_arms = EQUIP_NONE;
+    if (inv_backpacks <= 0 && equipped_arms == EQUIP_BACKPACK) equipped_arms = EQUIP_NONE;
     update_max_health_from_equipment();
 }

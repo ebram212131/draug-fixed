@@ -6,7 +6,8 @@ void check_equipment_menu() {
         // Check if player has any equipment
         if (inv_spears == 0 && inv_axes == 0 && inv_slings == 0 &&
             inv_skin_hats == 0 && inv_skin_gloves == 0 && inv_skin_pants == 0 &&
-            inv_skin_tunics == 0 && inv_moccasins == 0 && inv_skin_pouches == 0) {
+            inv_skin_tunics == 0 && inv_moccasins == 0 && inv_skin_pouches == 0 &&
+            inv_backpacks == 0) {
             speak_with_history("Nothing to equip.", true);
         } else {
             run_equipment_menu();
@@ -66,6 +67,11 @@ void run_equipment_menu() {
         string status = equipment_is_equipped(EQUIP_POUCH) ? " (equipped)" : "";
         options.insert_last("Skin Pouch" + status);
         equipment_types.insert_last(EQUIP_POUCH);
+    }
+    if (inv_backpacks > 0) {
+        string status = equipment_is_equipped(EQUIP_BACKPACK) ? " (equipped)" : "";
+        options.insert_last("Backpack" + status);
+        equipment_types.insert_last(EQUIP_BACKPACK);
     }
 
     while(true) {

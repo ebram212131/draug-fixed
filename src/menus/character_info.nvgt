@@ -10,6 +10,7 @@ void show_character_info() {
     if (equipped_torso == EQUIP_TUNIC) equipped_clothing.insert_last("Skin Tunic");
     else missing_slots.insert_last("torso");
     if (equipped_arms == EQUIP_POUCH) equipped_clothing.insert_last("Skin Pouch");
+    else if (equipped_arms == EQUIP_BACKPACK) equipped_clothing.insert_last("Backpack");
     else missing_slots.insert_last("arms");
     if (equipped_hands == EQUIP_GLOVES) equipped_clothing.insert_last("Skin Gloves");
     else missing_slots.insert_last("hands");

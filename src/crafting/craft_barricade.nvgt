@@ -1,0 +1,242 @@
+// Crafting barricade reinforcements
+void run_barricade_menu() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+
+    speak_with_history("Barricade.", true);
+
+    int selection = 0;
+    string[] options;
+    int[] action_types; // 0 = sticks, 1 = vines, 2 = log, 3 = stones
+
+    if (inv_sticks >= BARRICADE_STICK_COST) {
+        options.insert_last("Reinforce with sticks (" + BARRICADE_STICK_COST + " sticks, +" + BARRICADE_STICK_HEALTH + " health)");
+        action_types.insert_last(0);
+    }
+    if (inv_vines >= BARRICADE_VINE_COST) {
+        options.insert_last("Reinforce with vines (" + BARRICADE_VINE_COST + " vines, +" + BARRICADE_VINE_HEALTH + " health)");
+        action_types.insert_last(1);
+    }
+    if (inv_logs >= BARRICADE_LOG_COST) {
+        options.insert_last("Reinforce with log (" + BARRICADE_LOG_COST + " log, +" + BARRICADE_LOG_HEALTH + " health)");
+        action_types.insert_last(2);
+    }
+    if (inv_stones >= BARRICADE_STONE_COST) {
+        options.insert_last("Reinforce with stones (" + BARRICADE_STONE_COST + " stones, +" + BARRICADE_STONE_HEALTH + " health)");
+        action_types.insert_last(3);
+    }
+
+    if (options.length() == 0) {
+        speak_with_history("No materials to reinforce the barricade.", true);
+        return;
+    }
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int action = action_types[selection];
+            if (action == 0) reinforce_barricade_with_sticks();
+            else if (action == 1) reinforce_barricade_with_vines();
+            else if (action == 2) reinforce_barricade_with_log();
+            else if (action == 3) reinforce_barricade_with_stones();
+            break;
+        }
+
+        if (key_pressed(KEY_TAB)) {
+            int action = action_types[selection];
+            if (action == 0) reinforce_barricade_max_with_sticks();
+            else if (action == 1) reinforce_barricade_max_with_vines();
+            else if (action == 2) reinforce_barricade_max_with_log();
+            else if (action == 3) reinforce_barricade_max_with_stones();
+            break;
+        }
+    }
+}
+
+void reinforce_barricade_with_sticks() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_sticks < BARRICADE_STICK_COST) {
+        speak_with_history("Not enough sticks.", true);
+        return;
+    }
+
+    simulate_crafting(BARRICADE_STICK_COST);
+    inv_sticks -= BARRICADE_STICK_COST;
+    int gained = add_barricade_health(BARRICADE_STICK_HEALTH);
+    speak_with_history("Reinforced barricade with sticks. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_with_vines() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_vines < BARRICADE_VINE_COST) {
+        speak_with_history("Not enough vines.", true);
+        return;
+    }
+
+    simulate_crafting(BARRICADE_VINE_COST);
+    inv_vines -= BARRICADE_VINE_COST;
+    int gained = add_barricade_health(BARRICADE_VINE_HEALTH);
+    speak_with_history("Reinforced barricade with vines. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_with_log() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_logs < BARRICADE_LOG_COST) {
+        speak_with_history("Not enough logs.", true);
+        return;
+    }
+
+    simulate_crafting(BARRICADE_LOG_COST);
+    inv_logs -= BARRICADE_LOG_COST;
+    int gained = add_barricade_health(BARRICADE_LOG_HEALTH);
+    speak_with_history("Reinforced barricade with log. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_with_stones() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+    if (inv_stones < BARRICADE_STONE_COST) {
+        speak_with_history("Not enough stones.", true);
+        return;
+    }
+
+    simulate_crafting(BARRICADE_STONE_COST);
+    inv_stones -= BARRICADE_STONE_COST;
+    int gained = add_barricade_health(BARRICADE_STONE_HEALTH);
+    speak_with_history("Reinforced barricade with stones. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+}
+
+void reinforce_barricade_max_with_sticks() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+
+    if (inv_sticks < BARRICADE_STICK_COST) {
+        speak_with_history("Missing: " + BARRICADE_STICK_COST + " sticks", true);
+        return;
+    }
+
+    int health_needed = BARRICADE_MAX_HEALTH - barricade_health;
+    int max_reinforcements = (health_needed + BARRICADE_STICK_HEALTH - 1) / BARRICADE_STICK_HEALTH;
+    int can_afford = inv_sticks / BARRICADE_STICK_COST;
+
+    int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
+    int total_cost = to_do * BARRICADE_STICK_COST;
+
+    simulate_crafting(total_cost);
+    inv_sticks -= total_cost;
+    barricade_health += (to_do * BARRICADE_STICK_HEALTH);
+    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+
+    speak_with_history("Reinforced barricade " + to_do + " times with sticks. Health now " + barricade_health + ".", true);
+}
+
+void reinforce_barricade_max_with_vines() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+
+    if (inv_vines < BARRICADE_VINE_COST) {
+        speak_with_history("Missing: " + BARRICADE_VINE_COST + " vines", true);
+        return;
+    }
+
+    int health_needed = BARRICADE_MAX_HEALTH - barricade_health;
+    int max_reinforcements = (health_needed + BARRICADE_VINE_HEALTH - 1) / BARRICADE_VINE_HEALTH;
+    int can_afford = inv_vines / BARRICADE_VINE_COST;
+
+    int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
+    int total_cost = to_do * BARRICADE_VINE_COST;
+
+    simulate_crafting(total_cost);
+    inv_vines -= total_cost;
+    barricade_health += (to_do * BARRICADE_VINE_HEALTH);
+    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+
+    speak_with_history("Reinforced barricade " + to_do + " times with vines. Health now " + barricade_health + ".", true);
+}
+
+void reinforce_barricade_max_with_log() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+
+    if (inv_logs < BARRICADE_LOG_COST) {
+        speak_with_history("Missing: " + BARRICADE_LOG_COST + " log", true);
+        return;
+    }
+
+    int health_needed = BARRICADE_MAX_HEALTH - barricade_health;
+    int max_reinforcements = (health_needed + BARRICADE_LOG_HEALTH - 1) / BARRICADE_LOG_HEALTH;
+    int can_afford = inv_logs / BARRICADE_LOG_COST;
+
+    int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
+    int total_cost = to_do * BARRICADE_LOG_COST;
+
+    simulate_crafting(total_cost);
+    inv_logs -= total_cost;
+    barricade_health += (to_do * BARRICADE_LOG_HEALTH);
+    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+
+    speak_with_history("Reinforced barricade " + to_do + " times with log. Health now " + barricade_health + ".", true);
+}
+
+void reinforce_barricade_max_with_stones() {
+    if (barricade_health >= BARRICADE_MAX_HEALTH) {
+        speak_with_history("Barricade is already at full health.", true);
+        return;
+    }
+
+    if (inv_stones < BARRICADE_STONE_COST) {
+        speak_with_history("Missing: " + BARRICADE_STONE_COST + " stones", true);
+        return;
+    }
+
+    int health_needed = BARRICADE_MAX_HEALTH - barricade_health;
+    int max_reinforcements = (health_needed + BARRICADE_STONE_HEALTH - 1) / BARRICADE_STONE_HEALTH;
+    int can_afford = inv_stones / BARRICADE_STONE_COST;
+
+    int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
+    int total_cost = to_do * BARRICADE_STONE_COST;
+
+    simulate_crafting(total_cost);
+    inv_stones -= total_cost;
+    barricade_health += (to_do * BARRICADE_STONE_HEALTH);
+    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+
+    speak_with_history("Reinforced barricade " + to_do + " times with stones. Health now " + barricade_health + ".", true);
+}

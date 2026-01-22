@@ -1,0 +1,67 @@
+// Crafting core menu and shared helpers
+void check_crafting_menu(int x, int base_end_tile) {
+    if (x <= base_end_tile) {
+        if (key_pressed(KEY_C)) {
+            run_crafting_menu();
+        }
+    }
+}
+
+void run_crafting_menu() {
+    speak_with_history("Crafting menu.", true);
+
+    int selection = 0;
+    string[] categories = {"Weapons", "Tools", "Materials", "Clothing", "Buildings", "Barricade"};
+    int[] category_types = {0, 1, 2, 3, 4, 5};
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= categories.length()) selection = 0;
+            speak_with_history(categories[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = categories.length() - 1;
+            speak_with_history(categories[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int category = category_types[selection];
+            if (category == 0) run_weapons_menu();
+            else if (category == 1) run_tools_menu();
+            else if (category == 2) run_materials_menu();
+            else if (category == 3) run_clothing_menu();
+            else if (category == 4) run_buildings_menu();
+            else if (category == 5) run_barricade_menu();
+            break;
+        }
+    }
+}
+
+void simulate_crafting(int item_count) {
+    speak_with_history("Crafting...", true);
+    // Nothing should take less than 4.
+    if(item_count < 4) {
+        item_count = 4;
+    }
+    for(int i = 0; i < item_count; i++) {
+        float pitch = random(85, 115);
+        p.play_stationary_extended("sounds/crafting.ogg", false, 0, 0, 0, pitch);
+
+        timer t;
+        while(t.elapsed < 800) {
+            wait(5);
+            menu_background_tick();
+        }
+    }
+    p.play_stationary("sounds/crafting_complete.ogg", false);
+}

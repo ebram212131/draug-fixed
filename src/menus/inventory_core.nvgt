@@ -1,0 +1,131 @@
+// Personal inventory menu system
+// Functions for displaying and managing personal inventory
+
+void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
+    options.resize(0);
+    item_types.resize(0);
+    options.insert_last("Sticks: " + inv_sticks); item_types.insert_last(ITEM_STICKS);
+    options.insert_last("Vines: " + inv_vines); item_types.insert_last(ITEM_VINES);
+    options.insert_last("Reeds: " + inv_reeds); item_types.insert_last(ITEM_REEDS);
+    options.insert_last("Stones: " + inv_stones); item_types.insert_last(ITEM_STONES);
+    options.insert_last("Logs: " + inv_logs); item_types.insert_last(ITEM_LOGS);
+    options.insert_last("Clay: " + inv_clay); item_types.insert_last(ITEM_CLAY);
+    options.insert_last("Small Game: " + inv_small_game); item_types.insert_last(ITEM_SMALL_GAME);
+    options.insert_last("Meat: " + inv_meat); item_types.insert_last(ITEM_MEAT);
+    options.insert_last("Skins: " + inv_skins); item_types.insert_last(ITEM_SKINS);
+    options.insert_last("Feathers: " + inv_feathers); item_types.insert_last(ITEM_FEATHERS);
+    options.insert_last("Down: " + inv_down); item_types.insert_last(ITEM_DOWN);
+    options.insert_last("Incense: " + inv_incense); item_types.insert_last(ITEM_INCENSE);
+    options.insert_last("Spears: " + inv_spears); item_types.insert_last(ITEM_SPEARS);
+    options.insert_last("Slings: " + inv_slings); item_types.insert_last(ITEM_SLINGS);
+    options.insert_last("Axes: " + inv_axes); item_types.insert_last(ITEM_AXES);
+    options.insert_last("Snares: " + inv_snares); item_types.insert_last(ITEM_SNARES);
+    options.insert_last("Knives: " + inv_knives); item_types.insert_last(ITEM_KNIVES);
+    options.insert_last("Fishing Poles: " + inv_fishing_poles); item_types.insert_last(ITEM_FISHING_POLES);
+    options.insert_last("Ropes: " + inv_ropes); item_types.insert_last(ITEM_ROPES);
+    options.insert_last("Reed Baskets: " + inv_reed_baskets); item_types.insert_last(ITEM_REED_BASKETS);
+    options.insert_last("Clay Pots: " + inv_clay_pots); item_types.insert_last(ITEM_CLAY_POTS);
+    options.insert_last("Skin Hats: " + inv_skin_hats); item_types.insert_last(ITEM_SKIN_HATS);
+    options.insert_last("Skin Gloves: " + inv_skin_gloves); item_types.insert_last(ITEM_SKIN_GLOVES);
+    options.insert_last("Skin Pants: " + inv_skin_pants); item_types.insert_last(ITEM_SKIN_PANTS);
+    options.insert_last("Skin Tunics: " + inv_skin_tunics); item_types.insert_last(ITEM_SKIN_TUNICS);
+    options.insert_last("Moccasins: " + inv_moccasins); item_types.insert_last(ITEM_MOCCASINS);
+    options.insert_last("Skin Pouches: " + inv_skin_pouches); item_types.insert_last(ITEM_SKIN_POUCHES);
+}
+
+void show_inventory() {
+    string info = "Inventory: ";
+    info += inv_sticks + " sticks, ";
+    info += inv_vines + " vines, ";
+    info += inv_reeds + " reeds, ";
+    info += inv_stones + " stones, ";
+    info += inv_logs + " logs, ";
+    info += inv_clay + " clay, ";
+    info += inv_small_game + " small game, ";
+    info += inv_meat + " meat, ";
+    info += inv_skins + " skins, ";
+    info += inv_feathers + " feathers, ";
+    info += inv_down + " down, ";
+    info += inv_incense + " incense. ";
+    info += "Tools: " + inv_spears + " spears, " + inv_slings + " slings, " + inv_axes + " axes, " + inv_snares + " snares, " + inv_knives + " knives, " + inv_fishing_poles + " fishing poles, " + inv_ropes + " ropes, " + inv_reed_baskets + " reed baskets, " + inv_clay_pots + " clay pots. ";
+    info += "Clothing: " + inv_skin_hats + " hats, " + inv_skin_gloves + " gloves, " + inv_skin_pants + " pants, " + inv_skin_tunics + " tunics, " + inv_moccasins + " moccasins, " + inv_skin_pouches + " skin pouches.";
+    speak_with_history(info, true);
+}
+
+void run_inventory_root_menu() {
+    speak_with_history("Inventory menu.", true);
+
+    int selection = 0;
+    string[] options = {"Personal inventory", "Base storage"};
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (selection == 0) run_inventory_menu(true);
+            else run_storage_menu();
+            break;
+        }
+    }
+}
+
+void run_inventory_menu(bool allow_deposit) {
+    speak_with_history("Inventory menu.", true);
+
+    int selection = 0;
+    string[] options;
+    int[] item_types;
+    build_personal_inventory_options(options, item_types);
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            speak_with_history(options[selection], true);
+        }
+
+        if (allow_deposit && key_pressed(KEY_RETURN)) {
+            deposit_item(item_types[selection]);
+            build_personal_inventory_options(options, item_types);
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (allow_deposit && key_pressed(KEY_TAB)) {
+            deposit_item_max(item_types[selection]);
+            build_personal_inventory_options(options, item_types);
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+    }
+}

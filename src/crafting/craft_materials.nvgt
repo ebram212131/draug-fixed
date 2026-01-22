@@ -1,0 +1,277 @@
+// Crafting materials
+void run_materials_menu() {
+    speak_with_history("Materials.", true);
+
+    int selection = 0;
+    string[] options = {
+        "Butcher Small Game (1 Small Game) [Requires Knife and Fire nearby]",
+        "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"
+    };
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (selection == 0) butcher_small_game();
+            else if (selection == 1) craft_incense();
+            break;
+        }
+
+        if (key_pressed(KEY_TAB)) {
+            if (selection == 0) butcher_small_game_max();
+            else if (selection == 1) craft_incense_max();
+            break;
+        }
+    }
+}
+
+void craft_incense() {
+    if (world_altars.length() == 0) {
+        speak_with_history("You need an altar to craft incense.", true);
+        return;
+    }
+
+    string missing = "";
+    if (inv_sticks < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
+    if (inv_vines < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
+    if (inv_reeds < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
+
+    if (missing == "") {
+        if (inv_incense >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more incense.", true);
+            return;
+        }
+        simulate_crafting(INCENSE_STICK_COST + INCENSE_VINE_COST + INCENSE_REED_COST);
+        inv_sticks -= INCENSE_STICK_COST;
+        inv_vines -= INCENSE_VINE_COST;
+        inv_reeds -= INCENSE_REED_COST;
+        inv_incense++;
+        speak_with_history("Crafted incense.", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void craft_incense_max() {
+    if (world_altars.length() == 0) {
+        speak_with_history("You need an altar to craft incense.", true);
+        return;
+    }
+
+    if (inv_incense >= get_personal_stack_limit()) {
+        speak_with_history("You can't carry any more incense.", true);
+        return;
+    }
+
+    int max_by_sticks = inv_sticks / INCENSE_STICK_COST;
+    int max_by_vines = inv_vines / INCENSE_VINE_COST;
+    int max_by_reeds = inv_reeds / INCENSE_REED_COST;
+    int max_craft = max_by_sticks;
+    if (max_by_vines < max_craft) max_craft = max_by_vines;
+    if (max_by_reeds < max_craft) max_craft = max_by_reeds;
+
+    int space = get_personal_stack_limit() - inv_incense;
+    if (max_craft > space) max_craft = space;
+
+    if (max_craft <= 0) {
+        string missing = "";
+        if (inv_sticks < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
+        if (inv_vines < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
+        if (inv_reeds < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    int total_cost = (max_craft * INCENSE_STICK_COST) + (max_craft * INCENSE_VINE_COST) + (max_craft * INCENSE_REED_COST);
+    simulate_crafting(total_cost);
+    inv_sticks -= (max_craft * INCENSE_STICK_COST);
+    inv_vines -= (max_craft * INCENSE_VINE_COST);
+    inv_reeds -= (max_craft * INCENSE_REED_COST);
+    inv_incense += max_craft;
+    speak_with_history("Crafted " + max_craft + " Incense.", true);
+}
+
+void butcher_small_game() {
+    string missing = "";
+
+    // Check for knife
+    if (inv_knives < 1) missing += "Stone Knife ";
+
+    // Check for small game or boar
+    if (inv_small_game < 1 && inv_boar_carcasses < 1) missing += "Game ";
+
+    // Check for fire within 3 tiles (can hear it)
+    WorldFire@ fire = get_fire_within_range(x, 3);
+    if (fire == null) {
+        speak_with_history("You need a fire within 3 tiles to butcher.", true);
+        return;
+    }
+
+    if (missing == "") {
+        if (inv_meat >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more meat.", true);
+            return;
+        }
+        if (inv_skins >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more skins.", true);
+            return;
+        }
+        simulate_crafting(1);
+
+        string game_type = "";
+        if (inv_boar_carcasses > 0) {
+            game_type = "boar carcass";
+            inv_boar_carcasses--;
+        } else {
+            game_type = inv_small_game_types[0];
+            inv_small_game_types.remove_at(0);
+            inv_small_game--;
+        }
+
+        if (game_type == "goose") {
+            inv_meat++;
+            inv_feathers += random(3, 6);
+            inv_down += random(1, 3);
+            speak_with_history("Butchered goose. Got 1 meat, feathers, and down.", true);
+        } else if (game_type == "boar carcass") {
+            inv_meat += random(2, 3);
+            inv_skins += 3;
+            inv_sinew += 2;
+            speak_with_history("Butchered boar. Got meat, 3 skins, and 2 sinew.", true);
+        } else {
+            inv_meat++;
+            inv_skins++;
+            speak_with_history("Butchered " + game_type + ". Got 1 meat and 1 skin.", true);
+        }
+
+        // Play sound
+        p.play_stationary("sounds/items/miscellaneous.ogg", false);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void butcher_small_game_max() {
+    string missing = "";
+
+    // Check for knife
+    if (inv_knives < 1) {
+        speak_with_history("Missing: Stone Knife", true);
+        return;
+    }
+
+    // Check for small game or boar
+    if (inv_small_game < 1 && inv_boar_carcasses < 1) {
+        speak_with_history("Missing: Game", true);
+        return;
+    }
+
+    // Check for fire within 3 tiles (can hear it)
+    WorldFire@ fire = get_fire_within_range(x, 3);
+    if (fire == null) {
+        speak_with_history("You need a fire within 3 tiles to butcher.", true);
+        return;
+    }
+
+    // Calculate space constraints
+    int meat_space = get_personal_stack_limit() - inv_meat;
+    int skins_space = get_personal_stack_limit() - inv_skins;
+
+    if (meat_space <= 0) {
+        speak_with_history("You can't carry any more meat.", true);
+        return;
+    }
+    if (skins_space <= 0) {
+        speak_with_history("You can't carry any more skins.", true);
+        return;
+    }
+
+    // Count available game
+    int total_game = inv_small_game + inv_boar_carcasses;
+
+    // Determine limiting factor
+    int max_craft = total_game;
+    if (meat_space < max_craft) max_craft = meat_space;
+    if (skins_space < max_craft) max_craft = skins_space;
+
+    if (max_craft <= 0) {
+        speak_with_history("No space for outputs.", true);
+        return;
+    }
+
+    // Each game takes 1 unit of time to butcher, minimum 4 per item
+    int total_cost = max_craft; // 1 per game
+    int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
+    simulate_crafting(craft_time);
+
+    // Process all game
+    int total_meat = 0;
+    int total_skins = 0;
+    int total_feathers = 0;
+    int total_down = 0;
+    int total_sinew = 0;
+    int geese_count = 0;
+    int boars_count = 0;
+
+    for (int i = 0; i < max_craft; i++) {
+        string game_type = "";
+        if (inv_boar_carcasses > 0) {
+            game_type = "boar carcass";
+            inv_boar_carcasses--;
+            boars_count++;
+        } else {
+            game_type = inv_small_game_types[0];
+            inv_small_game_types.remove_at(0);
+            inv_small_game--;
+            if (game_type == "goose") geese_count++;
+        }
+
+        if (game_type == "goose") {
+            total_meat++;
+            total_feathers += random(3, 6);
+            total_down += random(1, 3);
+        } else if (game_type == "boar carcass") {
+            total_meat += random(2, 3);
+            total_skins += 3;
+            total_sinew += 2;
+        } else {
+            total_meat++;
+            total_skins++;
+        }
+    }
+
+    // Add all outputs at once
+    inv_meat += total_meat;
+    inv_skins += total_skins;
+    inv_feathers += total_feathers;
+    inv_down += total_down;
+    inv_sinew += total_sinew;
+
+    // Build result message
+    string result = "Butchered " + max_craft + " game. Got " + total_meat + " meat";
+    if (total_skins > 0) result += ", " + total_skins + " skins";
+    if (total_feathers > 0) result += ", feathers";
+    if (total_down > 0) result += ", and down";
+    if (total_sinew > 0) result += ", and " + total_sinew + " sinew";
+    result += ".";
+
+    speak_with_history(result, true);
+    p.play_stationary("sounds/items/miscellaneous.ogg", false);
+}

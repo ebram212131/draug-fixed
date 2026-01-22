@@ -1,0 +1,35 @@
+// Character info display
+// Functions for displaying character stats and equipment
+
+void show_character_info() {
+    string[] equipped_clothing;
+    string[] missing_slots;
+
+    if (equipped_head == EQUIP_HAT) equipped_clothing.insert_last("Skin Hat");
+    else missing_slots.insert_last("head");
+    if (equipped_torso == EQUIP_TUNIC) equipped_clothing.insert_last("Skin Tunic");
+    else missing_slots.insert_last("torso");
+    if (equipped_arms == EQUIP_POUCH) equipped_clothing.insert_last("Skin Pouch");
+    else missing_slots.insert_last("arms");
+    if (equipped_hands == EQUIP_GLOVES) equipped_clothing.insert_last("Skin Gloves");
+    else missing_slots.insert_last("hands");
+    if (equipped_legs == EQUIP_PANTS) equipped_clothing.insert_last("Skin Pants");
+    else missing_slots.insert_last("legs");
+    if (equipped_feet == EQUIP_MOCCASINS) equipped_clothing.insert_last("Moccasins");
+    else missing_slots.insert_last("feet");
+
+    string info = "Character info. ";
+    info += "Health " + player_health + " of " + max_health + ". ";
+    info += "Weapon " + get_equipped_weapon_name() + ". ";
+    if (equipped_clothing.length() > 0) {
+        info += "Clothing equipped: " + join_string_list(equipped_clothing) + ". ";
+    } else {
+        info += "No clothing equipped. ";
+    }
+    if (missing_slots.length() > 0) {
+        info += "Missing " + join_string_list(missing_slots) + ". ";
+    }
+    info += "Favor " + format_favor(favor) + ". ";
+    info += "Speed " + get_speed_status() + ".";
+    speak_with_history(info, true);
+}

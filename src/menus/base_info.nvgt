@@ -1,0 +1,59 @@
+// Base info display
+// Functions for displaying base status and buildings
+
+void run_base_info_menu() {
+    if (x > BASE_END) {
+        speak_with_history("You are not in the base.", true);
+        return;
+    }
+
+    speak_with_history("Base info.", true);
+
+    int selection = 0;
+    string[] options;
+    options.insert_last("Barricade health " + barricade_health + " of " + BARRICADE_MAX_HEALTH);
+    options.insert_last("Residents " + residents_count);
+
+    if (world_storages.length() > 0) {
+        options.insert_last("Storage built. Total items " + get_storage_total_items());
+        int daily_food = get_daily_food_requirement();
+        options.insert_last("Food in storage " + storage_meat + " meat. Daily use " + daily_food);
+    } else {
+        options.insert_last("Storage not built");
+    }
+
+    options.insert_last(get_base_fire_status());
+
+    if (world_altars.length() > 0) options.insert_last("Altar built");
+    else options.insert_last("Altar not built");
+
+    if (get_herb_garden_at_base() != null) options.insert_last("Herb garden built");
+    else options.insert_last("Herb garden not built");
+
+    if (world_pastures.length() > 0) options.insert_last("Pasture built");
+    else options.insert_last("Pasture not built");
+
+    if (world_stables.length() > 0) options.insert_last("Stable built");
+    else options.insert_last("Stable not built");
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= options.length()) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = options.length() - 1;
+            speak_with_history(options[selection], true);
+        }
+    }
+}

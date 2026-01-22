@@ -51,6 +51,9 @@ timer attack_timer;
 // Search state
 bool searching = false;
 
+// Adventure state
+int last_adventure_day = -1;
+
 // Pause state
 bool game_paused = false;
 

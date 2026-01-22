@@ -687,6 +687,58 @@ void perform_search(int current_x)
         }
         return;
     }
+
+    // Forest terrain - check for sticks and vines
+    bool is_forest_terrain = false;
+    string current_terrain = "";
+
+    // Check expanded areas for forest/deep_forest
+    if (expanded_area_start != -1 && current_x >= expanded_area_start && current_x <= expanded_area_end) {
+        // Check for mountain terrain first
+        MountainRange@ mountain = get_mountain_at(current_x);
+        if (mountain !is null) {
+            current_terrain = mountain.get_terrain_at(current_x);
+        } else {
+            // Regular expanded area - check terrain type
+            int index = current_x - expanded_area_start;
+            if (index >= 0 && index < int(expanded_terrain_types.length())) {
+                current_terrain = expanded_terrain_types[index];
+                // Handle "mountain:terrain" format from older saves
+                if (current_terrain.find("mountain:") == 0) {
+                    current_terrain = current_terrain.substr(9);
+                }
+            }
+        }
+        if (current_terrain == "forest" || current_terrain == "deep_forest") {
+            is_forest_terrain = true;
+        }
+    }
+
+    if (is_forest_terrain)
+    {
+        bool can_find_stick = inv_sticks < get_personal_stack_limit();
+        bool can_find_vine = inv_vines < get_personal_stack_limit();
+
+        if (!can_find_stick && !can_find_vine) {
+            speak_with_history("You can't carry any more sticks or vines.", true);
+            return;
+        }
+
+        // Random choice: if both available, 50/50. If only one, find that.
+        bool find_stick = can_find_stick && (!can_find_vine || random(0, 1) == 0);
+
+        if (find_stick) {
+            inv_sticks++;
+            p.play_stationary("sounds/items/stick.ogg", false);
+            speak_with_history("Found a stick.", true);
+        } else {
+            inv_vines++;
+            p.play_stationary("sounds/items/vine.ogg", false);
+            speak_with_history("Found a vine.", true);
+        }
+        return;
+    }
+
     speak_with_history("Found nothing.", true);
 }
 

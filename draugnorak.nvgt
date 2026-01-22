@@ -34,6 +34,7 @@ sound_pool p(100);
 #include "src/creature_audio.nvgt"
 #include "src/notify.nvgt"
 #include "src/speech_history.nvgt"
+#include "src/bosses/adventure_system.nvgt"
 
 int run_main_menu() {
     speak_with_history("Draugnorak. Main menu.", true);
@@ -192,6 +193,7 @@ void main()
         // Inventory & Actions
         check_inventory_keys(x);
         check_action_menu(x);
+        check_adventure_menu(x);
         check_crafting_menu(x, BASE_END);
         check_altar_menu(x);
         check_equipment_menu();
@@ -209,7 +211,11 @@ void main()
         // Coordinates Key
         if (key_pressed(KEY_X)) {
             string direction_label = (facing == 1) ? "east" : "west";
-            speak_with_history(direction_label + ", x " + x + ", y " + y, true);
+            string terrain = get_terrain_at_position(x);
+            if (get_mountain_at(x) !is null) {
+                terrain += ". Mountains";
+            }
+            speak_with_history(direction_label + ", x " + x + ", y " + y + ", terrain " + terrain, true);
         }
 
         // Base Info Key (base only)

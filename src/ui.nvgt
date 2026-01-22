@@ -1,4 +1,39 @@
 // UI helpers
+string get_terrain_at_position(int pos_x) {
+    // Check for water first (streams in expanded areas or mountain streams)
+    if (is_position_in_water(pos_x) || is_mountain_stream_at(pos_x)) {
+        return "water";
+    }
+
+    // Check mountain terrain
+    MountainRange@ mountain = get_mountain_at(pos_x);
+    if (mountain !is null) {
+        return mountain.get_terrain_at(pos_x);
+    }
+
+    // Base area
+    if (pos_x <= BASE_END) return "wood";
+
+    // Grass area
+    if (pos_x <= GRASS_END) return "grass";
+
+    // Gravel area
+    if (pos_x <= GRAVEL_END) return "gravel";
+
+    // Expanded areas
+    int index = pos_x - expanded_area_start;
+    if (index >= 0 && index < int(expanded_terrain_types.length())) {
+        string terrain = expanded_terrain_types[index];
+        // Handle "mountain:terrain" format from older saves
+        if (terrain.find("mountain:") == 0) {
+            terrain = terrain.substr(9);
+        }
+        return terrain;
+    }
+
+    return "unknown";
+}
+
 string ui_input_box(const string title, const string prompt, const string default_value) {
     string result = virtual_input_box(title, prompt, default_value);
     show_window("Draugnorak");

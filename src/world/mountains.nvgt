@@ -46,10 +46,12 @@ class MountainRange {
         for (int i = 0; i < size; i++) {
             if (elevations[i] > 20) {
                 terrain_types[i] = "snow";
-            } else if (elevations[i] > 8) {
+            } else if (elevations[i] > 12) {
                 terrain_types[i] = "stone";
+            } else if (elevations[i] > 6) {
+                terrain_types[i] = "forest";
             } else {
-                terrain_types[i] = "gravel";
+                terrain_types[i] = "deep_forest";
             }
         }
 

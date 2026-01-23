@@ -37,7 +37,14 @@ class WorldStream {
         }
 
         // Keep stream sound active so distance-based fade can work.
-        if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+        // Check if sound needs to be created or recreated
+        bool need_sound = (sound_handle == -1 || !p.sound_is_active(sound_handle));
+        if (need_sound) {
+            // Clean up invalid handle if it exists
+            if (sound_handle != -1) {
+                p.destroy_sound(sound_handle);
+                sound_handle = -1;
+            }
             sound_handle = p.play_1d("sounds/terrain/stream.ogg", x, sound_pos, true);
             sound_position = sound_pos;
             if (sound_handle != -1) {

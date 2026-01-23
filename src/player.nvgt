@@ -17,6 +17,7 @@ bool rope_climb_up = true;
 int rope_climb_target_x = 0;
 int rope_climb_target_y = 0;
 int rope_climb_start_y = 0;
+int rope_climb_sound_handle = -1;
 timer rope_climb_timer;
 int pending_rope_climb_x = -1;
 int pending_rope_climb_elevation = 0;

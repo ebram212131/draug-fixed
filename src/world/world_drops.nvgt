@@ -19,6 +19,11 @@ class WorldDrop {
 
     void update() {
         if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+             // Clean up invalid handle if it exists
+             if (sound_handle != -1) {
+                 p.destroy_sound(sound_handle);
+                 sound_handle = -1;
+             }
              sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
              if (sound_handle != -1) {
                  p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);

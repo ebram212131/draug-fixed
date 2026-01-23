@@ -56,6 +56,11 @@ class WorldFire {
             if (fire_distance < 0) fire_distance = -fire_distance;
             if (fire_distance <= FIRE_SOUND_RANGE) {
                 if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+                    // Clean up invalid handle if it exists
+                    if (sound_handle != -1) {
+                        p.destroy_sound(sound_handle);
+                        sound_handle = -1;
+                    }
                     sound_handle = p.play_1d("sounds/items/fire.ogg", x, position, true);
                     if (sound_handle != -1) {
                         p.update_sound_positioning_values(sound_handle, -1.0, FIRE_SOUND_VOLUME_STEP, true);

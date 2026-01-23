@@ -6,4 +6,7 @@ lib_windows/
 stub/
 include/
 save.dat
+*.bak
+*.wav
+*.opus
 .aider*

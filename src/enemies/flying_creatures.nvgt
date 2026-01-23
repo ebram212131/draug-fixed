@@ -330,7 +330,6 @@ void update_flying_creature(FlyingCreature@ creature) {
                 }
 
                 play_creature_death_sound(cfg.impact_sound, x, creature.position, cfg.sound_volume_step);
-                notify("A " + creature.creature_type + " fell from the sky at " + creature.position + "!");
                 add_world_drop(creature.position, cfg.drop_type);
                 creature.health = 0;
             }

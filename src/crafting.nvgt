@@ -19,3 +19,4 @@
 #include "src/crafting/craft_clothing.nvgt"
 #include "src/crafting/craft_buildings.nvgt"
 #include "src/crafting/craft_barricade.nvgt"
+#include "src/crafting/craft_runes.nvgt"

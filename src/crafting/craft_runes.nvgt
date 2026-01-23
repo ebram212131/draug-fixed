@@ -1,0 +1,190 @@
+// Rune engraving crafting menu
+// Requires: Knife (tool), 1 Clay, 1 Favor
+// Must be in base area
+
+// Get the base equipment name without any rune prefix
+string get_base_equipment_name(int equip_type) {
+    if (equip_type == EQUIP_SPEAR) return "Spear";
+    if (equip_type == EQUIP_AXE) return "Stone Axe";
+    if (equip_type == EQUIP_SLING) return "Sling";
+    if (equip_type == EQUIP_BOW) return "Bow";
+    if (equip_type == EQUIP_HAT) return "Skin Hat";
+    if (equip_type == EQUIP_GLOVES) return "Skin Gloves";
+    if (equip_type == EQUIP_PANTS) return "Skin Pants";
+    if (equip_type == EQUIP_TUNIC) return "Skin Tunic";
+    if (equip_type == EQUIP_MOCCASINS) return "Moccasins";
+    if (equip_type == EQUIP_POUCH) return "Skin Pouch";
+    if (equip_type == EQUIP_BACKPACK) return "Backpack";
+    return "Unknown";
+}
+
+// Get inventory count for an equipment type
+int get_unruned_equipment_count(int equip_type) {
+    if (equip_type == EQUIP_SPEAR) return inv_spears;
+    if (equip_type == EQUIP_AXE) return inv_axes;
+    if (equip_type == EQUIP_SLING) return inv_slings;
+    if (equip_type == EQUIP_BOW) return inv_bows;
+    if (equip_type == EQUIP_HAT) return inv_skin_hats;
+    if (equip_type == EQUIP_GLOVES) return inv_skin_gloves;
+    if (equip_type == EQUIP_PANTS) return inv_skin_pants;
+    if (equip_type == EQUIP_TUNIC) return inv_skin_tunics;
+    if (equip_type == EQUIP_MOCCASINS) return inv_moccasins;
+    if (equip_type == EQUIP_POUCH) return inv_skin_pouches;
+    if (equip_type == EQUIP_BACKPACK) return inv_backpacks;
+    return 0;
+}
+
+// Decrement inventory for an equipment type
+void decrement_unruned_equipment(int equip_type) {
+    if (equip_type == EQUIP_SPEAR) { inv_spears--; return; }
+    if (equip_type == EQUIP_AXE) { inv_axes--; return; }
+    if (equip_type == EQUIP_SLING) { inv_slings--; return; }
+    if (equip_type == EQUIP_BOW) { inv_bows--; return; }
+    if (equip_type == EQUIP_HAT) { inv_skin_hats--; return; }
+    if (equip_type == EQUIP_GLOVES) { inv_skin_gloves--; return; }
+    if (equip_type == EQUIP_PANTS) { inv_skin_pants--; return; }
+    if (equip_type == EQUIP_TUNIC) { inv_skin_tunics--; return; }
+    if (equip_type == EQUIP_MOCCASINS) { inv_moccasins--; return; }
+    if (equip_type == EQUIP_POUCH) { inv_skin_pouches--; return; }
+    if (equip_type == EQUIP_BACKPACK) { inv_backpacks--; return; }
+}
+
+void run_runes_menu() {
+    // Check if in base area
+    if (x > BASE_END) {
+        speak_with_history("Rune engraving can only be done in the base area.", true);
+        return;
+    }
+
+    speak_with_history("Runes.", true);
+
+    // Build list of unlocked runes
+    string[] rune_options;
+    int[] rune_types;
+
+    if (rune_swiftness_unlocked) {
+        rune_options.insert_last("Rune of Swiftness (1 Clay, 1 Favor) [Requires Knife]");
+        rune_types.insert_last(RUNE_SWIFTNESS);
+    }
+
+    if (rune_options.length() == 0) {
+        speak_with_history("No runes unlocked yet.", true);
+        return;
+    }
+
+    int selection = 0;
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= int(rune_options.length())) selection = 0;
+            speak_with_history(rune_options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = int(rune_options.length()) - 1;
+            speak_with_history(rune_options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int rune_type = rune_types[selection];
+            run_rune_equipment_menu(rune_type);
+            break;
+        }
+    }
+}
+
+void run_rune_equipment_menu(int rune_type) {
+    speak_with_history("Select equipment to engrave with " + get_rune_name(rune_type) + ".", true);
+
+    // Build list of equipment that can be runed
+    string[] equipment_options;
+    int[] equipment_types;
+
+    int[] runeable = get_runeable_equipment_types();
+    for (uint i = 0; i < runeable.length(); i++) {
+        int equip_type = runeable[i];
+        int unruned_count = get_unruned_equipment_count(equip_type);
+        if (unruned_count > 0) {
+            string name = get_base_equipment_name(equip_type);
+            equipment_options.insert_last(name + " (" + unruned_count + " available)");
+            equipment_types.insert_last(equip_type);
+        }
+    }
+
+    if (equipment_options.length() == 0) {
+        speak_with_history("No equipment available to engrave.", true);
+        return;
+    }
+
+    int selection = 0;
+
+    while(true) {
+        wait(5);
+        menu_background_tick();
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= int(equipment_options.length())) selection = 0;
+            speak_with_history(equipment_options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = int(equipment_options.length()) - 1;
+            speak_with_history(equipment_options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int equip_type = equipment_types[selection];
+            engrave_rune(equip_type, rune_type);
+            break;
+        }
+    }
+}
+
+void engrave_rune(int equip_type, int rune_type) {
+    // Validate requirements
+    string missing = "";
+    if (inv_knives < 1) missing += "Stone Knife ";
+    if (inv_clay < 1) missing += "1 clay ";
+    if (favor < 1.0) missing += "1 favor ";
+
+    // Check equipment is still available
+    if (get_unruned_equipment_count(equip_type) < 1) {
+        speak_with_history("No " + get_base_equipment_name(equip_type) + " available.", true);
+        return;
+    }
+
+    if (missing == "") {
+        // Consume materials (knife is not consumed, it's a tool)
+        inv_clay--;
+        favor -= 1.0;
+
+        // Remove one unruned item from inventory
+        decrement_unruned_equipment(equip_type);
+
+        // Add one runed item to dictionary
+        add_runed_item(equip_type, rune_type);
+
+        // Play crafting animation
+        simulate_crafting(6);
+
+        string runed_name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+        speak_with_history("Engraved " + runed_name + ".", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}

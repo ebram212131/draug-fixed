@@ -86,6 +86,11 @@ class Tree {
 
             if (tree_distance <= TREE_SOUND_RANGE) {
                 if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+                    // Clean up invalid handle if it exists
+                    if (sound_handle != -1) {
+                        p.destroy_sound(sound_handle);
+                        sound_handle = -1;
+                    }
                     sound_handle = p.play_1d("sounds/environment/tree.ogg", x, position, true);
                     if (sound_handle != -1) {
                         p.update_sound_positioning_values(sound_handle, -1.0, TREE_SOUND_VOLUME_STEP, true);
@@ -923,6 +928,9 @@ void start_rope_climb(bool climbing_up, int target_x, int target_elevation) {
 
     string direction = rope_climb_up ? "up" : "down";
     speak_with_history("Climbing " + direction + ". " + distance + " feet.", true);
+
+    // Start looping rope climbing sound
+    rope_climb_sound_handle = p.play_stationary("sounds/actions/climb_rope.ogg", true);
 }
 
 void update_rope_climbing() {
@@ -943,11 +951,9 @@ void update_rope_climbing() {
             if (y < rope_climb_target_y) {
                 y++;
 
-                // Check if we've reached the target BEFORE playing the sound
+                // Check if we've reached the target
                 if (y >= rope_climb_target_y) {
                     complete_rope_climb();
-                } else {
-                    p.play_stationary("sounds/actions/climb_rope.ogg", false);
                 }
             }
         } else {
@@ -955,11 +961,9 @@ void update_rope_climbing() {
             if (y > rope_climb_target_y) {
                 y--;
 
-                // Check if we've reached the target BEFORE playing the sound
+                // Check if we've reached the target
                 if (y <= rope_climb_target_y) {
                     complete_rope_climb();
-                } else {
-                    p.play_stationary("sounds/actions/climb_rope.ogg", false);
                 }
             }
         }
@@ -971,6 +975,12 @@ void complete_rope_climb() {
     x = rope_climb_target_x;
     y = rope_climb_target_y;
 
+    // Stop looping rope climbing sound
+    if (rope_climb_sound_handle != -1) {
+        p.destroy_sound(rope_climb_sound_handle);
+        rope_climb_sound_handle = -1;
+    }
+
     // Play footstep for new terrain
     play_footstep(x, BASE_END, GRASS_END);
 
@@ -981,6 +991,19 @@ void check_rope_climb_fall() {
     if (!rope_climbing) return;
 
     if (key_down(KEY_LEFT) || key_down(KEY_RIGHT)) {
+        // Stop rope climbing sound
+        if (rope_climb_sound_handle != -1) {
+            p.destroy_sound(rope_climb_sound_handle);
+            rope_climb_sound_handle = -1;
+        }
+
+        // Move one tile in the direction being pressed before falling
+        if (key_down(KEY_LEFT) && x > 0) {
+            x--;
+        } else if (key_down(KEY_RIGHT) && x < MAP_SIZE - 1) {
+            x++;
+        }
+
         // Fall from rope!
         rope_climbing = false;
         start_falling();

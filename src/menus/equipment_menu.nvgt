@@ -1,18 +1,50 @@
 // Equipment menu system
 // Functions for managing equipment (weapons and clothing)
 
+// Check if player has any equipment (including runed items)
+bool has_any_equipment() {
+    // Check unruned items
+    if (inv_spears > 0 || inv_axes > 0 || inv_slings > 0 || inv_bows > 0 ||
+        inv_skin_hats > 0 || inv_skin_gloves > 0 || inv_skin_pants > 0 ||
+        inv_skin_tunics > 0 || inv_moccasins > 0 || inv_skin_pouches > 0 ||
+        inv_backpacks > 0) {
+        return true;
+    }
+
+    // Check runed items
+    int[] runeable = get_runeable_equipment_types();
+    for (uint i = 0; i < runeable.length(); i++) {
+        if (get_runed_item_count(runeable[i], RUNE_SWIFTNESS) > 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void check_equipment_menu() {
     if (key_pressed(KEY_E)) {
-        // Check if player has any equipment
-        if (inv_spears == 0 && inv_axes == 0 && inv_slings == 0 &&
-            inv_skin_hats == 0 && inv_skin_gloves == 0 && inv_skin_pants == 0 &&
-            inv_skin_tunics == 0 && inv_moccasins == 0 && inv_skin_pouches == 0 &&
-            inv_backpacks == 0) {
+        if (!has_any_equipment()) {
             speak_with_history("Nothing to equip.", true);
         } else {
             run_equipment_menu();
         }
     }
+}
+
+// Helper to get full equipment name including rune
+string get_full_equipment_name(int equip_type, int rune_type) {
+    string base_name = get_base_equipment_name(equip_type);
+    if (rune_type != RUNE_NONE) {
+        return "Runed " + base_name + " of " + get_rune_effect_name(rune_type);
+    }
+    return base_name;
+}
+
+// Check if an item with specific rune is equipped
+bool is_runed_item_equipped(int equip_type, int rune_type) {
+    if (!equipment_is_equipped(equip_type)) return false;
+    return get_equipped_rune_for_slot(equip_type) == rune_type;
 }
 
 void run_equipment_menu() {
@@ -21,57 +53,88 @@ void run_equipment_menu() {
     int selection = 0;
     string[] options;
     int[] equipment_types;
+    int[] rune_types; // Track which rune is on each option (RUNE_NONE for unruned)
 
-    // Build menu dynamically based on what player has
+    // Add unruned items
     if (inv_spears > 0) {
-        string status = equipment_is_equipped(EQUIP_SPEAR) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_SPEAR, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Spear" + status);
         equipment_types.insert_last(EQUIP_SPEAR);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_slings > 0) {
-        string status = equipment_is_equipped(EQUIP_SLING) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_SLING, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Sling" + status);
         equipment_types.insert_last(EQUIP_SLING);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_axes > 0) {
-        string status = equipment_is_equipped(EQUIP_AXE) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_AXE, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Stone Axe" + status);
         equipment_types.insert_last(EQUIP_AXE);
+        rune_types.insert_last(RUNE_NONE);
+    }
+    if (inv_bows > 0) {
+        string status = is_runed_item_equipped(EQUIP_BOW, RUNE_NONE) ? " (equipped)" : "";
+        options.insert_last("Bow" + status);
+        equipment_types.insert_last(EQUIP_BOW);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_skin_hats > 0) {
-        string status = equipment_is_equipped(EQUIP_HAT) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_HAT, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Skin Hat" + status);
         equipment_types.insert_last(EQUIP_HAT);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_skin_gloves > 0) {
-        string status = equipment_is_equipped(EQUIP_GLOVES) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_GLOVES, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Skin Gloves" + status);
         equipment_types.insert_last(EQUIP_GLOVES);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_skin_pants > 0) {
-        string status = equipment_is_equipped(EQUIP_PANTS) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_PANTS, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Skin Pants" + status);
         equipment_types.insert_last(EQUIP_PANTS);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_skin_tunics > 0) {
-        string status = equipment_is_equipped(EQUIP_TUNIC) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_TUNIC, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Skin Tunic" + status);
         equipment_types.insert_last(EQUIP_TUNIC);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_moccasins > 0) {
-        string status = equipment_is_equipped(EQUIP_MOCCASINS) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_MOCCASINS, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Moccasins" + status);
         equipment_types.insert_last(EQUIP_MOCCASINS);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_skin_pouches > 0) {
-        string status = equipment_is_equipped(EQUIP_POUCH) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_POUCH, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Skin Pouch" + status);
         equipment_types.insert_last(EQUIP_POUCH);
+        rune_types.insert_last(RUNE_NONE);
     }
     if (inv_backpacks > 0) {
-        string status = equipment_is_equipped(EQUIP_BACKPACK) ? " (equipped)" : "";
+        string status = is_runed_item_equipped(EQUIP_BACKPACK, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Backpack" + status);
         equipment_types.insert_last(EQUIP_BACKPACK);
+        rune_types.insert_last(RUNE_NONE);
+    }
+
+    // Add runed items (currently only swiftness rune)
+    int[] runeable = get_runeable_equipment_types();
+    for (uint i = 0; i < runeable.length(); i++) {
+        int equip_type = runeable[i];
+        int count = get_runed_item_count(equip_type, RUNE_SWIFTNESS);
+        if (count > 0) {
+            string name = get_full_equipment_name(equip_type, RUNE_SWIFTNESS);
+            string status = is_runed_item_equipped(equip_type, RUNE_SWIFTNESS) ? " (equipped)" : "";
+            options.insert_last(name + status);
+            equipment_types.insert_last(equip_type);
+            rune_types.insert_last(RUNE_SWIFTNESS);
+        }
     }
 
     while(true) {
@@ -84,31 +147,40 @@ void run_equipment_menu() {
 
         if (key_pressed(KEY_DOWN)) {
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= int(options.length())) selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0) selection = int(options.length()) - 1;
             speak_with_history(options[selection], true);
         }
 
         int slot_index = get_quick_slot_key();
         if (slot_index != -1) {
             int equip_type = equipment_types[selection];
+            int rune_type = rune_types[selection];
             quick_slots[slot_index] = equip_type;
-            speak_with_history(get_equipment_name(equip_type) + " set to slot " + slot_index + ".", true);
+            string name = get_full_equipment_name(equip_type, rune_type);
+            speak_with_history(name + " set to slot " + slot_index + ".", true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             int equip_type = equipment_types[selection];
-            if (equipment_is_equipped(equip_type)) {
+            int rune_type = rune_types[selection];
+            string name = get_full_equipment_name(equip_type, rune_type);
+
+            if (is_runed_item_equipped(equip_type, rune_type)) {
+                // Unequip
                 unequip_equipment_type(equip_type);
-                speak_with_history(get_equipment_name(equip_type) + " unequipped.", true);
+                clear_equipped_rune_for_slot(equip_type);
+                speak_with_history(name + " unequipped.", true);
             } else {
+                // Equip
                 equip_equipment_type(equip_type);
-                speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
+                set_equipped_rune_for_slot(equip_type, rune_type);
+                speak_with_history(name + " equipped.", true);
             }
             update_max_health_from_equipment();
             break;

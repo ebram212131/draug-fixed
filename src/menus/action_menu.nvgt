@@ -9,6 +9,12 @@ void check_action_menu(int x) {
 
 void try_place_snare(int x) {
     if (inv_snares > 0) {
+        // Prevent placing in base area
+        if (x <= BASE_END) {
+            speak_with_history("Cannot place snares in the base area.", true);
+            return;
+        }
+
         // Prevent placing if one already exists here
         if (get_snare_at(x) != null) {
             speak_with_history("There is already a snare here.", true);

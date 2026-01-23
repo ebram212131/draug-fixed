@@ -43,6 +43,11 @@ class WorldSnare {
 
         if (snare_distance <= SNARE_SOUND_RANGE) {
             if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
+                // Clean up invalid handle if it exists
+                if (sound_handle != -1) {
+                    p.destroy_sound(sound_handle);
+                    sound_handle = -1;
+                }
                 sound_handle = p.play_1d("sounds/actions/set_snare.ogg", x, position, true);
                 if (sound_handle != -1) {
                     p.update_sound_positioning_values(sound_handle, SNARE_SOUND_PAN_STEP, SNARE_SOUND_VOLUME_STEP, true);

@@ -4,7 +4,7 @@ void run_materials_menu() {
 
     int selection = 0;
     string[] options = {
-        "Butcher Small Game (1 Small Game) [Requires Knife and Fire nearby]",
+        "Butcher Game [Requires Game, Knife, Fire nearby]",
         "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"
     };
 

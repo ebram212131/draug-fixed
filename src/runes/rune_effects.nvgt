@@ -1,0 +1,81 @@
+// Rune Effects - Calculate bonuses from equipped runed items
+// This file handles the actual gameplay effects of runes
+
+// Calculate total walking speed bonus from all equipped runed items
+int get_total_rune_walk_speed_bonus() {
+    int bonus = 0;
+
+    // Check each equipment slot for swiftness runes
+    if (equipped_head_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_torso_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_arms_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_hands_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_legs_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_feet_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_weapon_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+
+    return bonus;
+}
+
+// Calculate gathering speed reduction percentage from equipped runed items
+// Returns total percentage reduction (e.g., 15 means 15% faster gathering)
+int get_total_rune_gather_bonus() {
+    int bonus = 0;
+
+    // Check each equipment slot for swiftness runes
+    if (equipped_head_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_torso_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_arms_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_hands_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_legs_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_feet_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_weapon_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+
+    return bonus;
+}
+
+// Apply gathering time reduction based on rune bonuses
+// Takes base time in ms, returns reduced time
+int apply_rune_gather_bonus(int base_time) {
+    int bonus_percent = get_total_rune_gather_bonus();
+    if (bonus_percent <= 0) return base_time;
+
+    // Cap at 50% reduction to prevent instant gathering
+    if (bonus_percent > 50) bonus_percent = 50;
+
+    int reduction = (base_time * bonus_percent) / 100;
+    return base_time - reduction;
+}
+
+// Count total equipped swiftness runes
+int count_equipped_swiftness_runes() {
+    int count = 0;
+    if (equipped_head_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_torso_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_arms_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_hands_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_legs_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_feet_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_weapon_rune == RUNE_SWIFTNESS) count++;
+    return count;
+}
+
+// Get a human-readable description of current rune speed bonuses
+string get_rune_speed_description() {
+    int walk_bonus = get_total_rune_walk_speed_bonus();
+    int gather_bonus = get_total_rune_gather_bonus();
+
+    if (walk_bonus == 0 && gather_bonus == 0) {
+        return "none";
+    }
+
+    string desc = "";
+    if (walk_bonus > 0) {
+        desc += walk_bonus + "ms faster walking";
+    }
+    if (gather_bonus > 0) {
+        if (desc.length() > 0) desc += ", ";
+        desc += gather_bonus + "% faster gathering";
+    }
+    return desc;
+}

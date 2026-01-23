@@ -280,6 +280,12 @@ void update_wind_gusts() {
 void play_wind_gust() {
     if (wind_intensity == INTENSITY_NONE || wind_intensity > INTENSITY_HIGH) return;
 
+    // Clean up previous wind gust if it's stale
+    if (wind_sound_handle != -1 && !p.sound_is_active(wind_sound_handle)) {
+        p.destroy_sound(wind_sound_handle);
+        wind_sound_handle = -1;
+    }
+
     // Play the appropriate wind sound once (non-looping)
     wind_sound_handle = p.play_stationary(wind_sounds[wind_intensity], false);
 }
@@ -308,10 +314,17 @@ void fade_rain_to_intensity(int new_intensity) {
     rain_fade_duration = random(10000, 20000);
 
     // Start rain sound if not playing
-    if (rain_sound_handle == -1 && new_intensity != INTENSITY_NONE) {
-        rain_sound_handle = p.play_stationary(RAIN_SOUND, true);
-        p.update_sound_start_values(rain_sound_handle, 0.0, WEATHER_MIN_VOLUME, 1.0);
-        rain_fade_from_volume = WEATHER_MIN_VOLUME;
+    if (new_intensity != INTENSITY_NONE) {
+        if (rain_sound_handle == -1 || !p.sound_is_active(rain_sound_handle)) {
+            // Clean up invalid handle if it exists
+            if (rain_sound_handle != -1) {
+                p.destroy_sound(rain_sound_handle);
+                rain_sound_handle = -1;
+            }
+            rain_sound_handle = p.play_stationary(RAIN_SOUND, true);
+            p.update_sound_start_values(rain_sound_handle, 0.0, WEATHER_MIN_VOLUME, 1.0);
+            rain_fade_from_volume = WEATHER_MIN_VOLUME;
+        }
     }
 
     rain_fading = true;

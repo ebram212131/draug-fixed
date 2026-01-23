@@ -42,6 +42,9 @@ class MountainRange {
         // Ensure at least one steep climb (≥7 feet) reaches into 10-20 elevation range
         ensure_steep_climb();
 
+        // Enforce plateau spacing: at least 3 walkable tiles between steep sections
+        enforce_plateau_spacing();
+
         // Assign terrain types based on elevation
         for (int i = 0; i < size; i++) {
             if (elevations[i] > 20) {
@@ -90,6 +93,77 @@ class MountainRange {
                     elevations[i] = elevations[i-1] - MOUNTAIN_MAX_SLOPE;
                     changed = true;
                 }
+            }
+        }
+    }
+
+    void enforce_plateau_spacing() {
+        int size = int(elevations.length());
+        const int MIN_PLATEAU_TILES = 3;
+        const int MAX_GENTLE_SLOPE = 6; // Max slope per tile that doesn't require rope
+
+        // Find all steep sections (positions where rope would be needed)
+        int[] steep_positions;
+        for (int i = 1; i < size; i++) {
+            int diff = elevations[i] - elevations[i-1];
+            if (diff < 0) diff = -diff;
+            if (diff >= MOUNTAIN_STEEP_THRESHOLD) {
+                steep_positions.insert_last(i);
+            }
+        }
+
+        // For each steep section, ensure MIN_PLATEAU_TILES of gentle slope follow it
+        for (uint s = 0; s < steep_positions.length(); s++) {
+            int steep_pos = steep_positions[s];
+
+            // Check if we have enough tiles after this steep section for a plateau
+            if (steep_pos + MIN_PLATEAU_TILES >= size) continue;
+
+            // Get the elevation after the steep climb
+            int plateau_start_elevation = elevations[steep_pos];
+
+            // Ensure next MIN_PLATEAU_TILES have gentle slopes
+            for (int p = 1; p <= MIN_PLATEAU_TILES; p++) {
+                int tile_idx = steep_pos + p;
+                if (tile_idx >= size) break;
+
+                // Calculate max allowed elevation change for gentle slope
+                int prev_elevation = elevations[tile_idx - 1];
+                int max_up = prev_elevation + MAX_GENTLE_SLOPE;
+                int max_down = prev_elevation - MAX_GENTLE_SLOPE;
+
+                // Clamp to gentle slope range
+                if (elevations[tile_idx] > max_up) {
+                    elevations[tile_idx] = max_up;
+                } else if (elevations[tile_idx] < max_down) {
+                    elevations[tile_idx] = max_down;
+                }
+
+                // Never go below 0
+                if (elevations[tile_idx] < 0) {
+                    elevations[tile_idx] = 0;
+                }
+            }
+        }
+
+        // Final pass: ensure no negative elevations anywhere
+        for (int i = 0; i < size; i++) {
+            if (elevations[i] < 0) elevations[i] = 0;
+        }
+
+        // Prefer climbing up before descending by adjusting early terrain
+        // If first half tends downward, flip it to go up first
+        if (size >= 10) {
+            int mid = size / 2;
+            int early_trend = elevations[mid] - elevations[0];
+
+            if (early_trend < 0) {
+                // Terrain goes down in first half, flip to go up
+                for (int i = 0; i <= mid; i++) {
+                    elevations[i] = elevations[0] + (elevations[mid] - elevations[0]) * i / mid;
+                }
+                // Re-smooth after adjustment
+                smooth_slopes();
             }
         }
     }
@@ -247,6 +321,11 @@ class MountainRange {
         // Keep nearest stream sound active so distance-based fade can work.
         if (nearest_stream != -1) {
             if (stream_sound_handle == -1 || !p.sound_is_active(stream_sound_handle)) {
+                // Clean up invalid handle if it exists
+                if (stream_sound_handle != -1) {
+                    p.destroy_sound(stream_sound_handle);
+                    stream_sound_handle = -1;
+                }
                 stream_sound_handle = p.play_1d("sounds/terrain/stream.ogg", x, nearest_stream, true);
                 stream_sound_position = nearest_stream;
                 if (stream_sound_handle != -1) {

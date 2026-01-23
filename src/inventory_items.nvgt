@@ -261,11 +261,21 @@ void update_max_health_from_equipment() {
     if (player_health > max_health) {
         player_health = max_health;
     }
+
+    // Calculate walk speed with all bonuses
     int base_speed = (equipped_feet == EQUIP_MOCCASINS) ? MOCCASINS_WALK_SPEED : BASE_WALK_SPEED;
-    walk_speed = base_speed;
+
+    // Apply rune speed bonuses (stacks with moccasins)
+    int rune_bonus = get_total_rune_walk_speed_bonus();
+    walk_speed = base_speed - rune_bonus;
+
+    // Apply blessing (if active and faster than current)
     if (blessing_speed_active && BLESSING_WALK_SPEED < walk_speed) {
         walk_speed = BLESSING_WALK_SPEED;
     }
+
+    // Ensure minimum walk speed
+    if (walk_speed < 200) walk_speed = 200;
 }
 
 int get_quick_slot_key() {
@@ -522,9 +532,21 @@ string get_equipped_weapon_name() {
 }
 
 string get_speed_status() {
-    if (blessing_speed_active) return "blessed";
-    if (equipped_feet == EQUIP_MOCCASINS) return "boosted by moccasins";
-    return "normal";
+    string status = "";
+    int rune_bonus = get_total_rune_walk_speed_bonus();
+
+    if (blessing_speed_active) {
+        status = "blessed";
+    } else if (equipped_feet == EQUIP_MOCCASINS && rune_bonus > 0) {
+        status = "boosted by moccasins and runes";
+    } else if (equipped_feet == EQUIP_MOCCASINS) {
+        status = "boosted by moccasins";
+    } else if (rune_bonus > 0) {
+        status = "boosted by runes";
+    } else {
+        status = "normal";
+    }
+    return status;
 }
 
 void cleanup_equipment_after_inventory_change() {

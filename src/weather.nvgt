@@ -39,6 +39,13 @@ class ThunderStrike {
         movement_timer.restart();
     }
 
+    ~ThunderStrike() {
+        if (sound_handle != -1) {
+            p.destroy_sound(sound_handle);
+            sound_handle = -1;
+        }
+    }
+
     void update() {
         if (direction == 0) return; // Stationary thunder
 
@@ -77,6 +84,7 @@ string[] thunder_sounds = {
 };
 
 void init_weather() {
+    stop_all_weather_sounds();
     weather_state = WEATHER_CLEAR;
     wind_intensity = INTENSITY_NONE;
     rain_intensity = INTENSITY_NONE;

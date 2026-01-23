@@ -32,6 +32,19 @@ void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
     options.insert_last("Moccasins: " + inv_moccasins); item_types.insert_last(ITEM_MOCCASINS);
     options.insert_last("Skin Pouches: " + inv_skin_pouches); item_types.insert_last(ITEM_SKIN_POUCHES);
     options.insert_last("Backpacks: " + inv_backpacks); item_types.insert_last(ITEM_BACKPACKS);
+
+    // Add runed items
+    int[] runeable = get_runeable_equipment_types();
+    for (uint i = 0; i < runeable.length(); i++) {
+        int equip_type = runeable[i];
+        // For now, only check for Swiftness rune
+        int count = get_runed_item_count(equip_type, RUNE_SWIFTNESS);
+        if (count > 0) {
+            string name = "Runed " + get_base_equipment_name(equip_type) + " of Quickness";
+            options.insert_last(name + ": " + count);
+            item_types.insert_last(encode_runed_item_type(equip_type, RUNE_SWIFTNESS));
+        }
+    }
 }
 
 void show_inventory() {
@@ -50,6 +63,21 @@ void show_inventory() {
     info += inv_incense + " incense. ";
     info += "Tools: " + inv_spears + " spears, " + inv_slings + " slings, " + inv_axes + " axes, " + inv_snares + " snares, " + inv_knives + " knives, " + inv_fishing_poles + " fishing poles, " + inv_ropes + " ropes, " + inv_reed_baskets + " reed baskets, " + inv_clay_pots + " clay pots. ";
     info += "Clothing: " + inv_skin_hats + " hats, " + inv_skin_gloves + " gloves, " + inv_skin_pants + " pants, " + inv_skin_tunics + " tunics, " + inv_moccasins + " moccasins, " + inv_skin_pouches + " skin pouches.";
+
+    // Add runed items summary
+    string runed_info = "";
+    int[] runeable = get_runeable_equipment_types();
+    for (uint i = 0; i < runeable.length(); i++) {
+        int count = get_runed_item_count(runeable[i], RUNE_SWIFTNESS);
+        if (count > 0) {
+            if (runed_info.length() > 0) runed_info += ", ";
+            runed_info += count + " Runed " + get_base_equipment_name(runeable[i]) + " of Quickness";
+        }
+    }
+    if (runed_info.length() > 0) {
+        info += " Runed items: " + runed_info + ".";
+    }
+
     speak_with_history(info, true);
 }
 

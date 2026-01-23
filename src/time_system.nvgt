@@ -391,9 +391,9 @@ void update_time() {
         }
 
         if (current_hour == 6) {
-            save_game_state();
             process_daily_weapon_breakage();
             attempt_daily_quest();
+            save_game_state();
         }
         attempt_daily_invasion();
         keep_base_fires_fed();

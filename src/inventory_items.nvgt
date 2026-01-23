@@ -177,17 +177,18 @@ string get_equipment_name(int equip_type) {
 }
 
 bool equipment_available(int equip_type) {
-    if (equip_type == EQUIP_SPEAR) return inv_spears > 0;
-    if (equip_type == EQUIP_AXE) return inv_axes > 0;
-    if (equip_type == EQUIP_SLING) return inv_slings > 0;
-    if (equip_type == EQUIP_BOW) return inv_bows > 0;
-    if (equip_type == EQUIP_HAT) return inv_skin_hats > 0;
-    if (equip_type == EQUIP_GLOVES) return inv_skin_gloves > 0;
-    if (equip_type == EQUIP_PANTS) return inv_skin_pants > 0;
-    if (equip_type == EQUIP_TUNIC) return inv_skin_tunics > 0;
-    if (equip_type == EQUIP_MOCCASINS) return inv_moccasins > 0;
-    if (equip_type == EQUIP_POUCH) return inv_skin_pouches > 0;
-    if (equip_type == EQUIP_BACKPACK) return inv_backpacks > 0;
+    // Check unruned items first
+    if (equip_type == EQUIP_SPEAR) return inv_spears > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_AXE) return inv_axes > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_SLING) return inv_slings > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_BOW) return inv_bows > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_HAT) return inv_skin_hats > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_GLOVES) return inv_skin_gloves > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_PANTS) return inv_skin_pants > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_TUNIC) return inv_skin_tunics > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_MOCCASINS) return inv_moccasins > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_POUCH) return inv_skin_pouches > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_BACKPACK) return inv_backpacks > 0 || has_any_runed_version(equip_type);
     return false;
 }
 

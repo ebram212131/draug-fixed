@@ -38,10 +38,8 @@ class FlyingCreature {
     int sound_handle;
     int fall_sound_handle;
     timer move_timer;
-    timer sound_timer;
     timer fall_timer;
     int next_move_delay;
-    int next_sound_delay;
     string voice_sound;
     bool fading_out;
     bool ready_to_remove;
@@ -63,10 +61,8 @@ class FlyingCreature {
         }
 
         move_timer.restart();
-        sound_timer.restart();
 
         next_move_delay = random(cfg.move_interval_min, cfg.move_interval_max);
-        next_sound_delay = random(cfg.sound_delay_min, cfg.sound_delay_max);
         fading_out = false;
         ready_to_remove = false;
     }
@@ -229,7 +225,8 @@ bool spawn_flying_creature(string creature_type) {
 
     FlyingCreature@ c = FlyingCreature(creature_type, spawn_x, area_start, area_end, cfg);
     flying_creatures.insert_last(c);
-    c.sound_handle = play_creature_voice(c.voice_sound, x, spawn_x, cfg.sound_volume_step);
+    // Play looping sound that follows the flying creature
+    c.sound_handle = play_1d_with_volume_step(c.voice_sound, x, spawn_x, true, cfg.sound_volume_step);
     return true;
 }
 
@@ -267,10 +264,15 @@ void update_flying_creature(FlyingCreature@ creature) {
             return;
         }
 
-        if (creature.sound_timer.elapsed > creature.next_sound_delay) {
-            creature.sound_timer.restart();
-            creature.next_sound_delay = random(cfg.sound_delay_min, cfg.sound_delay_max);
-            creature.sound_handle = play_creature_voice(creature.voice_sound, x, creature.position, cfg.sound_volume_step);
+        // Update looping sound position
+        if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
+            p.update_sound_1d(creature.sound_handle, creature.position);
+        } else if (creature.sound_handle == -1 || !p.sound_is_active(creature.sound_handle)) {
+            // Restart looping sound if it stopped
+            if (creature.sound_handle != -1) {
+                p.destroy_sound(creature.sound_handle);
+            }
+            creature.sound_handle = play_1d_with_volume_step(creature.voice_sound, x, creature.position, true, cfg.sound_volume_step);
         }
 
         if (cfg.fly_away_chance > 0 && random(1, 1000) <= cfg.fly_away_chance) {

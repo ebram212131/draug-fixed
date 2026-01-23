@@ -558,23 +558,30 @@ void perform_search(int current_x)
         return;
     }
 
-    // Trees (Sticks/Vines) - Check for nearby tree anywhere
+    // Trees (Sticks/Vines) - Check for nearby tree, but only on non-stone terrain
+    // Skip tree search if player is on stone terrain (prioritize stone finding)
+    string search_terrain = get_terrain_at_position(current_x);
+    bool skip_tree_search = (search_terrain == "stone" || search_terrain == "gravel" ||
+                             search_terrain == "snow" || search_terrain == "hard_stone");
+
     Tree@ nearest = null;
     int nearest_distance = 999;
-    for(uint i=0; i<trees.length(); i++)
-    {
-        int distance = trees[i].position - current_x;
-        if (distance < 0) distance = -distance;
-        if(distance <= 1 && distance < nearest_distance)
+    if (!skip_tree_search) {
+        for(uint i=0; i<trees.length(); i++)
         {
-            nearest_distance = distance;
-            @nearest = @trees[i];
-            if (nearest_distance == 0) {
-                break;
+            int distance = trees[i].position - current_x;
+            if (distance < 0) distance = -distance;
+            if(distance <= 1 && distance < nearest_distance)
+            {
+                nearest_distance = distance;
+                @nearest = @trees[i];
+                if (nearest_distance == 0) {
+                    break;
+                }
             }
         }
     }
-    
+
     if(@nearest != null)
     {
         if(nearest.is_chopped) {
@@ -659,7 +666,7 @@ void perform_search(int current_x)
         MountainRange@ mountain = get_mountain_at(current_x);
         if (mountain !is null) {
             string terrain = mountain.get_terrain_at(current_x);
-            if (terrain == "stone" || terrain == "hard_stone") {
+            if (terrain == "stone" || terrain == "hard_stone" || terrain == "gravel") {
                 is_stone_terrain = true;
             }
         } else {
@@ -671,7 +678,7 @@ void perform_search(int current_x)
                 if (terrain.find("mountain:") == 0) {
                     terrain = terrain.substr(9);
                 }
-                if (terrain == "stone" || terrain == "hard_stone") {
+                if (terrain == "stone" || terrain == "hard_stone" || terrain == "gravel") {
                     is_stone_terrain = true;
                 }
             }

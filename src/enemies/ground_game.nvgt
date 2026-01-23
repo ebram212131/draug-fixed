@@ -8,10 +8,8 @@ class GroundGame {
     int health;
     int sound_handle;
     timer move_timer;
-    timer sound_timer;
     timer attack_timer;
     int next_move_delay;
-    int next_sound_delay;
     string voice_sound;
     string state; // "wandering" or "charging"
     int area_start;
@@ -32,11 +30,9 @@ class GroundGame {
         voice_sound = ground_game_boar_sounds[random(0, ground_game_boar_sounds.length() - 1)];
 
         move_timer.restart();
-        sound_timer.restart();
         attack_timer.restart();
 
         next_move_delay = random(BOAR_MOVE_INTERVAL_MIN, BOAR_MOVE_INTERVAL_MAX);
-        next_sound_delay = random(BOAR_SOUND_MIN_DELAY, BOAR_SOUND_MAX_DELAY);
     }
 }
 GroundGame@[] ground_games;
@@ -80,7 +76,8 @@ void spawn_ground_game(int expansion_start, int expansion_end) {
 
     GroundGame@ b = GroundGame(spawn_x, expansion_start, expansion_end, "boar");
     ground_games.insert_last(b);
-    b.sound_handle = play_creature_voice(b.voice_sound, x, spawn_x, BOAR_SOUND_VOLUME_STEP);
+    // Play looping sound that follows the boar
+    b.sound_handle = play_1d_with_volume_step(b.voice_sound, x, spawn_x, true, BOAR_SOUND_VOLUME_STEP);
 }
 
 bool can_ground_game_attack_player(GroundGame@ game) {
@@ -113,12 +110,15 @@ bool try_attack_player_ground_game(GroundGame@ game) {
 }
 
 void update_ground_game(GroundGame@ game) {
-    // Sound logic
-    if (game.sound_timer.elapsed > game.next_sound_delay) {
-        game.sound_timer.restart();
-        game.next_sound_delay = random(BOAR_SOUND_MIN_DELAY, BOAR_SOUND_MAX_DELAY);
-        // Only play if wandering or occasionally while charging
-        game.sound_handle = play_creature_voice(game.voice_sound, x, game.position, BOAR_SOUND_VOLUME_STEP);
+    // Update looping sound position
+    if (game.sound_handle != -1 && p.sound_is_active(game.sound_handle)) {
+        p.update_sound_1d(game.sound_handle, game.position);
+    } else if (game.sound_handle == -1 || !p.sound_is_active(game.sound_handle)) {
+        // Restart looping sound if it stopped for some reason
+        if (game.sound_handle != -1) {
+            p.destroy_sound(game.sound_handle);
+        }
+        game.sound_handle = play_1d_with_volume_step(game.voice_sound, x, game.position, true, BOAR_SOUND_VOLUME_STEP);
     }
 
     // Combat logic

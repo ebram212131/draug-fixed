@@ -22,6 +22,9 @@ const int RUNE_SWIFTNESS_GATHER_BONUS = 5;
 // Value: count of that runed item type
 dictionary runed_items;
 
+// Dictionary for stored runed items (base storage)
+dictionary stored_runed_items;
+
 // Track which rune is on equipped items
 int equipped_head_rune = RUNE_NONE;
 int equipped_torso_rune = RUNE_NONE;
@@ -91,6 +94,51 @@ bool has_any_runed_version(int equip_type) {
     return false;
 }
 
+// Get count of stored runed items
+int get_stored_runed_item_count(int equip_type, int rune_type) {
+    string key = make_runed_key(equip_type, rune_type);
+    if (stored_runed_items.exists(key)) {
+        return int(stored_runed_items[key]);
+    }
+    return 0;
+}
+
+// Add a runed item to storage
+void add_stored_runed_item(int equip_type, int rune_type) {
+    string key = make_runed_key(equip_type, rune_type);
+    int current = get_stored_runed_item_count(equip_type, rune_type);
+    stored_runed_items.set(key, current + 1);
+}
+
+// Remove a runed item from storage
+void remove_stored_runed_item(int equip_type, int rune_type) {
+    string key = make_runed_key(equip_type, rune_type);
+    int current = get_stored_runed_item_count(equip_type, rune_type);
+    if (current > 0) {
+        stored_runed_items.set(key, current - 1);
+    }
+}
+
+// Deposit runed item from personal inventory to storage
+bool deposit_runed_item(int equip_type, int rune_type) {
+    int personal = get_runed_item_count(equip_type, rune_type);
+    if (personal <= 0) return false;
+
+    remove_runed_item(equip_type, rune_type);
+    add_stored_runed_item(equip_type, rune_type);
+    return true;
+}
+
+// Withdraw runed item from storage to personal inventory
+bool withdraw_runed_item(int equip_type, int rune_type) {
+    int stored = get_stored_runed_item_count(equip_type, rune_type);
+    if (stored <= 0) return false;
+
+    remove_stored_runed_item(equip_type, rune_type);
+    add_runed_item(equip_type, rune_type);
+    return true;
+}
+
 // Get the rune type on equipped item for a given slot
 int get_equipped_rune_for_slot(int equip_type) {
     if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE ||
@@ -148,6 +196,7 @@ void reset_rune_data() {
     rune_swiftness_unlocked = false;
     unicorn_boss_defeated = false;
     runed_items.delete_all();
+    stored_runed_items.delete_all();
     equipped_head_rune = RUNE_NONE;
     equipped_torso_rune = RUNE_NONE;
     equipped_arms_rune = RUNE_NONE;

@@ -42,6 +42,7 @@ void reset_fishing_session() {
     target_stream_end = -1;
     catch_chance = 0;
     hooked_fish_type = "";
+    fishing_checks_done = 0;
 }
 
 bool get_nearby_stream(int pos, int range, int &out stream_start, int &out stream_end) {
@@ -182,6 +183,7 @@ void release_cast() {
     if (is_position_in_water(cast_position)) {
         line_in_water = true;
         catch_chance = 0;
+        fishing_checks_done = 0;
         fishing_timer.restart();
         p.play_stationary("sounds/actions/start_fishing.ogg", false);
     } else {
@@ -200,18 +202,23 @@ void release_cast() {
 void update_waiting_for_fish() {
     if (!line_in_water) return;
 
-    int minutes_waited = fishing_timer.elapsed / 60000;
-    int new_chance = minutes_waited * FISHING_CATCH_CHANCE_STEP;
-    if (new_chance > FISHING_CATCH_CHANCE_MAX) new_chance = FISHING_CATCH_CHANCE_MAX;
-    catch_chance = new_chance;
+    const int check_interval = 30000;
+    int checks_ready = fishing_timer.elapsed / check_interval;
 
-    if (catch_chance > 0 && random(1, 100) <= catch_chance) {
-        line_in_water = false;
-        fish_on_line = true;
-        reel_position = get_random_stream_tile();
-        reel_direction = 0;
-        hooked_fish_type = get_random_fish_type();
-        speak_with_history("A fish is on the line!", true);
+    while (fishing_checks_done < checks_ready) {
+        fishing_checks_done++;
+        catch_chance += FISHING_CATCH_CHANCE_STEP;
+        if (catch_chance > FISHING_CATCH_CHANCE_MAX) catch_chance = FISHING_CATCH_CHANCE_MAX;
+
+        if (catch_chance > 0 && random(1, 100) <= catch_chance) {
+            line_in_water = false;
+            fish_on_line = true;
+            reel_position = get_random_stream_tile();
+            reel_direction = 0;
+            hooked_fish_type = get_random_fish_type();
+            speak_with_history("A fish is on the line!", true);
+            break;
+        }
     }
 }
 

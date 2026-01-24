@@ -412,7 +412,7 @@ void main()
                 sling_sound_handle = p.play_stationary("sounds/weapons/sling_swing.ogg", true);
                 last_sling_stage = -1;
             } else {
-                speak_with_history("No stones.", true);
+                speak_ammo_blocked("No stones.");
             }
         }
 
@@ -437,8 +437,15 @@ void main()
             if (spear_equipped) attack_cooldown = 800;
             if (axe_equipped) attack_cooldown = 1600;
 
-            if(!fishing_pole_equipped && (key_down(KEY_LCTRL) || key_down(KEY_RCTRL)) && attack_timer.elapsed > attack_cooldown)
-            {
+            bool ctrl_down = (key_down(KEY_LCTRL) || key_down(KEY_RCTRL));
+            if (bow_equipped && ctrl_down && attack_timer.elapsed > attack_cooldown) {
+                if (get_personal_count(ITEM_ARROWS) <= 0) {
+                    speak_ammo_blocked("No arrows.");
+                } else {
+                    attack_timer.restart();
+                    perform_attack(x);
+                }
+            } else if (!bow_equipped && !fishing_pole_equipped && ctrl_down && attack_timer.elapsed > attack_cooldown) {
                 attack_timer.restart();
                 perform_attack(x);
             }

@@ -11,6 +11,20 @@ void perform_attack(int current_x) {
     }
 }
 
+timer ammoBlockTimer;
+string lastAmmoBlockMessage = "";
+const int AMMO_BLOCK_COOLDOWN_MS = 3000;
+
+void speak_ammo_blocked(string message) {
+    if (message == lastAmmoBlockMessage && ammoBlockTimer.elapsed < AMMO_BLOCK_COOLDOWN_MS) {
+        return;
+    }
+
+    lastAmmoBlockMessage = message;
+    ammoBlockTimer.restart();
+    speak_with_history(message, true);
+}
+
 int attack_enemy_ranged(int start_x, int end_x, int damage) {
     for (int check_x = start_x; check_x <= end_x; check_x++) {
         // Check for bandits first (priority during daytime)

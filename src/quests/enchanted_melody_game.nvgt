@@ -20,7 +20,24 @@ int get_note_from_key() {
 }
 
 void run_practice_mode() {
-    speak_with_history("Enchanted Melody. Repeat the magical pattern using F D R E or K J I U, from lowest to highest pitch. Practice the notes now, then press enter to begin, or escape to cancel.", true);
+    // Show instructions in text reader
+    string[] instructions;
+    instructions.insert_last("=== Enchanted Melody ===");
+    instructions.insert_last("");
+    instructions.insert_last("Repeat the magical pattern to earn favor from the gods.");
+    instructions.insert_last("");
+    instructions.insert_last("Controls:");
+    instructions.insert_last("  F or K - First note (lowest pitch)");
+    instructions.insert_last("  D or J - Second note");
+    instructions.insert_last("  R or I - Third note");
+    instructions.insert_last("  E or U - Fourth note (highest pitch)");
+    instructions.insert_last("");
+    instructions.insert_last("After closing this screen, you can practice the notes.");
+    instructions.insert_last("Press Enter when ready to begin, or Escape to cancel.");
+    text_reader_lines(instructions, "Quest Instructions", true);
+
+    // Practice mode announcement
+    speak_with_history("Practice mode. Press Enter to begin, Escape to cancel.", true);
 
     while (true) {
         wait(5);

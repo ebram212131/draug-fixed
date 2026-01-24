@@ -49,30 +49,9 @@ string join_string_list(const string[]@ items) {
 
 int get_storage_total_items() {
     int total = 0;
-    total += storage_stones;
-    total += storage_sticks;
-    total += storage_vines;
-    total += storage_reeds;
-    total += storage_logs;
-    total += storage_clay;
-    total += storage_small_game;
-    total += storage_meat;
-    total += storage_skins;
-    total += storage_spears;
-    total += storage_slings;
-    total += storage_axes;
-    total += storage_snares;
-    total += storage_knives;
-    total += storage_fishing_poles;
-    total += storage_ropes;
-    total += storage_reed_baskets;
-    total += storage_clay_pots;
-    total += storage_skin_hats;
-    total += storage_skin_gloves;
-    total += storage_skin_pants;
-    total += storage_skin_tunics;
-    total += storage_moccasins;
-    total += storage_skin_pouches;
+    for (int i = 0; i < ITEM_COUNT; i++) {
+        total += get_storage_count(i);
+    }
     return total;
 }
 

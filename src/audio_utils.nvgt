@@ -123,11 +123,7 @@ int play_1d_with_volume_step(string sound_file, int listener_x, int sound_x, boo
 
 void play_positional_footstep(int listener_x, int step_x, int base_end, int grass_end, int max_distance, float volume_step)
 {
-    int distance = step_x - listener_x;
-    if (distance < 0) {
-        distance = -distance;
-    }
-    if (distance > max_distance) {
+    if (abs(step_x - listener_x) > max_distance) {
         return;
     }
 
@@ -145,5 +141,16 @@ void play_land_sound(int current_x, int base_end, int grass_end)
 
     if(file_exists(sound_file)) {
         p.play_stationary(sound_file, false);
+    }
+}
+
+// Safe sound handle cleanup - checks if handle is valid and sound is active before destroying
+void safe_destroy_sound(int &inout handle)
+{
+    if (handle != -1) {
+        if (p.sound_is_active(handle)) {
+            p.destroy_sound(handle);
+        }
+        handle = -1;
     }
 }

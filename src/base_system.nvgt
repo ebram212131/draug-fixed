@@ -7,10 +7,10 @@ int get_daily_food_requirement() {
 void consume_food_for_residents() {
     int needed = get_daily_food_requirement();
     if (needed <= 0) return;
-    if (storage_meat >= needed) {
-        storage_meat -= needed;
+    if (get_storage_count(ITEM_MEAT) >= needed) {
+        add_storage_count(ITEM_MEAT, -needed);
     } else {
-        storage_meat = 0;
+        set_storage_count(ITEM_MEAT, 0);
         if (x <= BASE_END) {
             notify("No food, residents are hungry.");
         }
@@ -19,19 +19,19 @@ void consume_food_for_residents() {
 
 void keep_base_fires_fed() {
     if (residents_count <= 0) return;
-    if (storage_meat <= 0) return;
-    if (storage_sticks <= 0 && storage_logs <= 0) return;
+    if (get_storage_count(ITEM_MEAT) <= 0) return;
+    if (get_storage_count(ITEM_STICKS) <= 0 && get_storage_count(ITEM_LOGS) <= 0) return;
 
     for (uint i = 0; i < world_fires.length(); i++) {
         if (world_fires[i].position > BASE_END) continue;
         if (!world_fires[i].is_burning()) continue;
         if (world_fires[i].fuel_remaining > 300000) continue;
 
-        if (storage_sticks > 0) {
-            storage_sticks--;
+        if (get_storage_count(ITEM_STICKS) > 0) {
+            add_storage_count(ITEM_STICKS, -1);
             world_fires[i].add_fuel(300000); // 5 minutes
-        } else if (storage_logs > 0) {
-            storage_logs--;
+        } else if (get_storage_count(ITEM_LOGS) > 0) {
+            add_storage_count(ITEM_LOGS, -1);
             world_fires[i].add_fuel(720000); // 12 minutes
         }
         break;
@@ -40,10 +40,10 @@ void keep_base_fires_fed() {
 
 // Resident defense functions
 int get_available_defense_weapons() {
-    int count = storage_spears;
+    int count = get_storage_count(ITEM_SPEARS);
     // Slings only count if stones are available
-    if (storage_slings > 0 && storage_stones > 0) {
-        count += storage_slings;
+    if (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) {
+        count += get_storage_count(ITEM_SLINGS);
     }
     return count;
 }
@@ -55,8 +55,8 @@ bool can_residents_defend() {
 
 bool choose_defense_weapon() {
     // Returns true for spear, false for sling
-    int spearCount = storage_spears;
-    int slingCount = (storage_slings > 0 && storage_stones > 0) ? storage_slings : 0;
+    int spearCount = get_storage_count(ITEM_SPEARS);
+    int slingCount = (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) ? get_storage_count(ITEM_SLINGS) : 0;
     int total = spearCount + slingCount;
 
     if (total == 0) return true;
@@ -74,15 +74,15 @@ int perform_resident_defense() {
     bool useSpear = choose_defense_weapon();
 
     int damage = 0;
-    if (useSpear && storage_spears > 0) {
+    if (useSpear && get_storage_count(ITEM_SPEARS) > 0) {
         damage = RESIDENT_SPEAR_DAMAGE;
         // Weapons don't get consumed on use - they break via daily breakage check
         // Just play the sound
         play_1d_with_volume_step("sounds/weapons/spear_swing.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
-    } else if (storage_slings > 0 && storage_stones > 0) {
+    } else if (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) {
         damage = random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX);
         // Slings use stones as ammo, so consume a stone
-        storage_stones--;
+        add_storage_count(ITEM_STONES, -1);
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
     }
 
@@ -95,7 +95,7 @@ timer resident_sling_timer;
 void attempt_resident_sling_defense() {
     // Only if residents exist and have slings with stones
     if (residents_count <= 0) return;
-    if (storage_slings <= 0 || storage_stones <= 0) return;
+    if (get_storage_count(ITEM_SLINGS) <= 0 || get_storage_count(ITEM_STONES) <= 0) return;
 
     // Cooldown between shots
     if (resident_sling_timer.elapsed < RESIDENT_SLING_COOLDOWN) return;
@@ -132,7 +132,7 @@ void attempt_resident_sling_defense() {
 
     // Shoot!
     resident_sling_timer.restart();
-    storage_stones--;
+    add_storage_count(ITEM_STONES, -1);
 
     int damage = random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX);
     play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
@@ -150,7 +150,7 @@ void attempt_resident_sling_defense() {
 void process_daily_weapon_breakage() {
     if (residents_count <= 0) return;
 
-    int totalWeapons = storage_spears + storage_slings;
+    int totalWeapons = get_storage_count(ITEM_SPEARS) + get_storage_count(ITEM_SLINGS);
     if (totalWeapons == 0) return;
 
     // Number of breakage checks = min(residents, weapons)
@@ -161,8 +161,8 @@ void process_daily_weapon_breakage() {
     int slingChecks = 0;
 
     for (int i = 0; i < checksToPerform; i++) {
-        int remainingSpears = storage_spears - spearChecks;
-        int remainingSlings = storage_slings - slingChecks;
+        int remainingSpears = get_storage_count(ITEM_SPEARS) - spearChecks;
+        int remainingSlings = get_storage_count(ITEM_SLINGS) - slingChecks;
         int remaining = remainingSpears + remainingSlings;
 
         if (remaining <= 0) break;
@@ -193,8 +193,8 @@ void process_daily_weapon_breakage() {
 
     // Apply breakage
     if (spearsBroken > 0) {
-        storage_spears -= spearsBroken;
-        if (storage_spears < 0) storage_spears = 0;
+        add_storage_count(ITEM_SPEARS, -spearsBroken);
+        if (get_storage_count(ITEM_SPEARS) < 0) set_storage_count(ITEM_SPEARS, 0);
         string msg = (spearsBroken == 1)
             ? "A resident's spear broke from wear."
             : spearsBroken + " spears broke from wear.";
@@ -202,8 +202,8 @@ void process_daily_weapon_breakage() {
     }
 
     if (slingsBroken > 0) {
-        storage_slings -= slingsBroken;
-        if (storage_slings < 0) storage_slings = 0;
+        add_storage_count(ITEM_SLINGS, -slingsBroken);
+        if (get_storage_count(ITEM_SLINGS) < 0) set_storage_count(ITEM_SLINGS, 0);
         string msg = (slingsBroken == 1)
             ? "A resident's sling broke from wear."
             : slingsBroken + " slings broke from wear.";
@@ -221,10 +221,10 @@ void attempt_resident_collection() {
     if (residents_count <= 0) return;
 
     // Need baskets in storage to enable collection
-    if (storage_reed_baskets <= 0) return;
+    if (get_storage_count(ITEM_REED_BASKETS) <= 0) return;
 
     // Number of residents who can collect = min(residents, baskets)
-    int active_collectors = (residents_count < storage_reed_baskets) ? residents_count : storage_reed_baskets;
+    int active_collectors = (residents_count < get_storage_count(ITEM_REED_BASKETS)) ? residents_count : get_storage_count(ITEM_REED_BASKETS);
 
     // Each active collector has a 10% chance to collect something
     for (int i = 0; i < active_collectors; i++) {
@@ -237,19 +237,19 @@ void attempt_resident_collection() {
 
         if (roll <= 40) {
             // 40% chance - stick
-            storage_sticks++;
+            add_storage_count(ITEM_STICKS, 1);
             item_name = "stick";
         } else if (roll <= 70) {
             // 30% chance - vine
-            storage_vines++;
+            add_storage_count(ITEM_VINES, 1);
             item_name = "vine";
         } else if (roll <= 85) {
             // 15% chance - stone
-            storage_stones++;
+            add_storage_count(ITEM_STONES, 1);
             item_name = "stone";
         } else {
             // 15% chance - log
-            storage_logs++;
+            add_storage_count(ITEM_LOGS, 1);
             item_name = "log";
         }
 

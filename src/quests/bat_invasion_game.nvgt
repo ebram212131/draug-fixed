@@ -2,12 +2,20 @@
 string[] bat_sounds = {"sounds/quests/bat1.ogg", "sounds/quests/bat2.ogg"};
 
 int run_bat_invasion() {
-    speak_with_history("Bat Invasion. Bats will fly past from left or right. Press space to throw your spear when the bat is centered. Press enter to continue.", true);
-
-    // Wait for enter
-    while (!key_pressed(KEY_RETURN)) {
-        wait(5);
-    }
+    // Show instructions in text reader
+    string[] instructions;
+    instructions.insert_last("=== Bat Invasion ===");
+    instructions.insert_last("");
+    instructions.insert_last("Bats are invading! Throw your spear to defend.");
+    instructions.insert_last("");
+    instructions.insert_last("How to play:");
+    instructions.insert_last("  - Listen for bats flying past from left or right");
+    instructions.insert_last("  - Press SPACE to throw your spear when the bat sounds centered");
+    instructions.insert_last("  - Accurate throws earn 2 points each");
+    instructions.insert_last("  - You have 10 attempts");
+    instructions.insert_last("");
+    instructions.insert_last("Close this screen to begin.");
+    text_reader_lines(instructions, "Quest Instructions", true);
 
     speak_with_history("Starting.", true);
     wait(500);
@@ -59,10 +67,7 @@ int run_bat_invasion() {
                 p.play_stationary("sounds/quests/spear_throw.ogg", false);
 
                 // Check if bat is centered (within tolerance)
-                int distance_from_center = current_pos;
-                if (distance_from_center < 0) distance_from_center = -distance_from_center;
-
-                if (distance_from_center <= CENTER_TOLERANCE) {
+                if (abs(current_pos) <= CENTER_TOLERANCE) {
                     hit = true;
                     // Stop bat sound and play hit
                     if (bat_handle != -1) {

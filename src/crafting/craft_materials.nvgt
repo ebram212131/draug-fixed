@@ -49,20 +49,20 @@ void craft_incense() {
     }
 
     string missing = "";
-    if (inv_sticks < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
-    if (inv_vines < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
-    if (inv_reeds < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
+    if (get_personal_count(ITEM_STICKS) < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
+    if (get_personal_count(ITEM_VINES) < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
+    if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
 
     if (missing == "") {
-        if (inv_incense >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_INCENSE) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more incense.", true);
             return;
         }
         simulate_crafting(INCENSE_STICK_COST + INCENSE_VINE_COST + INCENSE_REED_COST);
-        inv_sticks -= INCENSE_STICK_COST;
-        inv_vines -= INCENSE_VINE_COST;
-        inv_reeds -= INCENSE_REED_COST;
-        inv_incense++;
+        add_personal_count(ITEM_STICKS, -INCENSE_STICK_COST);
+        add_personal_count(ITEM_VINES, -INCENSE_VINE_COST);
+        add_personal_count(ITEM_REEDS, -INCENSE_REED_COST);
+        add_personal_count(ITEM_INCENSE, 1);
         speak_with_history("Crafted incense.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -75,36 +75,36 @@ void craft_incense_max() {
         return;
     }
 
-    if (inv_incense >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_INCENSE) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more incense.", true);
         return;
     }
 
-    int max_by_sticks = inv_sticks / INCENSE_STICK_COST;
-    int max_by_vines = inv_vines / INCENSE_VINE_COST;
-    int max_by_reeds = inv_reeds / INCENSE_REED_COST;
+    int max_by_sticks = get_personal_count(ITEM_STICKS) / INCENSE_STICK_COST;
+    int max_by_vines = get_personal_count(ITEM_VINES) / INCENSE_VINE_COST;
+    int max_by_reeds = get_personal_count(ITEM_REEDS) / INCENSE_REED_COST;
     int max_craft = max_by_sticks;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
     if (max_by_reeds < max_craft) max_craft = max_by_reeds;
 
-    int space = get_personal_stack_limit() - inv_incense;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_INCENSE);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_sticks < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
-        if (inv_vines < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
-        if (inv_reeds < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
+        if (get_personal_count(ITEM_STICKS) < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
+        if (get_personal_count(ITEM_VINES) < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
+        if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
 
     int total_cost = (max_craft * INCENSE_STICK_COST) + (max_craft * INCENSE_VINE_COST) + (max_craft * INCENSE_REED_COST);
     simulate_crafting(total_cost);
-    inv_sticks -= (max_craft * INCENSE_STICK_COST);
-    inv_vines -= (max_craft * INCENSE_VINE_COST);
-    inv_reeds -= (max_craft * INCENSE_REED_COST);
-    inv_incense += max_craft;
+    add_personal_count(ITEM_STICKS, -(max_craft * INCENSE_STICK_COST));
+    add_personal_count(ITEM_VINES, -(max_craft * INCENSE_VINE_COST));
+    add_personal_count(ITEM_REEDS, -(max_craft * INCENSE_REED_COST));
+    add_personal_count(ITEM_INCENSE, max_craft);
     speak_with_history("Crafted " + max_craft + " Incense.", true);
 }
 
@@ -112,10 +112,10 @@ void butcher_small_game() {
     string missing = "";
 
     // Check for knife
-    if (inv_knives < 1) missing += "Stone Knife ";
+    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
 
     // Check for small game or boar
-    if (inv_small_game < 1 && inv_boar_carcasses < 1) missing += "Game ";
+    if (get_personal_count(ITEM_SMALL_GAME) < 1 && get_personal_count(ITEM_BOAR_CARCASSES) < 1) missing += "Game ";
 
     // Check for fire within 3 tiles (can hear it)
     WorldFire@ fire = get_fire_within_range(x, 3);
@@ -125,39 +125,39 @@ void butcher_small_game() {
     }
 
     if (missing == "") {
-        if (inv_meat >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_MEAT) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more meat.", true);
             return;
         }
-        if (inv_skins >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_SKINS) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more skins.", true);
             return;
         }
         simulate_crafting(1);
 
         string game_type = "";
-        if (inv_boar_carcasses > 0) {
+        if (get_personal_count(ITEM_BOAR_CARCASSES) > 0) {
             game_type = "boar carcass";
-            inv_boar_carcasses--;
+            add_personal_count(ITEM_BOAR_CARCASSES, -1);
         } else {
-            game_type = inv_small_game_types[0];
-            inv_small_game_types.remove_at(0);
-            inv_small_game--;
+            game_type = personal_small_game_types[0];
+            personal_small_game_types.remove_at(0);
+            add_personal_count(ITEM_SMALL_GAME, -1);
         }
 
         if (game_type == "goose") {
-            inv_meat++;
-            inv_feathers += random(3, 6);
-            inv_down += random(1, 3);
+            add_personal_count(ITEM_MEAT, 1);
+            add_personal_count(ITEM_FEATHERS, random(3, 6));
+            add_personal_count(ITEM_DOWN, random(1, 3));
             speak_with_history("Butchered goose. Got 1 meat, feathers, and down.", true);
         } else if (game_type == "boar carcass") {
-            inv_meat += random(2, 3);
-            inv_skins += 3;
-            inv_sinew += 2;
+            add_personal_count(ITEM_MEAT, random(2, 3));
+            add_personal_count(ITEM_SKINS, 3);
+            add_personal_count(ITEM_SINEW, 2);
             speak_with_history("Butchered boar. Got meat, 3 skins, and 2 sinew.", true);
         } else {
-            inv_meat++;
-            inv_skins++;
+            add_personal_count(ITEM_MEAT, 1);
+            add_personal_count(ITEM_SKINS, 1);
             speak_with_history("Butchered " + game_type + ". Got 1 meat and 1 skin.", true);
         }
 
@@ -172,13 +172,13 @@ void butcher_small_game_max() {
     string missing = "";
 
     // Check for knife
-    if (inv_knives < 1) {
+    if (get_personal_count(ITEM_KNIVES) < 1) {
         speak_with_history("Missing: Stone Knife", true);
         return;
     }
 
     // Check for small game or boar
-    if (inv_small_game < 1 && inv_boar_carcasses < 1) {
+    if (get_personal_count(ITEM_SMALL_GAME) < 1 && get_personal_count(ITEM_BOAR_CARCASSES) < 1) {
         speak_with_history("Missing: Game", true);
         return;
     }
@@ -191,8 +191,8 @@ void butcher_small_game_max() {
     }
 
     // Calculate space constraints
-    int meat_space = get_personal_stack_limit() - inv_meat;
-    int skins_space = get_personal_stack_limit() - inv_skins;
+    int meat_space = get_personal_stack_limit() - get_personal_count(ITEM_MEAT);
+    int skins_space = get_personal_stack_limit() - get_personal_count(ITEM_SKINS);
 
     if (meat_space <= 0) {
         speak_with_history("You can't carry any more meat.", true);
@@ -204,7 +204,7 @@ void butcher_small_game_max() {
     }
 
     // Count available game
-    int total_game = inv_small_game + inv_boar_carcasses;
+    int total_game = get_personal_count(ITEM_SMALL_GAME) + get_personal_count(ITEM_BOAR_CARCASSES);
 
     // Determine limiting factor
     int max_craft = total_game;
@@ -232,14 +232,14 @@ void butcher_small_game_max() {
 
     for (int i = 0; i < max_craft; i++) {
         string game_type = "";
-        if (inv_boar_carcasses > 0) {
+        if (get_personal_count(ITEM_BOAR_CARCASSES) > 0) {
             game_type = "boar carcass";
-            inv_boar_carcasses--;
+            add_personal_count(ITEM_BOAR_CARCASSES, -1);
             boars_count++;
         } else {
-            game_type = inv_small_game_types[0];
-            inv_small_game_types.remove_at(0);
-            inv_small_game--;
+            game_type = personal_small_game_types[0];
+            personal_small_game_types.remove_at(0);
+            add_personal_count(ITEM_SMALL_GAME, -1);
             if (game_type == "goose") geese_count++;
         }
 
@@ -258,11 +258,11 @@ void butcher_small_game_max() {
     }
 
     // Add all outputs at once
-    inv_meat += total_meat;
-    inv_skins += total_skins;
-    inv_feathers += total_feathers;
-    inv_down += total_down;
-    inv_sinew += total_sinew;
+    add_personal_count(ITEM_MEAT, total_meat);
+    add_personal_count(ITEM_SKINS, total_skins);
+    add_personal_count(ITEM_FEATHERS, total_feathers);
+    add_personal_count(ITEM_DOWN, total_down);
+    add_personal_count(ITEM_SINEW, total_sinew);
 
     // Build result message
     string result = "Butchered " + max_craft + " game. Got " + total_meat + " meat";

@@ -38,8 +38,7 @@ class WorldSnare {
             minute_timer.restart();
         }
 
-        int snare_distance = x - position;
-        if (snare_distance < 0) snare_distance = -snare_distance;
+        int snare_distance = abs(x - position);
 
         if (snare_distance <= SNARE_SOUND_RANGE) {
             if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {

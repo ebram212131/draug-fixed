@@ -1,141 +1,42 @@
 // Inventory items and equipment
-int inv_stones = 0;
-int inv_sticks = 0;
-int inv_vines = 0;
-int inv_reeds = 0;
-int inv_logs = 0;
-int inv_clay = 0;
-int inv_small_game = 0; // Total small game caught (any type)
-string[] inv_small_game_types; // Array to track what types of small game we have
+// Item storage is now handled by item_registry.nvgt
 
-int inv_meat = 0;
-int inv_skins = 0;
-int inv_feathers = 0;
-int inv_down = 0;
-int inv_incense = 0;
-int inv_bows = 0;
-int inv_arrows = 0;
-int inv_quivers = 0;
-int inv_bowstrings = 0;
-int inv_sinew = 0;
-int inv_boar_carcasses = 0;
-
-int inv_spears = 0;
-int inv_snares = 0;
-int inv_axes = 0;
-int inv_knives = 0;
-int inv_fishing_poles = 0;
-int inv_slings = 0;
-int inv_ropes = 0;
-int inv_reed_baskets = 0;
-int inv_clay_pots = 0;
-int inv_skin_hats = 0;
-int inv_skin_gloves = 0;
-int inv_skin_pants = 0;
-int inv_skin_tunics = 0;
-int inv_moccasins = 0;
-int inv_skin_pouches = 0;
-int inv_backpacks = 0;
-
-int storage_stones = 0;
-int storage_sticks = 0;
-int storage_vines = 0;
-int storage_reeds = 0;
-int storage_logs = 0;
-int storage_clay = 0;
-int storage_small_game = 0;
-string[] storage_small_game_types;
-int storage_meat = 0;
-int storage_skins = 0;
-int storage_feathers = 0;
-int storage_down = 0;
-int storage_incense = 0;
-int storage_bows = 0;
-int storage_arrows = 0;
-int storage_quivers = 0;
-int storage_bowstrings = 0;
-int storage_sinew = 0;
-int storage_boar_carcasses = 0;
-
-int storage_spears = 0;
-int storage_snares = 0;
-int storage_axes = 0;
-int storage_knives = 0;
-int storage_fishing_poles = 0;
-int storage_slings = 0;
-int storage_ropes = 0;
-int storage_reed_baskets = 0;
-int storage_clay_pots = 0;
-int storage_skin_hats = 0;
-int storage_skin_gloves = 0;
-int storage_skin_pants = 0;
-int storage_skin_tunics = 0;
-int storage_moccasins = 0;
-int storage_skin_pouches = 0;
-int storage_backpacks = 0;
-
-bool spear_equipped = false;
-bool axe_equipped = false;
-bool sling_equipped = false;
-bool bow_equipped = false;
-int[] quick_slots;
+// Equipment type constants
 const int EQUIP_NONE = -1;
 const int EQUIP_SPEAR = 0;
 const int EQUIP_AXE = 1;
 const int EQUIP_SLING = 2;
-const int EQUIP_BOW = 9; // Next available ID
 const int EQUIP_HAT = 3;
 const int EQUIP_GLOVES = 4;
 const int EQUIP_PANTS = 5;
 const int EQUIP_TUNIC = 6;
 const int EQUIP_MOCCASINS = 7;
 const int EQUIP_POUCH = 8;
+const int EQUIP_BOW = 9;
 const int EQUIP_BACKPACK = 10;
-const int ITEM_STICKS = 0;
-const int ITEM_VINES = 1;
-const int ITEM_REEDS = 2;
-const int ITEM_STONES = 3;
-const int ITEM_LOGS = 4;
-const int ITEM_CLAY = 5;
-const int ITEM_SMALL_GAME = 6;
-const int ITEM_MEAT = 7;
-const int ITEM_SKINS = 8;
-const int ITEM_SPEARS = 9;
-const int ITEM_SLINGS = 10;
-const int ITEM_AXES = 11;
-const int ITEM_SNARES = 12;
-const int ITEM_KNIVES = 13;
-const int ITEM_FISHING_POLES = 14;
-const int ITEM_SKIN_HATS = 15;
-const int ITEM_SKIN_GLOVES = 16;
-const int ITEM_SKIN_PANTS = 17;
-const int ITEM_SKIN_TUNICS = 18;
-const int ITEM_MOCCASINS = 19;
-const int ITEM_SKIN_POUCHES = 20;
-const int ITEM_ROPES = 21;
-const int ITEM_REED_BASKETS = 22;
-const int ITEM_CLAY_POTS = 23;
-const int ITEM_FEATHERS = 24;
-const int ITEM_DOWN = 25;
-const int ITEM_INCENSE = 26;
-const int ITEM_BOWS = 27;
-const int ITEM_ARROWS = 28;
-const int ITEM_QUIVERS = 29;
-const int ITEM_BOWSTRINGS = 30;
-const int ITEM_SINEW = 31;
-const int ITEM_BOAR_CARCASSES = 32;
-const int ITEM_BACKPACKS = 33;
+
+// Health bonuses from equipment
 const int HAT_MAX_HEALTH_BONUS = 1;
 const int GLOVES_MAX_HEALTH_BONUS = 1;
 const int PANTS_MAX_HEALTH_BONUS = 3;
 const int TUNIC_MAX_HEALTH_BONUS = 4;
 const int MOCCASINS_MAX_HEALTH_BONUS = 2;
+
+// Equipment state
+bool spear_equipped = false;
+bool axe_equipped = false;
+bool sling_equipped = false;
+bool bow_equipped = false;
+
 int equipped_head = EQUIP_NONE;
 int equipped_torso = EQUIP_NONE;
 int equipped_arms = EQUIP_NONE;
 int equipped_hands = EQUIP_NONE;
 int equipped_legs = EQUIP_NONE;
 int equipped_feet = EQUIP_NONE;
+
+// Quick slots
+int[] quick_slots;
 
 void reset_quick_slots() {
     quick_slots.resize(10);
@@ -157,8 +58,9 @@ int get_personal_stack_limit() {
 int get_arrow_limit() {
     // Quiver required to hold arrows
     // Each quiver holds 12 arrows
-    if (inv_quivers == 0) return 0;
-    return inv_quivers * ARROW_CAPACITY_PER_QUIVER;
+    int quivers = get_personal_count(ITEM_QUIVERS);
+    if (quivers == 0) return 0;
+    return quivers * ARROW_CAPACITY_PER_QUIVER;
 }
 
 string get_equipment_name(int equip_type) {
@@ -177,18 +79,18 @@ string get_equipment_name(int equip_type) {
 }
 
 bool equipment_available(int equip_type) {
-    // Check unruned items first
-    if (equip_type == EQUIP_SPEAR) return inv_spears > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_AXE) return inv_axes > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_SLING) return inv_slings > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_BOW) return inv_bows > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_HAT) return inv_skin_hats > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_GLOVES) return inv_skin_gloves > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_PANTS) return inv_skin_pants > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_TUNIC) return inv_skin_tunics > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_MOCCASINS) return inv_moccasins > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_POUCH) return inv_skin_pouches > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_BACKPACK) return inv_backpacks > 0 || has_any_runed_version(equip_type);
+    // Check unruned items first, then runed versions
+    if (equip_type == EQUIP_SPEAR) return get_personal_count(ITEM_SPEARS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_AXE) return get_personal_count(ITEM_AXES) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_SLING) return get_personal_count(ITEM_SLINGS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_BOW) return get_personal_count(ITEM_BOWS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_HAT) return get_personal_count(ITEM_SKIN_HATS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_GLOVES) return get_personal_count(ITEM_SKIN_GLOVES) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_PANTS) return get_personal_count(ITEM_SKIN_PANTS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_TUNIC) return get_personal_count(ITEM_SKIN_TUNICS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_MOCCASINS) return get_personal_count(ITEM_MOCCASINS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_POUCH) return get_personal_count(ITEM_SKIN_POUCHES) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_BACKPACK) return get_personal_count(ITEM_BACKPACKS) > 0 || has_any_runed_version(equip_type);
     return false;
 }
 
@@ -329,199 +231,9 @@ int add_to_stack(int current, int amount) {
     return amount;
 }
 
-int get_personal_count(int item_type) {
-    if (item_type == ITEM_STICKS) return inv_sticks;
-    if (item_type == ITEM_VINES) return inv_vines;
-    if (item_type == ITEM_REEDS) return inv_reeds;
-    if (item_type == ITEM_STONES) return inv_stones;
-    if (item_type == ITEM_LOGS) return inv_logs;
-    if (item_type == ITEM_CLAY) return inv_clay;
-    if (item_type == ITEM_SMALL_GAME) return inv_small_game;
-    if (item_type == ITEM_MEAT) return inv_meat;
-    if (item_type == ITEM_SKINS) return inv_skins;
-    if (item_type == ITEM_FEATHERS) return inv_feathers;
-    if (item_type == ITEM_DOWN) return inv_down;
-    if (item_type == ITEM_INCENSE) return inv_incense;
-    if (item_type == ITEM_BOWS) return inv_bows;
-    if (item_type == ITEM_ARROWS) return inv_arrows;
-    if (item_type == ITEM_QUIVERS) return inv_quivers;
-    if (item_type == ITEM_BOWSTRINGS) return inv_bowstrings;
-    if (item_type == ITEM_SINEW) return inv_sinew;
-    if (item_type == ITEM_BOAR_CARCASSES) return inv_boar_carcasses;
-    if (item_type == ITEM_SPEARS) return inv_spears;
-    if (item_type == ITEM_SLINGS) return inv_slings;
-    if (item_type == ITEM_AXES) return inv_axes;
-    if (item_type == ITEM_SNARES) return inv_snares;
-    if (item_type == ITEM_KNIVES) return inv_knives;
-    if (item_type == ITEM_FISHING_POLES) return inv_fishing_poles;
-    if (item_type == ITEM_ROPES) return inv_ropes;
-    if (item_type == ITEM_REED_BASKETS) return inv_reed_baskets;
-    if (item_type == ITEM_CLAY_POTS) return inv_clay_pots;
-    if (item_type == ITEM_SKIN_HATS) return inv_skin_hats;
-    if (item_type == ITEM_SKIN_GLOVES) return inv_skin_gloves;
-    if (item_type == ITEM_SKIN_PANTS) return inv_skin_pants;
-    if (item_type == ITEM_SKIN_TUNICS) return inv_skin_tunics;
-    if (item_type == ITEM_MOCCASINS) return inv_moccasins;
-    if (item_type == ITEM_SKIN_POUCHES) return inv_skin_pouches;
-    if (item_type == ITEM_BACKPACKS) return inv_backpacks;
-    return 0;
-}
-
-int get_storage_count(int item_type) {
-    if (item_type == ITEM_STICKS) return storage_sticks;
-    if (item_type == ITEM_VINES) return storage_vines;
-    if (item_type == ITEM_REEDS) return storage_reeds;
-    if (item_type == ITEM_STONES) return storage_stones;
-    if (item_type == ITEM_LOGS) return storage_logs;
-    if (item_type == ITEM_CLAY) return storage_clay;
-    if (item_type == ITEM_SMALL_GAME) return storage_small_game;
-    if (item_type == ITEM_MEAT) return storage_meat;
-    if (item_type == ITEM_SKINS) return storage_skins;
-    if (item_type == ITEM_FEATHERS) return storage_feathers;
-    if (item_type == ITEM_DOWN) return storage_down;
-    if (item_type == ITEM_INCENSE) return storage_incense;
-    if (item_type == ITEM_BOWS) return storage_bows;
-    if (item_type == ITEM_ARROWS) return storage_arrows;
-    if (item_type == ITEM_QUIVERS) return storage_quivers;
-    if (item_type == ITEM_BOWSTRINGS) return storage_bowstrings;
-    if (item_type == ITEM_SINEW) return storage_sinew;
-    if (item_type == ITEM_BOAR_CARCASSES) return storage_boar_carcasses;
-    if (item_type == ITEM_SPEARS) return storage_spears;
-    if (item_type == ITEM_SLINGS) return storage_slings;
-    if (item_type == ITEM_AXES) return storage_axes;
-    if (item_type == ITEM_SNARES) return storage_snares;
-    if (item_type == ITEM_KNIVES) return storage_knives;
-    if (item_type == ITEM_FISHING_POLES) return storage_fishing_poles;
-    if (item_type == ITEM_ROPES) return storage_ropes;
-    if (item_type == ITEM_REED_BASKETS) return storage_reed_baskets;
-    if (item_type == ITEM_CLAY_POTS) return storage_clay_pots;
-    if (item_type == ITEM_SKIN_HATS) return storage_skin_hats;
-    if (item_type == ITEM_SKIN_GLOVES) return storage_skin_gloves;
-    if (item_type == ITEM_SKIN_PANTS) return storage_skin_pants;
-    if (item_type == ITEM_SKIN_TUNICS) return storage_skin_tunics;
-    if (item_type == ITEM_MOCCASINS) return storage_moccasins;
-    if (item_type == ITEM_SKIN_POUCHES) return storage_skin_pouches;
-    if (item_type == ITEM_BACKPACKS) return storage_backpacks;
-    return 0;
-}
-
-string get_item_label(int item_type) {
-    if (item_type == ITEM_STICKS) return "sticks";
-    if (item_type == ITEM_VINES) return "vines";
-    if (item_type == ITEM_REEDS) return "reeds";
-    if (item_type == ITEM_STONES) return "stones";
-    if (item_type == ITEM_LOGS) return "logs";
-    if (item_type == ITEM_CLAY) return "clay";
-    if (item_type == ITEM_SMALL_GAME) return "small game";
-    if (item_type == ITEM_MEAT) return "meat";
-    if (item_type == ITEM_SKINS) return "skins";
-    if (item_type == ITEM_FEATHERS) return "feathers";
-    if (item_type == ITEM_DOWN) return "down";
-    if (item_type == ITEM_INCENSE) return "incense";
-    if (item_type == ITEM_BOWS) return "bows";
-    if (item_type == ITEM_ARROWS) return "arrows";
-    if (item_type == ITEM_QUIVERS) return "quivers";
-    if (item_type == ITEM_BOWSTRINGS) return "bowstrings";
-    if (item_type == ITEM_SINEW) return "sinew";
-    if (item_type == ITEM_BOAR_CARCASSES) return "boar carcasses";
-    if (item_type == ITEM_SPEARS) return "spears";
-    if (item_type == ITEM_SLINGS) return "slings";
-    if (item_type == ITEM_AXES) return "axes";
-    if (item_type == ITEM_SNARES) return "snares";
-    if (item_type == ITEM_KNIVES) return "knives";
-    if (item_type == ITEM_FISHING_POLES) return "fishing poles";
-    if (item_type == ITEM_ROPES) return "ropes";
-    if (item_type == ITEM_REED_BASKETS) return "reed baskets";
-    if (item_type == ITEM_CLAY_POTS) return "clay pots";
-    if (item_type == ITEM_SKIN_HATS) return "skin hats";
-    if (item_type == ITEM_SKIN_GLOVES) return "skin gloves";
-    if (item_type == ITEM_SKIN_PANTS) return "skin pants";
-    if (item_type == ITEM_SKIN_TUNICS) return "skin tunics";
-    if (item_type == ITEM_MOCCASINS) return "moccasins";
-    if (item_type == ITEM_SKIN_POUCHES) return "skin pouches";
-    if (item_type == ITEM_BACKPACKS) return "backpacks";
-    return "items";
-}
-
 string format_favor(double value) {
     if (value < 0) value = 0;
     return "" + int(value);
-}
-
-string get_item_label_singular(int item_type) {
-    if (item_type == ITEM_STICKS) return "stick";
-    if (item_type == ITEM_VINES) return "vine";
-    if (item_type == ITEM_REEDS) return "reed";
-    if (item_type == ITEM_STONES) return "stone";
-    if (item_type == ITEM_LOGS) return "log";
-    if (item_type == ITEM_CLAY) return "clay";
-    if (item_type == ITEM_SMALL_GAME) return "small game";
-    if (item_type == ITEM_MEAT) return "meat";
-    if (item_type == ITEM_SKINS) return "skin";
-    if (item_type == ITEM_FEATHERS) return "feather";
-    if (item_type == ITEM_DOWN) return "down";
-    if (item_type == ITEM_INCENSE) return "incense stick";
-    if (item_type == ITEM_BOWS) return "bow";
-    if (item_type == ITEM_ARROWS) return "arrow";
-    if (item_type == ITEM_QUIVERS) return "quiver";
-    if (item_type == ITEM_BOWSTRINGS) return "bowstring";
-    if (item_type == ITEM_SINEW) return "piece of sinew";
-    if (item_type == ITEM_BOAR_CARCASSES) return "boar carcass";
-    if (item_type == ITEM_SPEARS) return "spear";
-    if (item_type == ITEM_SLINGS) return "sling";
-    if (item_type == ITEM_AXES) return "axe";
-    if (item_type == ITEM_SNARES) return "snare";
-    if (item_type == ITEM_KNIVES) return "knife";
-    if (item_type == ITEM_FISHING_POLES) return "fishing pole";
-    if (item_type == ITEM_ROPES) return "rope";
-    if (item_type == ITEM_REED_BASKETS) return "reed basket";
-    if (item_type == ITEM_CLAY_POTS) return "clay pot";
-    if (item_type == ITEM_SKIN_HATS) return "skin hat";
-    if (item_type == ITEM_SKIN_GLOVES) return "skin glove";
-    if (item_type == ITEM_SKIN_PANTS) return "skin pants";
-    if (item_type == ITEM_SKIN_TUNICS) return "skin tunic";
-    if (item_type == ITEM_MOCCASINS) return "moccasin";
-    if (item_type == ITEM_SKIN_POUCHES) return "skin pouch";
-    if (item_type == ITEM_BACKPACKS) return "backpack";
-    return "item";
-}
-
-double get_item_favor_value(int item_type) {
-    if (item_type == ITEM_STICKS) return 0.01;
-    if (item_type == ITEM_VINES) return 0.01;
-    if (item_type == ITEM_REEDS) return 0.01;
-    if (item_type == ITEM_STONES) return 0.02;
-    if (item_type == ITEM_LOGS) return 0.05;
-    if (item_type == ITEM_CLAY) return 0.02;
-    if (item_type == ITEM_SMALL_GAME) return 0.20;
-    if (item_type == ITEM_MEAT) return 0.15;
-    if (item_type == ITEM_SKINS) return 0.15;
-    if (item_type == ITEM_FEATHERS) return 0.05;
-    if (item_type == ITEM_DOWN) return 0.05;
-    if (item_type == ITEM_INCENSE) return 0.10;
-    if (item_type == ITEM_BOWS) return 2.50;
-    if (item_type == ITEM_ARROWS) return 0.05;
-    if (item_type == ITEM_QUIVERS) return 1.50;
-    if (item_type == ITEM_BOWSTRINGS) return 0.20;
-    if (item_type == ITEM_SINEW) return 0.10;
-    if (item_type == ITEM_BOAR_CARCASSES) return 1.50;
-    if (item_type == ITEM_SPEARS) return 1.00;
-    if (item_type == ITEM_SLINGS) return 2.00;
-    if (item_type == ITEM_AXES) return 1.50;
-    if (item_type == ITEM_SNARES) return 0.50;
-    if (item_type == ITEM_KNIVES) return 0.80;
-    if (item_type == ITEM_FISHING_POLES) return 0.80;
-    if (item_type == ITEM_ROPES) return 0.40;
-    if (item_type == ITEM_REED_BASKETS) return 0.60;
-    if (item_type == ITEM_CLAY_POTS) return 0.70;
-    if (item_type == ITEM_SKIN_HATS) return 0.60;
-    if (item_type == ITEM_SKIN_GLOVES) return 0.60;
-    if (item_type == ITEM_SKIN_PANTS) return 1.20;
-    if (item_type == ITEM_SKIN_TUNICS) return 1.20;
-    if (item_type == ITEM_MOCCASINS) return 0.80;
-    if (item_type == ITEM_SKIN_POUCHES) return 0.80;
-    if (item_type == ITEM_BACKPACKS) return 2.50;
-    return 0.01;
 }
 
 string get_equipped_weapon_name() {
@@ -551,16 +263,16 @@ string get_speed_status() {
 }
 
 void cleanup_equipment_after_inventory_change() {
-    if (inv_spears <= 0) spear_equipped = false;
-    if (inv_axes <= 0) axe_equipped = false;
-    if (inv_slings <= 0) sling_equipped = false;
-    if (inv_bows <= 0) bow_equipped = false;
-    if (inv_skin_hats <= 0) equipped_head = EQUIP_NONE;
-    if (inv_skin_gloves <= 0) equipped_hands = EQUIP_NONE;
-    if (inv_skin_pants <= 0) equipped_legs = EQUIP_NONE;
-    if (inv_skin_tunics <= 0) equipped_torso = EQUIP_NONE;
-    if (inv_moccasins <= 0) equipped_feet = EQUIP_NONE;
-    if (inv_skin_pouches <= 0 && equipped_arms == EQUIP_POUCH) equipped_arms = EQUIP_NONE;
-    if (inv_backpacks <= 0 && equipped_arms == EQUIP_BACKPACK) equipped_arms = EQUIP_NONE;
+    if (get_personal_count(ITEM_SPEARS) <= 0) spear_equipped = false;
+    if (get_personal_count(ITEM_AXES) <= 0) axe_equipped = false;
+    if (get_personal_count(ITEM_SLINGS) <= 0) sling_equipped = false;
+    if (get_personal_count(ITEM_BOWS) <= 0) bow_equipped = false;
+    if (get_personal_count(ITEM_SKIN_HATS) <= 0) equipped_head = EQUIP_NONE;
+    if (get_personal_count(ITEM_SKIN_GLOVES) <= 0) equipped_hands = EQUIP_NONE;
+    if (get_personal_count(ITEM_SKIN_PANTS) <= 0) equipped_legs = EQUIP_NONE;
+    if (get_personal_count(ITEM_SKIN_TUNICS) <= 0) equipped_torso = EQUIP_NONE;
+    if (get_personal_count(ITEM_MOCCASINS) <= 0) equipped_feet = EQUIP_NONE;
+    if (get_personal_count(ITEM_SKIN_POUCHES) <= 0 && equipped_arms == EQUIP_POUCH) equipped_arms = EQUIP_NONE;
+    if (get_personal_count(ITEM_BACKPACKS) <= 0 && equipped_arms == EQUIP_BACKPACK) equipped_arms = EQUIP_NONE;
     update_max_health_from_equipment();
 }

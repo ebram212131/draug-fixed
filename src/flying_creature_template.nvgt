@@ -64,8 +64,8 @@
 
 // Example:
 // if (game_type == "duck") {
-//     inv_meat++;
-//     inv_feathers += random(2, 4);
-//     inv_down += random(1, 2);
+//     add_personal_count(ITEM_MEAT, 1);
+//     add_personal_count(ITEM_FEATHERS, random(2, 4));
+//     add_personal_count(ITEM_DOWN, random(1, 2));
 //     speak_with_history("Butchered duck. Got 1 meat, feathers, and down.", true);
 // }

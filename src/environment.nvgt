@@ -81,8 +81,7 @@ class Tree {
     void update() {
         // Only play tree sound if not chopped and within 3 tiles distance
         if (!is_chopped) {
-            int tree_distance = x - position;
-            if (tree_distance < 0) tree_distance = -tree_distance;
+            int tree_distance = abs(x - position);
 
             if (tree_distance <= TREE_SOUND_RANGE) {
                 if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
@@ -235,9 +234,7 @@ bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree@ ignoreTre
         if (@trees[i] is ignoreTree) continue;
         if (trees[i].position < areaStart || trees[i].position > areaEnd) continue;
 
-        int distance = trees[i].position - pos;
-        if (distance < 0) distance = -distance;
-        if (distance < TREE_MIN_DISTANCE) {
+        if (abs(trees[i].position - pos) < TREE_MIN_DISTANCE) {
             return true;
         }
     }
@@ -369,9 +366,7 @@ void normalize_tree_positions() {
         if (areaTreeIndices.length() == 2) {
             Tree@ firstTree = trees[areaTreeIndices[0]];
             Tree@ secondTree = trees[areaTreeIndices[1]];
-            int distance = firstTree.position - secondTree.position;
-            if (distance < 0) distance = -distance;
-            if (distance < TREE_MIN_DISTANCE) {
+            if (abs(firstTree.position - secondTree.position) < TREE_MIN_DISTANCE) {
                 if (!place_tree_in_area(secondTree, areaStart, areaEnd)) {
                     place_tree_in_area(firstTree, areaStart, areaEnd);
                 }
@@ -427,12 +422,12 @@ void damage_tree(int target_x, int damage) {
                 
                 int sticks_dropped = random(1, 3);
                 int vines_dropped = random(1, 2);
-                int sticks_added = add_to_stack(inv_sticks, sticks_dropped);
-                int vines_added = add_to_stack(inv_vines, vines_dropped);
-                int logs_added = add_to_stack(inv_logs, 1);
-                inv_sticks += sticks_added;
-                inv_vines += vines_added;
-                inv_logs += logs_added;
+                int sticks_added = add_to_stack(get_personal_count(ITEM_STICKS), sticks_dropped);
+                int vines_added = add_to_stack(get_personal_count(ITEM_VINES), vines_dropped);
+                int logs_added = add_to_stack(get_personal_count(ITEM_LOGS), 1);
+                add_personal_count(ITEM_STICKS, sticks_added);
+                add_personal_count(ITEM_VINES, vines_added);
+                add_personal_count(ITEM_LOGS, logs_added);
 
                 string drop_message = "Tree fell!";
                 if (sticks_added > 0 || vines_added > 0 || logs_added > 0) {
@@ -478,24 +473,24 @@ void perform_search(int current_x)
         WorldSnare@ s = get_snare_at(check_x);
         if (s != null) {
             if (s.has_catch) {
-                if (inv_small_game >= get_personal_stack_limit()) {
+                if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
                     speak_with_history("You can't carry any more small game.", true);
                     return;
                 }
-                if (inv_snares >= get_personal_stack_limit()) {
+                if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
                     speak_with_history("You can't carry any more snares.", true);
                     return;
                 }
-                inv_small_game++;
-                inv_small_game_types.insert_last(s.catch_type);
-                inv_snares++; // Recover snare
+                add_personal_count(ITEM_SMALL_GAME, 1);
+                personal_small_game_types.insert_last(s.catch_type);
+                add_personal_count(ITEM_SNARES, 1); // Recover snare
                 speak_with_history("Collected " + s.catch_type + " and snare.", true);
             } else {
-                if (inv_snares >= get_personal_stack_limit()) {
+                if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
                     speak_with_history("You can't carry any more snares.", true);
                     return;
                 }
-                inv_snares++; // Recover snare
+                add_personal_count(ITEM_SNARES, 1); // Recover snare
                 speak_with_history("Collected snare.", true);
             }
             p.play_stationary("sounds/items/miscellaneous.ogg", false);
@@ -516,9 +511,7 @@ void perform_search(int current_x)
             continue;
         }
         int center = world_streams[i].get_center_position();
-        int distance = center - current_x;
-        if (distance < 0) distance = -distance;
-        if (distance <= 3) {
+        if (abs(center - current_x) <= 3) {
             near_stream_bank = true;
             break;
         }
@@ -527,27 +520,27 @@ void perform_search(int current_x)
     if (near_stream_bank) {
         bool found_reed = random(1, 100) <= 30;
         if (found_reed) {
-            if (inv_reeds < get_personal_stack_limit()) {
-                inv_reeds++;
+            if (get_personal_count(ITEM_REEDS) < get_personal_stack_limit()) {
+                add_personal_count(ITEM_REEDS, 1);
                 p.play_stationary("sounds/items/stick.ogg", false);
                 speak_with_history("Found a reed.", true);
                 return;
             }
         } else {
-            if (inv_clay < get_personal_stack_limit()) {
-                inv_clay++;
+            if (get_personal_count(ITEM_CLAY) < get_personal_stack_limit()) {
+                add_personal_count(ITEM_CLAY, 1);
                 p.play_stationary("sounds/items/clay.ogg", false);
                 speak_with_history("Found clay.", true);
                 return;
             }
         }
 
-        if (!found_reed && inv_reeds < get_personal_stack_limit()) {
-            inv_reeds++;
+        if (!found_reed && get_personal_count(ITEM_REEDS) < get_personal_stack_limit()) {
+            add_personal_count(ITEM_REEDS, 1);
             p.play_stationary("sounds/items/stick.ogg", false);
             speak_with_history("Found a reed.", true);
-        } else if (found_reed && inv_clay < get_personal_stack_limit()) {
-            inv_clay++;
+        } else if (found_reed && get_personal_count(ITEM_CLAY) < get_personal_stack_limit()) {
+            add_personal_count(ITEM_CLAY, 1);
             p.play_stationary("sounds/items/clay.ogg", false);
             speak_with_history("Found clay.", true);
         } else if (found_reed) {
@@ -569,8 +562,7 @@ void perform_search(int current_x)
     if (!skip_tree_search) {
         for(uint i=0; i<trees.length(); i++)
         {
-            int distance = trees[i].position - current_x;
-            if (distance < 0) distance = -distance;
+            int distance = abs(trees[i].position - current_x);
             if(distance <= 1 && distance < nearest_distance)
             {
                 nearest_distance = distance;
@@ -600,29 +592,29 @@ void perform_search(int current_x)
             bool took_item = false;
 
             if (find_stick) {
-                if (nearest.sticks > 0 && inv_sticks < get_personal_stack_limit()) {
+                if (nearest.sticks > 0 && get_personal_count(ITEM_STICKS) < get_personal_stack_limit()) {
                     nearest.sticks--;
-                    inv_sticks++;
+                    add_personal_count(ITEM_STICKS, 1);
                     p.play_stationary("sounds/items/stick.ogg", false);
                     speak_with_history("Found a stick.", true);
                     took_item = true;
-                } else if (nearest.vines > 0 && inv_vines < get_personal_stack_limit()) {
+                } else if (nearest.vines > 0 && get_personal_count(ITEM_VINES) < get_personal_stack_limit()) {
                     nearest.vines--;
-                    inv_vines++;
+                    add_personal_count(ITEM_VINES, 1);
                     p.play_stationary("sounds/items/vine.ogg", false);
                     speak_with_history("Found a vine.", true);
                     took_item = true;
                 }
             } else {
-                if (nearest.vines > 0 && inv_vines < get_personal_stack_limit()) {
+                if (nearest.vines > 0 && get_personal_count(ITEM_VINES) < get_personal_stack_limit()) {
                     nearest.vines--;
-                    inv_vines++;
+                    add_personal_count(ITEM_VINES, 1);
                     p.play_stationary("sounds/items/vine.ogg", false);
                     speak_with_history("Found a vine.", true);
                     took_item = true;
-                } else if (nearest.sticks > 0 && inv_sticks < get_personal_stack_limit()) {
+                } else if (nearest.sticks > 0 && get_personal_count(ITEM_STICKS) < get_personal_stack_limit()) {
                     nearest.sticks--;
-                    inv_sticks++;
+                    add_personal_count(ITEM_STICKS, 1);
                     p.play_stationary("sounds/items/stick.ogg", false);
                     speak_with_history("Found a stick.", true);
                     took_item = true;
@@ -687,9 +679,9 @@ void perform_search(int current_x)
 
     if (is_stone_terrain)
     {
-        if (inv_stones < get_personal_stack_limit())
+        if (get_personal_count(ITEM_STONES) < get_personal_stack_limit())
         {
-            inv_stones++;
+            add_personal_count(ITEM_STONES, 1);
             p.play_stationary("sounds/items/stone.ogg", false);
             speak_with_history("Found a stone.", true);
         }
@@ -728,8 +720,8 @@ void perform_search(int current_x)
 
     if (is_forest_terrain)
     {
-        bool can_find_stick = inv_sticks < get_personal_stack_limit();
-        bool can_find_vine = inv_vines < get_personal_stack_limit();
+        bool can_find_stick = get_personal_count(ITEM_STICKS) < get_personal_stack_limit();
+        bool can_find_vine = get_personal_count(ITEM_VINES) < get_personal_stack_limit();
 
         if (!can_find_stick && !can_find_vine) {
             speak_with_history("You can't carry any more sticks or vines.", true);
@@ -740,11 +732,11 @@ void perform_search(int current_x)
         bool find_stick = can_find_stick && (!can_find_vine || random(0, 1) == 0);
 
         if (find_stick) {
-            inv_sticks++;
+            add_personal_count(ITEM_STICKS, 1);
             p.play_stationary("sounds/items/stick.ogg", false);
             speak_with_history("Found a stick.", true);
         } else {
-            inv_vines++;
+            add_personal_count(ITEM_VINES, 1);
             p.play_stationary("sounds/items/vine.ogg", false);
             speak_with_history("Found a vine.", true);
         }
@@ -887,7 +879,7 @@ bool can_move_mountain(int from_x, int to_x) {
     // Check elevation change
     if (mountain.is_steep_section(from_x, to_x)) {
         // Need rope
-        if (inv_ropes < 1) {
+        if (get_personal_count(ITEM_ROPES) < 1) {
             speak_with_history("You'll need a rope to climb there.", true);
             return false;
         }
@@ -930,8 +922,7 @@ void start_rope_climb(bool climbing_up, int target_x, int target_elevation) {
     }
 
     // Calculate distance to climb (use actual distance from current position)
-    int distance = elevation_diff;
-    if (distance < 0) distance = -distance;
+    int distance = abs(elevation_diff);
 
     string direction = rope_climb_up ? "up" : "down";
     speak_with_history("Climbing " + direction + ". " + distance + " feet.", true);

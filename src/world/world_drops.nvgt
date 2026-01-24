@@ -81,12 +81,12 @@ void clear_world_drops() {
 }
 
 bool try_pickup_small_game(string game_type) {
-    if (inv_small_game >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more small game.", true);
         return false;
     }
-    inv_small_game++;
-    inv_small_game_types.insert_last(game_type);
+    add_personal_count(ITEM_SMALL_GAME, 1);
+    personal_small_game_types.insert_last(game_type);
     speak_with_history("Picked up " + game_type + ".", true);
     return true;
 }
@@ -96,11 +96,11 @@ bool try_pickup_world_drop(WorldDrop@ drop) {
         return try_pickup_small_game(drop.type);
     }
     if (drop.type == "boar carcass") {
-        if (inv_boar_carcasses >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_BOAR_CARCASSES) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more boar carcasses.", true);
             return false;
         }
-        inv_boar_carcasses++;
+        add_personal_count(ITEM_BOAR_CARCASSES, 1);
         speak_with_history("Picked up boar carcass.", true);
         return true;
     }

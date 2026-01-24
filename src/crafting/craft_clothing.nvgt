@@ -59,18 +59,18 @@ void run_clothing_menu() {
 
 void craft_skin_hat() {
     string missing = "";
-    if (inv_skins < 1) missing += "1 skin ";
-    if (inv_vines < 1) missing += "1 vine ";
+    if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
+    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
 
     if (missing == "") {
-        if (inv_skin_hats >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_SKIN_HATS) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more skin hats.", true);
             return;
         }
         simulate_crafting(2);
-        inv_skins--;
-        inv_vines--;
-        inv_skin_hats++;
+        add_personal_count(ITEM_SKINS, -1);
+        add_personal_count(ITEM_VINES, -1);
+        add_personal_count(ITEM_SKIN_HATS, 1);
         speak_with_history("Crafted a Skin Hat.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -78,23 +78,23 @@ void craft_skin_hat() {
 }
 
 void craft_skin_hat_max() {
-    if (inv_skin_hats >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_SKIN_HATS) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more skin hats.", true);
         return;
     }
 
-    int max_by_skins = inv_skins;
-    int max_by_vines = inv_vines;
+    int max_by_skins = get_personal_count(ITEM_SKINS);
+    int max_by_vines = get_personal_count(ITEM_VINES);
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
 
-    int space = get_personal_stack_limit() - inv_skin_hats;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_SKIN_HATS);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 1) missing += "1 skin ";
-        if (inv_vines < 1) missing += "1 vine ";
+        if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
+        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -102,26 +102,26 @@ void craft_skin_hat_max() {
     int total_cost = max_craft * 2; // 1 skin + 1 vine per hat
     int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
     simulate_crafting(craft_time);
-    inv_skins -= max_craft;
-    inv_vines -= max_craft;
-    inv_skin_hats += max_craft;
+    add_personal_count(ITEM_SKINS, -max_craft);
+    add_personal_count(ITEM_VINES, -max_craft);
+    add_personal_count(ITEM_SKIN_HATS, max_craft);
     speak_with_history("Crafted " + max_craft + " Skin Hats.", true);
 }
 
 void craft_skin_gloves() {
     string missing = "";
-    if (inv_skins < 1) missing += "1 skin ";
-    if (inv_vines < 1) missing += "1 vine ";
+    if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
+    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
 
     if (missing == "") {
-        if (inv_skin_gloves >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_SKIN_GLOVES) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more skin gloves.", true);
             return;
         }
         simulate_crafting(2);
-        inv_skins--;
-        inv_vines--;
-        inv_skin_gloves++;
+        add_personal_count(ITEM_SKINS, -1);
+        add_personal_count(ITEM_VINES, -1);
+        add_personal_count(ITEM_SKIN_GLOVES, 1);
         speak_with_history("Crafted Skin Gloves.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -129,23 +129,23 @@ void craft_skin_gloves() {
 }
 
 void craft_skin_gloves_max() {
-    if (inv_skin_gloves >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_SKIN_GLOVES) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more skin gloves.", true);
         return;
     }
 
-    int max_by_skins = inv_skins;
-    int max_by_vines = inv_vines;
+    int max_by_skins = get_personal_count(ITEM_SKINS);
+    int max_by_vines = get_personal_count(ITEM_VINES);
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
 
-    int space = get_personal_stack_limit() - inv_skin_gloves;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_SKIN_GLOVES);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 1) missing += "1 skin ";
-        if (inv_vines < 1) missing += "1 vine ";
+        if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
+        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -153,26 +153,26 @@ void craft_skin_gloves_max() {
     int total_cost = max_craft * 2; // 1 skin + 1 vine per gloves
     int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
     simulate_crafting(craft_time);
-    inv_skins -= max_craft;
-    inv_vines -= max_craft;
-    inv_skin_gloves += max_craft;
+    add_personal_count(ITEM_SKINS, -max_craft);
+    add_personal_count(ITEM_VINES, -max_craft);
+    add_personal_count(ITEM_SKIN_GLOVES, max_craft);
     speak_with_history("Crafted " + max_craft + " Skin Gloves.", true);
 }
 
 void craft_skin_pants() {
     string missing = "";
-    if (inv_skins < 6) missing += "6 skins ";
-    if (inv_vines < 3) missing += "3 vines ";
+    if (get_personal_count(ITEM_SKINS) < 6) missing += "6 skins ";
+    if (get_personal_count(ITEM_VINES) < 3) missing += "3 vines ";
 
     if (missing == "") {
-        if (inv_skin_pants >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_SKIN_PANTS) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more skin pants.", true);
             return;
         }
         simulate_crafting(9);
-        inv_skins -= 6;
-        inv_vines -= 3;
-        inv_skin_pants++;
+        add_personal_count(ITEM_SKINS, -6);
+        add_personal_count(ITEM_VINES, -3);
+        add_personal_count(ITEM_SKIN_PANTS, 1);
         speak_with_history("Crafted Skin Pants.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -180,49 +180,49 @@ void craft_skin_pants() {
 }
 
 void craft_skin_pants_max() {
-    if (inv_skin_pants >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_SKIN_PANTS) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more skin pants.", true);
         return;
     }
 
-    int max_by_skins = inv_skins / 6;
-    int max_by_vines = inv_vines / 3;
+    int max_by_skins = get_personal_count(ITEM_SKINS) / 6;
+    int max_by_vines = get_personal_count(ITEM_VINES) / 3;
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
 
-    int space = get_personal_stack_limit() - inv_skin_pants;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_SKIN_PANTS);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 6) missing += "6 skins ";
-        if (inv_vines < 3) missing += "3 vines ";
+        if (get_personal_count(ITEM_SKINS) < 6) missing += "6 skins ";
+        if (get_personal_count(ITEM_VINES) < 3) missing += "3 vines ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
 
     int total_cost = max_craft * 9; // 6 skins + 3 vines per pants
     simulate_crafting(total_cost);
-    inv_skins -= (max_craft * 6);
-    inv_vines -= (max_craft * 3);
-    inv_skin_pants += max_craft;
+    add_personal_count(ITEM_SKINS, -(max_craft * 6));
+    add_personal_count(ITEM_VINES, -(max_craft * 3));
+    add_personal_count(ITEM_SKIN_PANTS, max_craft);
     speak_with_history("Crafted " + max_craft + " Skin Pants.", true);
 }
 
 void craft_skin_tunic() {
     string missing = "";
-    if (inv_skins < 4) missing += "4 skins ";
-    if (inv_vines < 2) missing += "2 vines ";
+    if (get_personal_count(ITEM_SKINS) < 4) missing += "4 skins ";
+    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
 
     if (missing == "") {
-        if (inv_skin_tunics >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_SKIN_TUNICS) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more skin tunics.", true);
             return;
         }
         simulate_crafting(6);
-        inv_skins -= 4;
-        inv_vines -= 2;
-        inv_skin_tunics++;
+        add_personal_count(ITEM_SKINS, -4);
+        add_personal_count(ITEM_VINES, -2);
+        add_personal_count(ITEM_SKIN_TUNICS, 1);
         speak_with_history("Crafted a Skin Tunic.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -230,49 +230,49 @@ void craft_skin_tunic() {
 }
 
 void craft_skin_tunic_max() {
-    if (inv_skin_tunics >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_SKIN_TUNICS) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more skin tunics.", true);
         return;
     }
 
-    int max_by_skins = inv_skins / 4;
-    int max_by_vines = inv_vines / 2;
+    int max_by_skins = get_personal_count(ITEM_SKINS) / 4;
+    int max_by_vines = get_personal_count(ITEM_VINES) / 2;
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
 
-    int space = get_personal_stack_limit() - inv_skin_tunics;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_SKIN_TUNICS);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 4) missing += "4 skins ";
-        if (inv_vines < 2) missing += "2 vines ";
+        if (get_personal_count(ITEM_SKINS) < 4) missing += "4 skins ";
+        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
 
     int total_cost = max_craft * 6; // 4 skins + 2 vines per tunic
     simulate_crafting(total_cost);
-    inv_skins -= (max_craft * 4);
-    inv_vines -= (max_craft * 2);
-    inv_skin_tunics += max_craft;
+    add_personal_count(ITEM_SKINS, -(max_craft * 4));
+    add_personal_count(ITEM_VINES, -(max_craft * 2));
+    add_personal_count(ITEM_SKIN_TUNICS, max_craft);
     speak_with_history("Crafted " + max_craft + " Skin Tunics.", true);
 }
 
 void craft_moccasins() {
     string missing = "";
-    if (inv_skins < 2) missing += "2 skins ";
-    if (inv_vines < 1) missing += "1 vine ";
+    if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
+    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
 
     if (missing == "") {
-        if (inv_moccasins >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_MOCCASINS) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more moccasins.", true);
             return;
         }
         simulate_crafting(3);
-        inv_skins -= 2;
-        inv_vines--;
-        inv_moccasins++;
+        add_personal_count(ITEM_SKINS, -2);
+        add_personal_count(ITEM_VINES, -1);
+        add_personal_count(ITEM_MOCCASINS, 1);
         speak_with_history("Crafted moccasins.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -280,23 +280,23 @@ void craft_moccasins() {
 }
 
 void craft_moccasins_max() {
-    if (inv_moccasins >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_MOCCASINS) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more moccasins.", true);
         return;
     }
 
-    int max_by_skins = inv_skins / 2;
-    int max_by_vines = inv_vines;
+    int max_by_skins = get_personal_count(ITEM_SKINS) / 2;
+    int max_by_vines = get_personal_count(ITEM_VINES);
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
 
-    int space = get_personal_stack_limit() - inv_moccasins;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_MOCCASINS);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 2) missing += "2 skins ";
-        if (inv_vines < 1) missing += "1 vine ";
+        if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
+        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -304,26 +304,26 @@ void craft_moccasins_max() {
     int total_cost = max_craft * 3; // 2 skins + 1 vine per moccasins
     int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
     simulate_crafting(craft_time);
-    inv_skins -= (max_craft * 2);
-    inv_vines -= max_craft;
-    inv_moccasins += max_craft;
+    add_personal_count(ITEM_SKINS, -(max_craft * 2));
+    add_personal_count(ITEM_VINES, -max_craft);
+    add_personal_count(ITEM_MOCCASINS, max_craft);
     speak_with_history("Crafted " + max_craft + " Moccasins.", true);
 }
 
 void craft_skin_pouch() {
     string missing = "";
-    if (inv_skins < 2) missing += "2 skins ";
-    if (inv_vines < 1) missing += "1 vine ";
+    if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
+    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
 
     if (missing == "") {
-        if (inv_skin_pouches >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_SKIN_POUCHES) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more skin pouches.", true);
             return;
         }
         simulate_crafting(3);
-        inv_skins -= 2;
-        inv_vines--;
-        inv_skin_pouches++;
+        add_personal_count(ITEM_SKINS, -2);
+        add_personal_count(ITEM_VINES, -1);
+        add_personal_count(ITEM_SKIN_POUCHES, 1);
         speak_with_history("Crafted a Skin Pouch.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -331,23 +331,23 @@ void craft_skin_pouch() {
 }
 
 void craft_skin_pouch_max() {
-    if (inv_skin_pouches >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_SKIN_POUCHES) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more skin pouches.", true);
         return;
     }
 
-    int max_by_skins = inv_skins / 2;
-    int max_by_vines = inv_vines;
+    int max_by_skins = get_personal_count(ITEM_SKINS) / 2;
+    int max_by_vines = get_personal_count(ITEM_VINES);
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
 
-    int space = get_personal_stack_limit() - inv_skin_pouches;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_SKIN_POUCHES);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 2) missing += "2 skins ";
-        if (inv_vines < 1) missing += "1 vine ";
+        if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
+        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -355,28 +355,28 @@ void craft_skin_pouch_max() {
     int total_cost = max_craft * 3; // 2 skins + 1 vine per pouch
     int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
     simulate_crafting(craft_time);
-    inv_skins -= (max_craft * 2);
-    inv_vines -= max_craft;
-    inv_skin_pouches += max_craft;
+    add_personal_count(ITEM_SKINS, -(max_craft * 2));
+    add_personal_count(ITEM_VINES, -max_craft);
+    add_personal_count(ITEM_SKIN_POUCHES, max_craft);
     speak_with_history("Crafted " + max_craft + " Skin Pouches.", true);
 }
 
 void craft_backpack() {
     string missing = "";
-    if (inv_skins < 11) missing += "11 skins ";
-    if (inv_vines < 5) missing += "5 vines ";
-    if (inv_skin_pouches < 4) missing += "4 skin pouches ";
+    if (get_personal_count(ITEM_SKINS) < 11) missing += "11 skins ";
+    if (get_personal_count(ITEM_VINES) < 5) missing += "5 vines ";
+    if (get_personal_count(ITEM_SKIN_POUCHES) < 4) missing += "4 skin pouches ";
 
     if (missing == "") {
-        if (inv_backpacks >= get_personal_stack_limit()) {
+        if (get_personal_count(ITEM_BACKPACKS) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more backpacks.", true);
             return;
         }
         simulate_crafting(20);
-        inv_skins -= 11;
-        inv_vines -= 5;
-        inv_skin_pouches -= 4;
-        inv_backpacks++;
+        add_personal_count(ITEM_SKINS, -11);
+        add_personal_count(ITEM_VINES, -5);
+        add_personal_count(ITEM_SKIN_POUCHES, -4);
+        add_personal_count(ITEM_BACKPACKS, 1);
         speak_with_history("Crafted a Backpack.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
@@ -384,35 +384,35 @@ void craft_backpack() {
 }
 
 void craft_backpack_max() {
-    if (inv_backpacks >= get_personal_stack_limit()) {
+    if (get_personal_count(ITEM_BACKPACKS) >= get_personal_stack_limit()) {
         speak_with_history("You can't carry any more backpacks.", true);
         return;
     }
 
-    int max_by_skins = inv_skins / 11;
-    int max_by_vines = inv_vines / 5;
-    int max_by_pouches = inv_skin_pouches / 4;
+    int max_by_skins = get_personal_count(ITEM_SKINS) / 11;
+    int max_by_vines = get_personal_count(ITEM_VINES) / 5;
+    int max_by_pouches = get_personal_count(ITEM_SKIN_POUCHES) / 4;
     int max_craft = max_by_skins;
     if (max_by_vines < max_craft) max_craft = max_by_vines;
     if (max_by_pouches < max_craft) max_craft = max_by_pouches;
 
-    int space = get_personal_stack_limit() - inv_backpacks;
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_BACKPACKS);
     if (max_craft > space) max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (inv_skins < 11) missing += "11 skins ";
-        if (inv_vines < 5) missing += "5 vines ";
-        if (inv_skin_pouches < 4) missing += "4 skin pouches ";
+        if (get_personal_count(ITEM_SKINS) < 11) missing += "11 skins ";
+        if (get_personal_count(ITEM_VINES) < 5) missing += "5 vines ";
+        if (get_personal_count(ITEM_SKIN_POUCHES) < 4) missing += "4 skin pouches ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
 
     int total_cost = max_craft * 20; // 11 skins + 5 vines + 4 pouches per backpack
     simulate_crafting(total_cost);
-    inv_skins -= (max_craft * 11);
-    inv_vines -= (max_craft * 5);
-    inv_skin_pouches -= (max_craft * 4);
-    inv_backpacks += max_craft;
+    add_personal_count(ITEM_SKINS, -(max_craft * 11));
+    add_personal_count(ITEM_VINES, -(max_craft * 5));
+    add_personal_count(ITEM_SKIN_POUCHES, -(max_craft * 4));
+    add_personal_count(ITEM_BACKPACKS, max_craft);
     speak_with_history("Crafted " + max_craft + " Backpacks.", true);
 }

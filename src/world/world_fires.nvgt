@@ -52,8 +52,7 @@ class WorldFire {
 
         // Hard cutoff for fire sound.
         if (is_burning()) {
-            int fire_distance = x - position;
-            if (fire_distance < 0) fire_distance = -fire_distance;
+            int fire_distance = abs(x - position);
             if (fire_distance <= FIRE_SOUND_RANGE) {
                 if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
                     // Clean up invalid handle if it exists

@@ -125,7 +125,7 @@ void update_sling_charge() {
 
 void release_sling_attack(int player_x) {
     // Consume stone
-    inv_stones--;
+    add_personal_count(ITEM_STONES, -1);
 
     int elapsed = sling_charge_timer.elapsed;
     int cycle_time = 1500;

@@ -8,7 +8,7 @@ void check_action_menu(int x) {
 }
 
 void try_place_snare(int x) {
-    if (inv_snares > 0) {
+    if (get_personal_count(ITEM_SNARES) > 0) {
         // Prevent placing in base area
         if (x <= BASE_END) {
             speak_with_history("Cannot place snares in the base area.", true);
@@ -21,7 +21,7 @@ void try_place_snare(int x) {
             return;
         }
 
-        inv_snares--;
+        add_personal_count(ITEM_SNARES, -1);
         add_world_snare(x);
         speak_with_history("Snare set.", true);
     } else {
@@ -30,8 +30,8 @@ void try_place_snare(int x) {
 }
 
 void try_feed_fire_stick(WorldFire@ fire) {
-    if (inv_sticks > 0 && fire != null) {
-        inv_sticks--;
+    if (get_personal_count(ITEM_STICKS) > 0 && fire != null) {
+        add_personal_count(ITEM_STICKS, -1);
         fire.add_fuel(300000); // 5 minutes
         speak_with_history("You dump an arm load of sticks into the fire.", true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
@@ -39,8 +39,8 @@ void try_feed_fire_stick(WorldFire@ fire) {
 }
 
 void try_feed_fire_vine(WorldFire@ fire) {
-    if (inv_vines > 0 && fire != null) {
-        inv_vines--;
+    if (get_personal_count(ITEM_VINES) > 0 && fire != null) {
+        add_personal_count(ITEM_VINES, -1);
         fire.add_fuel(60000); // 1 minute
         speak_with_history("You toss a fiew vines and leaves into the fire.", true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
@@ -48,8 +48,8 @@ void try_feed_fire_vine(WorldFire@ fire) {
 }
 
 void try_feed_fire_log(WorldFire@ fire) {
-    if (inv_logs > 0 && fire != null) {
-        inv_logs--;
+    if (get_personal_count(ITEM_LOGS) > 0 && fire != null) {
+        add_personal_count(ITEM_LOGS, -1);
         fire.add_fuel(720000); // 12 minutes
         speak_with_history("You heave a log into the fire.", true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
@@ -61,30 +61,30 @@ void try_burn_incense() {
         speak_with_history("No altar built.", true);
         return;
     }
-    if (inv_clay_pots <= 0) {
+    if (get_personal_count(ITEM_CLAY_POTS) <= 0) {
         speak_with_history("You need a clay pot to burn incense.", true);
         return;
     }
-    if (inv_incense <= 0) {
+    if (get_personal_count(ITEM_INCENSE) <= 0) {
         speak_with_history("No incense to burn.", true);
         return;
     }
 
-    inv_incense--;
+    add_personal_count(ITEM_INCENSE, -1);
     incense_hours_remaining += INCENSE_HOURS_PER_STICK;
     incense_burning = true;
     speak_with_history("Incense burning. " + incense_hours_remaining + " hours remaining.", true);
 }
 
 void try_feed_fire_stick_max(WorldFire@ fire) {
-    if (inv_sticks <= 0 || fire == null) {
+    if (get_personal_count(ITEM_STICKS) <= 0 || fire == null) {
         speak_with_history("No sticks to feed fire.", true);
         return;
     }
 
-    int amount = inv_sticks;
+    int amount = get_personal_count(ITEM_STICKS);
     int fuel_added = amount * 300000; // 5 minutes per stick
-    inv_sticks = 0;
+    set_personal_count(ITEM_STICKS, 0);
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
@@ -92,14 +92,14 @@ void try_feed_fire_stick_max(WorldFire@ fire) {
 }
 
 void try_feed_fire_vine_max(WorldFire@ fire) {
-    if (inv_vines <= 0 || fire == null) {
+    if (get_personal_count(ITEM_VINES) <= 0 || fire == null) {
         speak_with_history("No vines to feed fire.", true);
         return;
     }
 
-    int amount = inv_vines;
+    int amount = get_personal_count(ITEM_VINES);
     int fuel_added = amount * 60000; // 1 minute per vine
-    inv_vines = 0;
+    set_personal_count(ITEM_VINES, 0);
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
@@ -107,14 +107,14 @@ void try_feed_fire_vine_max(WorldFire@ fire) {
 }
 
 void try_feed_fire_log_max(WorldFire@ fire) {
-    if (inv_logs <= 0 || fire == null) {
+    if (get_personal_count(ITEM_LOGS) <= 0 || fire == null) {
         speak_with_history("No logs to feed fire.", true);
         return;
     }
 
-    int amount = inv_logs;
+    int amount = get_personal_count(ITEM_LOGS);
     int fuel_added = amount * 720000; // 12 minutes per log
-    inv_logs = 0;
+    set_personal_count(ITEM_LOGS, 0);
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
@@ -126,19 +126,19 @@ void try_burn_incense_max() {
         speak_with_history("No altar built.", true);
         return;
     }
-    if (inv_clay_pots <= 0) {
+    if (get_personal_count(ITEM_CLAY_POTS) <= 0) {
         speak_with_history("You need a clay pot to burn incense.", true);
         return;
     }
-    if (inv_incense <= 0) {
+    if (get_personal_count(ITEM_INCENSE) <= 0) {
         speak_with_history("No incense to burn.", true);
         return;
     }
 
-    int amount = inv_incense;
+    int amount = get_personal_count(ITEM_INCENSE);
     int total_hours = amount * INCENSE_HOURS_PER_STICK;
-    inv_incense = 0;
-    inv_clay_pots--;
+    set_personal_count(ITEM_INCENSE, 0);
+    add_personal_count(ITEM_CLAY_POTS, -1);
 
     incense_hours_remaining += total_hours;
     incense_burning = true;
@@ -162,21 +162,21 @@ void run_action_menu(int x) {
     action_types.insert_last(0);
 
     if (can_feed_fire) {
-        if (inv_sticks > 0) {
+        if (get_personal_count(ITEM_STICKS) > 0) {
             options.insert_last("Feed fire with stick");
             action_types.insert_last(1);
         }
-        if (inv_vines > 0) {
+        if (get_personal_count(ITEM_VINES) > 0) {
             options.insert_last("Feed fire with vine");
             action_types.insert_last(2);
         }
-        if (inv_logs > 0) {
+        if (get_personal_count(ITEM_LOGS) > 0) {
             options.insert_last("Feed fire with log");
             action_types.insert_last(3);
         }
     }
 
-    if (x <= BASE_END && world_altars.length() > 0 && inv_incense > 0) {
+    if (x <= BASE_END && world_altars.length() > 0 && get_personal_count(ITEM_INCENSE) > 0) {
         options.insert_last("Burn incense");
         action_types.insert_last(4);
     }

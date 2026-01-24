@@ -11,6 +11,10 @@ const int FISHING_REEL_RETURN_RANGE = 7;
 
 string[] fish_types = {"trout", "bass", "salmon", "catfish"};
 
+bool is_any_water_at(int pos) {
+    return is_position_in_water(pos) || is_mountain_stream_at(pos);
+}
+
 bool is_ctrl_down() {
     return key_down(KEY_LCTRL) || key_down(KEY_RCTRL);
 }
@@ -47,6 +51,8 @@ void reset_fishing_session() {
 
 bool get_nearby_stream(int pos, int range, int &out stream_start, int &out stream_end) {
     int best_distance = range + 1;
+
+    // Check regular world streams
     for (uint i = 0; i < world_streams.length(); i++) {
         int distance = 0;
         if (pos < world_streams[i].start_position) {
@@ -59,6 +65,21 @@ bool get_nearby_stream(int pos, int range, int &out stream_start, int &out strea
             best_distance = distance;
             stream_start = world_streams[i].start_position;
             stream_end = world_streams[i].end_position;
+        }
+    }
+
+    // Check mountain streams
+    for (uint i = 0; i < world_mountains.length(); i++) {
+        for (uint j = 0; j < world_mountains[i].stream_positions.length(); j++) {
+            int stream_pos = world_mountains[i].start_position + world_mountains[i].stream_positions[j];
+            int distance = abs(pos - stream_pos);
+
+            if (distance <= range && distance < best_distance) {
+                best_distance = distance;
+                // Mountain streams are single tiles
+                stream_start = stream_pos;
+                stream_end = stream_pos;
+            }
         }
     }
 
@@ -180,7 +201,7 @@ void release_cast() {
     is_casting = false;
     stop_fishing_sound();
 
-    if (is_position_in_water(cast_position)) {
+    if (is_any_water_at(cast_position)) {
         line_in_water = true;
         catch_chance = 0;
         fishing_checks_done = 0;
@@ -286,7 +307,7 @@ void release_reel() {
         return;
     }
 
-    if (is_position_in_water(reel_position)) {
+    if (is_any_water_at(reel_position)) {
         if (random(1, 100) <= FISHING_EARLY_ESCAPE_CHANCE) {
             lose_fish("The fish slipped off in the water.");
         } else {
@@ -362,7 +383,15 @@ void update_fishing() {
     }
 
     if (line_in_water) {
-        update_waiting_for_fish();
+        if (ctrl_pressed && !fish_on_line && !is_reeling) {
+            line_in_water = false;
+            catch_chance = 0;
+            fishing_checks_done = 0;
+            fishing_timer.restart();
+            speak_with_history("You stop fishing.", true);
+        } else {
+            update_waiting_for_fish();
+        }
     }
 
     if (fish_on_line && ctrl_pressed && !is_reeling) {

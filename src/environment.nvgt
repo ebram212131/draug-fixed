@@ -323,7 +323,9 @@ bool spawn_tree_in_area(int areaStart, int areaEnd) {
 }
 
 void spawn_trees(int grass_start, int grass_end) {
-    spawn_tree_in_area(grass_start, grass_end);
+    while (spawn_tree_in_area(grass_start, grass_end)) {
+        // Keep spawning until max trees reached
+    }
 }
 
 void get_tree_areas(int[]@ areaStarts, int[]@ areaEnds) {

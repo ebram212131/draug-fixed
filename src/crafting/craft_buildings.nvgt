@@ -6,11 +6,31 @@ void run_buildings_menu() {
     string[] options;
     int[] building_types;
 
-    // Firepit and Fire are always available
-    options.insert_last("Firepit (9 Stones)");
-    building_types.insert_last(0);
-    options.insert_last("Fire (2 Sticks, 1 Log) [Requires Firepit]");
-    building_types.insert_last(1);
+    bool base_has_firepit = false;
+    bool base_has_fire = false;
+    for (uint i = 0; i < world_firepits.length(); i++) {
+        if (world_firepits[i].position <= BASE_END) {
+            base_has_firepit = true;
+            break;
+        }
+    }
+    for (uint i = 0; i < world_fires.length(); i++) {
+        if (world_fires[i].position <= BASE_END) {
+            base_has_fire = true;
+            break;
+        }
+    }
+
+    // Firepit and Fire are always available outside base,
+    // but only one of each can exist in base.
+    if (x > BASE_END || !base_has_firepit) {
+        options.insert_last("Firepit (9 Stones)");
+        building_types.insert_last(0);
+    }
+    if (x > BASE_END || !base_has_fire) {
+        options.insert_last("Fire (2 Sticks, 1 Log) [Requires Firepit]");
+        building_types.insert_last(1);
+    }
 
     // Only show herb garden if not already built in base
     if (get_herb_garden_at_base() == null) {
@@ -77,6 +97,16 @@ void run_buildings_menu() {
 }
 
 void craft_firepit() {
+    // Only one firepit allowed in base
+    if (x <= BASE_END) {
+        for (uint i = 0; i < world_firepits.length(); i++) {
+            if (world_firepits[i].position <= BASE_END) {
+                speak_with_history("There is already a firepit in the base.", true);
+                return;
+            }
+        }
+    }
+
     // Check if there's already a firepit here
     if (get_firepit_at(x) != null) {
         speak_with_history("There is already a firepit here.", true);
@@ -102,6 +132,16 @@ void craft_campfire() {
     if (firepit == null) {
         speak_with_history("You need a firepit within 2 tiles to build a fire.", true);
         return;
+    }
+
+    // Only one fire allowed in base
+    if (firepit.position <= BASE_END) {
+        for (uint i = 0; i < world_fires.length(); i++) {
+            if (world_fires[i].position <= BASE_END) {
+                speak_with_history("There is already a fire in the base.", true);
+                return;
+            }
+        }
     }
 
     string missing = "";

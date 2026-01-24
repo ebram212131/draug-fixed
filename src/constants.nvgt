@@ -43,6 +43,7 @@ const int ARROW_CAPACITY_PER_QUIVER = 12;
 // Zombie settings
 const int ZOMBIE_HEALTH = 12;
 const int ZOMBIE_MAX_COUNT = 5;
+const int ZOMBIE_MAX_COUNT_CAP = 12;
 const int ZOMBIE_MOVE_INTERVAL = 1000;
 const int ZOMBIE_ATTACK_INTERVAL = 1600;
 const int ZOMBIE_DAMAGE_MIN = 4;
@@ -239,4 +240,3 @@ const int RESIDENT_COLLECTION_CHANCE = 10; // 10% chance per basket per hour
 int abs(int value) {
     return value < 0 ? -value : value;
 }
-

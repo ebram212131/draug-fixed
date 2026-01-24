@@ -89,3 +89,9 @@ WorldStream@ get_stream_at(int pos) {
 bool is_position_in_water(int pos) {
     return get_stream_at(pos) != null;
 }
+
+bool is_deep_stream_at(int pos) {
+    WorldStream@ stream = get_stream_at(pos);
+    if (stream == null) return false;
+    return stream.get_width() > 3;
+}

@@ -71,6 +71,7 @@ void try_burn_incense() {
     }
 
     add_personal_count(ITEM_INCENSE, -1);
+    add_personal_count(ITEM_CLAY_POTS, -1);
     incense_hours_remaining += INCENSE_HOURS_PER_STICK;
     incense_burning = true;
     speak_with_history("Incense burning. " + incense_hours_remaining + " hours remaining.", true);

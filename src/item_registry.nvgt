@@ -36,7 +36,8 @@ const int ITEM_BOWSTRINGS = 30;
 const int ITEM_SINEW = 31;
 const int ITEM_BOAR_CARCASSES = 32;
 const int ITEM_BACKPACKS = 33;
-const int ITEM_COUNT = 34; // Total number of item types
+const int ITEM_CANOES = 34;
+const int ITEM_COUNT = 35; // Total number of item types
 
 // Item definition class
 class ItemDefinition {
@@ -116,6 +117,7 @@ void init_item_registry() {
     item_registry[ITEM_SINEW] = ItemDefinition(ITEM_SINEW, "sinew", "piece of sinew", "Sinew", 0.10);
     item_registry[ITEM_BOAR_CARCASSES] = ItemDefinition(ITEM_BOAR_CARCASSES, "boar carcasses", "boar carcass", "Boar Carcasses", 1.50);
     item_registry[ITEM_BACKPACKS] = ItemDefinition(ITEM_BACKPACKS, "backpacks", "backpack", "Backpacks", 2.50);
+    item_registry[ITEM_CANOES] = ItemDefinition(ITEM_CANOES, "canoes", "canoe", "Canoes", 4.00);
 
     // Define display order for inventory menus
     // This controls the order items appear in menus
@@ -152,6 +154,7 @@ void init_item_registry() {
         ITEM_ROPES,
         ITEM_REED_BASKETS,
         ITEM_CLAY_POTS,
+        ITEM_CANOES,
         // Clothing
         ITEM_SKIN_HATS,
         ITEM_SKIN_GLOVES,

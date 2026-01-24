@@ -10,6 +10,7 @@ void run_tools_menu() {
         "Fishing Pole (1 Stick, 2 Vines)",
         "Rope (3 Vines)",
         "Quiver (2 Skins, 2 Vines)",
+        "Canoe (4 Logs, 11 Sticks, 11 Vines, 6 Skins, 2 Rope, 6 Reeds)",
         "Reed Basket (3 Reeds)",
         "Clay Pot (3 Clay)"
     };
@@ -41,8 +42,9 @@ void run_tools_menu() {
             else if (selection == 3) craft_fishing_pole();
             else if (selection == 4) craft_rope();
             else if (selection == 5) craft_quiver();
-            else if (selection == 6) craft_reed_basket();
-            else if (selection == 7) craft_clay_pot();
+            else if (selection == 6) craft_canoe();
+            else if (selection == 7) craft_reed_basket();
+            else if (selection == 8) craft_clay_pot();
             break;
         }
 
@@ -53,8 +55,9 @@ void run_tools_menu() {
             else if (selection == 3) craft_fishing_pole_max();
             else if (selection == 4) craft_rope_max();
             else if (selection == 5) craft_quiver_max();
-            else if (selection == 6) craft_reed_basket_max();
-            else if (selection == 7) craft_clay_pot_max();
+            else if (selection == 6) craft_canoe_max();
+            else if (selection == 7) craft_reed_basket_max();
+            else if (selection == 8) craft_clay_pot_max();
             break;
         }
     }
@@ -294,6 +297,81 @@ void craft_quiver_max() {
     add_personal_count(ITEM_VINES, -(maxCraft * 2));
     add_personal_count(ITEM_QUIVERS, maxCraft);
     speak_with_history("Crafted " + maxCraft + " Quivers.", true);
+}
+
+void craft_canoe() {
+    string missing = "";
+    if (get_personal_count(ITEM_LOGS) < 4) missing += "4 logs ";
+    if (get_personal_count(ITEM_STICKS) < 11) missing += "11 sticks ";
+    if (get_personal_count(ITEM_VINES) < 11) missing += "11 vines ";
+    if (get_personal_count(ITEM_SKINS) < 6) missing += "6 skins ";
+    if (get_personal_count(ITEM_ROPES) < 2) missing += "2 rope ";
+    if (get_personal_count(ITEM_REEDS) < 6) missing += "6 reeds ";
+
+    if (missing == "") {
+        if (get_personal_count(ITEM_CANOES) >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more canoes.", true);
+            return;
+        }
+        simulate_crafting(40);
+        add_personal_count(ITEM_LOGS, -4);
+        add_personal_count(ITEM_STICKS, -11);
+        add_personal_count(ITEM_VINES, -11);
+        add_personal_count(ITEM_SKINS, -6);
+        add_personal_count(ITEM_ROPES, -2);
+        add_personal_count(ITEM_REEDS, -6);
+        add_personal_count(ITEM_CANOES, 1);
+        speak_with_history("Crafted a Canoe.", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void craft_canoe_max() {
+    if (get_personal_count(ITEM_CANOES) >= get_personal_stack_limit()) {
+        speak_with_history("You can't carry any more canoes.", true);
+        return;
+    }
+
+    int maxByLogs = get_personal_count(ITEM_LOGS) / 4;
+    int maxBySticks = get_personal_count(ITEM_STICKS) / 11;
+    int maxByVines = get_personal_count(ITEM_VINES) / 11;
+    int maxBySkins = get_personal_count(ITEM_SKINS) / 6;
+    int maxByRopes = get_personal_count(ITEM_ROPES) / 2;
+    int maxByReeds = get_personal_count(ITEM_REEDS) / 6;
+    int maxCraft = maxByLogs;
+    if (maxBySticks < maxCraft) maxCraft = maxBySticks;
+    if (maxByVines < maxCraft) maxCraft = maxByVines;
+    if (maxBySkins < maxCraft) maxCraft = maxBySkins;
+    if (maxByRopes < maxCraft) maxCraft = maxByRopes;
+    if (maxByReeds < maxCraft) maxCraft = maxByReeds;
+
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_CANOES);
+    if (maxCraft > space) maxCraft = space;
+
+    if (maxCraft <= 0) {
+        string missing = "";
+        if (get_personal_count(ITEM_LOGS) < 4) missing += "4 logs ";
+        if (get_personal_count(ITEM_STICKS) < 11) missing += "11 sticks ";
+        if (get_personal_count(ITEM_VINES) < 11) missing += "11 vines ";
+        if (get_personal_count(ITEM_SKINS) < 6) missing += "6 skins ";
+        if (get_personal_count(ITEM_ROPES) < 2) missing += "2 rope ";
+        if (get_personal_count(ITEM_REEDS) < 6) missing += "6 reeds ";
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    int totalCost = maxCraft * 40;
+    int craftTime = (totalCost < maxCraft * 4) ? maxCraft * 4 : totalCost;
+    simulate_crafting(craftTime);
+    add_personal_count(ITEM_LOGS, -(maxCraft * 4));
+    add_personal_count(ITEM_STICKS, -(maxCraft * 11));
+    add_personal_count(ITEM_VINES, -(maxCraft * 11));
+    add_personal_count(ITEM_SKINS, -(maxCraft * 6));
+    add_personal_count(ITEM_ROPES, -(maxCraft * 2));
+    add_personal_count(ITEM_REEDS, -(maxCraft * 6));
+    add_personal_count(ITEM_CANOES, maxCraft);
+    speak_with_history("Crafted " + maxCraft + " Canoes.", true);
 }
 
 void craft_reed_basket() {

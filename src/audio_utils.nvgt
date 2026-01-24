@@ -1,6 +1,9 @@
 string get_footstep_sound(int current_x, int base_end, int grass_end)
 {
     // Check if in water first (regular streams or mountain streams)
+    if (is_deep_stream_at(current_x)) {
+        return "sounds/terrain/deep_water.ogg";
+    }
     if (is_position_in_water(current_x) || is_mountain_stream_at(current_x)) {
         return "sounds/terrain/shallow_water.ogg";
     }

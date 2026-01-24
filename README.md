@@ -57,7 +57,7 @@ Crafting is only available in the base (C).
 
 ### Categories
 - **Weapons**: Spear, Sling
-- **Tools**: Knife, Snare, Stone Axe, Fishing Pole, Rope, Quiver, Reed Basket, Clay Pot
+- **Tools**: Knife, Snare, Stone Axe, Fishing Pole, Rope, Quiver, Canoe, Reed Basket, Clay Pot
 - **Materials**: Arrows, Butcher Game, Incense
 - **Clothing**: Skin gear, Moccasins, Pouch, Backpack
 - **Buildings**: Firepit, Fire, Herb Garden, Storage, Pasture, Stable, Altar

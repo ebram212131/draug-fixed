@@ -65,7 +65,8 @@ class Tree {
 
         int areaStart = 0;
         int areaEnd = 0;
-        if (!get_tree_area_bounds_for_position(position, areaStart, areaEnd)) {
+        string areaTerrain = "";
+        if (!get_tree_area_bounds_for_position(position, areaStart, areaEnd, areaTerrain)) {
             areaStart = BASE_END + 1;
             areaEnd = GRASS_END;
         }
@@ -182,10 +183,38 @@ class Tree {
 }
 Tree@[] trees;
 
-bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out areaEnd) {
+string get_tree_area_terrain(int areaStart, int areaEnd) {
+    if (areaStart >= BASE_END + 1 && areaEnd <= GRASS_END) {
+        return "grass";
+    }
+
+    if (expanded_area_start != -1 && areaStart >= expanded_area_start && areaEnd <= expanded_area_end) {
+        int index = areaStart - expanded_area_start;
+        if (index >= 0 && index < int(expanded_terrain_types.length())) {
+            string terrain = expanded_terrain_types[index];
+            if (terrain.find("mountain:") == 0) {
+                terrain = terrain.substr(9);
+            }
+            return terrain;
+        }
+    }
+
+    return "grass";
+}
+
+int get_tree_max_for_area(int areaStart, int areaEnd) {
+    string terrain = get_tree_area_terrain(areaStart, areaEnd);
+    if (terrain == "forest" || terrain == "deep_forest") {
+        return TREE_MAX_PER_AREA + 1;
+    }
+    return TREE_MAX_PER_AREA;
+}
+
+bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out areaEnd, string &out areaTerrain) {
     if (pos >= BASE_END + 1 && pos <= GRASS_END) {
         areaStart = BASE_END + 1;
         areaEnd = GRASS_END;
+        areaTerrain = "grass";
         return true;
     }
 
@@ -195,21 +224,36 @@ bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out are
 
     int index = pos - expanded_area_start;
     if (index < 0 || index >= int(expanded_terrain_types.length())) return false;
-    if (expanded_terrain_types[index] != "grass") return false;
+    string terrain = expanded_terrain_types[index];
+    if (terrain.find("mountain:") == 0) {
+        terrain = terrain.substr(9);
+    }
+    if (terrain != "grass" && terrain != "forest" && terrain != "deep_forest") return false;
 
     int left = index;
-    while (left > 0 && expanded_terrain_types[left - 1] == "grass") {
+    while (left > 0) {
+        string leftTerrain = expanded_terrain_types[left - 1];
+        if (leftTerrain.find("mountain:") == 0) {
+            leftTerrain = leftTerrain.substr(9);
+        }
+        if (leftTerrain != terrain) break;
         left--;
     }
 
     int right = index;
     int maxIndex = int(expanded_terrain_types.length()) - 1;
-    while (right < maxIndex && expanded_terrain_types[right + 1] == "grass") {
+    while (right < maxIndex) {
+        string rightTerrain = expanded_terrain_types[right + 1];
+        if (rightTerrain.find("mountain:") == 0) {
+            rightTerrain = rightTerrain.substr(9);
+        }
+        if (rightTerrain != terrain) break;
         right++;
     }
 
     areaStart = expanded_area_start + left;
     areaEnd = expanded_area_start + right;
+    areaTerrain = terrain;
     return true;
 }
 
@@ -242,7 +286,8 @@ bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree@ ignoreTre
 }
 
 bool place_tree_in_area(Tree@ tree, int areaStart, int areaEnd) {
-    if (count_trees_in_area(areaStart, areaEnd, tree) >= TREE_MAX_PER_AREA) {
+    int maxTrees = get_tree_max_for_area(areaStart, areaEnd);
+    if (count_trees_in_area(areaStart, areaEnd, tree) >= maxTrees) {
         return false;
     }
 
@@ -259,7 +304,8 @@ bool place_tree_in_area(Tree@ tree, int areaStart, int areaEnd) {
 }
 
 bool spawn_tree_in_area(int areaStart, int areaEnd) {
-    if (count_trees_in_area(areaStart, areaEnd, null) >= TREE_MAX_PER_AREA) {
+    int maxTrees = get_tree_max_for_area(areaStart, areaEnd);
+    if (count_trees_in_area(areaStart, areaEnd, null) >= maxTrees) {
         return false;
     }
 
@@ -280,7 +326,7 @@ void spawn_trees(int grass_start, int grass_end) {
     spawn_tree_in_area(grass_start, grass_end);
 }
 
-void get_grass_areas(int[]@ areaStarts, int[]@ areaEnds) {
+void get_tree_areas(int[]@ areaStarts, int[]@ areaEnds) {
     areaStarts.resize(0);
     areaEnds.resize(0);
 
@@ -291,9 +337,18 @@ void get_grass_areas(int[]@ areaStarts, int[]@ areaEnds) {
     int total = int(expanded_terrain_types.length());
     int index = 0;
     while (index < total) {
-        if (expanded_terrain_types[index] == "grass") {
+        string terrain = expanded_terrain_types[index];
+        if (terrain.find("mountain:") == 0) {
+            terrain = terrain.substr(9);
+        }
+        if (terrain == "grass" || terrain == "forest" || terrain == "deep_forest") {
             int segmentStart = index;
-            while (index + 1 < total && expanded_terrain_types[index + 1] == "grass") {
+            while (index + 1 < total) {
+                string nextTerrain = expanded_terrain_types[index + 1];
+                if (nextTerrain.find("mountain:") == 0) {
+                    nextTerrain = nextTerrain.substr(9);
+                }
+                if (nextTerrain != terrain) break;
                 index++;
             }
             int segmentEnd = index;
@@ -306,7 +361,8 @@ void get_grass_areas(int[]@ areaStarts, int[]@ areaEnds) {
 
 bool relocate_tree_to_any_area(Tree@ tree, int[]@ areaStarts, int[]@ areaEnds) {
     for (uint i = 0; i < areaStarts.length(); i++) {
-        if (count_trees_in_area(areaStarts[i], areaEnds[i], tree) >= TREE_MAX_PER_AREA) continue;
+        int maxTrees = get_tree_max_for_area(areaStarts[i], areaEnds[i]);
+        if (count_trees_in_area(areaStarts[i], areaEnds[i], tree) >= maxTrees) continue;
         if (place_tree_in_area(tree, areaStarts[i], areaEnds[i])) {
             return true;
         }
@@ -317,13 +373,14 @@ bool relocate_tree_to_any_area(Tree@ tree, int[]@ areaStarts, int[]@ areaEnds) {
 void normalize_tree_positions() {
     int[] areaStarts;
     int[] areaEnds;
-    get_grass_areas(areaStarts, areaEnds);
+    get_tree_areas(areaStarts, areaEnds);
     if (areaStarts.length() == 0) return;
 
     for (uint i = 0; i < trees.length(); i++) {
         int areaStart = 0;
         int areaEnd = 0;
-        if (!get_tree_area_bounds_for_position(trees[i].position, areaStart, areaEnd)) {
+        string areaTerrain = "";
+        if (!get_tree_area_bounds_for_position(trees[i].position, areaStart, areaEnd, areaTerrain)) {
             if (!relocate_tree_to_any_area(trees[i], areaStarts, areaEnds)) {
                 if (trees[i].sound_handle != -1) {
                     p.destroy_sound(trees[i].sound_handle);
@@ -337,6 +394,7 @@ void normalize_tree_positions() {
     for (uint areaIndex = 0; areaIndex < areaStarts.length(); areaIndex++) {
         int areaStart = areaStarts[areaIndex];
         int areaEnd = areaEnds[areaIndex];
+        int maxTrees = get_tree_max_for_area(areaStart, areaEnd);
 
         int[] areaTreeIndices;
         for (uint i = 0; i < trees.length(); i++) {
@@ -345,7 +403,7 @@ void normalize_tree_positions() {
             }
         }
 
-        while (areaTreeIndices.length() > TREE_MAX_PER_AREA) {
+        while (areaTreeIndices.length() > maxTrees) {
             uint treeIndex = areaTreeIndices[areaTreeIndices.length() - 1];
             Tree@ tree = trees[treeIndex];
             if (!relocate_tree_to_any_area(tree, areaStarts, areaEnds)) {
@@ -880,16 +938,16 @@ bool can_move_mountain(int from_x, int to_x) {
     if (mountain.is_steep_section(from_x, to_x)) {
         // Need rope
         if (get_personal_count(ITEM_ROPES) < 1) {
-            speak_with_history("You'll need a rope to climb there.", true);
+            speak_movement_blocked("You'll need a rope to climb there.");
             return false;
         }
 
         // Prompt for rope climb
         int elevation_change = mountain.get_elevation_change(from_x, to_x);
         if (elevation_change > 0) {
-            speak_with_history("Press up to climb up.", true);
+            speak_movement_blocked("Press up to climb up.");
         } else {
-            speak_with_history("Press down to climb down.", true);
+            speak_movement_blocked("Press down to climb down.");
         }
 
         // Store pending rope climb info
@@ -899,6 +957,27 @@ bool can_move_mountain(int from_x, int to_x) {
     }
 
     return true;
+}
+
+bool can_enter_stream_tile(int pos) {
+    if (!is_deep_stream_at(pos)) return true;
+    if (get_personal_count(ITEM_CANOES) > 0) return true;
+    speak_movement_blocked("You need a canoe to cross deep water.");
+    return false;
+}
+
+timer movementBlockTimer;
+string lastMovementBlockMessage = "";
+const int MOVEMENT_BLOCK_COOLDOWN_MS = 3000;
+
+void speak_movement_blocked(string message) {
+    if (message == lastMovementBlockMessage && movementBlockTimer.elapsed < MOVEMENT_BLOCK_COOLDOWN_MS) {
+        return;
+    }
+
+    lastMovementBlockMessage = message;
+    movementBlockTimer.restart();
+    speak_with_history(message, true);
 }
 
 // Rope climbing functions

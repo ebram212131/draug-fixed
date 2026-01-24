@@ -166,7 +166,16 @@ void withdraw_item(int item_type) {
         speak_with_history("Nothing to withdraw.", true);
         return;
     }
-    int capacity = get_personal_stack_limit() - get_personal_count(item_type);
+    int capacity = 0;
+    if (item_type == ITEM_ARROWS) {
+        capacity = get_arrow_limit() - get_personal_count(ITEM_ARROWS);
+        if (capacity <= 0) {
+            speak_with_history("You can't carry any more arrows.", true);
+            return;
+        }
+    } else {
+        capacity = get_personal_stack_limit() - get_personal_count(item_type);
+    }
     if (capacity <= 0) {
         speak_with_history("You can't carry any more " + get_item_label(item_type) + ".", true);
         return;
@@ -212,9 +221,20 @@ void withdraw_item_max(int item_type) {
         return;
     }
 
-    int personal_limit = get_personal_stack_limit();
-    int current_personal = get_personal_count(item_type);
-    int space = personal_limit - current_personal;
+    int personalLimit = 0;
+    int currentPersonal = 0;
+    if (item_type == ITEM_ARROWS) {
+        personalLimit = get_arrow_limit();
+        currentPersonal = get_personal_count(ITEM_ARROWS);
+        if (personalLimit <= 0) {
+            speak_with_history("You need a quiver to carry arrows.", true);
+            return;
+        }
+    } else {
+        personalLimit = get_personal_stack_limit();
+        currentPersonal = get_personal_count(item_type);
+    }
+    int space = personalLimit - currentPersonal;
 
     if (space <= 0) {
         speak_with_history("Can't carry any more.", true);

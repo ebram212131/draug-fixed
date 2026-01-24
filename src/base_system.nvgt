@@ -1,7 +1,7 @@
 // Base automation helpers
 int get_daily_food_requirement() {
     if (residents_count <= 0) return 0;
-    return (residents_count + 1) / 2;
+    return residents_count * 2;
 }
 
 void consume_food_for_residents() {

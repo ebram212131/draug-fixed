@@ -9,6 +9,7 @@ void run_tools_menu() {
         "Stone Axe (1 Stick, 1 Vine, 2 Stones) [Requires Knife]",
         "Fishing Pole (1 Stick, 2 Vines)",
         "Rope (3 Vines)",
+        "Quiver (2 Skins, 2 Vines)",
         "Reed Basket (3 Reeds)",
         "Clay Pot (3 Clay)"
     };
@@ -39,8 +40,9 @@ void run_tools_menu() {
             else if (selection == 2) craft_axe();
             else if (selection == 3) craft_fishing_pole();
             else if (selection == 4) craft_rope();
-            else if (selection == 5) craft_reed_basket();
-            else if (selection == 6) craft_clay_pot();
+            else if (selection == 5) craft_quiver();
+            else if (selection == 6) craft_reed_basket();
+            else if (selection == 7) craft_clay_pot();
             break;
         }
 
@@ -50,8 +52,9 @@ void run_tools_menu() {
             else if (selection == 2) craft_axe_max();
             else if (selection == 3) craft_fishing_pole_max();
             else if (selection == 4) craft_rope_max();
-            else if (selection == 5) craft_reed_basket_max();
-            else if (selection == 6) craft_clay_pot_max();
+            else if (selection == 5) craft_quiver_max();
+            else if (selection == 6) craft_reed_basket_max();
+            else if (selection == 7) craft_clay_pot_max();
             break;
         }
     }
@@ -240,6 +243,57 @@ void craft_rope_max() {
     add_personal_count(ITEM_VINES, -(max_craft * 3));
     add_personal_count(ITEM_ROPES, max_craft);
     speak_with_history("Crafted " + max_craft + " Rope.", true);
+}
+
+void craft_quiver() {
+    string missing = "";
+    if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
+    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+
+    if (missing == "") {
+        if (get_personal_count(ITEM_QUIVERS) >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more quivers.", true);
+            return;
+        }
+        simulate_crafting(4);
+        add_personal_count(ITEM_SKINS, -2);
+        add_personal_count(ITEM_VINES, -2);
+        add_personal_count(ITEM_QUIVERS, 1);
+        speak_with_history("Crafted a Quiver.", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void craft_quiver_max() {
+    if (get_personal_count(ITEM_QUIVERS) >= get_personal_stack_limit()) {
+        speak_with_history("You can't carry any more quivers.", true);
+        return;
+    }
+
+    int maxBySkins = get_personal_count(ITEM_SKINS) / 2;
+    int maxByVines = get_personal_count(ITEM_VINES) / 2;
+    int maxCraft = maxBySkins;
+    if (maxByVines < maxCraft) maxCraft = maxByVines;
+
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_QUIVERS);
+    if (maxCraft > space) maxCraft = space;
+
+    if (maxCraft <= 0) {
+        string missing = "";
+        if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
+        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    int totalCost = maxCraft * 4; // 2 skins + 2 vines per quiver
+    int craftTime = (totalCost < maxCraft * 4) ? maxCraft * 4 : totalCost;
+    simulate_crafting(craftTime);
+    add_personal_count(ITEM_SKINS, -(maxCraft * 2));
+    add_personal_count(ITEM_VINES, -(maxCraft * 2));
+    add_personal_count(ITEM_QUIVERS, maxCraft);
+    speak_with_history("Crafted " + maxCraft + " Quivers.", true);
 }
 
 void craft_reed_basket() {

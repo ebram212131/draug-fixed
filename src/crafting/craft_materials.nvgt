@@ -5,6 +5,7 @@ void run_materials_menu() {
     int selection = 0;
     string[] options = {
         "Butcher Game [Requires Game, Knife, Fire nearby]",
+        "Arrows (2 Sticks, 4 Feathers, 2 Stones) [Requires Quiver]",
         "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"
     };
 
@@ -30,16 +31,89 @@ void run_materials_menu() {
 
         if (key_pressed(KEY_RETURN)) {
             if (selection == 0) butcher_small_game();
-            else if (selection == 1) craft_incense();
+            else if (selection == 1) craft_arrows();
+            else if (selection == 2) craft_incense();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             if (selection == 0) butcher_small_game_max();
-            else if (selection == 1) craft_incense_max();
+            else if (selection == 1) craft_arrows_max();
+            else if (selection == 2) craft_incense_max();
             break;
         }
     }
+}
+
+void craft_arrows() {
+    if (get_personal_count(ITEM_QUIVERS) <= 0) {
+        speak_with_history("You need a quiver to craft arrows.", true);
+        return;
+    }
+
+    int currentArrows = get_personal_count(ITEM_ARROWS);
+    int capacity = get_arrow_limit() - currentArrows;
+    if (capacity < ARROWS_PER_CRAFT) {
+        speak_with_history("Not enough quiver capacity for arrows.", true);
+        return;
+    }
+
+    string missing = "";
+    if (get_personal_count(ITEM_STICKS) < 2) missing += "2 sticks ";
+    if (get_personal_count(ITEM_FEATHERS) < 4) missing += "4 feathers ";
+    if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+
+    if (missing == "") {
+        simulate_crafting(8);
+        add_personal_count(ITEM_STICKS, -2);
+        add_personal_count(ITEM_FEATHERS, -4);
+        add_personal_count(ITEM_STONES, -2);
+        add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT);
+        speak_with_history("Crafted " + ARROWS_PER_CRAFT + " arrows.", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void craft_arrows_max() {
+    if (get_personal_count(ITEM_QUIVERS) <= 0) {
+        speak_with_history("You need a quiver to craft arrows.", true);
+        return;
+    }
+
+    int currentArrows = get_personal_count(ITEM_ARROWS);
+    int capacity = get_arrow_limit() - currentArrows;
+    int maxByCapacity = capacity / ARROWS_PER_CRAFT;
+    if (maxByCapacity <= 0) {
+        speak_with_history("Not enough quiver capacity for arrows.", true);
+        return;
+    }
+
+    int maxBySticks = get_personal_count(ITEM_STICKS) / 2;
+    int maxByFeathers = get_personal_count(ITEM_FEATHERS) / 4;
+    int maxByStones = get_personal_count(ITEM_STONES) / 2;
+    int maxCraft = maxBySticks;
+    if (maxByFeathers < maxCraft) maxCraft = maxByFeathers;
+    if (maxByStones < maxCraft) maxCraft = maxByStones;
+    if (maxByCapacity < maxCraft) maxCraft = maxByCapacity;
+
+    if (maxCraft <= 0) {
+        string missing = "";
+        if (get_personal_count(ITEM_STICKS) < 2) missing += "2 sticks ";
+        if (get_personal_count(ITEM_FEATHERS) < 4) missing += "4 feathers ";
+        if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    int totalCost = maxCraft * 8; // 2 sticks + 4 feathers + 2 stones per bundle
+    int craftTime = (totalCost < maxCraft * 4) ? maxCraft * 4 : totalCost;
+    simulate_crafting(craftTime);
+    add_personal_count(ITEM_STICKS, -(maxCraft * 2));
+    add_personal_count(ITEM_FEATHERS, -(maxCraft * 4));
+    add_personal_count(ITEM_STONES, -(maxCraft * 2));
+    add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT * maxCraft);
+    speak_with_history("Crafted " + (ARROWS_PER_CRAFT * maxCraft) + " arrows.", true);
 }
 
 void craft_incense() {

@@ -39,7 +39,8 @@ const int ITEM_BACKPACKS = 33;
 const int ITEM_CANOES = 34;
 const int ITEM_FISH = 35;
 const int ITEM_SMOKED_FISH = 36;
-const int ITEM_COUNT = 37; // Total number of item types
+const int ITEM_HEAL_SCROLL = 37;
+const int ITEM_COUNT = 38; // Total number of item types
 
 // Item definition class
 class ItemDefinition {
@@ -124,6 +125,7 @@ void init_item_registry() {
     item_registry[ITEM_CANOES] = ItemDefinition(ITEM_CANOES, "canoes", "canoe", "Canoes", 4.00);
     item_registry[ITEM_FISH] = ItemDefinition(ITEM_FISH, "fish", "fish", "Fish", 0.10);
     item_registry[ITEM_SMOKED_FISH] = ItemDefinition(ITEM_SMOKED_FISH, "smoked fish", "smoked fish", "Smoked Fish", 0.20);
+    item_registry[ITEM_HEAL_SCROLL] = ItemDefinition(ITEM_HEAL_SCROLL, "heal scrolls", "heal scroll", "Heal Scrolls", 0.50);
 
     // Define display order for inventory menus
     // This controls the order items appear in menus
@@ -148,6 +150,7 @@ void init_item_registry() {
         ITEM_SMOKED_FISH,
         // Misc items
         ITEM_INCENSE,
+        ITEM_HEAL_SCROLL,
         // Weapons
         ITEM_SPEARS,
         ITEM_SLINGS,

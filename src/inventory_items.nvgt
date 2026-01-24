@@ -216,6 +216,17 @@ int get_quick_slot_key() {
     return -1;
 }
 
+bool try_consume_heal_scroll() {
+    if (player_health > 0) return false;
+    if (get_personal_count(ITEM_HEAL_SCROLL) <= 0) return false;
+
+    add_personal_count(ITEM_HEAL_SCROLL, -1);
+    player_health = max_health / 2;
+    if (player_health < 1) player_health = 1;
+    p.play_stationary("sounds/actions/heal_scroll.ogg", false);
+    return true;
+}
+
 void activate_quick_slot(int slot_index) {
     if (slot_index < 0 || slot_index >= int(quick_slots.length())) {
         return;
@@ -293,18 +304,43 @@ string get_speed_status() {
 }
 
 void cleanup_equipment_after_inventory_change() {
-    if (get_personal_count(ITEM_SPEARS) <= 0) spear_equipped = false;
-    if (get_personal_count(ITEM_AXES) <= 0) axe_equipped = false;
-    if (get_personal_count(ITEM_SLINGS) <= 0) sling_equipped = false;
-    if (get_personal_count(ITEM_BOWS) <= 0) bow_equipped = false;
-    if (get_personal_count(ITEM_FISHING_POLES) <= 0) fishing_pole_equipped = false;
-    if (get_personal_count(ITEM_SKIN_HATS) <= 0) equipped_head = EQUIP_NONE;
-    if (get_personal_count(ITEM_SKIN_GLOVES) <= 0) equipped_hands = EQUIP_NONE;
-    if (get_personal_count(ITEM_SKIN_PANTS) <= 0) equipped_legs = EQUIP_NONE;
-    if (get_personal_count(ITEM_SKIN_TUNICS) <= 0) equipped_torso = EQUIP_NONE;
-    if (get_personal_count(ITEM_MOCCASINS) <= 0) equipped_feet = EQUIP_NONE;
-    if (get_personal_count(ITEM_SKIN_POUCHES) <= 0 && !has_any_runed_version(EQUIP_POUCH) && equipped_arms == EQUIP_POUCH) equipped_arms = EQUIP_NONE;
-    if (get_personal_count(ITEM_BACKPACKS) <= 0 && !has_any_runed_version(EQUIP_BACKPACK) && equipped_arms == EQUIP_BACKPACK) equipped_arms = EQUIP_NONE;
+    if (!equipment_available(EQUIP_SPEAR)) spear_equipped = false;
+    if (!equipment_available(EQUIP_AXE)) axe_equipped = false;
+    if (!equipment_available(EQUIP_SLING)) sling_equipped = false;
+    if (!equipment_available(EQUIP_BOW)) bow_equipped = false;
+    if (!equipment_available(EQUIP_FISHING_POLE)) fishing_pole_equipped = false;
+
+    bool any_weapon_equipped = spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
+    if (!any_weapon_equipped) equipped_weapon_rune = RUNE_NONE;
+
+    if (!equipment_available(EQUIP_HAT)) {
+        equipped_head = EQUIP_NONE;
+        equipped_head_rune = RUNE_NONE;
+    }
+    if (!equipment_available(EQUIP_GLOVES)) {
+        equipped_hands = EQUIP_NONE;
+        equipped_hands_rune = RUNE_NONE;
+    }
+    if (!equipment_available(EQUIP_PANTS)) {
+        equipped_legs = EQUIP_NONE;
+        equipped_legs_rune = RUNE_NONE;
+    }
+    if (!equipment_available(EQUIP_TUNIC)) {
+        equipped_torso = EQUIP_NONE;
+        equipped_torso_rune = RUNE_NONE;
+    }
+    if (!equipment_available(EQUIP_MOCCASINS)) {
+        equipped_feet = EQUIP_NONE;
+        equipped_feet_rune = RUNE_NONE;
+    }
+    if (equipped_arms == EQUIP_POUCH && !equipment_available(EQUIP_POUCH)) {
+        equipped_arms = EQUIP_NONE;
+        equipped_arms_rune = RUNE_NONE;
+    }
+    if (equipped_arms == EQUIP_BACKPACK && !equipment_available(EQUIP_BACKPACK)) {
+        equipped_arms = EQUIP_NONE;
+        equipped_arms_rune = RUNE_NONE;
+    }
     clamp_arrows_to_quiver_limit();
     update_max_health_from_equipment();
 }

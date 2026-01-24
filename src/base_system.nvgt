@@ -58,12 +58,29 @@ void attempt_resident_fishing() {
     if (poles < active_fishers) active_fishers = poles;
 
     int caught = 0;
+    int poles_broken = 0;
     for (int i = 0; i < active_fishers; i++) {
+        // Check for pole breakage during use
+        if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
+            poles_broken++;
+            continue;
+        }
         if (random(1, 100) > RESIDENT_FISHING_CHANCE) continue;
         if (get_storage_count(ITEM_FISH) >= BASE_STORAGE_MAX) break;
         add_storage_count(ITEM_FISH, 1);
         add_storage_fish_weight(random(FISH_WEIGHT_MIN, FISH_WEIGHT_MAX));
         caught++;
+    }
+
+    // Apply pole breakage
+    if (poles_broken > 0) {
+        add_storage_count(ITEM_FISHING_POLES, -poles_broken);
+        if (x <= BASE_END) {
+            string msg = (poles_broken == 1)
+                ? "A resident's fishing pole broke."
+                : poles_broken + " fishing poles broke.";
+            speak_with_history(msg, true);
+        }
     }
 
     if (caught > 0 && x <= BASE_END) {
@@ -418,6 +435,12 @@ void attempt_resident_butchering() {
         }
     }
 
+    // Check for knife breakage
+    if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
+        add_storage_count(ITEM_KNIVES, -1);
+        notify("A resident's knife broke while butchering.");
+    }
+
     // Add outputs to storage
     if (meat_yield > 0) add_storage_count(ITEM_MEAT, meat_yield);
     if (skins_yield > 0) add_storage_count(ITEM_SKINS, skins_yield);
@@ -465,7 +488,14 @@ void attempt_resident_collection() {
     int active_collectors = (residents_count < get_storage_count(ITEM_REED_BASKETS)) ? residents_count : get_storage_count(ITEM_REED_BASKETS);
 
     // Each active collector has a 10% chance to collect something
+    int baskets_broken = 0;
     for (int i = 0; i < active_collectors; i++) {
+        // Check for basket breakage during use
+        if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
+            baskets_broken++;
+            continue;
+        }
+
         if (random(1, 100) > RESIDENT_COLLECTION_CHANCE) continue;
 
         // Determine what to collect (weighted random)
@@ -494,6 +524,17 @@ void attempt_resident_collection() {
         // Announce only if player is in base
         if (x <= BASE_END) {
             speak_with_history("Resident added " + item_name + " to storage.", true);
+        }
+    }
+
+    // Apply basket breakage
+    if (baskets_broken > 0) {
+        add_storage_count(ITEM_REED_BASKETS, -baskets_broken);
+        if (x <= BASE_END) {
+            string msg = (baskets_broken == 1)
+                ? "A resident's basket broke."
+                : baskets_broken + " baskets broke.";
+            speak_with_history(msg, true);
         }
     }
 }

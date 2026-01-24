@@ -32,9 +32,11 @@ void menu_background_tick() {
 
     // Death check
     if (player_health <= 0) {
-        speak_with_history("You have died.", true);
-        wait(2000);
-        exit();
+        if (!try_consume_heal_scroll()) {
+            speak_with_history("You have died.", true);
+            wait(2000);
+            exit();
+        }
     }
 }
 

@@ -4,40 +4,20 @@
 void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
     options.resize(0);
     item_types.resize(0);
-    options.insert_last("Sticks: " + get_personal_count(ITEM_STICKS)); item_types.insert_last(ITEM_STICKS);
-    options.insert_last("Vines: " + get_personal_count(ITEM_VINES)); item_types.insert_last(ITEM_VINES);
-    options.insert_last("Reeds: " + get_personal_count(ITEM_REEDS)); item_types.insert_last(ITEM_REEDS);
-    options.insert_last("Stones: " + get_personal_count(ITEM_STONES)); item_types.insert_last(ITEM_STONES);
-    options.insert_last("Logs: " + get_personal_count(ITEM_LOGS)); item_types.insert_last(ITEM_LOGS);
-    options.insert_last("Clay: " + get_personal_count(ITEM_CLAY)); item_types.insert_last(ITEM_CLAY);
-    options.insert_last("Small Game: " + get_personal_count(ITEM_SMALL_GAME)); item_types.insert_last(ITEM_SMALL_GAME);
-    options.insert_last("Meat: " + get_personal_count(ITEM_MEAT)); item_types.insert_last(ITEM_MEAT);
-    options.insert_last("Skins: " + get_personal_count(ITEM_SKINS)); item_types.insert_last(ITEM_SKINS);
-    options.insert_last("Feathers: " + get_personal_count(ITEM_FEATHERS)); item_types.insert_last(ITEM_FEATHERS);
-    options.insert_last("Down: " + get_personal_count(ITEM_DOWN)); item_types.insert_last(ITEM_DOWN);
-    options.insert_last("Incense: " + get_personal_count(ITEM_INCENSE)); item_types.insert_last(ITEM_INCENSE);
-    options.insert_last("Spears: " + get_personal_count(ITEM_SPEARS)); item_types.insert_last(ITEM_SPEARS);
-    options.insert_last("Slings: " + get_personal_count(ITEM_SLINGS)); item_types.insert_last(ITEM_SLINGS);
-    options.insert_last("Axes: " + get_personal_count(ITEM_AXES)); item_types.insert_last(ITEM_AXES);
-    options.insert_last("Snares: " + get_personal_count(ITEM_SNARES)); item_types.insert_last(ITEM_SNARES);
-    options.insert_last("Knives: " + get_personal_count(ITEM_KNIVES)); item_types.insert_last(ITEM_KNIVES);
-    options.insert_last("Fishing Poles: " + get_personal_count(ITEM_FISHING_POLES)); item_types.insert_last(ITEM_FISHING_POLES);
-    options.insert_last("Ropes: " + get_personal_count(ITEM_ROPES)); item_types.insert_last(ITEM_ROPES);
-    options.insert_last("Reed Baskets: " + get_personal_count(ITEM_REED_BASKETS)); item_types.insert_last(ITEM_REED_BASKETS);
-    options.insert_last("Clay Pots: " + get_personal_count(ITEM_CLAY_POTS)); item_types.insert_last(ITEM_CLAY_POTS);
-    options.insert_last("Skin Hats: " + get_personal_count(ITEM_SKIN_HATS)); item_types.insert_last(ITEM_SKIN_HATS);
-    options.insert_last("Skin Gloves: " + get_personal_count(ITEM_SKIN_GLOVES)); item_types.insert_last(ITEM_SKIN_GLOVES);
-    options.insert_last("Skin Pants: " + get_personal_count(ITEM_SKIN_PANTS)); item_types.insert_last(ITEM_SKIN_PANTS);
-    options.insert_last("Skin Tunics: " + get_personal_count(ITEM_SKIN_TUNICS)); item_types.insert_last(ITEM_SKIN_TUNICS);
-    options.insert_last("Moccasins: " + get_personal_count(ITEM_MOCCASINS)); item_types.insert_last(ITEM_MOCCASINS);
-    options.insert_last("Skin Pouches: " + get_personal_count(ITEM_SKIN_POUCHES)); item_types.insert_last(ITEM_SKIN_POUCHES);
-    options.insert_last("Backpacks: " + get_personal_count(ITEM_BACKPACKS)); item_types.insert_last(ITEM_BACKPACKS);
+
+    // Add all items in display order
+    for (uint i = 0; i < inventory_display_order.length(); i++) {
+        int item_type = inventory_display_order[i];
+        string display_name = get_item_display_name(item_type);
+        int count = get_personal_count(item_type);
+        options.insert_last(display_name + ": " + count);
+        item_types.insert_last(item_type);
+    }
 
     // Add runed items
     int[] runeable = get_runeable_equipment_types();
     for (uint i = 0; i < runeable.length(); i++) {
         int equip_type = runeable[i];
-        // For now, only check for Swiftness rune
         int count = get_runed_item_count(equip_type, RUNE_SWIFTNESS);
         if (count > 0) {
             string name = "Runed " + get_base_equipment_name(equip_type) + " of Quickness";
@@ -49,20 +29,22 @@ void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
 
 void show_inventory() {
     string info = "Inventory: ";
-    info += get_personal_count(ITEM_STICKS) + " sticks, ";
-    info += get_personal_count(ITEM_VINES) + " vines, ";
-    info += get_personal_count(ITEM_REEDS) + " reeds, ";
-    info += get_personal_count(ITEM_STONES) + " stones, ";
-    info += get_personal_count(ITEM_LOGS) + " logs, ";
-    info += get_personal_count(ITEM_CLAY) + " clay, ";
-    info += get_personal_count(ITEM_SMALL_GAME) + " small game, ";
-    info += get_personal_count(ITEM_MEAT) + " meat, ";
-    info += get_personal_count(ITEM_SKINS) + " skins, ";
-    info += get_personal_count(ITEM_FEATHERS) + " feathers, ";
-    info += get_personal_count(ITEM_DOWN) + " down, ";
-    info += get_personal_count(ITEM_INCENSE) + " incense. ";
-    info += "Tools: " + get_personal_count(ITEM_SPEARS) + " spears, " + get_personal_count(ITEM_SLINGS) + " slings, " + get_personal_count(ITEM_AXES) + " axes, " + get_personal_count(ITEM_SNARES) + " snares, " + get_personal_count(ITEM_KNIVES) + " knives, " + get_personal_count(ITEM_FISHING_POLES) + " fishing poles, " + get_personal_count(ITEM_ROPES) + " ropes, " + get_personal_count(ITEM_REED_BASKETS) + " reed baskets, " + get_personal_count(ITEM_CLAY_POTS) + " clay pots. ";
-    info += "Clothing: " + get_personal_count(ITEM_SKIN_HATS) + " hats, " + get_personal_count(ITEM_SKIN_GLOVES) + " gloves, " + get_personal_count(ITEM_SKIN_PANTS) + " pants, " + get_personal_count(ITEM_SKIN_TUNICS) + " tunics, " + get_personal_count(ITEM_MOCCASINS) + " moccasins, " + get_personal_count(ITEM_SKIN_POUCHES) + " skin pouches.";
+
+    // Build inventory summary by iterating through display order
+    bool first = true;
+    for (uint i = 0; i < inventory_display_order.length(); i++) {
+        int item_type = inventory_display_order[i];
+        int count = get_personal_count(item_type);
+        if (count > 0) {
+            if (!first) info += ", ";
+            info += count + " " + get_item_label(item_type);
+            first = false;
+        }
+    }
+
+    if (first) {
+        info += "empty";
+    }
 
     // Add runed items summary
     string runed_info = "";
@@ -75,9 +57,10 @@ void show_inventory() {
         }
     }
     if (runed_info.length() > 0) {
-        info += " Runed items: " + runed_info + ".";
+        info += ". Runed items: " + runed_info;
     }
 
+    info += ".";
     speak_with_history(info, true);
 }
 

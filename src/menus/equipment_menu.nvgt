@@ -6,6 +6,7 @@ bool has_any_equipment() {
     // Check unruned items
     if (get_personal_count(ITEM_SPEARS) > 0 || get_personal_count(ITEM_AXES) > 0 ||
         get_personal_count(ITEM_SLINGS) > 0 || get_personal_count(ITEM_BOWS) > 0 ||
+        get_personal_count(ITEM_FISHING_POLES) > 0 ||
         get_personal_count(ITEM_SKIN_HATS) > 0 || get_personal_count(ITEM_SKIN_GLOVES) > 0 ||
         get_personal_count(ITEM_SKIN_PANTS) > 0 || get_personal_count(ITEM_SKIN_TUNICS) > 0 ||
         get_personal_count(ITEM_MOCCASINS) > 0 || get_personal_count(ITEM_SKIN_POUCHES) > 0 ||
@@ -80,6 +81,12 @@ void run_equipment_menu() {
         string status = is_runed_item_equipped(EQUIP_BOW, RUNE_NONE) ? " (equipped)" : "";
         options.insert_last("Bow" + status);
         equipment_types.insert_last(EQUIP_BOW);
+        rune_types.insert_last(RUNE_NONE);
+    }
+    if (get_personal_count(ITEM_FISHING_POLES) > 0) {
+        string status = is_runed_item_equipped(EQUIP_FISHING_POLE, RUNE_NONE) ? " (equipped)" : "";
+        options.insert_last("Fishing Pole" + status);
+        equipment_types.insert_last(EQUIP_FISHING_POLE);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SKIN_HATS) > 0) {

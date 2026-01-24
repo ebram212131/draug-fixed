@@ -35,6 +35,25 @@ timer sling_charge_timer;
 int sling_sound_handle = -1;
 int last_sling_stage = -1; // Track which stage we're in to avoid duplicate sounds
 
+// Fishing state
+bool is_casting = false;           // Holding control, cast_strength playing
+bool line_in_water = false;        // Cast successful, waiting for fish
+bool fish_on_line = false;         // Fish caught, reeling phase
+bool is_reeling = false;           // Holding control during reel
+int cast_position = -1;            // Current position of cast cursor
+int reel_position = -1;            // Position of fish during reel
+int cast_origin_x = -1;            // Player position when casting started
+int cast_direction = 0;            // 1 = moving toward stream, -1 = moving back
+int reel_direction = 0;            // 1 = moving toward player, -1 = moving past
+int reel_start_direction = 0;      // Initial reel direction toward player
+int target_stream_start = -1;      // Start of target stream for casting
+int target_stream_end = -1;        // End of target stream for casting
+timer fishing_timer;               // Tracks time line has been in water
+timer cast_move_timer;             // Controls discrete position movement (150ms per tile)
+int catch_chance = 0;              // Current catch percentage (starts 0, +15% per minute, max 85%)
+int cast_sound_handle = -1;        // Handle for cast_strength.ogg
+string hooked_fish_type = "";      // Type of fish on the line
+
 // Favor system
 double favor = 0.0;
 int incense_hours_remaining = 0;

@@ -16,26 +16,28 @@ class WorldSnare {
     int catch_chance;
     int escape_chance;
     int sound_handle;
-    timer minute_timer;
+    timer hour_timer;
     bool active; // To prevent immediate breakage on placement
+    int hours_with_catch; // Track how long animal has been caught (game hours)
 
     WorldSnare(int pos) {
         position = pos;
         has_catch = false;
         catch_type = "";
         catch_chance = 5;
-        escape_chance = 5;
+        escape_chance = 0;
         active = false; // Becomes active when player steps off
         sound_handle = -1;
+        hours_with_catch = 0;
 
-        minute_timer.restart();
+        hour_timer.restart();
     }
 
     void update() {
         // Activate if player moves away
         if (!active && x != position) {
             active = true;
-            minute_timer.restart();
+            hour_timer.restart();
         }
 
         int snare_distance = abs(x - position);
@@ -57,20 +59,27 @@ class WorldSnare {
             sound_handle = -1;
         }
 
-        // Every minute logic (only when active)
-        if (active && minute_timer.elapsed >= 60000) {
-            minute_timer.restart();
+        // Every game hour logic (only when active)
+        // MS_PER_HOUR = 60000 (1 real minute = 1 game hour)
+        if (active && hour_timer.elapsed >= 60000) {
+            hour_timer.restart();
 
             if (has_catch) {
-                // Animal trying to escape
-                if (escape_chance < 95) escape_chance += 5;
+                hours_with_catch++;
 
-                int roll = random(1, 100);
-                if (roll <= escape_chance) {
-                    // Animal escaped!
-                    notify("A " + catch_type + " escaped from your snare at x " + position + " y 0!");
-                    remove_snare_at(position);
-                    return;
+                // First game hour: no escape chance
+                // After that: escape chance increases by 2% per game hour
+                if (hours_with_catch > 1) {
+                    escape_chance = (hours_with_catch - 1) * 2;
+                    if (escape_chance > 95) escape_chance = 95;
+
+                    int roll = random(1, 100);
+                    if (roll <= escape_chance) {
+                        // Animal escaped!
+                        notify("A " + catch_type + " escaped from your snare at x " + position + " y 0!");
+                        remove_snare_at(position);
+                        return;
+                    }
                 }
             } else {
                 // Trying to catch small game
@@ -81,7 +90,8 @@ class WorldSnare {
                     // Caught something!
                     has_catch = true;
                     catch_type = get_random_small_game();
-                    escape_chance = 5; // Reset escape chance
+                    escape_chance = 0;
+                    hours_with_catch = 0;
                     notify(catch_type + " caught in snare at x " + position + " y 0!");
                 }
             }

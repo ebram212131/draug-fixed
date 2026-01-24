@@ -161,8 +161,9 @@ void try_attack_barricade_bandit(Bandit@ bandit) {
     if (can_residents_defend()) {
         int counterDamage = perform_resident_defense();
         if (counterDamage > 0) {
-            bandit.health -= counterDamage;
-            if (bandit.health <= 0 && x <= BASE_END) {
+            int before_health = bandit.health;
+            damage_bandit_at(bandit.position, counterDamage);
+            if (before_health - counterDamage <= 0 && x <= BASE_END) {
                 speak_with_history("Residents killed an attacking bandit.", true);
             }
         }

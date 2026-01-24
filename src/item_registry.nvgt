@@ -37,7 +37,9 @@ const int ITEM_SINEW = 31;
 const int ITEM_BOAR_CARCASSES = 32;
 const int ITEM_BACKPACKS = 33;
 const int ITEM_CANOES = 34;
-const int ITEM_COUNT = 35; // Total number of item types
+const int ITEM_FISH = 35;
+const int ITEM_SMOKED_FISH = 36;
+const int ITEM_COUNT = 37; // Total number of item types
 
 // Item definition class
 class ItemDefinition {
@@ -77,6 +79,8 @@ int[] storage_inventory;
 // Special tracking for small game types (what kind of animals)
 string[] personal_small_game_types;
 string[] storage_small_game_types;
+int[] personal_fish_weights;
+int[] storage_fish_weights;
 
 void init_item_registry() {
     // Initialize registry array
@@ -118,6 +122,8 @@ void init_item_registry() {
     item_registry[ITEM_BOAR_CARCASSES] = ItemDefinition(ITEM_BOAR_CARCASSES, "boar carcasses", "boar carcass", "Boar Carcasses", 1.50);
     item_registry[ITEM_BACKPACKS] = ItemDefinition(ITEM_BACKPACKS, "backpacks", "backpack", "Backpacks", 2.50);
     item_registry[ITEM_CANOES] = ItemDefinition(ITEM_CANOES, "canoes", "canoe", "Canoes", 4.00);
+    item_registry[ITEM_FISH] = ItemDefinition(ITEM_FISH, "fish", "fish", "Fish", 0.10);
+    item_registry[ITEM_SMOKED_FISH] = ItemDefinition(ITEM_SMOKED_FISH, "smoked fish", "smoked fish", "Smoked Fish", 0.20);
 
     // Define display order for inventory menus
     // This controls the order items appear in menus
@@ -137,6 +143,9 @@ void init_item_registry() {
         ITEM_FEATHERS,
         ITEM_DOWN,
         ITEM_SINEW,
+        // Food items
+        ITEM_FISH,
+        ITEM_SMOKED_FISH,
         // Misc items
         ITEM_INCENSE,
         // Weapons
@@ -181,6 +190,8 @@ void reset_inventory() {
     }
     personal_small_game_types.resize(0);
     storage_small_game_types.resize(0);
+    personal_fish_weights.resize(0);
+    storage_fish_weights.resize(0);
 }
 
 // Accessor functions for personal inventory
@@ -215,6 +226,58 @@ void add_storage_count(int item_type, int amount) {
     if (item_type < 0 || item_type >= ITEM_COUNT) return;
     storage_inventory[item_type] += amount;
     if (storage_inventory[item_type] < 0) storage_inventory[item_type] = 0;
+}
+
+int get_default_fish_weight() {
+    return (FISH_WEIGHT_MIN + FISH_WEIGHT_MAX) / 2;
+}
+
+int clamp_fish_weight(int weight) {
+    if (weight < FISH_WEIGHT_MIN) return FISH_WEIGHT_MIN;
+    if (weight > FISH_WEIGHT_MAX) return FISH_WEIGHT_MAX;
+    return weight;
+}
+
+void add_personal_fish_weight(int weight) {
+    personal_fish_weights.insert_last(clamp_fish_weight(weight));
+}
+
+void add_storage_fish_weight(int weight) {
+    storage_fish_weights.insert_last(clamp_fish_weight(weight));
+}
+
+int pop_personal_fish_weight() {
+    if (personal_fish_weights.length() == 0) return get_default_fish_weight();
+    int weight = personal_fish_weights[0];
+    personal_fish_weights.remove_at(0);
+    return clamp_fish_weight(weight);
+}
+
+int pop_storage_fish_weight() {
+    if (storage_fish_weights.length() == 0) return get_default_fish_weight();
+    int weight = storage_fish_weights[0];
+    storage_fish_weights.remove_at(0);
+    return clamp_fish_weight(weight);
+}
+
+void move_fish_weights_to_storage(int amount) {
+    for (int i = 0; i < amount; i++) {
+        storage_fish_weights.insert_last(pop_personal_fish_weight());
+    }
+}
+
+void move_fish_weights_to_personal(int amount) {
+    for (int i = 0; i < amount; i++) {
+        personal_fish_weights.insert_last(pop_storage_fish_weight());
+    }
+}
+
+int get_smoked_fish_yield(int weight) {
+    int clamped = clamp_fish_weight(weight);
+    if (clamped <= 7) return 1;
+    if (clamped <= 17) return 2;
+    if (clamped <= 27) return 3;
+    return 4;
 }
 
 // Item metadata lookups

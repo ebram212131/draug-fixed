@@ -14,6 +14,7 @@ const int EQUIP_MOCCASINS = 7;
 const int EQUIP_POUCH = 8;
 const int EQUIP_BOW = 9;
 const int EQUIP_BACKPACK = 10;
+const int EQUIP_FISHING_POLE = 11;
 
 // Health bonuses from equipment
 const int HAT_MAX_HEALTH_BONUS = 1;
@@ -27,6 +28,7 @@ bool spear_equipped = false;
 bool axe_equipped = false;
 bool sling_equipped = false;
 bool bow_equipped = false;
+bool fishing_pole_equipped = false;
 
 int equipped_head = EQUIP_NONE;
 int equipped_torso = EQUIP_NONE;
@@ -88,6 +90,7 @@ string get_equipment_name(int equip_type) {
     if (equip_type == EQUIP_MOCCASINS) return "Moccasins";
     if (equip_type == EQUIP_POUCH) return "Skin Pouch";
     if (equip_type == EQUIP_BACKPACK) return "Backpack";
+    if (equip_type == EQUIP_FISHING_POLE) return "Fishing Pole";
     return "Unknown";
 }
 
@@ -104,15 +107,17 @@ bool equipment_available(int equip_type) {
     if (equip_type == EQUIP_MOCCASINS) return get_personal_count(ITEM_MOCCASINS) > 0 || has_any_runed_version(equip_type);
     if (equip_type == EQUIP_POUCH) return get_personal_count(ITEM_SKIN_POUCHES) > 0 || has_any_runed_version(equip_type);
     if (equip_type == EQUIP_BACKPACK) return get_personal_count(ITEM_BACKPACKS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_FISHING_POLE) return get_personal_count(ITEM_FISHING_POLES) > 0;
     return false;
 }
 
 void equip_equipment_type(int equip_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
+    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW || equip_type == EQUIP_FISHING_POLE) {
         spear_equipped = (equip_type == EQUIP_SPEAR);
         axe_equipped = (equip_type == EQUIP_AXE);
         sling_equipped = (equip_type == EQUIP_SLING);
         bow_equipped = (equip_type == EQUIP_BOW);
+        fishing_pole_equipped = (equip_type == EQUIP_FISHING_POLE);
         return;
     }
 
@@ -130,6 +135,7 @@ bool equipment_is_equipped(int equip_type) {
     if (equip_type == EQUIP_AXE) return axe_equipped;
     if (equip_type == EQUIP_SLING) return sling_equipped;
     if (equip_type == EQUIP_BOW) return bow_equipped;
+    if (equip_type == EQUIP_FISHING_POLE) return fishing_pole_equipped;
     if (equip_type == EQUIP_HAT) return equipped_head == EQUIP_HAT;
     if (equip_type == EQUIP_TUNIC) return equipped_torso == EQUIP_TUNIC;
     if (equip_type == EQUIP_GLOVES) return equipped_hands == EQUIP_GLOVES;
@@ -149,6 +155,8 @@ void unequip_equipment_type(int equip_type) {
         sling_equipped = false;
     } else if (equip_type == EQUIP_BOW) {
         bow_equipped = false;
+    } else if (equip_type == EQUIP_FISHING_POLE) {
+        fishing_pole_equipped = false;
     } else if (equip_type == EQUIP_HAT && equipped_head == EQUIP_HAT) {
         equipped_head = EQUIP_NONE;
     } else if (equip_type == EQUIP_TUNIC && equipped_torso == EQUIP_TUNIC) {
@@ -219,6 +227,14 @@ void activate_quick_slot(int slot_index) {
         return;
     }
 
+    if (equipment_is_equipped(equip_type)) {
+        unequip_equipment_type(equip_type);
+        clear_equipped_rune_for_slot(equip_type);
+        update_max_health_from_equipment();
+        speak_with_history(get_equipment_name(equip_type) + " unequipped.", true);
+        return;
+    }
+
     if (!equipment_available(equip_type)) {
         speak_with_history("Item not available.", true);
         return;
@@ -254,6 +270,7 @@ string get_equipped_weapon_name() {
     if (axe_equipped) return "Stone Axe";
     if (sling_equipped) return "Sling";
     if (bow_equipped) return "Bow";
+    if (fishing_pole_equipped) return "Fishing Pole";
     return "None";
 }
 
@@ -280,6 +297,7 @@ void cleanup_equipment_after_inventory_change() {
     if (get_personal_count(ITEM_AXES) <= 0) axe_equipped = false;
     if (get_personal_count(ITEM_SLINGS) <= 0) sling_equipped = false;
     if (get_personal_count(ITEM_BOWS) <= 0) bow_equipped = false;
+    if (get_personal_count(ITEM_FISHING_POLES) <= 0) fishing_pole_equipped = false;
     if (get_personal_count(ITEM_SKIN_HATS) <= 0) equipped_head = EQUIP_NONE;
     if (get_personal_count(ITEM_SKIN_GLOVES) <= 0) equipped_hands = EQUIP_NONE;
     if (get_personal_count(ITEM_SKIN_PANTS) <= 0) equipped_legs = EQUIP_NONE;

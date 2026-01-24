@@ -23,6 +23,14 @@ void move_small_game_to_personal(int amount) {
     }
 }
 
+void move_fish_to_storage(int amount) {
+    move_fish_weights_to_storage(amount);
+}
+
+void move_fish_to_personal(int amount) {
+    move_fish_weights_to_personal(amount);
+}
+
 int prompt_transfer_amount(const string prompt, int max_amount) {
     string input = ui_input_box("Inventory", prompt + " (max " + max_amount + ")", "");
     int amount = parse_int(input);
@@ -91,6 +99,9 @@ void deposit_item(int item_type) {
     if (item_type == ITEM_SMALL_GAME) {
         move_small_game_to_storage(amount);
     }
+    if (item_type == ITEM_FISH) {
+        move_fish_to_storage(amount);
+    }
 
     cleanup_equipment_after_inventory_change();
     speak_with_history("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
@@ -143,6 +154,9 @@ void deposit_item_max(int item_type) {
     if (item_type == ITEM_SMALL_GAME) {
         move_small_game_to_storage(amount);
     }
+    if (item_type == ITEM_FISH) {
+        move_fish_to_storage(amount);
+    }
 
     cleanup_equipment_after_inventory_change();
     speak_with_history("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
@@ -191,6 +205,9 @@ void withdraw_item(int item_type) {
     // Special handling for small game types
     if (item_type == ITEM_SMALL_GAME) {
         move_small_game_to_personal(amount);
+    }
+    if (item_type == ITEM_FISH) {
+        move_fish_to_personal(amount);
     }
 
     speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
@@ -250,6 +267,9 @@ void withdraw_item_max(int item_type) {
     // Special handling for small game types
     if (item_type == ITEM_SMALL_GAME) {
         move_small_game_to_personal(amount);
+    }
+    if (item_type == ITEM_FISH) {
+        move_fish_to_personal(amount);
     }
 
     speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);

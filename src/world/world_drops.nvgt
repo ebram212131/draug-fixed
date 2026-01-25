@@ -49,7 +49,16 @@ void add_world_drop(int pos, string type) {
 }
 
 void update_world_drops() {
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    bool limit_audio = (areaStarts.length() > 0);
+
     for (uint i = 0; i < world_drops.length(); i++) {
+        if (limit_audio && !range_overlaps_active_areas(world_drops[i].position, world_drops[i].position, areaStarts, areaEnds)) {
+            world_drops[i].destroy();
+            continue;
+        }
         world_drops[i].update();
     }
 }

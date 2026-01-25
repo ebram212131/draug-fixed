@@ -7,6 +7,65 @@ void check_action_menu(int x) {
     }
 }
 
+WorldSnare@ get_snare_within_range(int pos, int range) {
+    WorldSnare@ nearest = null;
+    int nearest_distance = range + 1;
+    for (uint i = 0; i < world_snares.length(); i++) {
+        int dist = abs(world_snares[i].position - pos);
+        if (dist <= range && dist < nearest_distance) {
+            nearest_distance = dist;
+            @nearest = @world_snares[i];
+        }
+    }
+    return nearest;
+}
+
+string get_fire_intensity_label(int fuel_remaining) {
+    int hours_remaining = fuel_remaining / 60000;
+    if (hours_remaining >= 8) return "Giant blaze";
+    if (hours_remaining >= 2) return "Small fire";
+    return "A few glowing coals";
+}
+
+string get_fire_time_estimate(int fuel_remaining) {
+    int approx_hours = (fuel_remaining + 30000) / 60000;
+    if (approx_hours <= 0) return "less than 1 hour";
+    if (approx_hours == 1) return "approximately 1 hour";
+    return "approximately " + approx_hours + " hours";
+}
+
+void check_fire_status(WorldFire@ fire) {
+    if (fire == null) {
+        speak_with_history("No fire nearby.", true);
+        return;
+    }
+    string label = get_fire_intensity_label(fire.fuel_remaining);
+    string estimate = get_fire_time_estimate(fire.fuel_remaining);
+    speak_with_history(label + ". " + estimate + " remaining.", true);
+}
+
+void check_snare_status(WorldSnare@ snare) {
+    if (snare == null) {
+        speak_with_history("No snare nearby.", true);
+        return;
+    }
+    if (snare.has_catch) {
+        speak_with_history("Snare holds a " + snare.catch_type + ".", true);
+    } else if (!snare.active) {
+        speak_with_history("Snare is set but not active yet.", true);
+    } else {
+        speak_with_history("Snare is set and empty.", true);
+    }
+}
+
+void check_fishing_status() {
+    if (fish_on_line) {
+        speak_with_history("Fish on the line.", true);
+        return;
+    }
+    speak_with_history("No fish on the line.", true);
+}
+
 void try_place_snare(int x) {
     if (get_personal_count(ITEM_SNARES) > 0) {
         // Prevent placing in base area
@@ -153,10 +212,13 @@ void run_action_menu(int x) {
     int selection = 0;
     string[] options;
     int[] action_types; // Track what action each option corresponds to
+    const int check_range = 2;
 
     // Check if fire is nearby
     WorldFire@ nearby_fire = get_fire_near(x);
     bool can_feed_fire = nearby_fire != null;
+    WorldFire@ check_fire = get_fire_within_range(x, check_range);
+    WorldSnare@ check_snare = get_snare_within_range(x, check_range);
 
     // Build menu options dynamically
     options.insert_last("Place Snare");
@@ -180,6 +242,19 @@ void run_action_menu(int x) {
     if (x <= BASE_END && world_altars.length() > 0 && get_personal_count(ITEM_INCENSE) > 0) {
         options.insert_last("Burn incense");
         action_types.insert_last(4);
+    }
+
+    if (check_fire != null) {
+        options.insert_last("Check fire");
+        action_types.insert_last(5);
+    }
+    if (check_snare != null) {
+        options.insert_last("Check snare");
+        action_types.insert_last(6);
+    }
+    if (line_in_water || fish_on_line || is_reeling || is_casting) {
+        options.insert_last("Check fishing pole");
+        action_types.insert_last(7);
     }
 
     while(true) {
@@ -214,6 +289,12 @@ void run_action_menu(int x) {
                 try_feed_fire_log(nearby_fire);
             } else if (action == 4) {
                 try_burn_incense();
+            } else if (action == 5) {
+                check_fire_status(check_fire);
+            } else if (action == 6) {
+                check_snare_status(check_snare);
+            } else if (action == 7) {
+                check_fishing_status();
             }
             break;
         }
@@ -230,6 +311,12 @@ void run_action_menu(int x) {
                 try_feed_fire_log_max(nearby_fire);
             } else if (action == 4) {
                 try_burn_incense_max();
+            } else if (action == 5) {
+                check_fire_status(check_fire);
+            } else if (action == 6) {
+                check_snare_status(check_snare);
+            } else if (action == 7) {
+                check_fishing_status();
             }
             break;
         }

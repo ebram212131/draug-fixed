@@ -149,7 +149,19 @@ void check_snare_collision(int player_x) {
 }
 
 void update_snares() {
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    bool limit_audio = (areaStarts.length() > 0);
+
     for (int i = int(world_snares.length()) - 1; i >= 0; i--) {
-        world_snares[i].update();
+        WorldSnare@ snare = world_snares[i];
+        snare.update();
+        if (limit_audio && !range_overlaps_active_areas(snare.position, snare.position, areaStarts, areaEnds)) {
+            if (snare.sound_handle != -1) {
+                p.destroy_sound(snare.sound_handle);
+                snare.sound_handle = -1;
+            }
+        }
     }
 }

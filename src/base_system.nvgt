@@ -31,6 +31,41 @@ bool has_burning_fire_in_base() {
     return false;
 }
 
+int get_resident_effect_multiplier() {
+    return blessing_resident_active ? 2 : 1;
+}
+
+int get_resident_success_chance(int base_chance) {
+    int chance = base_chance * get_resident_effect_multiplier();
+    if (chance > 100) chance = 100;
+    return chance;
+}
+
+int get_resident_break_chance(int base_chance) {
+    if (!blessing_resident_active) return base_chance;
+    int reduced = base_chance / get_resident_effect_multiplier();
+    if (reduced < 1 && base_chance > 0) reduced = 1;
+    return reduced;
+}
+
+int get_resident_escape_chance(int base_chance) {
+    if (!blessing_resident_active) return base_chance;
+    int reduced = base_chance / get_resident_effect_multiplier();
+    if (reduced < 1 && base_chance > 0) reduced = 1;
+    return reduced;
+}
+
+int get_resident_cooldown(int base_cooldown) {
+    int cooldown = base_cooldown / get_resident_effect_multiplier();
+    if (cooldown < 1) cooldown = 1;
+    return cooldown;
+}
+
+int apply_resident_damage_bonus(int damage) {
+    if (!blessing_resident_active) return damage;
+    return damage * get_resident_effect_multiplier();
+}
+
 void consume_food_for_residents() {
     int needed = get_food_requirement();
     if (needed <= 0) return;
@@ -77,13 +112,15 @@ void attempt_resident_fishing() {
 
     int caught = 0;
     int poles_broken = 0;
+    int break_chance = get_resident_break_chance(RESIDENT_TOOL_BREAK_CHANCE);
+    int fishing_chance = get_resident_success_chance(RESIDENT_FISHING_CHANCE);
     for (int i = 0; i < active_fishers; i++) {
         // Check for pole breakage during use
-        if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
+        if (random(1, 100) <= break_chance) {
             poles_broken++;
             continue;
         }
-        if (random(1, 100) > RESIDENT_FISHING_CHANCE) continue;
+        if (random(1, 100) > fishing_chance) continue;
         if (get_storage_count(ITEM_FISH) >= BASE_STORAGE_MAX) break;
         add_storage_count(ITEM_FISH, 1);
         add_storage_fish_weight(random(FISH_WEIGHT_MIN, FISH_WEIGHT_MAX));
@@ -116,19 +153,26 @@ void attempt_resident_fish_smoking() {
     if (get_storage_count(ITEM_FISH) <= 0) return;
     if (get_storage_count(ITEM_STICKS) <= 0) return;
     if (!has_burning_fire_in_base()) return;
-    if (random(1, 100) > RESIDENT_SMOKE_FISH_CHANCE) return;
 
-    int weight = (storage_fish_weights.length() > 0) ? storage_fish_weights[0] : get_default_fish_weight();
-    int yield = get_smoked_fish_yield(weight);
-    if (get_storage_count(ITEM_SMOKED_FISH) + yield > BASE_STORAGE_MAX) return;
+    int attempts = get_resident_effect_multiplier();
+    int smoke_chance = get_resident_success_chance(RESIDENT_SMOKE_FISH_CHANCE);
+    for (int attempt = 0; attempt < attempts; attempt++) {
+        if (get_storage_count(ITEM_FISH) <= 0) return;
+        if (get_storage_count(ITEM_STICKS) <= 0) return;
+        if (random(1, 100) > smoke_chance) continue;
 
-    pop_storage_fish_weight();
-    add_storage_count(ITEM_FISH, -1);
-    add_storage_count(ITEM_STICKS, -1);
-    add_storage_count(ITEM_SMOKED_FISH, yield);
+        int weight = (storage_fish_weights.length() > 0) ? storage_fish_weights[0] : get_default_fish_weight();
+        int yield = get_smoked_fish_yield(weight);
+        if (get_storage_count(ITEM_SMOKED_FISH) + yield > BASE_STORAGE_MAX) return;
 
-    if (x <= BASE_END) {
-        speak_with_history("Resident smoked a fish into " + yield + " smoked fish.", true);
+        pop_storage_fish_weight();
+        add_storage_count(ITEM_FISH, -1);
+        add_storage_count(ITEM_STICKS, -1);
+        add_storage_count(ITEM_SMOKED_FISH, yield);
+
+        if (x <= BASE_END) {
+            speak_with_history("Resident smoked a fish into " + yield + " smoked fish.", true);
+        }
     }
 }
 
@@ -190,12 +234,12 @@ int perform_resident_defense() {
 
     int damage = 0;
     if (useSpear && get_storage_count(ITEM_SPEARS) > 0) {
-        damage = RESIDENT_SPEAR_DAMAGE;
+        damage = apply_resident_damage_bonus(RESIDENT_SPEAR_DAMAGE);
         // Weapons don't get consumed on use - they break via daily breakage check
         // Just play the sound
         play_1d_with_volume_step("sounds/weapons/spear_swing.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
     } else if (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) {
-        damage = random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX);
+        damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
         // Slings use stones as ammo, so consume a stone
         add_storage_count(ITEM_STONES, -1);
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
@@ -213,7 +257,7 @@ void attempt_resident_sling_defense() {
     if (get_storage_count(ITEM_SLINGS) <= 0 || get_storage_count(ITEM_STONES) <= 0) return;
 
     // Cooldown between shots
-    if (resident_sling_timer.elapsed < RESIDENT_SLING_COOLDOWN) return;
+    if (resident_sling_timer.elapsed < get_resident_cooldown(RESIDENT_SLING_COOLDOWN)) return;
 
     // Find nearest enemy within sling range
     int nearestDistance = SLING_RANGE + 1;
@@ -249,7 +293,7 @@ void attempt_resident_sling_defense() {
     resident_sling_timer.restart();
     add_storage_count(ITEM_STONES, -1);
 
-    int damage = random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX);
+    int damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
     play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
 
     if (targetIsBandit) {
@@ -293,15 +337,16 @@ void process_daily_weapon_breakage() {
     // Perform breakage checks
     int spearsBroken = 0;
     int slingsBroken = 0;
+    int break_chance = get_resident_break_chance(RESIDENT_WEAPON_BREAK_CHANCE);
 
     for (int i = 0; i < spearChecks; i++) {
-        if (random(1, 100) <= RESIDENT_WEAPON_BREAK_CHANCE) {
+        if (random(1, 100) <= break_chance) {
             spearsBroken++;
         }
     }
 
     for (int i = 0; i < slingChecks; i++) {
-        if (random(1, 100) <= RESIDENT_WEAPON_BREAK_CHANCE) {
+        if (random(1, 100) <= break_chance) {
             slingsBroken++;
         }
     }
@@ -337,6 +382,9 @@ void attempt_resident_snare_retrieval() {
     // Need food in storage (same limitation as other resident tasks)
     if (!has_any_storage_food()) return;
 
+    int check_chance = get_resident_success_chance(RESIDENT_SNARE_CHECK_CHANCE);
+    int escape_chance = get_resident_escape_chance(RESIDENT_SNARE_ESCAPE_CHANCE);
+
     // Check each snare that has a catch
     for (int i = int(world_snares.length()) - 1; i >= 0; i--) {
         WorldSnare@ snare = world_snares[i];
@@ -344,10 +392,10 @@ void attempt_resident_snare_retrieval() {
         if (!snare.active) continue;
 
         // Each snare has a chance to be checked by a resident this hour
-        if (random(1, 100) > RESIDENT_SNARE_CHECK_CHANCE) continue;
+        if (random(1, 100) > check_chance) continue;
 
         // Small chance the game escapes during retrieval (like normal)
-        if (random(1, 100) <= RESIDENT_SNARE_ESCAPE_CHANCE) {
+        if (random(1, 100) <= escape_chance) {
             notify("A " + snare.catch_type + " escaped while a resident checked the snare at x " + snare.position + ".");
             remove_snare_at(snare.position);
             continue;
@@ -376,7 +424,7 @@ void attempt_resident_snare_retrieval() {
     }
 }
 
-// Resident butchering - processes one game per day from storage
+// Resident butchering - processes up to two games per day when blessed
 void attempt_resident_butchering() {
     // Need residents
     if (residents_count <= 0) return;
@@ -391,100 +439,101 @@ void attempt_resident_butchering() {
     if (get_storage_count(ITEM_KNIVES) <= 0) return;
 
     // Need a fire in base
-    bool has_fire = false;
-    for (uint i = 0; i < world_fires.length(); i++) {
-        if (world_fires[i].position <= BASE_END && world_fires[i].is_burning()) {
-            has_fire = true;
-            break;
+    if (!has_burning_fire_in_base()) return;
+
+    int attempts = get_resident_effect_multiplier();
+    int break_chance = get_resident_break_chance(RESIDENT_TOOL_BREAK_CHANCE);
+    for (int attempt = 0; attempt < attempts; attempt++) {
+        // Need game in storage
+        if (get_storage_count(ITEM_SMALL_GAME) <= 0 && get_storage_count(ITEM_BOAR_CARCASSES) <= 0) return;
+        if (get_storage_count(ITEM_KNIVES) <= 0) return;
+
+        // Determine what to butcher (prioritize boar carcasses)
+        string game_type = "";
+        bool is_boar = false;
+
+        if (get_storage_count(ITEM_BOAR_CARCASSES) > 0) {
+            game_type = "boar carcass";
+            is_boar = true;
+        } else if (storage_small_game_types.length() > 0) {
+            game_type = storage_small_game_types[0];
+        } else {
+            game_type = "small game";
         }
-    }
-    if (!has_fire) return;
 
-    // Determine what to butcher (prioritize boar carcasses)
-    string game_type = "";
-    bool is_boar = false;
+        // Calculate outputs and check storage capacity
+        int meat_yield = 0;
+        int skins_yield = 0;
+        int feathers_yield = 0;
+        int down_yield = 0;
+        int sinew_yield = 0;
 
-    if (get_storage_count(ITEM_BOAR_CARCASSES) > 0) {
-        game_type = "boar carcass";
-        is_boar = true;
-    } else if (storage_small_game_types.length() > 0) {
-        game_type = storage_small_game_types[0];
-    } else {
-        game_type = "small game";
-    }
-
-    // Calculate outputs and check storage capacity
-    int meat_yield = 0;
-    int skins_yield = 0;
-    int feathers_yield = 0;
-    int down_yield = 0;
-    int sinew_yield = 0;
-
-    if (game_type == "goose") {
-        meat_yield = 1;
-        feathers_yield = random(3, 6);
-        down_yield = random(1, 3);
-    } else if (is_boar) {
-        meat_yield = random(2, 3);
-        skins_yield = 3;
-        sinew_yield = 2;
-    } else {
-        meat_yield = 1;
-        skins_yield = 1;
-    }
-
-    // Check storage capacity for outputs
-    if (meat_yield > 0 && get_storage_count(ITEM_MEAT) + meat_yield > BASE_STORAGE_MAX) return;
-    if (skins_yield > 0 && get_storage_count(ITEM_SKINS) + skins_yield > BASE_STORAGE_MAX) return;
-    if (feathers_yield > 0 && get_storage_count(ITEM_FEATHERS) + feathers_yield > BASE_STORAGE_MAX) return;
-    if (down_yield > 0 && get_storage_count(ITEM_DOWN) + down_yield > BASE_STORAGE_MAX) return;
-    if (sinew_yield > 0 && get_storage_count(ITEM_SINEW) + sinew_yield > BASE_STORAGE_MAX) return;
-
-    // Consume the game
-    if (is_boar) {
-        add_storage_count(ITEM_BOAR_CARCASSES, -1);
-    } else {
-        add_storage_count(ITEM_SMALL_GAME, -1);
-        if (storage_small_game_types.length() > 0) {
-            storage_small_game_types.remove_at(0);
+        if (game_type == "goose") {
+            meat_yield = 1;
+            feathers_yield = random(3, 6);
+            down_yield = random(1, 3);
+        } else if (is_boar) {
+            meat_yield = random(2, 3);
+            skins_yield = 3;
+            sinew_yield = 2;
+        } else {
+            meat_yield = 1;
+            skins_yield = 1;
         }
-    }
 
-    // Check for knife breakage
-    if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
-        add_storage_count(ITEM_KNIVES, -1);
-        notify("A resident's knife broke while butchering.");
-    }
+        // Check storage capacity for outputs
+        if (meat_yield > 0 && get_storage_count(ITEM_MEAT) + meat_yield > BASE_STORAGE_MAX) return;
+        if (skins_yield > 0 && get_storage_count(ITEM_SKINS) + skins_yield > BASE_STORAGE_MAX) return;
+        if (feathers_yield > 0 && get_storage_count(ITEM_FEATHERS) + feathers_yield > BASE_STORAGE_MAX) return;
+        if (down_yield > 0 && get_storage_count(ITEM_DOWN) + down_yield > BASE_STORAGE_MAX) return;
+        if (sinew_yield > 0 && get_storage_count(ITEM_SINEW) + sinew_yield > BASE_STORAGE_MAX) return;
 
-    // Add outputs to storage
-    if (meat_yield > 0) add_storage_count(ITEM_MEAT, meat_yield);
-    if (skins_yield > 0) add_storage_count(ITEM_SKINS, skins_yield);
-    if (feathers_yield > 0) add_storage_count(ITEM_FEATHERS, feathers_yield);
-    if (down_yield > 0) add_storage_count(ITEM_DOWN, down_yield);
-    if (sinew_yield > 0) add_storage_count(ITEM_SINEW, sinew_yield);
-
-    // Build notification message
-    string result = "Resident butchered " + game_type + ". Added ";
-    string[] outputs;
-    if (meat_yield > 0) outputs.insert_last(meat_yield + " meat");
-    if (skins_yield > 0) outputs.insert_last(skins_yield + " skins");
-    if (feathers_yield > 0) outputs.insert_last(feathers_yield + " feathers");
-    if (down_yield > 0) outputs.insert_last(down_yield + " down");
-    if (sinew_yield > 0) outputs.insert_last(sinew_yield + " sinew");
-
-    for (uint i = 0; i < outputs.length(); i++) {
-        if (i > 0) {
-            if (i == outputs.length() - 1) {
-                result += " and ";
-            } else {
-                result += ", ";
+        // Consume the game
+        if (is_boar) {
+            add_storage_count(ITEM_BOAR_CARCASSES, -1);
+        } else {
+            add_storage_count(ITEM_SMALL_GAME, -1);
+            if (storage_small_game_types.length() > 0) {
+                storage_small_game_types.remove_at(0);
             }
         }
-        result += outputs[i];
-    }
-    result += " to storage.";
 
-    notify(result);
+        // Check for knife breakage
+        if (random(1, 100) <= break_chance) {
+            add_storage_count(ITEM_KNIVES, -1);
+            notify("A resident's knife broke while butchering.");
+        }
+
+        // Add outputs to storage
+        if (meat_yield > 0) add_storage_count(ITEM_MEAT, meat_yield);
+        if (skins_yield > 0) add_storage_count(ITEM_SKINS, skins_yield);
+        if (feathers_yield > 0) add_storage_count(ITEM_FEATHERS, feathers_yield);
+        if (down_yield > 0) add_storage_count(ITEM_DOWN, down_yield);
+        if (sinew_yield > 0) add_storage_count(ITEM_SINEW, sinew_yield);
+
+        // Build notification message
+        string result = "Resident butchered " + game_type + ". Added ";
+        string[] outputs;
+        if (meat_yield > 0) outputs.insert_last(meat_yield + " meat");
+        if (skins_yield > 0) outputs.insert_last(skins_yield + " skins");
+        if (feathers_yield > 0) outputs.insert_last(feathers_yield + " feathers");
+        if (down_yield > 0) outputs.insert_last(down_yield + " down");
+        if (sinew_yield > 0) outputs.insert_last(sinew_yield + " sinew");
+
+        for (uint i = 0; i < outputs.length(); i++) {
+            if (i > 0) {
+                if (i == outputs.length() - 1) {
+                    result += " and ";
+                } else {
+                    result += ", ";
+                }
+            }
+            result += outputs[i];
+        }
+        result += " to storage.";
+
+        notify(result);
+    }
 }
 
 // Resident resource collection
@@ -504,14 +553,16 @@ void attempt_resident_collection() {
 
     // Each active collector has a 10% chance to collect something
     int baskets_broken = 0;
+    int break_chance = get_resident_break_chance(RESIDENT_TOOL_BREAK_CHANCE);
+    int collection_chance = get_resident_success_chance(RESIDENT_COLLECTION_CHANCE);
     for (int i = 0; i < active_collectors; i++) {
         // Check for basket breakage during use
-        if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
+        if (random(1, 100) <= break_chance) {
             baskets_broken++;
             continue;
         }
 
-        if (random(1, 100) > RESIDENT_COLLECTION_CHANCE) continue;
+        if (random(1, 100) > collection_chance) continue;
 
         // Determine what to collect (weighted random)
         // Sticks and vines more common, logs and stones less common
@@ -573,16 +624,18 @@ void attempt_resident_foraging() {
 
     int baskets_produced = 0;
     int baskets_broken = 0;
+    int break_chance = get_resident_break_chance(RESIDENT_TOOL_BREAK_CHANCE);
+    int forage_chance = get_resident_success_chance(RESIDENT_FORAGING_CHANCE);
 
     for (int i = 0; i < active_foragers; i++) {
         // Check for basket breakage during foraging
-        if (random(1, 100) <= RESIDENT_TOOL_BREAK_CHANCE) {
+        if (random(1, 100) <= break_chance) {
             baskets_broken++;
             continue;
         }
 
         // Check if foraging succeeds
-        if (random(1, 100) > RESIDENT_FORAGING_CHANCE) continue;
+        if (random(1, 100) > forage_chance) continue;
 
         // Check storage capacity
         if (get_storage_count(ITEM_BASKET_FOOD) >= BASE_STORAGE_MAX) break;

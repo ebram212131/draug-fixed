@@ -12,7 +12,11 @@ void run_base_info_menu() {
     int selection = 0;
     string[] options;
     options.insert_last("Barricade health " + barricade_health + " of " + BARRICADE_MAX_HEALTH);
-    options.insert_last("Residents " + residents_count);
+    string resident_status = "Residents " + residents_count;
+    if (blessing_resident_active) {
+        resident_status += " (blessed)";
+    }
+    options.insert_last(resident_status);
 
     if (world_storages.length() > 0) {
         options.insert_last("Storage built. Total items " + get_storage_total_items());

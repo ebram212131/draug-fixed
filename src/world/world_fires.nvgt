@@ -87,9 +87,20 @@ void add_world_fire(int pos) {
 }
 
 void update_fires() {
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    bool limit_audio = (areaStarts.length() > 0);
+
     // Update all fires and remove any that have burned out
     for (uint i = 0; i < world_fires.length(); i++) {
         world_fires[i].update();
+        if (limit_audio && !range_overlaps_active_areas(world_fires[i].position, world_fires[i].position, areaStarts, areaEnds)) {
+            if (world_fires[i].sound_handle != -1) {
+                p.destroy_sound(world_fires[i].sound_handle);
+                world_fires[i].sound_handle = -1;
+            }
+        }
     }
 
     // Remove dead fires

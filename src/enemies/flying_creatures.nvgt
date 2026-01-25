@@ -226,11 +226,16 @@ bool spawn_flying_creature(string creature_type) {
     FlyingCreature@ c = FlyingCreature(creature_type, spawn_x, area_start, area_end, cfg);
     flying_creatures.insert_last(c);
     // Play looping sound that follows the flying creature
-    c.sound_handle = play_1d_with_volume_step(c.voice_sound, x, spawn_x, true, cfg.sound_volume_step);
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    if (areaStarts.length() == 0 || range_overlaps_active_areas(spawn_x, spawn_x, areaStarts, areaEnds)) {
+        c.sound_handle = play_1d_with_volume_step(c.voice_sound, x, spawn_x, true, cfg.sound_volume_step);
+    }
     return true;
 }
 
-void update_flying_creature(FlyingCreature@ creature) {
+void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
     FlyingCreatureConfig@ cfg = get_flying_creature_config(creature.creature_type);
     if (cfg is null) return;
 
@@ -240,7 +245,11 @@ void update_flying_creature(FlyingCreature@ creature) {
             creature.fade_timer.restart();
         }
 
-        if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
+        if (!audio_active && creature.sound_handle != -1) {
+            p.destroy_sound(creature.sound_handle);
+            creature.sound_handle = -1;
+            creature.ready_to_remove = true;
+        } else if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
             float progress = float(creature.fade_timer.elapsed) / float(FLYING_CREATURE_FADE_OUT_DURATION);
             if (progress < 0.0) progress = 0.0;
             if (progress > 1.0) progress = 1.0;
@@ -265,7 +274,12 @@ void update_flying_creature(FlyingCreature@ creature) {
         }
 
         // Update looping sound position
-        if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
+        if (!audio_active) {
+            if (creature.sound_handle != -1) {
+                p.destroy_sound(creature.sound_handle);
+                creature.sound_handle = -1;
+            }
+        } else if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
             p.update_sound_1d(creature.sound_handle, creature.position);
         } else if (creature.sound_handle == -1 || !p.sound_is_active(creature.sound_handle)) {
             // Restart looping sound if it stopped
@@ -301,7 +315,7 @@ void update_flying_creature(FlyingCreature@ creature) {
                 }
                 if (target_x >= 0 && target_x < MAP_SIZE) {
                     creature.position = target_x;
-                    if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
+                    if (audio_active && creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
                         p.update_sound_1d(creature.sound_handle, creature.position);
                     }
                 }
@@ -314,15 +328,18 @@ void update_flying_creature(FlyingCreature@ creature) {
 
             if (creature.fall_sound_handle != -1) {
                 p.destroy_sound(creature.fall_sound_handle);
+                creature.fall_sound_handle = -1;
             }
 
             float pitch_percent = 50.0 + (50.0 * (float(creature.height) / float(cfg.max_height)));
             if (pitch_percent < 50.0) pitch_percent = 50.0;
             if (pitch_percent > 100.0) pitch_percent = 100.0;
 
-            creature.fall_sound_handle = p.play_extended_1d(cfg.fall_sound, x, creature.position, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
-            if (creature.fall_sound_handle != -1) {
-                p.update_sound_positioning_values(creature.fall_sound_handle, -1.0, cfg.sound_volume_step, true);
+            if (audio_active) {
+                creature.fall_sound_handle = p.play_extended_1d(cfg.fall_sound, x, creature.position, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
+                if (creature.fall_sound_handle != -1) {
+                    p.update_sound_positioning_values(creature.fall_sound_handle, -1.0, cfg.sound_volume_step, true);
+                }
             }
 
             if (creature.height <= 0) {
@@ -340,8 +357,14 @@ void update_flying_creature(FlyingCreature@ creature) {
 }
 
 void update_flying_creatures() {
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    bool limit_audio = (areaStarts.length() > 0);
+
     for (uint i = 0; i < flying_creatures.length(); i++) {
-        update_flying_creature(flying_creatures[i]);
+        bool audio_active = !limit_audio || range_overlaps_active_areas(flying_creatures[i].position, flying_creatures[i].position, areaStarts, areaEnds);
+        update_flying_creature(flying_creatures[i], audio_active);
 
         if (flying_creatures[i].health <= 0) {
             if (flying_creatures[i].state == "falling" && flying_creatures[i].height <= 0) {

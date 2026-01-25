@@ -62,6 +62,8 @@ int incense_hours_remaining = 0;
 bool incense_burning = false;
 bool blessing_speed_active = false;
 timer blessing_speed_timer;
+bool blessing_resident_active = false;
+timer blessing_resident_timer;
 
 // Timers
 timer walktimer;

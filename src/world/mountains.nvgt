@@ -360,10 +360,22 @@ bool is_mountain_stream_at(int world_x) {
     return mountain.is_stream_at(world_x);
 }
 
-void update_mountains() {
+void update_mountains_with_audio_areas(int[]@ areaStarts, int[]@ areaEnds) {
+    bool limit_audio = (areaStarts.length() > 0);
     for (uint i = 0; i < world_mountains.length(); i++) {
+        if (limit_audio && !range_overlaps_active_areas(world_mountains[i].start_position, world_mountains[i].end_position, areaStarts, areaEnds)) {
+            world_mountains[i].destroy();
+            continue;
+        }
         world_mountains[i].update();
     }
+}
+
+void update_mountains() {
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    update_mountains_with_audio_areas(areaStarts, areaEnds);
 }
 
 void clear_mountains() {

@@ -481,9 +481,22 @@ void normalize_tree_positions() {
 }
 
 void update_environment() {
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    bool limit_audio = (areaStarts.length() > 0);
+
     for(uint i = 0; i < trees.length(); i++) {
-        trees[i].update();
         trees[i].try_regen();
+
+        if (limit_audio && !range_overlaps_active_areas(trees[i].position, trees[i].position, areaStarts, areaEnds)) {
+            if (trees[i].sound_handle != -1) {
+                p.destroy_sound(trees[i].sound_handle);
+                trees[i].sound_handle = -1;
+            }
+            continue;
+        }
+        trees[i].update();
     }
 }
 

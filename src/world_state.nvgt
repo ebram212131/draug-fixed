@@ -17,14 +17,3 @@
 //   - world_streams.nvgt - Streams for fishing and creature spawning
 //   - mountains.nvgt - Mountain ranges with procedural terrain generation
 //   - barricade.nvgt - Base defense system
-
-// Legacy update function - retained for compatibility
-// Note: This is largely obsolete as individual update functions are called from main loop
-void update_world_objects() {
-    for (uint i = 0; i < world_snares.length(); i++) {
-        world_snares[i].update();
-    }
-    for (uint i = 0; i < world_fires.length(); i++) {
-        world_fires[i].update();
-    }
-}

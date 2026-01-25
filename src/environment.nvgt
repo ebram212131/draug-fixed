@@ -498,7 +498,7 @@ void damage_tree(int target_x, int damage) {
                     drop_message += " Inventory full.";
                 }
 
-                p.play_stationary("sounds/items/stick.ogg", false);
+                play_item_collect_sound("stick");
                 speak_with_history(drop_message, true);
             }
         }
@@ -514,7 +514,7 @@ void perform_search(int current_x)
             if (!try_pickup_world_drop(drop)) {
                 return;
             }
-            p.play_stationary("sounds/items/miscellaneous.ogg", false);
+            play_item_collect_sound(drop.type);
             remove_drop_at(check_x);
             return;
         }
@@ -553,7 +553,8 @@ void perform_search(int current_x)
                 add_personal_count(ITEM_SNARES, 1); // Recover snare
                 speak_with_history("Collected snare.", true);
             }
-            p.play_stationary("sounds/items/miscellaneous.ogg", false);
+            string collectSoundItem = s.has_catch ? s.catch_type : "snare";
+            play_item_collect_sound(collectSoundItem);
             remove_snare_at(check_x);
             return; // Action taken, stop searching
         }
@@ -582,14 +583,14 @@ void perform_search(int current_x)
         if (found_reed) {
             if (get_personal_count(ITEM_REEDS) < get_personal_stack_limit()) {
                 add_personal_count(ITEM_REEDS, 1);
-                p.play_stationary("sounds/items/stick.ogg", false);
+                play_item_collect_sound("reed");
                 speak_with_history("Found a reed.", true);
                 return;
             }
         } else {
             if (get_personal_count(ITEM_CLAY) < get_personal_stack_limit()) {
                 add_personal_count(ITEM_CLAY, 1);
-                p.play_stationary("sounds/items/clay.ogg", false);
+                play_item_collect_sound("clay");
                 speak_with_history("Found clay.", true);
                 return;
             }
@@ -597,11 +598,11 @@ void perform_search(int current_x)
 
         if (!found_reed && get_personal_count(ITEM_REEDS) < get_personal_stack_limit()) {
             add_personal_count(ITEM_REEDS, 1);
-            p.play_stationary("sounds/items/stick.ogg", false);
+            play_item_collect_sound("reed");
             speak_with_history("Found a reed.", true);
         } else if (found_reed && get_personal_count(ITEM_CLAY) < get_personal_stack_limit()) {
             add_personal_count(ITEM_CLAY, 1);
-            p.play_stationary("sounds/items/clay.ogg", false);
+            play_item_collect_sound("clay");
             speak_with_history("Found clay.", true);
         } else if (found_reed) {
             speak_with_history("You can't carry any more reeds.", true);
@@ -655,13 +656,13 @@ void perform_search(int current_x)
                 if (nearest.sticks > 0 && get_personal_count(ITEM_STICKS) < get_personal_stack_limit()) {
                     nearest.sticks--;
                     add_personal_count(ITEM_STICKS, 1);
-                    p.play_stationary("sounds/items/stick.ogg", false);
+                    play_item_collect_sound("stick");
                     speak_with_history("Found a stick.", true);
                     took_item = true;
                 } else if (nearest.vines > 0 && get_personal_count(ITEM_VINES) < get_personal_stack_limit()) {
                     nearest.vines--;
                     add_personal_count(ITEM_VINES, 1);
-                    p.play_stationary("sounds/items/vine.ogg", false);
+                    play_item_collect_sound("vine");
                     speak_with_history("Found a vine.", true);
                     took_item = true;
                 }
@@ -669,13 +670,13 @@ void perform_search(int current_x)
                 if (nearest.vines > 0 && get_personal_count(ITEM_VINES) < get_personal_stack_limit()) {
                     nearest.vines--;
                     add_personal_count(ITEM_VINES, 1);
-                    p.play_stationary("sounds/items/vine.ogg", false);
+                    play_item_collect_sound("vine");
                     speak_with_history("Found a vine.", true);
                     took_item = true;
                 } else if (nearest.sticks > 0 && get_personal_count(ITEM_STICKS) < get_personal_stack_limit()) {
                     nearest.sticks--;
                     add_personal_count(ITEM_STICKS, 1);
-                    p.play_stationary("sounds/items/stick.ogg", false);
+                    play_item_collect_sound("stick");
                     speak_with_history("Found a stick.", true);
                     took_item = true;
                 }
@@ -742,7 +743,7 @@ void perform_search(int current_x)
         if (get_personal_count(ITEM_STONES) < get_personal_stack_limit())
         {
             add_personal_count(ITEM_STONES, 1);
-            p.play_stationary("sounds/items/stone.ogg", false);
+            play_item_collect_sound("stone");
             speak_with_history("Found a stone.", true);
         }
         else
@@ -793,11 +794,11 @@ void perform_search(int current_x)
 
         if (find_stick) {
             add_personal_count(ITEM_STICKS, 1);
-            p.play_stationary("sounds/items/stick.ogg", false);
+            play_item_collect_sound("stick");
             speak_with_history("Found a stick.", true);
         } else {
             add_personal_count(ITEM_VINES, 1);
-            p.play_stationary("sounds/items/vine.ogg", false);
+            play_item_collect_sound("vine");
             speak_with_history("Found a vine.", true);
         }
         return;
@@ -1076,11 +1077,10 @@ void check_rope_climb_fall() {
             rope_climb_sound_handle = -1;
         }
 
-        // Move one tile in the direction being pressed before falling
-        if (key_down(KEY_LEFT) && x > 0) {
-            x--;
-        } else if (key_down(KEY_RIGHT) && x < MAP_SIZE - 1) {
-            x++;
+        int currentElevation = get_mountain_elevation_at(x);
+        int targetElevation = get_mountain_elevation_at(rope_climb_target_x);
+        if (targetElevation < currentElevation) {
+            x = rope_climb_target_x;
         }
 
         // Fall from rope!

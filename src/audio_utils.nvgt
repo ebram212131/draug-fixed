@@ -147,6 +147,40 @@ void play_land_sound(int current_x, int base_end, int grass_end)
     }
 }
 
+string get_item_collect_sound(string itemName)
+{
+    string lookupName = itemName;
+    if (lookupName == "sticks") {
+        lookupName = "stick";
+    } else if (lookupName == "vines") {
+        lookupName = "vine";
+    } else if (lookupName == "reeds") {
+        lookupName = "reed";
+    } else if (lookupName == "stones") {
+        lookupName = "stone";
+    } else if (lookupName == "logs") {
+        lookupName = "log";
+    }
+
+    if (lookupName == "reed") {
+        lookupName = "stick";
+    }
+
+    string soundFile = "sounds/items/" + lookupName + ".ogg";
+    if (file_exists(soundFile)) {
+        return soundFile;
+    }
+    return "sounds/items/miscellaneous.ogg";
+}
+
+void play_item_collect_sound(string itemName)
+{
+    string soundFile = get_item_collect_sound(itemName);
+    if (file_exists(soundFile)) {
+        p.play_stationary(soundFile, false);
+    }
+}
+
 // Safe sound handle cleanup - checks if handle is valid and sound is active before destroying
 void safe_destroy_sound(int &inout handle)
 {

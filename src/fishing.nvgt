@@ -292,7 +292,11 @@ void catch_fish() {
     string size_label = get_fish_size_label(weight);
     add_personal_count(ITEM_FISH, 1);
     add_personal_fish_weight(weight);
-    p.play_stationary("sounds/items/miscellaneous.ogg", false);
+    string collectSoundItem = hooked_fish_type;
+    if (collectSoundItem == "") {
+        collectSoundItem = "fish";
+    }
+    play_item_collect_sound(collectSoundItem);
 
     string fish_name = hooked_fish_type;
     if (fish_name == "") fish_name = "fish";

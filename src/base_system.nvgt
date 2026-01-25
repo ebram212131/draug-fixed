@@ -372,10 +372,7 @@ void attempt_resident_snare_retrieval() {
         snare.hours_with_catch = 0;
         snare.hour_timer.restart();
 
-        // Notify if player is in base
-        if (x <= BASE_END) {
-            speak_with_history("Resident retrieved " + game_type + " from snare at x " + pos + " and reset it.", true);
-        }
+        notify("Resident retrieved " + game_type + " from snare at x " + pos + " y 0 and reset it.");
     }
 }
 

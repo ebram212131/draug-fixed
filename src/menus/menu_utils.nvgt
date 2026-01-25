@@ -2,11 +2,19 @@
 // Helper functions used across multiple menu systems
 
 void menu_background_tick() {
+    // Keep this list in sync with the main game loop to avoid pausing ambience/weather/time.
     update_time();
+    update_crossfade();
+    update_weather();
     update_environment();
     update_snares();
+    update_streams();
     update_fires();
     update_zombies();
+    update_bandits();
+    update_boars();
+    update_flying_creatures();
+    update_world_drops();
     update_blessings();
     update_notifications();
 

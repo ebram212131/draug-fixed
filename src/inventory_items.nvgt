@@ -193,9 +193,11 @@ void update_max_health_from_equipment() {
     int rune_bonus = get_total_rune_walk_speed_bonus();
     walk_speed = base_speed - rune_bonus;
 
-    // Apply blessing (if active and faster than current)
-    if (blessing_speed_active && BLESSING_WALK_SPEED < walk_speed) {
-        walk_speed = BLESSING_WALK_SPEED;
+    // Apply blessing bonus on top of existing speed
+    if (blessing_speed_active) {
+        int blessing_bonus = BASE_WALK_SPEED - BLESSING_WALK_SPEED;
+        if (blessing_bonus < 0) blessing_bonus = 0;
+        walk_speed -= blessing_bonus;
     }
 
     // Ensure minimum walk speed

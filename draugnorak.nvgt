@@ -84,6 +84,7 @@ void main()
     show_window("Draugnorak");
     init_flying_creature_configs();
     init_item_registry();
+    init_search_pools();
 
     bool game_started = false;
     while (!game_started) {

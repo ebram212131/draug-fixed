@@ -38,6 +38,7 @@ void reset_fishing_session() {
     is_reeling = false;
     cast_position = -1;
     reel_position = -1;
+    line_position = -1;
     cast_origin_x = -1;
     cast_direction = 0;
     reel_direction = 0;
@@ -203,12 +204,14 @@ void release_cast() {
 
     if (is_any_water_at(cast_position)) {
         line_in_water = true;
+        line_position = cast_position;
         catch_chance = 0;
         fishing_checks_done = 0;
         fishing_timer.restart();
         p.play_stationary("sounds/actions/start_fishing.ogg", false);
     } else {
         p.play_stationary("sounds/actions/bad_cast.ogg", false);
+        line_position = -1;
         if (random(1, 100) <= FISHING_BAD_CAST_BREAK_CHANCE) {
             break_fishing_pole("Your fishing pole broke.");
             return;
@@ -234,7 +237,7 @@ void update_waiting_for_fish() {
         if (catch_chance > 0 && random(1, 100) <= catch_chance) {
             line_in_water = false;
             fish_on_line = true;
-            reel_position = get_random_stream_tile();
+            reel_position = (line_position >= 0) ? line_position : get_random_stream_tile();
             reel_direction = 0;
             hooked_fish_type = get_random_fish_type();
             speak_with_history("A fish is on the line!", true);
@@ -245,6 +248,9 @@ void update_waiting_for_fish() {
 
 void start_reeling() {
     if (!fish_on_line || is_reeling) return;
+    if (reel_position < 0) {
+        reel_position = (line_position >= 0) ? line_position : get_random_stream_tile();
+    }
     is_reeling = true;
     reel_start_direction = (reel_position < x) ? 1 : -1;
     reel_direction = reel_start_direction;
@@ -385,6 +391,7 @@ void update_fishing() {
     if (line_in_water) {
         if (ctrl_pressed && !fish_on_line && !is_reeling) {
             line_in_water = false;
+            line_position = -1;
             catch_chance = 0;
             fishing_checks_done = 0;
             fishing_timer.restart();

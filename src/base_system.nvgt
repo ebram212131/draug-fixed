@@ -116,7 +116,8 @@ void attempt_resident_fish_smoking() {
 
 void keep_base_fires_fed() {
     if (residents_count <= 0) return;
-    if (get_storage_count(ITEM_MEAT) <= 0) return;
+    int total_food = get_storage_count(ITEM_MEAT) + get_storage_count(ITEM_SMOKED_FISH);
+    if (total_food <= 0) return;
     if (get_storage_count(ITEM_STICKS) <= 0 && get_storage_count(ITEM_LOGS) <= 0) return;
 
     for (uint i = 0; i < world_fires.length(); i++) {

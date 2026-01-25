@@ -42,6 +42,7 @@ bool fish_on_line = false;         // Fish caught, reeling phase
 bool is_reeling = false;           // Holding control during reel
 int cast_position = -1;            // Current position of cast cursor
 int reel_position = -1;            // Position of fish during reel
+int line_position = -1;            // Where the line landed in the water
 int cast_origin_x = -1;            // Player position when casting started
 int cast_direction = 0;            // 1 = moving toward stream, -1 = moving back
 int reel_direction = 0;            // 1 = moving toward player, -1 = moving past

@@ -198,11 +198,19 @@ void keep_base_fires_fed() {
 }
 
 // Resident defense functions
+const int RESIDENT_WEAPON_SPEAR = 0;
+const int RESIDENT_WEAPON_SLING = 1;
+const int RESIDENT_WEAPON_BOW = 2;
+
 int get_available_defense_weapons() {
     int count = get_storage_count(ITEM_SPEARS);
     // Slings only count if stones are available
     if (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) {
         count += get_storage_count(ITEM_SLINGS);
+    }
+    // Bows only count if arrows are available
+    if (get_storage_count(ITEM_BOWS) > 0 && get_storage_count(ITEM_ARROWS) > 0) {
+        count += get_storage_count(ITEM_BOWS);
     }
     return count;
 }
@@ -212,33 +220,42 @@ bool can_residents_defend() {
     return get_available_defense_weapons() > 0;
 }
 
-bool choose_defense_weapon() {
-    // Returns true for spear, false for sling
+int choose_defense_weapon_type() {
+    // Prefer bows if available
+    int bowCount = (get_storage_count(ITEM_BOWS) > 0 && get_storage_count(ITEM_ARROWS) > 0)
+        ? get_storage_count(ITEM_BOWS)
+        : 0;
+    if (bowCount > 0) return RESIDENT_WEAPON_BOW;
+
     int spearCount = get_storage_count(ITEM_SPEARS);
     int slingCount = (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) ? get_storage_count(ITEM_SLINGS) : 0;
     int total = spearCount + slingCount;
 
-    if (total == 0) return true;
-    if (slingCount == 0) return true;
-    if (spearCount == 0) return false;
+    if (total == 0) return RESIDENT_WEAPON_SPEAR;
+    if (slingCount == 0) return RESIDENT_WEAPON_SPEAR;
+    if (spearCount == 0) return RESIDENT_WEAPON_SLING;
 
     int roll = random(1, total);
-    return roll <= spearCount;
+    return (roll <= spearCount) ? RESIDENT_WEAPON_SPEAR : RESIDENT_WEAPON_SLING;
 }
 
 int perform_resident_defense() {
     if (!can_residents_defend()) return 0;
 
-    // Choose weapon type randomly weighted by availability
-    bool useSpear = choose_defense_weapon();
+    // Choose weapon type (bows preferred, otherwise weighted by availability)
+    int weapon_type = choose_defense_weapon_type();
 
     int damage = 0;
-    if (useSpear && get_storage_count(ITEM_SPEARS) > 0) {
+    if (weapon_type == RESIDENT_WEAPON_BOW && get_storage_count(ITEM_BOWS) > 0 && get_storage_count(ITEM_ARROWS) > 0) {
+        damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
+        add_storage_count(ITEM_ARROWS, -1);
+        play_1d_with_volume_step("sounds/weapons/bow_fire.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
+    } else if (weapon_type == RESIDENT_WEAPON_SPEAR && get_storage_count(ITEM_SPEARS) > 0) {
         damage = apply_resident_damage_bonus(RESIDENT_SPEAR_DAMAGE);
         // Weapons don't get consumed on use - they break via daily breakage check
         // Just play the sound
         play_1d_with_volume_step("sounds/weapons/spear_swing.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
-    } else if (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) {
+    } else if (weapon_type == RESIDENT_WEAPON_SLING && get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0) {
         damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
         // Slings use stones as ammo, so consume a stone
         add_storage_count(ITEM_STONES, -1);
@@ -248,28 +265,31 @@ int perform_resident_defense() {
     return damage;
 }
 
-// Proactive resident sling defense
-timer resident_sling_timer;
+// Proactive resident ranged defense
+timer resident_ranged_timer;
 
-void attempt_resident_sling_defense() {
-    // Only if residents exist and have slings with stones
+void attempt_resident_ranged_defense() {
+    // Only if residents exist and have ranged weapons
     if (residents_count <= 0) return;
-    if (get_storage_count(ITEM_SLINGS) <= 0 || get_storage_count(ITEM_STONES) <= 0) return;
+    bool has_bow = (get_storage_count(ITEM_BOWS) > 0 && get_storage_count(ITEM_ARROWS) > 0);
+    bool has_sling = (get_storage_count(ITEM_SLINGS) > 0 && get_storage_count(ITEM_STONES) > 0);
+    if (!has_bow && !has_sling) return;
 
     // Cooldown between shots
-    if (resident_sling_timer.elapsed < get_resident_cooldown(RESIDENT_SLING_COOLDOWN)) return;
+    if (resident_ranged_timer.elapsed < get_resident_cooldown(RESIDENT_SLING_COOLDOWN)) return;
 
-    // Find nearest enemy within sling range
-    int nearestDistance = SLING_RANGE + 1;
+    int range = has_bow ? BOW_RANGE : SLING_RANGE;
+    // Find nearest enemy within range
+    int nearestDistance = range + 1;
     int targetPos = -1;
     bool targetIsBandit = false;
 
-    int sling_origin = BASE_END;
+    int ranged_origin = BASE_END;
 
     // Check zombies
     for (uint i = 0; i < zombies.length(); i++) {
-        int dist = abs(zombies[i].position - sling_origin);
-        if (dist > 0 && dist <= SLING_RANGE && dist < nearestDistance) {
+        int dist = abs(zombies[i].position - ranged_origin);
+        if (dist > 0 && dist <= range && dist < nearestDistance) {
             nearestDistance = dist;
             targetPos = zombies[i].position;
             targetIsBandit = false;
@@ -278,8 +298,8 @@ void attempt_resident_sling_defense() {
 
     // Check bandits
     for (uint i = 0; i < bandits.length(); i++) {
-        int dist = abs(bandits[i].position - sling_origin);
-        if (dist > 0 && dist <= SLING_RANGE && dist < nearestDistance) {
+        int dist = abs(bandits[i].position - ranged_origin);
+        if (dist > 0 && dist <= range && dist < nearestDistance) {
             nearestDistance = dist;
             targetPos = bandits[i].position;
             targetIsBandit = true;
@@ -290,11 +310,16 @@ void attempt_resident_sling_defense() {
     if (targetPos == -1) return;
 
     // Shoot!
-    resident_sling_timer.restart();
-    add_storage_count(ITEM_STONES, -1);
-
+    resident_ranged_timer.restart();
     int damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
-    play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
+    if (has_bow) {
+        add_storage_count(ITEM_ARROWS, -1);
+        play_1d_with_volume_step("sounds/weapons/bow_fire.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
+        play_1d_with_volume_step("sounds/weapons/arrow_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
+    } else {
+        add_storage_count(ITEM_STONES, -1);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
+    }
 
     if (targetIsBandit) {
         damage_bandit_at(targetPos, damage);
@@ -313,7 +338,7 @@ void attempt_resident_sling_defense() {
 void process_daily_weapon_breakage() {
     if (residents_count <= 0) return;
 
-    int totalWeapons = get_storage_count(ITEM_SPEARS) + get_storage_count(ITEM_SLINGS);
+    int totalWeapons = get_storage_count(ITEM_SPEARS) + get_storage_count(ITEM_SLINGS) + get_storage_count(ITEM_BOWS);
     if (totalWeapons == 0) return;
 
     // Number of breakage checks = min(residents, weapons)
@@ -322,17 +347,21 @@ void process_daily_weapon_breakage() {
     // Distribute checks among available weapons
     int spearChecks = 0;
     int slingChecks = 0;
+    int bowChecks = 0;
 
     for (int i = 0; i < checksToPerform; i++) {
         int remainingSpears = get_storage_count(ITEM_SPEARS) - spearChecks;
         int remainingSlings = get_storage_count(ITEM_SLINGS) - slingChecks;
-        int remaining = remainingSpears + remainingSlings;
+        int remainingBows = get_storage_count(ITEM_BOWS) - bowChecks;
+        int remaining = remainingSpears + remainingSlings + remainingBows;
 
         if (remaining <= 0) break;
 
         int roll = random(1, remaining);
         if (roll <= remainingSpears && remainingSpears > 0) {
             spearChecks++;
+        } else if (roll <= remainingSpears + remainingBows && remainingBows > 0) {
+            bowChecks++;
         } else if (remainingSlings > 0) {
             slingChecks++;
         }
@@ -341,6 +370,7 @@ void process_daily_weapon_breakage() {
     // Perform breakage checks
     int spearsBroken = 0;
     int slingsBroken = 0;
+    int bowsBroken = 0;
     int break_chance = get_resident_break_chance(RESIDENT_WEAPON_BREAK_CHANCE);
 
     for (int i = 0; i < spearChecks; i++) {
@@ -352,6 +382,12 @@ void process_daily_weapon_breakage() {
     for (int i = 0; i < slingChecks; i++) {
         if (random(1, 100) <= break_chance) {
             slingsBroken++;
+        }
+    }
+
+    for (int i = 0; i < bowChecks; i++) {
+        if (random(1, 100) <= break_chance) {
+            bowsBroken++;
         }
     }
 
@@ -371,6 +407,15 @@ void process_daily_weapon_breakage() {
         string msg = (slingsBroken == 1)
             ? "A resident's sling broke from wear."
             : slingsBroken + " slings broke from wear.";
+        notify(msg);
+    }
+
+    if (bowsBroken > 0) {
+        add_storage_count(ITEM_BOWS, -bowsBroken);
+        if (get_storage_count(ITEM_BOWS) < 0) set_storage_count(ITEM_BOWS, 0);
+        string msg = (bowsBroken == 1)
+            ? "A resident's bow broke from wear."
+            : bowsBroken + " bows broke from wear.";
         notify(msg);
     }
 }

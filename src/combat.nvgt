@@ -14,6 +14,11 @@ void perform_attack(int current_x) {
 timer ammoBlockTimer;
 string lastAmmoBlockMessage = "";
 const int AMMO_BLOCK_COOLDOWN_MS = 3000;
+const int BOW_HIT_NONE = 0;
+const int BOW_HIT_BANDIT = 1;
+const int BOW_HIT_BOAR = 2;
+const int BOW_HIT_ZOMBIE = 3;
+const int BOW_HIT_FLYING = 4;
 
 void speak_ammo_blocked(string message) {
     if (message == lastAmmoBlockMessage && ammoBlockTimer.elapsed < AMMO_BLOCK_COOLDOWN_MS) {
@@ -23,6 +28,44 @@ void speak_ammo_blocked(string message) {
     lastAmmoBlockMessage = message;
     ammoBlockTimer.restart();
     speak_with_history(message, true);
+}
+
+int find_ranged_enemy(int player_x, int range, int direction, bool allow_flying, bool &out hit_bandit, bool &out hit_boar, bool &out hit_flying_creature) {
+    hit_bandit = false;
+    hit_boar = false;
+    hit_flying_creature = false;
+
+    for (int dist = 1; dist <= range; dist++) {
+        int check_x = player_x + (dist * direction);
+        if (check_x < 0 || check_x >= MAP_SIZE) break;
+
+        Bandit@ bandit = get_bandit_at(check_x);
+        if (bandit != null) {
+            hit_bandit = true;
+            return check_x;
+        }
+
+        GroundGame@ boar = get_boar_at(check_x);
+        if (boar != null) {
+            hit_boar = true;
+            return check_x;
+        }
+
+        Undead@ undead = get_zombie_at(check_x);
+        if (undead != null) {
+            return check_x;
+        }
+
+        if (allow_flying) {
+            FlyingCreature@ creature = get_flying_creature_at(check_x);
+            if (creature != null && creature.state == "flying") {
+                hit_flying_creature = true;
+                return check_x;
+            }
+        }
+    }
+
+    return -1;
 }
 
 int attack_enemy_ranged(int start_x, int end_x, int damage) {
@@ -137,6 +180,145 @@ void update_sling_charge() {
     }
 }
 
+int get_bow_draw_damage(int elapsed_ms) {
+    int clamped = elapsed_ms;
+    if (clamped < 0) clamped = 0;
+    if (clamped > BOW_DRAW_TIME_MS) clamped = BOW_DRAW_TIME_MS;
+
+    float ratio = float(clamped) / float(BOW_DRAW_TIME_MS);
+    int damage = int(ratio * BOW_DAMAGE_MAX);
+    if (damage < BOW_DAMAGE_MIN) damage = BOW_DAMAGE_MIN;
+    if (damage > BOW_DAMAGE_MAX) damage = BOW_DAMAGE_MAX;
+    return damage;
+}
+
+void stop_bow_shot_audio() {
+    safe_destroy_sound(bow_shot_sound_handle);
+    bow_shot_active = false;
+    bow_shot_duration_ms = 0;
+    bow_shot_hit_x = -1;
+    bow_shot_hit_type = BOW_HIT_NONE;
+}
+
+void start_bow_shot_audio(int start_x, int end_x, int hit_x, int hit_type, int duration_ms) {
+    stop_bow_shot_audio();
+    bow_shot_active = true;
+    bow_shot_timer.restart();
+    bow_shot_start_x = start_x;
+    bow_shot_end_x = end_x;
+    bow_shot_hit_x = hit_x;
+    bow_shot_hit_type = hit_type;
+    bow_shot_duration_ms = duration_ms;
+    bow_shot_drop_pending = false;
+    bow_shot_drop_pos = -1;
+    if (bow_shot_duration_ms < 1) bow_shot_duration_ms = 1;
+
+    bow_shot_sound_handle = play_1d_with_volume_step(
+        "sounds/weapons/arrow_flies.ogg",
+        x,
+        bow_shot_start_x,
+        false,
+        PLAYER_WEAPON_SOUND_VOLUME_STEP
+    );
+}
+
+void update_bow_shot() {
+    if (!bow_shot_active) return;
+    if (bow_shot_duration_ms < 1) bow_shot_duration_ms = 1;
+
+    int elapsed = bow_shot_timer.elapsed;
+    float progress = float(elapsed) / float(bow_shot_duration_ms);
+    if (progress > 1.0f) progress = 1.0f;
+
+    int travel = int(float(bow_shot_end_x - bow_shot_start_x) * progress);
+    int current_pos = bow_shot_start_x + travel;
+    if (bow_shot_sound_handle != -1) {
+        p.update_sound_1d(bow_shot_sound_handle, current_pos);
+    }
+
+    if (elapsed >= bow_shot_duration_ms) {
+        int hit_x = bow_shot_hit_x;
+        int hit_type = bow_shot_hit_type;
+        bool drop_pending = bow_shot_drop_pending;
+        int drop_pos = bow_shot_drop_pos;
+        stop_bow_shot_audio();
+        if (hit_x >= 0) {
+            play_1d_with_volume_step(
+                "sounds/weapons/arrow_hit.ogg",
+                x,
+                hit_x,
+                false,
+                PLAYER_WEAPON_SOUND_VOLUME_STEP
+            );
+            if (hit_type == BOW_HIT_BANDIT) {
+                play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, BANDIT_SOUND_VOLUME_STEP);
+            } else if (hit_type == BOW_HIT_BOAR) {
+                play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, BOAR_SOUND_VOLUME_STEP);
+            } else if (hit_type == BOW_HIT_ZOMBIE) {
+                play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, ZOMBIE_SOUND_VOLUME_STEP);
+            }
+        }
+        if (drop_pending && drop_pos >= 0) {
+            if (get_drop_at(drop_pos) == null) {
+                add_world_drop(drop_pos, "arrow");
+            }
+        }
+    }
+}
+
+void release_bow_attack(int player_x) {
+    if (get_personal_count(ITEM_ARROWS) <= 0) {
+        speak_ammo_blocked("No arrows.");
+        return;
+    }
+
+    int damage = get_bow_draw_damage(bow_draw_timer.elapsed);
+    add_personal_count(ITEM_ARROWS, -1);
+    p.play_stationary("sounds/weapons/bow_fire.ogg", false);
+
+    int search_direction = (facing == 1) ? 1 : -1;
+    bool hit_bandit = false;
+    bool hit_flying_creature = false;
+    bool hit_boar = false;
+    int target_x = find_ranged_enemy(player_x, BOW_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
+
+    int hit_type = BOW_HIT_NONE;
+    if (target_x != -1) {
+        if (hit_bandit) {
+            damage_bandit_at(target_x, damage);
+            hit_type = BOW_HIT_BANDIT;
+        } else if (hit_boar) {
+            damage_boar_at(target_x, damage);
+            hit_type = BOW_HIT_BOAR;
+        } else if (hit_flying_creature) {
+            damage_flying_creature_at(target_x, damage);
+            hit_type = BOW_HIT_FLYING;
+        } else {
+            damage_zombie_at(target_x, damage);
+            hit_type = BOW_HIT_ZOMBIE;
+        }
+    }
+
+    int end_x = (target_x != -1)
+        ? target_x
+        : (player_x + (search_direction * (BOW_RANGE + BOW_MISS_EXTRA_TILES)));
+
+    int duration_ms = ARROW_FLIES_DURATION_MS;
+    if (target_x != -1) {
+        int distance = abs(target_x - player_x);
+        if (distance < 1) distance = 1;
+        duration_ms = int(float(ARROW_FLIES_DURATION_MS) * (float(distance) / float(BOW_RANGE)));
+        if (duration_ms < 1) duration_ms = 1;
+    }
+
+    int hit_x = (target_x != -1) ? target_x : -1;
+    start_bow_shot_audio(player_x, end_x, hit_x, hit_type, duration_ms);
+    if (random(1, 100) <= 25) {
+        bow_shot_drop_pending = true;
+        bow_shot_drop_pos = (target_x != -1) ? target_x : end_x;
+    }
+}
+
 void release_sling_attack(int player_x) {
     // Consume stone
     add_personal_count(ITEM_STONES, -1);
@@ -158,44 +340,7 @@ void release_sling_attack(int player_x) {
     bool hit_bandit = false;
     bool hit_flying_creature = false;
     bool hit_boar = false;
-
-    // Priority: Find nearest enemy (bandit or zombie) first
-    for (int dist = 1; dist <= SLING_RANGE; dist++) {
-        int check_x = player_x + (dist * search_direction);
-        if (check_x < 0 || check_x >= MAP_SIZE) break;
-
-        // Check for bandit first
-        Bandit@ bandit = get_bandit_at(check_x);
-        if (bandit != null) {
-            target_x = check_x;
-            hit_bandit = true;
-            break;
-        }
-
-        // Then check for boar
-        GroundGame@ boar = get_boar_at(check_x);
-        if (boar != null) {
-            target_x = check_x;
-            hit_boar = true;
-            break;
-        }
-
-        // Then check for undead
-        Undead@ undead = get_zombie_at(check_x);
-        if (undead != null) {
-            target_x = check_x;
-            hit_bandit = false;
-            break;
-        }
-
-        // Then check for flying creature (only if flying)
-        FlyingCreature@ creature = get_flying_creature_at(check_x);
-        if (creature != null && creature.state == "flying") {
-            target_x = check_x;
-            hit_flying_creature = true;
-            break;
-        }
-    }
+    target_x = find_ranged_enemy(player_x, SLING_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
 
     // If no enemy found, check for trees (but don't damage them)
     if (target_x == -1) {

@@ -37,9 +37,12 @@ const int SLING_DAMAGE_MAX = 8;
 const int SLING_RANGE = 8;
 
 // Bow settings
-const int BOW_DAMAGE_MIN = 6;
-const int BOW_DAMAGE_MAX = 9;
+const int BOW_DAMAGE_MIN = 0;
+const int BOW_DAMAGE_MAX = 10;
 const int BOW_RANGE = 12;
+const int BOW_DRAW_TIME_MS = 1000;
+const int ARROW_FLIES_DURATION_MS = 230;
+const int BOW_MISS_EXTRA_TILES = 3;
 const int ARROWS_PER_CRAFT = 12;
 const int ARROW_CAPACITY_PER_QUIVER = 12;
 

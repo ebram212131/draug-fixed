@@ -35,6 +35,20 @@ timer sling_charge_timer;
 int sling_sound_handle = -1;
 int last_sling_stage = -1; // Track which stage we're in to avoid duplicate sounds
 
+// Bow state
+bool bow_drawing = false;
+timer bow_draw_timer;
+bool bow_shot_active = false;
+timer bow_shot_timer;
+int bow_shot_start_x = 0;
+int bow_shot_end_x = 0;
+int bow_shot_hit_x = -1;
+int bow_shot_hit_type = 0;
+int bow_shot_sound_handle = -1;
+int bow_shot_duration_ms = 0;
+bool bow_shot_drop_pending = false;
+int bow_shot_drop_pos = -1;
+
 // Fishing state
 bool is_casting = false;           // Holding control, cast_strength playing
 bool line_in_water = false;        // Cast successful, waiting for fish
@@ -88,6 +102,8 @@ void restart_all_timers() {
     fire_damage_timer.restart();
     healing_timer.restart();
     sling_charge_timer.restart();
+    bow_draw_timer.restart();
+    bow_shot_timer.restart();
 
     // Fire fuel timers
     for (uint i = 0; i < world_fires.length(); i++) {

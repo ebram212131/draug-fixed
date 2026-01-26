@@ -7,6 +7,7 @@ void run_materials_menu() {
         "Butcher Game [Requires Game, Knife, Fire nearby]",
         "Smoke Fish (1 Fish, 1 Stick) [Requires Fire nearby]",
         "Arrows (2 Sticks, 4 Feathers, 2 Stones) [Requires Quiver]",
+        "Bowstring (3 Sinew) [Requires Fire nearby]",
         "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"
     };
 
@@ -34,7 +35,8 @@ void run_materials_menu() {
             if (selection == 0) butcher_small_game();
             else if (selection == 1) craft_smoke_fish();
             else if (selection == 2) craft_arrows();
-            else if (selection == 3) craft_incense();
+            else if (selection == 3) craft_bowstring();
+            else if (selection == 4) craft_incense();
             break;
         }
 
@@ -42,7 +44,8 @@ void run_materials_menu() {
             if (selection == 0) butcher_small_game_max();
             else if (selection == 1) craft_smoke_fish_max();
             else if (selection == 2) craft_arrows_max();
-            else if (selection == 3) craft_incense_max();
+            else if (selection == 3) craft_bowstring_max();
+            else if (selection == 4) craft_incense_max();
             break;
         }
     }
@@ -117,6 +120,61 @@ void craft_arrows_max() {
     add_personal_count(ITEM_STONES, -(maxCraft * 2));
     add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT * maxCraft);
     speak_with_history("Crafted " + (ARROWS_PER_CRAFT * maxCraft) + " arrows.", true);
+}
+
+void craft_bowstring() {
+    WorldFire@ fire = get_fire_within_range(x, 3);
+    if (fire == null) {
+        speak_with_history("You need a fire within 3 tiles to make bowstring.", true);
+        return;
+    }
+
+    string missing = "";
+    if (get_personal_count(ITEM_SINEW) < 3) missing += "3 sinew ";
+
+    if (missing == "") {
+        if (get_personal_count(ITEM_BOWSTRINGS) >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more bowstrings.", true);
+            return;
+        }
+        simulate_crafting(3);
+        add_personal_count(ITEM_SINEW, -3);
+        add_personal_count(ITEM_BOWSTRINGS, 1);
+        speak_with_history("Crafted a bowstring.", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void craft_bowstring_max() {
+    WorldFire@ fire = get_fire_within_range(x, 3);
+    if (fire == null) {
+        speak_with_history("You need a fire within 3 tiles to make bowstring.", true);
+        return;
+    }
+
+    if (get_personal_count(ITEM_BOWSTRINGS) >= get_personal_stack_limit()) {
+        speak_with_history("You can't carry any more bowstrings.", true);
+        return;
+    }
+
+    int max_by_sinew = get_personal_count(ITEM_SINEW) / 3;
+    int max_craft = max_by_sinew;
+
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_BOWSTRINGS);
+    if (max_craft > space) max_craft = space;
+
+    if (max_craft <= 0) {
+        speak_with_history("Missing: 3 sinew", true);
+        return;
+    }
+
+    int total_cost = max_craft * 3; // 3 sinew per bowstring
+    int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
+    simulate_crafting(craft_time);
+    add_personal_count(ITEM_SINEW, -(max_craft * 3));
+    add_personal_count(ITEM_BOWSTRINGS, max_craft);
+    speak_with_history("Crafted " + max_craft + " Bowstrings.", true);
 }
 
 void craft_incense() {

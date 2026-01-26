@@ -104,6 +104,20 @@ bool try_pickup_world_drop(WorldDrop@ drop) {
     if (get_flying_creature_config_by_drop_type(drop.type) !is null) {
         return try_pickup_small_game(drop.type);
     }
+    if (drop.type == "arrow") {
+        int max_arrows = get_arrow_limit();
+        if (max_arrows <= 0) {
+            speak_with_history("You need a quiver to carry arrows.", true);
+            return false;
+        }
+        if (get_personal_count(ITEM_ARROWS) >= max_arrows) {
+            speak_with_history("You can't carry any more arrows.", true);
+            return false;
+        }
+        add_personal_count(ITEM_ARROWS, 1);
+        speak_with_history("Picked up arrow.", true);
+        return true;
+    }
     if (drop.type == "boar carcass") {
         if (get_personal_count(ITEM_BOAR_CARCASSES) >= get_personal_stack_limit()) {
             speak_with_history("You can't carry any more boar carcasses.", true);

@@ -5,7 +5,8 @@ void run_weapons_menu() {
     int selection = 0;
     string[] options = {
         "Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]",
-        "Sling (1 Skin, 2 Vines)"
+        "Sling (1 Skin, 2 Vines)",
+        "Bow (1 Stick, 1 Bowstring)"
     };
 
     while(true) {
@@ -31,12 +32,14 @@ void run_weapons_menu() {
         if (key_pressed(KEY_RETURN)) {
             if (selection == 0) craft_spear();
             else if (selection == 1) craft_sling();
+            else if (selection == 2) craft_bow();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             if (selection == 0) craft_spear_max();
             else if (selection == 1) craft_sling_max();
+            else if (selection == 2) craft_bow_max();
             break;
         }
     }
@@ -153,6 +156,57 @@ void craft_sling_max() {
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SLINGS, max_craft);
     speak_with_history("Crafted " + max_craft + " Slings.", true);
+}
+
+void craft_bow() {
+    string missing = "";
+    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
+    if (get_personal_count(ITEM_BOWSTRINGS) < 1) missing += "1 bowstring ";
+
+    if (missing == "") {
+        if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
+            speak_with_history("You can't carry any more bows.", true);
+            return;
+        }
+        simulate_crafting(3);
+        add_personal_count(ITEM_STICKS, -1);
+        add_personal_count(ITEM_BOWSTRINGS, -1);
+        add_personal_count(ITEM_BOWS, 1);
+        speak_with_history("Crafted a Bow.", true);
+    } else {
+        speak_with_history("Missing: " + missing, true);
+    }
+}
+
+void craft_bow_max() {
+    if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
+        speak_with_history("You can't carry any more bows.", true);
+        return;
+    }
+
+    int max_by_sticks = get_personal_count(ITEM_STICKS);
+    int max_by_bowstrings = get_personal_count(ITEM_BOWSTRINGS);
+    int max_craft = max_by_sticks;
+    if (max_by_bowstrings < max_craft) max_craft = max_by_bowstrings;
+
+    int space = get_personal_stack_limit() - get_personal_count(ITEM_BOWS);
+    if (max_craft > space) max_craft = space;
+
+    if (max_craft <= 0) {
+        string missing = "";
+        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
+        if (get_personal_count(ITEM_BOWSTRINGS) < 1) missing += "1 bowstring ";
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    int total_cost = max_craft * 2; // 1 stick + 1 bowstring per bow
+    int craft_time = (total_cost < max_craft * 4) ? max_craft * 4 : total_cost;
+    simulate_crafting(craft_time);
+    add_personal_count(ITEM_STICKS, -max_craft);
+    add_personal_count(ITEM_BOWSTRINGS, -max_craft);
+    add_personal_count(ITEM_BOWS, max_craft);
+    speak_with_history("Crafted " + max_craft + " Bows.", true);
 }
 
 void craft_axe() {

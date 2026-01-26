@@ -2,11 +2,21 @@
 
 A survival audio game built with NVGT. Explore, gather, craft, and defend your base as day and night cycle on.
 
+## Installation
+- Unzip the file for your operating system.
+- On Linux and Mac make sure the dragnorak executable is marked executable
+``` bash
+chmod +x draugnorak
+```
+
 ## Quick Start
 - Move with Left/Right, jump with Up.
 - Hold Shift for 1 second to search the current area.
 - Craft basic tools in the base with C.
 - Set snares and build fires to survive.
+
+Some of the first things you will want are a stone knife, spear, stone axe, and firepit.
+
 
 ## Controls
 - **Left/Right**: Move.
@@ -79,6 +89,33 @@ Crafting is only available in the base (C).
 - **Barricade** starts at 100 health, capped at 500; reinforces via Crafting > Barricade.
 - **Storage** enables base inventory management and helps attract residents.
 - **Residents** (if recruited) consume meat, help defend, repair the barricade, and collect resources.
+
+## Residents and Automation
+Residents can automate survival tasks, defend your base, and process resources. To get the most out of them, ensure you have the necessary tools and facilities in your base storage.
+
+### Recruitment and Care
+- **Recruitment**: Residents join automatically after invasions. If you have **Storage** built the likelihood for survivors to become residents increases. You can have a maximum of 4 residents.
+- **Food**: Each resident consumes **1 unit of food every 8 hours** (3 per day).
+  - Priority: Meat > Smoked Fish > Basket of Fruits and Nuts.
+  - If no food is available, residents will go hungry and stop working.
+- **Blessing**: The "Blessing of the Resident" (from the Altar) doubles their efficiency and reduces tool breakage for a short time.
+
+### Activities and Requirements
+Residents automatically perform these tasks if the requirements are met in your base storage.
+
+| Activity | Requires (in Storage) | details |
+| :--- | :--- | :--- |
+| **Defense (Melee)** | **Spear** | Deals damage to attackers. Spears may break. |
+| **Defense (Ranged)** | **Sling** + **Stones** | Attacks enemies from a distance. Consumes stones. Slings have a chance to break. |
+| **Repairs** | N/A | Repairs the **Barricade** during the day. |
+| **Gathering** | **Reed Basket** | Collects Sticks, Vines, Stones, and Logs. |
+| **Foraging** | **Reed Basket** | Occurs at 6 AM and 12 PM. Produces **Basket of Fruits and Nuts**. |
+| **Fishing** | **Fishing Pole** | Daytime only. Requires a nearby stream. Catches **Raw Fish**. |
+| **Smoking Fish** | **Raw Fish** + **Sticks** | Requires a **burning fire**. Converts fish to **Smoked Fish**. |
+| **Butchering** | **Knife** + **Game** | Requires a **burning fire**. Processes Small Game or Boar Carcasses into Meat, Skins, etc. |
+| **Snare Check** | **Placed Snares** | Checks active snares, retrieves **Small Game**, and resets the snare. |
+
+> **Note**: Tools (Spears, Slings, Baskets, Knives, Fishing Poles) have a chance to break when used by residents. Keep a stock of spares!
 
 ## Time, Weather, and Events
 - **1 real minute = 1 in-game hour**.

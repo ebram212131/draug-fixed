@@ -303,7 +303,11 @@ void attempt_resident_sling_defense() {
     }
 
     // Play hit sound on enemy
-    play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, targetPos, ZOMBIE_SOUND_VOLUME_STEP);
+    if (targetIsBandit) {
+        play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, targetPos, BANDIT_SOUND_VOLUME_STEP);
+    } else {
+        play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, targetPos, ZOMBIE_SOUND_VOLUME_STEP);
+    }
 }
 
 void process_daily_weapon_breakage() {

@@ -1,6 +1,7 @@
 // Inventory module includes
 #include "src/item_registry.nvgt"
 #include "src/inventory_items.nvgt"
+#include "src/weapon_range_audio.nvgt"
 #include "src/runes/rune_data.nvgt"
 #include "src/runes/rune_effects.nvgt"
 #include "src/inventory_menus.nvgt"

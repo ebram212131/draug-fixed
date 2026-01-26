@@ -81,6 +81,10 @@ void run_altar_menu() {
     string[] options;
     int[] item_types;
     build_personal_inventory_options(options, item_types);
+    string filter_text = "";
+    int[] filtered_indices;
+    string[] filtered_options;
+    apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
     while(true) {
         wait(5);
@@ -90,30 +94,61 @@ void run_altar_menu() {
             break;
         }
 
+        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        if (filter_changed) {
+            if (filtered_options.length() == 0) {
+                if (filter_text.length() > 0) {
+                    speak_with_history("No matches for " + filter_text + ".", true);
+                } else {
+                    speak_with_history("No options.", true);
+                }
+            } else {
+                speak_with_history(filtered_options[selection], true);
+            }
+        }
+
         if (key_pressed(KEY_DOWN)) {
-            selection++;
-            if (selection >= options.length()) selection = 0;
-            speak_with_history(options[selection], true);
+            if (filtered_options.length() > 0) {
+                selection++;
+                if (selection >= int(filtered_options.length())) selection = 0;
+                speak_with_history(filtered_options[selection], true);
+            }
         }
 
         if (key_pressed(KEY_UP)) {
-            selection--;
-            if (selection < 0) selection = options.length() - 1;
-            speak_with_history(options[selection], true);
+            if (filtered_options.length() > 0) {
+                selection--;
+                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                speak_with_history(filtered_options[selection], true);
+            }
         }
 
         if (key_pressed(KEY_RETURN)) {
-            sacrifice_item(item_types[selection]);
-            build_personal_inventory_options(options, item_types);
-            if (selection >= options.length()) selection = 0;
-            speak_with_history(options[selection], true);
+            if (filtered_indices.length() > 0) {
+                sacrifice_item(item_types[filtered_indices[selection]]);
+                build_personal_inventory_options(options, item_types);
+                apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+                if (selection >= int(filtered_options.length())) selection = 0;
+                if (filtered_options.length() > 0) {
+                    speak_with_history(filtered_options[selection], true);
+                } else if (filter_text.length() > 0) {
+                    speak_with_history("No matches for " + filter_text + ".", true);
+                }
+            }
         }
 
         if (key_pressed(KEY_TAB)) {
-            sacrifice_item_max(item_types[selection]);
-            build_personal_inventory_options(options, item_types);
-            if (selection >= options.length()) selection = 0;
-            speak_with_history(options[selection], true);
+            if (filtered_indices.length() > 0) {
+                sacrifice_item_max(item_types[filtered_indices[selection]]);
+                build_personal_inventory_options(options, item_types);
+                apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+                if (selection >= int(filtered_options.length())) selection = 0;
+                if (filtered_options.length() > 0) {
+                    speak_with_history(filtered_options[selection], true);
+                } else if (filter_text.length() > 0) {
+                    speak_with_history("No matches for " + filter_text + ".", true);
+                }
+            }
         }
     }
 }

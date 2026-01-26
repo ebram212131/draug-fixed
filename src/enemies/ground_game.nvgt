@@ -16,6 +16,7 @@ class GroundGame {
     int area_end;
     int wander_direction; // -1, 0, 1
     string animal_type; // "boar", future: "mountain_goat", "ram", etc.
+    bool in_weapon_range;
 
     GroundGame(int pos, int start, int end, string type = "boar") {
         position = pos;
@@ -33,14 +34,28 @@ class GroundGame {
         attack_timer.restart();
 
         next_move_delay = random(BOAR_MOVE_INTERVAL_MIN, BOAR_MOVE_INTERVAL_MAX);
+        in_weapon_range = false;
     }
 }
 GroundGame@[] ground_games;
+
+void update_ground_game_weapon_range_audio() {
+    for (uint i = 0; i < ground_games.length(); i++) {
+        update_weapon_range_audio(ground_games[i].position, ground_games[i].in_weapon_range);
+    }
+}
+bool ground_game_range_audio_registered = false;
+
+void ensure_ground_game_range_audio_registration() {
+    if (ground_game_range_audio_registered) return;
+    ground_game_range_audio_registered = register_weapon_range_audio_callback(@update_ground_game_weapon_range_audio);
+}
 
 void clear_ground_games() {
     if (ground_games.length() == 0) return;
 
     for (uint i = 0; i < ground_games.length(); i++) {
+        force_weapon_range_exit(ground_games[i].position, ground_games[i].in_weapon_range);
         if (ground_games[i].sound_handle != -1) {
             p.destroy_sound(ground_games[i].sound_handle);
             ground_games[i].sound_handle = -1;
@@ -189,6 +204,7 @@ void update_ground_game(GroundGame@ game, bool audio_active) {
 }
 
 void update_ground_games() {
+    ensure_ground_game_range_audio_registration();
     int[] areaStarts;
     int[] areaEnds;
     get_active_audio_areas(areaStarts, areaEnds);

@@ -14,6 +14,7 @@ void menu_background_tick() {
     update_bandits();
     update_boars();
     update_flying_creatures();
+    update_weapon_range_audio_all();
     update_world_drops();
     update_blessings();
     update_notifications();
@@ -78,4 +79,76 @@ string get_base_fire_status() {
     }
     if (total == 0) return "No fires in base";
     return "Fires in base: " + burning + " burning, " + total + " total";
+}
+
+string get_menu_filter_letter() {
+    if (key_pressed(KEY_A)) return "a";
+    if (key_pressed(KEY_B)) return "b";
+    if (key_pressed(KEY_C)) return "c";
+    if (key_pressed(KEY_D)) return "d";
+    if (key_pressed(KEY_E)) return "e";
+    if (key_pressed(KEY_F)) return "f";
+    if (key_pressed(KEY_G)) return "g";
+    if (key_pressed(KEY_H)) return "h";
+    if (key_pressed(KEY_I)) return "i";
+    if (key_pressed(KEY_J)) return "j";
+    if (key_pressed(KEY_K)) return "k";
+    if (key_pressed(KEY_L)) return "l";
+    if (key_pressed(KEY_M)) return "m";
+    if (key_pressed(KEY_N)) return "n";
+    if (key_pressed(KEY_O)) return "o";
+    if (key_pressed(KEY_P)) return "p";
+    if (key_pressed(KEY_Q)) return "q";
+    if (key_pressed(KEY_R)) return "r";
+    if (key_pressed(KEY_S)) return "s";
+    if (key_pressed(KEY_T)) return "t";
+    if (key_pressed(KEY_U)) return "u";
+    if (key_pressed(KEY_V)) return "v";
+    if (key_pressed(KEY_W)) return "w";
+    if (key_pressed(KEY_X)) return "x";
+    if (key_pressed(KEY_Y)) return "y";
+    if (key_pressed(KEY_Z)) return "z";
+    return "";
+}
+
+void apply_menu_filter(const string &in filter_text, const string[]@ options, int[]@ filtered_indices, string[]@ filtered_options) {
+    filtered_indices.resize(0);
+    filtered_options.resize(0);
+    string filter_lower = filter_text.lower();
+
+    for (uint i = 0; i < options.length(); i++) {
+        if (filter_lower.length() == 0) {
+            filtered_indices.insert_last(i);
+            filtered_options.insert_last(options[i]);
+            continue;
+        }
+
+        string option_lower = options[i].lower();
+        if (option_lower.length() >= filter_lower.length() && option_lower.substr(0, filter_lower.length()) == filter_lower) {
+            filtered_indices.insert_last(i);
+            filtered_options.insert_last(options[i]);
+        }
+    }
+}
+
+bool update_menu_filter_state(string &inout filter_text, const string[]@ options, int[]@ filtered_indices, string[]@ filtered_options, int &inout selection) {
+    bool filter_changed = false;
+
+    if (key_pressed(KEY_BACK) && filter_text.length() > 0) {
+        filter_text = filter_text.substr(0, filter_text.length() - 1);
+        filter_changed = true;
+    }
+
+    string filter_letter = get_menu_filter_letter();
+    if (filter_letter != "") {
+        filter_text += filter_letter;
+        filter_changed = true;
+    }
+
+    if (filter_changed) {
+        apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+        if (selection >= int(filtered_options.length())) selection = 0;
+    }
+
+    return filter_changed;
 }

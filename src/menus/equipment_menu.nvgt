@@ -145,6 +145,10 @@ void run_equipment_menu() {
             rune_types.insert_last(RUNE_SWIFTNESS);
         }
     }
+    string filter_text = "";
+    int[] filtered_indices;
+    string[] filtered_options;
+    apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
     while(true) {
         wait(5);
@@ -154,30 +158,50 @@ void run_equipment_menu() {
             break;
         }
 
+        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        if (filter_changed) {
+            if (filtered_options.length() == 0) {
+                if (filter_text.length() > 0) {
+                    speak_with_history("No matches for " + filter_text + ".", true);
+                } else {
+                    speak_with_history("No options.", true);
+                }
+            } else {
+                speak_with_history(filtered_options[selection], true);
+            }
+        }
+
         if (key_pressed(KEY_DOWN)) {
-            selection++;
-            if (selection >= int(options.length())) selection = 0;
-            speak_with_history(options[selection], true);
+            if (filtered_options.length() > 0) {
+                selection++;
+                if (selection >= int(filtered_options.length())) selection = 0;
+                speak_with_history(filtered_options[selection], true);
+            }
         }
 
         if (key_pressed(KEY_UP)) {
-            selection--;
-            if (selection < 0) selection = int(options.length()) - 1;
-            speak_with_history(options[selection], true);
+            if (filtered_options.length() > 0) {
+                selection--;
+                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                speak_with_history(filtered_options[selection], true);
+            }
         }
 
         int slot_index = get_quick_slot_key();
-        if (slot_index != -1) {
-            int equip_type = equipment_types[selection];
-            int rune_type = rune_types[selection];
+        if (slot_index != -1 && filtered_indices.length() > 0) {
+            int equip_type = equipment_types[filtered_indices[selection]];
+            int rune_type = rune_types[filtered_indices[selection]];
             quick_slots[slot_index] = equip_type;
             string name = get_full_equipment_name(equip_type, rune_type);
             speak_with_history(name + " set to slot " + slot_index + ".", true);
         }
 
         if (key_pressed(KEY_RETURN)) {
-            int equip_type = equipment_types[selection];
-            int rune_type = rune_types[selection];
+            if (filtered_indices.length() == 0) {
+                continue;
+            }
+            int equip_type = equipment_types[filtered_indices[selection]];
+            int rune_type = rune_types[filtered_indices[selection]];
             string name = get_full_equipment_name(equip_type, rune_type);
 
             if (is_runed_item_equipped(equip_type, rune_type)) {

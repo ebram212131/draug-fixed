@@ -314,3 +314,22 @@ string get_item_label_for_count(int item_type, int count) {
     }
     return get_item_label(item_type);
 }
+
+// Encode runed item info into a negative item type
+// Format: -1000 - (equip_type * 10) - rune_type
+// This allows us to extract both equip_type and rune_type from a single int
+int encode_runed_item_type(int equip_type, int rune_type) {
+    return -1000 - (equip_type * 10) - rune_type;
+}
+
+// Decode a runed item type back to equip_type and rune_type
+void decode_runed_item_type(int encoded, int& out equip_type, int& out rune_type) {
+    int decoded = -(encoded + 1000);
+    equip_type = decoded / 10;
+    rune_type = decoded % 10;
+}
+
+// Check if an item_type represents a runed item
+bool is_runed_item_type(int item_type) {
+    return item_type <= -1000;
+}

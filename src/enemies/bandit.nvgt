@@ -3,12 +3,44 @@
 
 string[] bandit_sounds = {"sounds/enemies/bandit1.ogg", "sounds/enemies/bandit2.ogg"};
 
+string[] get_invader_sound_list(const string&in invader_type) {
+    string[] sounds;
+    if (invader_type == "") {
+        return sounds;
+    }
+
+    for (int i = 1; i <= INVADER_SOUND_VARIANTS_MAX; i++) {
+        string sound_file = "sounds/enemies/" + invader_type + i + ".ogg";
+        if (file_exists(sound_file)) {
+            sounds.insert_last(sound_file);
+        }
+    }
+
+    return sounds;
+}
+
+string pick_invader_alert_sound(const string&in invader_type) {
+    string[] sounds = get_invader_sound_list(invader_type);
+    if (sounds.length() == 0) {
+        sounds = bandit_sounds;
+    }
+
+    if (sounds.length() == 0) {
+        return "";
+    }
+
+    int sound_index = random(0, sounds.length() - 1);
+    return sounds[sound_index];
+}
+
 class Bandit {
     int position;
     int health;
     string alert_sound;
+    string invader_type;
     string weapon_type; // "spear" or "axe"
     int sound_handle;
+    bool in_weapon_range;
     timer move_timer;
     timer attack_timer;
     int move_interval;
@@ -19,15 +51,15 @@ class Bandit {
     timer wander_direction_timer;
     int wander_direction_change_interval;
 
-    Bandit(int pos, int expansion_start, int expansion_end) {
+    Bandit(int pos, int expansion_start, int expansion_end, string invader = "bandit") {
         // Spawn somewhere in the expanded area
         position = random(expansion_start, expansion_end);
         health = BANDIT_HEALTH;
         sound_handle = -1;
+        invader_type = invader;
 
         // Choose random alert sound
-        int sound_index = random(0, bandit_sounds.length() - 1);
-        alert_sound = bandit_sounds[sound_index];
+        alert_sound = pick_invader_alert_sound(invader_type);
 
         // Choose random weapon
         weapon_type = (random(0, 1) == 0) ? "spear" : "axe";
@@ -43,14 +75,28 @@ class Bandit {
         wander_direction = 0;
         wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
         wander_direction_timer.restart();
+        in_weapon_range = false;
     }
 }
 Bandit@[] bandits;
+
+void update_bandit_weapon_range_audio() {
+    for (uint i = 0; i < bandits.length(); i++) {
+        update_weapon_range_audio(bandits[i].position, bandits[i].in_weapon_range);
+    }
+}
+bool bandit_range_audio_registered = false;
+
+void ensure_bandit_range_audio_registration() {
+    if (bandit_range_audio_registered) return;
+    bandit_range_audio_registered = register_weapon_range_audio_callback(@update_bandit_weapon_range_audio);
+}
 
 void clear_bandits() {
     if (bandits.length() == 0) return;
 
     for (uint i = 0; i < bandits.length(); i++) {
+        force_weapon_range_exit(bandits[i].position, bandits[i].in_weapon_range);
         if (bandits[i].sound_handle != -1) {
             p.destroy_sound(bandits[i].sound_handle);
             bandits[i].sound_handle = -1;
@@ -68,7 +114,7 @@ Bandit@ get_bandit_at(int pos) {
     return null;
 }
 
-void spawn_bandit(int expansion_start, int expansion_end) {
+void spawn_bandit(int expansion_start, int expansion_end, const string&in invader_type = "bandit") {
     int spawn_x = -1;
     for (int attempts = 0; attempts < 20; attempts++) {
         int candidate = random(expansion_start, expansion_end);
@@ -81,7 +127,7 @@ void spawn_bandit(int expansion_start, int expansion_end) {
         spawn_x = random(expansion_start, expansion_end);
     }
 
-    Bandit@ b = Bandit(spawn_x, expansion_start, expansion_end);
+    Bandit@ b = Bandit(spawn_x, expansion_start, expansion_end, invader_type);
     bandits.insert_last(b);
     // Play looping sound that follows the bandit
     int[] areaStarts;
@@ -289,6 +335,7 @@ void update_bandit(Bandit@ bandit, bool audio_active) {
 }
 
 void update_bandits() {
+    ensure_bandit_range_audio_registration();
     int[] areaStarts;
     int[] areaEnds;
     get_active_audio_areas(areaStarts, areaEnds);
@@ -309,7 +356,7 @@ bool damage_bandit_at(int pos, int damage) {
                     p.destroy_sound(bandits[i].sound_handle);
                     bandits[i].sound_handle = -1;
                 }
-                play_creature_death_sound("sounds/enemies/enemy_falls.ogg", x, pos, BANDIT_SOUND_VOLUME_STEP);
+                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", bandits[i].alert_sound, x, pos, BANDIT_SOUND_VOLUME_STEP);
                 bandits.remove_at(i);
             }
             return true;

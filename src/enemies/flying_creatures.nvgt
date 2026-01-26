@@ -44,6 +44,7 @@ class FlyingCreature {
     bool fading_out;
     bool ready_to_remove;
     timer fade_timer;
+    bool in_weapon_range;
 
     FlyingCreature(string type, int pos, int home_start, int home_end, FlyingCreatureConfig@ cfg) {
         position = pos;
@@ -65,9 +66,28 @@ class FlyingCreature {
         next_move_delay = random(cfg.move_interval_min, cfg.move_interval_max);
         fading_out = false;
         ready_to_remove = false;
+        in_weapon_range = false;
     }
 }
 FlyingCreature@[] flying_creatures;
+
+void update_flying_creature_weapon_range_audio() {
+    for (uint i = 0; i < flying_creatures.length(); i++) {
+        if (flying_creatures[i].state == "flying") {
+            update_weapon_range_audio(flying_creatures[i].position, flying_creatures[i].in_weapon_range);
+        } else if (flying_creatures[i].state == "fading") {
+            force_weapon_range_exit(flying_creatures[i].position, flying_creatures[i].in_weapon_range);
+        } else {
+            flying_creatures[i].in_weapon_range = false;
+        }
+    }
+}
+bool flying_creature_range_audio_registered = false;
+
+void ensure_flying_creature_range_audio_registration() {
+    if (flying_creature_range_audio_registered) return;
+    flying_creature_range_audio_registered = register_weapon_range_audio_callback(@update_flying_creature_weapon_range_audio);
+}
 
 void init_flying_creature_configs() {
     flying_creature_configs.resize(0);
@@ -116,6 +136,7 @@ FlyingCreatureConfig@ get_flying_creature_config_by_drop_type(string drop_type) 
 
 void clear_flying_creatures() {
     for (uint i = 0; i < flying_creatures.length(); i++) {
+        force_weapon_range_exit(flying_creatures[i].position, flying_creatures[i].in_weapon_range);
         if (flying_creatures[i].sound_handle != -1) {
             p.destroy_sound(flying_creatures[i].sound_handle);
             flying_creatures[i].sound_handle = -1;
@@ -357,6 +378,7 @@ void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
 }
 
 void update_flying_creatures() {
+    ensure_flying_creature_range_audio_registration();
     int[] areaStarts;
     int[] areaEnds;
     get_active_audio_areas(areaStarts, areaEnds);

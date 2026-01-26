@@ -17,7 +17,7 @@
 //    - play_creature_voice() for periodic sounds (bleats, moos, neighs) - returns handle, store it!
 //    - play_creature_footstep() when creature moves
 //    - play_creature_attack_sound() when creature attacks player/barricade
-//    - play_creature_death_sound() when creature dies
+//    - play_creature_death_sounds() when creature dies (adds optional *_dies.ogg)
 //    - play_creature_hit_sound() when player damages creature
 //
 // 3. IMPORTANT: When creature dies, stop its sound before playing death sound:
@@ -25,7 +25,7 @@
 //        p.destroy_sound(creature.sound_handle);
 //        creature.sound_handle = -1;
 //    }
-//    play_creature_death_sound("sounds/enemies/enemy_falls.ogg", x, pos, volume_step);
+//    play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", creature.voice_sound, x, pos, volume_step);
 //
 // 4. All sounds automatically use consistent panning/volume falloff
 //
@@ -77,6 +77,55 @@ void play_creature_attack_sound(string sound_file, int listener_x, int creature_
 void play_creature_death_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
 {
     play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
+}
+
+string get_creature_death_sound_from_alert(string alert_sound)
+{
+    if (alert_sound == "") {
+        return "";
+    }
+
+    string[] parts = alert_sound.split("/");
+    string filename = alert_sound;
+    if (parts.length() > 0) {
+        filename = parts[parts.length() - 1];
+    }
+
+    int dot_index = filename.find(".");
+    if (dot_index > 0) {
+        filename = filename.substr(0, dot_index);
+    }
+
+    // Strip trailing digits (bandit1 -> bandit, goblin2 -> goblin)
+    while (filename.length() > 0) {
+        string last_char = filename.substr(filename.length() - 1, 1);
+        if (last_char >= "0" && last_char <= "9") {
+            filename = filename.substr(0, filename.length() - 1);
+        } else {
+            break;
+        }
+    }
+
+    if (filename == "") {
+        return "";
+    }
+
+    string death_sound = "sounds/enemies/" + filename + "_dies.ogg";
+    if (!file_exists(death_sound)) {
+        return "";
+    }
+
+    return death_sound;
+}
+
+void play_creature_death_sounds(string default_sound, string alert_sound, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
+{
+    play_creature_death_sound(default_sound, listener_x, creature_x, volume_step);
+
+    string death_sound = get_creature_death_sound_from_alert(alert_sound);
+    if (death_sound != "" && death_sound != default_sound) {
+        play_creature_death_sound(death_sound, listener_x, creature_x, volume_step);
+    }
 }
 
 // Plays a creature hit/damage sound (when player damages the creature)

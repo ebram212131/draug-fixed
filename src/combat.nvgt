@@ -171,7 +171,7 @@ void release_sling_attack(int player_x) {
             hit_bandit = true;
             break;
         }
-        
+
         // Then check for boar
         GroundGame@ boar = get_boar_at(check_x);
         if (boar != null) {

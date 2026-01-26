@@ -164,6 +164,7 @@ void main()
         update_bandits();
         update_boars();
         update_flying_creatures();
+        update_weapon_range_audio_all();
         update_world_drops();
         update_blessings();
         update_notifications();

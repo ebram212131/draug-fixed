@@ -39,11 +39,17 @@ int equipped_feet = EQUIP_NONE;
 
 // Quick slots
 int[] quick_slots;
+int[] item_count_slots;
 
 void reset_quick_slots() {
     quick_slots.resize(10);
     for (uint i = 0; i < quick_slots.length(); i++) {
         quick_slots[i] = -1;
+    }
+
+    item_count_slots.resize(10);
+    for (uint i = 0; i < item_count_slots.length(); i++) {
+        item_count_slots[i] = -1;
     }
 }
 
@@ -218,6 +224,37 @@ int get_quick_slot_key() {
     return -1;
 }
 
+int get_item_count_for_type(int item_type) {
+    if (is_runed_item_type(item_type)) {
+        int equip_type = 0;
+        int rune_type = 0;
+        decode_runed_item_type(item_type, equip_type, rune_type);
+        return get_runed_item_count(equip_type, rune_type);
+    }
+    return get_personal_count(item_type);
+}
+
+string get_item_count_label(int item_type, int count) {
+    if (is_runed_item_type(item_type)) {
+        int equip_type = 0;
+        int rune_type = 0;
+        decode_runed_item_type(item_type, equip_type, rune_type);
+        string name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+        return count + " " + name;
+    }
+    return count + " " + get_item_label_for_count(item_type, count);
+}
+
+string get_item_count_binding_name(int item_type) {
+    if (is_runed_item_type(item_type)) {
+        int equip_type = 0;
+        int rune_type = 0;
+        decode_runed_item_type(item_type, equip_type, rune_type);
+        return "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+    }
+    return get_item_display_name(item_type);
+}
+
 bool try_consume_heal_scroll() {
     if (player_health > 0) return false;
     if (get_personal_count(ITEM_HEAL_SCROLL) <= 0) return false;
@@ -236,7 +273,16 @@ void activate_quick_slot(int slot_index) {
 
     int equip_type = quick_slots[slot_index];
     if (equip_type < 0) {
-        speak_with_history("No item bound to slot " + slot_index + ".", true);
+        int item_type = -1;
+        if (slot_index >= 0 && slot_index < int(item_count_slots.length())) {
+            item_type = item_count_slots[slot_index];
+        }
+        if (item_type != -1) {
+            int count = get_item_count_for_type(item_type);
+            speak_with_history(get_item_count_label(item_type, count) + ".", true);
+        } else {
+            speak_with_history("No item bound to slot " + slot_index + ".", true);
+        }
         return;
     }
 

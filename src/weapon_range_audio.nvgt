@@ -1,0 +1,60 @@
+// Weapon range enter/exit audio system
+// Central registry so new enemies only register a callback once
+
+funcdef void WeaponRangeAudioCallback();
+
+WeaponRangeAudioCallback@[] weapon_range_audio_callbacks;
+bool weapon_range_audio_initialized = false;
+
+void init_weapon_range_audio_registry() {
+    if (weapon_range_audio_initialized) return;
+    weapon_range_audio_callbacks.resize(0);
+    weapon_range_audio_initialized = true;
+}
+
+bool register_weapon_range_audio_callback(WeaponRangeAudioCallback@ callback) {
+    init_weapon_range_audio_registry();
+    if (@callback is null) return false;
+    weapon_range_audio_callbacks.insert_last(callback);
+    return true;
+}
+
+int get_current_weapon_range() {
+    if (sling_equipped) return SLING_RANGE;
+    if (bow_equipped) return BOW_RANGE;
+    if (spear_equipped) return 1;
+    if (axe_equipped) return 0;
+    return -1;
+}
+
+void play_weapon_range_sound(string sound_file, int creature_pos) {
+    if (!file_exists(sound_file)) return;
+    // Notification sound: play at player position for consistent perception
+    play_1d_with_volume_step(sound_file, x, x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+}
+
+void update_weapon_range_audio(int creature_pos, bool &inout was_in_range) {
+    int range = get_current_weapon_range();
+    bool in_range = (range >= 0) && (abs(creature_pos - x) <= range);
+    if (in_range && !was_in_range) {
+        play_weapon_range_sound("sounds/enemies/enter_range.ogg", creature_pos);
+    } else if (!in_range && was_in_range) {
+        play_weapon_range_sound("sounds/enemies/exit_range.ogg", creature_pos);
+    }
+    was_in_range = in_range;
+}
+
+void force_weapon_range_exit(int creature_pos, bool &inout was_in_range) {
+    if (!was_in_range) return;
+    play_weapon_range_sound("sounds/enemies/exit_range.ogg", creature_pos);
+    was_in_range = false;
+}
+
+void update_weapon_range_audio_all() {
+    for (uint i = 0; i < weapon_range_audio_callbacks.length(); i++) {
+        WeaponRangeAudioCallback@ callback = weapon_range_audio_callbacks[i];
+        if (@callback !is null) {
+            callback();
+        }
+    }
+}

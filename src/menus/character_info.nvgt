@@ -20,6 +20,10 @@ void show_character_info() {
     else missing_slots.insert_last("feet");
 
     string info = "Character info. ";
+    if (player_name != "") {
+        string sex_label = (player_sex == SEX_FEMALE) ? "Female" : "Male";
+        info += "Name " + player_name + ". Sex " + sex_label + ". ";
+    }
     info += "Health " + player_health + " of " + max_health + ". ";
     info += "Weapon " + get_equipped_weapon_name() + ". ";
     if (equipped_clothing.length() > 0) {

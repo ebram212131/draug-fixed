@@ -1,5 +1,9 @@
 # Draugnorak Project Guidelines
 
+## Engine Reference
+
+- If unsure about NVGT behavior or API details, consult the engine source in `nvgt-git/`.
+
 ## Asset Usage
 
 **CRITICAL**: The `bloodshed/` directory is for reference only. DO NOT use any assets from the bloodshed directory in this game. It exists solely to help with coding examples and understanding patterns, but none of its files should be included or referenced in the actual game code.

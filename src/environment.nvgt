@@ -21,6 +21,9 @@ void apply_falling_damage(int fall_height) {
     // Apply damage
     player_health -= damage;
     if (player_health < 0) player_health = 0;
+    if (damage > 0) {
+        play_player_damage_sound();
+    }
 
     // Feedback
     speak_with_history("Fell " + fall_height + " feet! Took " + damage + " damage. " + player_health + " health remaining.", true);

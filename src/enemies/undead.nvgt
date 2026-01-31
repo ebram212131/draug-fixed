@@ -94,7 +94,7 @@ void try_attack_barricade_undead(Undead@ undead) {
     barricade_health -= damage;
     if (barricade_health < 0) barricade_health = 0;
 
-    play_creature_attack_sound("sounds/enemies/zombie_hits_player.ogg", x, undead.position, ZOMBIE_SOUND_VOLUME_STEP);
+    play_creature_attack_sound("sounds/weapons/axe_hit.ogg", x, undead.position, ZOMBIE_SOUND_VOLUME_STEP);
 
     // Resident defense counter-attack
     if (can_residents_defend()) {
@@ -144,7 +144,7 @@ bool try_attack_player_undead(Undead@ undead) {
         player_health = 0;
     }
 
-    play_creature_attack_sound("sounds/enemies/zombie_hits_player.ogg", x, undead.position, ZOMBIE_SOUND_VOLUME_STEP);
+    play_player_damage_sound();
     return true;
 }
 

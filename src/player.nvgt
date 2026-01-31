@@ -2,6 +2,8 @@
 int x = 0;
 int y = 0;
 int facing = 1; // 0: left, 1: right
+string player_name = "";
+int player_sex = SEX_MALE;
 bool jumping = false;
 bool climbing = false;
 bool falling = false;
@@ -85,7 +87,6 @@ timer jumptimer;
 timer search_timer;
 timer search_delay_timer;
 timer attack_timer;
-
 // Search state
 bool searching = false;
 
@@ -104,6 +105,7 @@ void restart_all_timers() {
     sling_charge_timer.restart();
     bow_draw_timer.restart();
     bow_shot_timer.restart();
+    fylgjaChargeTimer.restart();
 
     // Fire fuel timers
     for (uint i = 0; i < world_fires.length(); i++) {

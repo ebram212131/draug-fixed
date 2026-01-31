@@ -473,7 +473,7 @@ void attempt_resident_snare_retrieval() {
     }
 }
 
-// Resident butchering - processes up to two games per day when blessed
+// Resident butchering - processes up to residents_count games per day (doubled when blessed)
 void attempt_resident_butchering() {
     // Need residents
     if (residents_count <= 0) return;
@@ -490,7 +490,7 @@ void attempt_resident_butchering() {
     // Need a fire in base
     if (!has_burning_fire_in_base()) return;
 
-    int attempts = get_resident_effect_multiplier();
+    int attempts = residents_count * get_resident_effect_multiplier();
     int break_chance = get_resident_break_chance(RESIDENT_TOOL_BREAK_CHANCE);
     for (int attempt = 0; attempt < attempts; attempt++) {
         // Need game in storage

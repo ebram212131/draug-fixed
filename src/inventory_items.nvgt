@@ -39,12 +39,18 @@ int equipped_feet = EQUIP_NONE;
 
 // Quick slots
 int[] quick_slots;
+int[] quick_slot_runes;
 int[] item_count_slots;
 
 void reset_quick_slots() {
     quick_slots.resize(10);
     for (uint i = 0; i < quick_slots.length(); i++) {
         quick_slots[i] = -1;
+    }
+
+    quick_slot_runes.resize(10);
+    for (uint i = 0; i < quick_slot_runes.length(); i++) {
+        quick_slot_runes[i] = RUNE_NONE;
     }
 
     item_count_slots.resize(10);
@@ -272,6 +278,10 @@ void activate_quick_slot(int slot_index) {
     }
 
     int equip_type = quick_slots[slot_index];
+    int rune_type = RUNE_NONE;
+    if (slot_index >= 0 && slot_index < int(quick_slot_runes.length())) {
+        rune_type = quick_slot_runes[slot_index];
+    }
     if (equip_type < 0) {
         int item_type = -1;
         if (slot_index >= 0 && slot_index < int(item_count_slots.length())) {
@@ -287,6 +297,16 @@ void activate_quick_slot(int slot_index) {
     }
 
     if (equipment_is_equipped(equip_type)) {
+        if (get_equipped_rune_for_slot(equip_type) != rune_type) {
+            if (rune_type != RUNE_NONE && get_runed_item_count(equip_type, rune_type) <= 0) {
+                speak_with_history("Item not available.", true);
+                return;
+            }
+            set_equipped_rune_for_slot(equip_type, rune_type);
+            update_max_health_from_equipment();
+            speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
+            return;
+        }
         unequip_equipment_type(equip_type);
         clear_equipped_rune_for_slot(equip_type);
         update_max_health_from_equipment();
@@ -294,12 +314,18 @@ void activate_quick_slot(int slot_index) {
         return;
     }
 
-    if (!equipment_available(equip_type)) {
+    if (rune_type != RUNE_NONE) {
+        if (get_runed_item_count(equip_type, rune_type) <= 0) {
+            speak_with_history("Item not available.", true);
+            return;
+        }
+    } else if (!equipment_available(equip_type)) {
         speak_with_history("Item not available.", true);
         return;
     }
 
     equip_equipment_type(equip_type);
+    set_equipped_rune_for_slot(equip_type, rune_type);
     update_max_health_from_equipment();
     speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
 }

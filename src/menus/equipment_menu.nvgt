@@ -192,6 +192,9 @@ void run_equipment_menu() {
             int equip_type = equipment_types[filtered_indices[selection]];
             int rune_type = rune_types[filtered_indices[selection]];
             quick_slots[slot_index] = equip_type;
+            if (slot_index >= 0 && slot_index < int(quick_slot_runes.length())) {
+                quick_slot_runes[slot_index] = rune_type;
+            }
             string name = get_full_equipment_name(equip_type, rune_type);
             speak_with_history(name + " set to slot " + slot_index + ".", true);
         }

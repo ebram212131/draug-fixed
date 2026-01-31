@@ -1,0 +1,308 @@
+// Fylgja system
+// Tracks adventure completion stages, unlocks, and activation
+
+const int ADVENTURE_UNICORN = 1;
+const int FYLGJA_STAGE_COUNT = 9;
+const int FYLGJA_UNICORN = 0;
+const int UNICORN_TRAMPLE_DAMAGE = 20;
+
+string[] fylgjaStageNames = {
+    "tenuous",
+    "faint",
+    "stirring",
+    "budding",
+    "kindled",
+    "bound",
+    "sworn",
+    "ascendant",
+    "ultimate"
+};
+
+int[] adventureIds = {ADVENTURE_UNICORN};
+string[] adventureStageTargets = {"unicorn"};
+int[] adventureCompletionCounts = {0};
+
+int[] fylgjaAdventureIds = {ADVENTURE_UNICORN};
+string[] fylgjaNames = {"Unicorn"};
+
+int lastFylgjaDay = -1;
+bool fylgjaCharging = false;
+int fylgjaChargeDirection = 1;
+timer fylgjaChargeTimer;
+int fylgjaSoundHandle = -1;
+string currentFylgjaSound = "";
+
+void reset_fylgja_state() {
+    lastFylgjaDay = -1;
+    fylgjaCharging = false;
+    fylgjaChargeDirection = 1;
+    currentFylgjaSound = "";
+    if (fylgjaSoundHandle != -1) {
+        p.destroy_sound(fylgjaSoundHandle);
+        fylgjaSoundHandle = -1;
+    }
+
+    for (uint i = 0; i < adventureCompletionCounts.length(); i++) {
+        adventureCompletionCounts[i] = 0;
+    }
+}
+
+int get_adventure_index(int adventureId) {
+    for (uint i = 0; i < adventureIds.length(); i++) {
+        if (adventureIds[i] == adventureId) return int(i);
+    }
+    return -1;
+}
+
+int get_fylgja_index_for_adventure(int adventureId) {
+    for (uint i = 0; i < fylgjaAdventureIds.length(); i++) {
+        if (fylgjaAdventureIds[i] == adventureId) return int(i);
+    }
+    return -1;
+}
+
+bool is_fylgja_unlocked(int fylgjaIndex) {
+    if (fylgjaIndex < 0 || fylgjaIndex >= int(fylgjaAdventureIds.length())) return false;
+    int adventureIndex = get_adventure_index(fylgjaAdventureIds[fylgjaIndex]);
+    if (adventureIndex < 0) return false;
+    return adventureCompletionCounts[adventureIndex] >= FYLGJA_STAGE_COUNT;
+}
+
+int get_unlocked_fylgja_count() {
+    int unlockedCount = 0;
+    for (uint i = 0; i < fylgjaNames.length(); i++) {
+        if (is_fylgja_unlocked(int(i))) unlockedCount++;
+    }
+    return unlockedCount;
+}
+
+void append_adventure_completion_rewards(int adventureId, string[]@ rewards) {
+    int adventureIndex = get_adventure_index(adventureId);
+    if (adventureIndex < 0 || @rewards == null) return;
+
+    adventureCompletionCounts[adventureIndex]++;
+    int completionCount = adventureCompletionCounts[adventureIndex];
+
+    int stageIndex = completionCount - 1;
+    if (stageIndex < 0) stageIndex = 0;
+    if (stageIndex >= int(fylgjaStageNames.length())) stageIndex = int(fylgjaStageNames.length()) - 1;
+
+    string stageName = fylgjaStageNames[stageIndex];
+    string targetName = adventureStageTargets[adventureIndex];
+    rewards.insert_last("You have a " + stageName + " connection with the " + targetName + ".");
+
+    int fylgjaIndex = get_fylgja_index_for_adventure(adventureId);
+    if (fylgjaIndex == -1) return;
+
+    if (completionCount >= FYLGJA_STAGE_COUNT) {
+        if (completionCount == FYLGJA_STAGE_COUNT) {
+            rewards.insert_last("You have unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja!");
+        } else {
+            rewards.insert_last("You have already unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja.");
+        }
+    }
+}
+
+void check_fylgja_menu() {
+    if (!key_pressed(KEY_F)) return;
+    if (fylgjaCharging) return;
+    if (get_unlocked_fylgja_count() == 0) return;
+
+    if (lastFylgjaDay == current_day) {
+        speak_with_history("You have already used your Fylgja today.", true);
+        return;
+    }
+
+    run_fylgja_menu();
+}
+
+void run_fylgja_menu() {
+    string[] options;
+    int[] fylgjaIndices;
+
+    for (uint i = 0; i < fylgjaNames.length(); i++) {
+        if (is_fylgja_unlocked(int(i))) {
+            options.insert_last(fylgjaNames[i] + " Fylgja");
+            fylgjaIndices.insert_last(int(i));
+        }
+    }
+
+    if (options.length() == 0) return;
+
+    speak_with_history("Fylgja menu.", true);
+
+    int selection = 0;
+    speak_with_history(options[selection], true);
+
+    while (true) {
+        wait(5);
+        menu_background_tick();
+
+        if (key_pressed(KEY_ESCAPE)) {
+            return;
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            selection++;
+            if (selection >= int(options.length())) selection = 0;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            selection--;
+            if (selection < 0) selection = int(options.length()) - 1;
+            speak_with_history(options[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            int chosenIndex = fylgjaIndices[selection];
+            if (activate_fylgja(chosenIndex)) {
+                lastFylgjaDay = current_day;
+            }
+            return;
+        }
+    }
+}
+
+bool activate_fylgja(int fylgjaIndex) {
+    if (fylgjaIndex == FYLGJA_UNICORN) {
+        start_unicorn_fylgja_charge();
+        return true;
+    }
+    return false;
+}
+
+void start_unicorn_fylgja_charge() {
+    reset_fishing_session();
+
+    if (sling_charging) {
+        sling_charging = false;
+        if (sling_sound_handle != -1) {
+            p.destroy_sound(sling_sound_handle);
+            sling_sound_handle = -1;
+        }
+    }
+
+    if (bow_drawing) {
+        bow_drawing = false;
+    }
+
+    searching = false;
+    search_timer.restart();
+    search_delay_timer.restart();
+
+    jumping = false;
+    climbing = false;
+    falling = false;
+    rope_climbing = false;
+    pending_rope_climb_x = -1;
+    pending_rope_climb_elevation = 0;
+    y = get_mountain_elevation_at(x);
+
+    fylgjaCharging = true;
+    fylgjaChargeDirection = facing;
+    fylgjaChargeTimer.restart();
+    currentFylgjaSound = "";
+    update_fylgja_charge_audio();
+}
+
+bool should_stop_charge_for_climb_up(int fromX, int toX) {
+    MountainRange@ mountain = get_mountain_at(toX);
+    if (mountain is null) return false;
+
+    int elevationChange = mountain.get_elevation_change(fromX, toX);
+    return elevationChange >= MOUNTAIN_STEEP_THRESHOLD;
+}
+
+void apply_fylgja_trample_damage(int posX) {
+    damage_undead_at(posX, UNICORN_TRAMPLE_DAMAGE);
+    damage_bandit_at(posX, UNICORN_TRAMPLE_DAMAGE);
+    damage_boar_at(posX, UNICORN_TRAMPLE_DAMAGE);
+}
+
+string get_unicorn_charge_sound(int posX) {
+    string terrain = get_terrain_at_position(posX);
+    if (terrain == "stone" || terrain == "gravel") {
+        return "sounds/bosses/unicorn/unicorn_on_bridge.ogg";
+    }
+    return "sounds/bosses/unicorn/unicorn_galloping.ogg";
+}
+
+void update_fylgja_charge_audio() {
+    string soundFile = get_unicorn_charge_sound(x);
+    bool needNewSound = (fylgjaSoundHandle == -1 || !p.sound_is_active(fylgjaSoundHandle) || currentFylgjaSound != soundFile);
+
+    if (needNewSound) {
+        if (fylgjaSoundHandle != -1) {
+            p.destroy_sound(fylgjaSoundHandle);
+            fylgjaSoundHandle = -1;
+        }
+        fylgjaSoundHandle = play_1d_with_volume_step(soundFile, x, x, true, UNICORN_SOUND_VOLUME_STEP);
+        currentFylgjaSound = soundFile;
+    } else {
+        p.update_sound_1d(fylgjaSoundHandle, x);
+    }
+}
+
+void stop_fylgja_charge() {
+    fylgjaCharging = false;
+    currentFylgjaSound = "";
+    if (fylgjaSoundHandle != -1) {
+        p.destroy_sound(fylgjaSoundHandle);
+        fylgjaSoundHandle = -1;
+    }
+}
+
+void update_fylgja_charge() {
+    if (!fylgjaCharging) return;
+
+    if (key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT)) {
+        stop_fylgja_charge();
+        return;
+    }
+
+    if (x <= BASE_END || x <= 0 || x >= MAP_SIZE - 1) {
+        stop_fylgja_charge();
+        return;
+    }
+
+    if (fylgjaChargeTimer.elapsed >= UNICORN_SPEED) {
+        fylgjaChargeTimer.restart();
+        int step = (fylgjaChargeDirection == 1) ? 1 : -1;
+        int targetX = x + step;
+
+        if (targetX < 0 || targetX >= MAP_SIZE) {
+            stop_fylgja_charge();
+            return;
+        }
+
+        if (should_stop_charge_for_climb_up(x, targetX)) {
+            stop_fylgja_charge();
+            return;
+        }
+
+        int previousY = y;
+        x = targetX;
+        int targetElevation = get_mountain_elevation_at(x);
+        if (targetElevation != y) {
+            y = targetElevation;
+            if (targetElevation < previousY) {
+                int fallHeight = previousY - targetElevation;
+                apply_falling_damage(fallHeight);
+            }
+        }
+
+        check_snare_collision(x);
+        apply_fylgja_trample_damage(x);
+
+        if (x <= BASE_END || x <= 0 || x >= MAP_SIZE - 1) {
+            stop_fylgja_charge();
+            return;
+        }
+    }
+
+    update_fylgja_charge_audio();
+    update_fishing();
+    update_bow_shot();
+    p.update_listener_1d(x);
+}

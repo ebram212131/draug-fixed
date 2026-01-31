@@ -119,12 +119,10 @@ bool try_attack_player_ground_game(GroundGame@ game) {
     game.attack_timer.restart();
 
     // Attack!
-    // TODO: Add specific boar attack sound? For now re-use zombie hit as generic impact
-    play_creature_attack_sound("sounds/enemies/zombie_hits_player.ogg", x, game.position, BOAR_SOUND_VOLUME_STEP);
-
     int damage = random(BOAR_DAMAGE_MIN, BOAR_DAMAGE_MAX);
     player_health -= damage;
     if (player_health < 0) player_health = 0;
+    play_player_damage_sound();
 
     return true;
 }

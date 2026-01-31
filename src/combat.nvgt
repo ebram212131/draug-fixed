@@ -281,9 +281,23 @@ void release_bow_attack(int player_x) {
     bool hit_flying_creature = false;
     bool hit_boar = false;
     int target_x = find_ranged_enemy(player_x, BOW_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
+    bool hit_tree = false;
+
+    if (target_x == -1) {
+        for (int dist = 1; dist <= BOW_RANGE; dist++) {
+            int check_x = player_x + (dist * search_direction);
+            if (check_x < 0 || check_x >= MAP_SIZE) break;
+            Tree@ tree = get_tree_at(check_x);
+            if (tree != null && !tree.is_chopped) {
+                target_x = check_x;
+                hit_tree = true;
+                break;
+            }
+        }
+    }
 
     int hit_type = BOW_HIT_NONE;
-    if (target_x != -1) {
+    if (target_x != -1 && !hit_tree) {
         if (hit_bandit) {
             damage_bandit_at(target_x, damage);
             hit_type = BOW_HIT_BANDIT;
@@ -297,6 +311,8 @@ void release_bow_attack(int player_x) {
             damage_zombie_at(target_x, damage);
             hit_type = BOW_HIT_ZOMBIE;
         }
+    } else if (hit_tree) {
+        hit_type = BOW_HIT_NONE;
     }
 
     int end_x = (target_x != -1)
@@ -351,7 +367,6 @@ void release_sling_attack(int player_x) {
             if (tree != null && !tree.is_chopped) {
                 // Stone hits tree but doesn't damage it
                 play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, check_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
-                speak_with_history("Stone hit tree at " + check_x + ".", true);
                 return;
             }
         }

@@ -1,6 +1,7 @@
 // Adventure System
 // Handles triggering and managing terrain-specific adventures
 
+#include "src/bosses/adventure_combat.nvgt"
 #include "src/bosses/unicorn/unicorn_boss.nvgt"
 
 void check_adventure_menu(int player_x) {

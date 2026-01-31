@@ -181,6 +181,20 @@ void play_item_collect_sound(string itemName)
     }
 }
 
+string get_player_damage_sound() {
+    if (player_sex == SEX_FEMALE) {
+        return "sounds/player_female_damage.ogg";
+    }
+    return "sounds/player_male_damage.ogg";
+}
+
+void play_player_damage_sound() {
+    string soundFile = get_player_damage_sound();
+    if (file_exists(soundFile)) {
+        p.play_stationary(soundFile, false);
+    }
+}
+
 // Safe sound handle cleanup - checks if handle is valid and sound is active before destroying
 void safe_destroy_sound(int &inout handle)
 {

@@ -754,6 +754,22 @@ void perform_search(int current_x)
         }
     }
 
+    if (!near_stream_bank && !is_mountain_stream_at(current_x)) {
+        for (uint i = 0; i < world_mountains.length(); i++) {
+            for (uint j = 0; j < world_mountains[i].stream_positions.length(); j++) {
+                int stream_world_x = world_mountains[i].start_position + world_mountains[i].stream_positions[j];
+                if (stream_world_x == current_x) {
+                    continue;
+                }
+                if (abs(stream_world_x - current_x) <= 3) {
+                    near_stream_bank = true;
+                    break;
+                }
+            }
+            if (near_stream_bank) break;
+        }
+    }
+
     if (near_stream_bank) {
         try_search_for_terrain("stream_bank");
         return;

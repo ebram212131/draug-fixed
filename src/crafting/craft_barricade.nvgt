@@ -155,7 +155,7 @@ void reinforce_barricade_max_with_sticks() {
     int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
     int total_cost = to_do * BARRICADE_STICK_COST;
 
-    simulate_crafting(to_do);
+    simulate_crafting(total_cost);
     add_personal_count(ITEM_STICKS, -total_cost);
     barricade_health += (to_do * BARRICADE_STICK_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
@@ -181,7 +181,7 @@ void reinforce_barricade_max_with_vines() {
     int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
     int total_cost = to_do * BARRICADE_VINE_COST;
 
-    simulate_crafting(to_do);
+    simulate_crafting(total_cost);
     add_personal_count(ITEM_VINES, -total_cost);
     barricade_health += (to_do * BARRICADE_VINE_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
@@ -207,7 +207,7 @@ void reinforce_barricade_max_with_log() {
     int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
     int total_cost = to_do * BARRICADE_LOG_COST;
 
-    simulate_crafting(to_do);
+    simulate_crafting(total_cost);
     add_personal_count(ITEM_LOGS, -total_cost);
     barricade_health += (to_do * BARRICADE_LOG_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
@@ -233,7 +233,7 @@ void reinforce_barricade_max_with_stones() {
     int to_do = (max_reinforcements < can_afford) ? max_reinforcements : can_afford;
     int total_cost = to_do * BARRICADE_STONE_COST;
 
-    simulate_crafting(to_do);
+    simulate_crafting(total_cost);
     add_personal_count(ITEM_STONES, -total_cost);
     barricade_health += (to_do * BARRICADE_STONE_HEALTH);
     if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;

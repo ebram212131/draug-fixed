@@ -67,7 +67,7 @@ int target_stream_start = -1;      // Start of target stream for casting
 int target_stream_end = -1;        // End of target stream for casting
 timer fishing_timer;               // Tracks time line has been in water
 timer cast_move_timer;             // Controls discrete position movement (150ms per tile)
-int catch_chance = 0;              // Current catch percentage (starts 0, +15% per minute, max 85%)
+int catch_chance = 0;              // Current catch percentage (starts 5% after 1s, +1% per second, max 95%)
 int cast_sound_handle = -1;        // Handle for cast_strength.ogg
 string hooked_fish_type = "";      // Type of fish on the line
 int fishing_checks_done = 0;       // Number of catch checks performed while waiting

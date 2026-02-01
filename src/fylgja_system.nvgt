@@ -288,7 +288,9 @@ void update_fylgja_charge() {
             y = targetElevation;
             if (targetElevation < previousY) {
                 int fallHeight = previousY - targetElevation;
-                apply_falling_damage(fallHeight);
+                if (fallHeight > SAFE_FALL_HEIGHT) {
+                    apply_falling_damage(fallHeight);
+                }
             }
         }
 

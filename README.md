@@ -11,7 +11,7 @@ chmod +x draugnorak
 
 ## Quick Start
 - Move with Left/Right, jump with Up.
-- Hold Shift for 1 second to search the current area.
+- Hold Shift, /, or Z for 1 second to search the current area.
 - Craft basic tools in the base with C.
 - Set snares and build fires to survive.
 
@@ -20,7 +20,7 @@ Some of the first things you will want are a stone knife, spear, stone axe, and 
 - **Left/Right**: Move.
 - **Up**: Jump, climb trees, start rope climbs when prompted.
 - **Down**: Climb down trees or descend rope climbs when prompted.
-- **Shift (hold)**: Search area (1-second hold, 1-second delay).
+- **Shift, /, or Z (hold)**: Search area (1-second hold, 1-second delay).
 - **Control (hold/release)**: Attack with equipped weapon. Sling uses a charge window.
 - **A**: Action menu (place snare, feed fire, burn incense).
 - **C**: Crafting menu (base only).

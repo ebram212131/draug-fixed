@@ -394,12 +394,13 @@ void run_game()
 
         // Searching Logic
         bool shift_down = (key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT));
-        if (!shift_down && !searching) {
+        bool search_key_down = shift_down || key_down(KEY_SLASH) || key_down(KEY_Z);
+        if (!search_key_down && !searching) {
             search_timer.restart();
         }
         // Apply rune gathering bonus to search time
         int search_time = apply_rune_gather_bonus(2000);
-        if (shift_down && search_timer.elapsed > search_time && !searching)
+        if (search_key_down && search_timer.elapsed > search_time && !searching)
         {
             searching = true;
             search_delay_timer.restart();

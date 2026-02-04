@@ -4,6 +4,8 @@
 int barricade_health = 0;
 bool barricade_initialized = false;
 int residents_count = 0;
+int undead_residents_count = 0;
+int undead_residents_pending = 0;
 
 void init_barricade() {
     if (barricade_initialized) {

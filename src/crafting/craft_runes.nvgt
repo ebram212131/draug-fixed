@@ -19,6 +19,22 @@ string get_base_equipment_name(int equip_type) {
     return "Unknown";
 }
 
+string get_base_equipment_name_plural(int equip_type) {
+    if (equip_type == EQUIP_SPEAR) return "Spears";
+    if (equip_type == EQUIP_AXE) return "Stone Axes";
+    if (equip_type == EQUIP_SLING) return "Slings";
+    if (equip_type == EQUIP_BOW) return "Bows";
+    if (equip_type == EQUIP_HAT) return "Skin Hats";
+    if (equip_type == EQUIP_GLOVES) return "Skin Gloves";
+    if (equip_type == EQUIP_PANTS) return "Skin Pants";
+    if (equip_type == EQUIP_TUNIC) return "Skin Tunics";
+    if (equip_type == EQUIP_MOCCASINS) return "Moccasins";
+    if (equip_type == EQUIP_POUCH) return "Skin Pouches";
+    if (equip_type == EQUIP_BACKPACK) return "Backpacks";
+    if (equip_type == EQUIP_FISHING_POLE) return "Fishing Poles";
+    return "Items";
+}
+
 // Get inventory count for an equipment type
 int get_unruned_equipment_count(int equip_type) {
     if (equip_type == EQUIP_SPEAR) return get_personal_count(ITEM_SPEARS);
@@ -158,6 +174,12 @@ void run_rune_equipment_menu(int rune_type) {
             engrave_rune(equip_type, rune_type);
             break;
         }
+
+        if (key_pressed(KEY_TAB)) {
+            int equip_type = equipment_types[selection];
+            engrave_rune_max(equip_type, rune_type);
+            break;
+        }
     }
 }
 
@@ -193,4 +215,49 @@ void engrave_rune(int equip_type, int rune_type) {
     } else {
         speak_with_history("Missing: " + missing, true);
     }
+}
+
+void engrave_rune_max(int equip_type, int rune_type) {
+    // Validate requirements
+    string missing = "";
+    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
+
+    int unruned_count = get_unruned_equipment_count(equip_type);
+    if (unruned_count < 1) {
+        speak_with_history("No " + get_base_equipment_name(equip_type) + " available.", true);
+        return;
+    }
+
+    int clay_count = get_personal_count(ITEM_CLAY);
+    int favor_count = int(favor);
+    int max_craft = unruned_count;
+    if (clay_count < max_craft) max_craft = clay_count;
+    if (favor_count < max_craft) max_craft = favor_count;
+
+    if (missing != "") {
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    if (max_craft <= 0) {
+        if (clay_count < 1) missing += "1 clay ";
+        if (favor < 1.0) missing += "1 favor ";
+        if (missing == "") missing = "resources";
+        speak_with_history("Missing: " + missing, true);
+        return;
+    }
+
+    // Consume materials (knife is not consumed, it's a tool)
+    add_personal_count(ITEM_CLAY, -max_craft);
+    favor -= double(max_craft);
+
+    for (int i = 0; i < max_craft; i++) {
+        decrement_unruned_equipment(equip_type);
+        add_runed_item(equip_type, rune_type);
+    }
+
+    simulate_crafting(6 * max_craft);
+
+    string item_name = (max_craft == 1) ? get_base_equipment_name(equip_type) : get_base_equipment_name_plural(equip_type);
+    speak_with_history("Engraved " + max_craft + " " + item_name + " with " + get_rune_name(rune_type) + ".", true);
 }

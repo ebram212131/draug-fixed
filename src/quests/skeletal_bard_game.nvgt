@@ -1,0 +1,93 @@
+// Skeletal Bard quest game
+string[] skeletalBardNotes = {
+    "sounds/quests/bone1.ogg",
+    "sounds/quests/bone2.ogg",
+    "sounds/quests/bone3.ogg",
+    "sounds/quests/bone4.ogg",
+    "sounds/quests/bone5.ogg",
+    "sounds/quests/bone6.ogg",
+    "sounds/quests/bone7.ogg",
+    "sounds/quests/bone8.ogg"
+};
+
+void play_skeletal_bard_note() {
+    int noteIndex = random(0, skeletalBardNotes.length() - 1);
+    p.play_stationary(skeletalBardNotes[noteIndex], false);
+}
+
+int select_note_count(int minNotes, int maxNotes, int startValue) {
+    int selection = startValue;
+    speak_with_history("Select number of notes. " + selection + ".", true);
+
+    while (true) {
+        wait(5);
+        quest_menu_background_tick();
+
+        if (key_pressed(KEY_UP)) {
+            if (selection < maxNotes) selection++;
+            speak_with_history("" + selection + ".", true);
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            if (selection > minNotes) selection--;
+            speak_with_history("" + selection + ".", true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            return selection;
+        }
+    }
+    return selection;
+}
+
+int run_skeletal_bard() {
+    string[] instructions;
+    instructions.insert_last("=== Skeletal Bard ===");
+    instructions.insert_last("");
+    instructions.insert_last("A skeleton named Billy Bones is practicing to become a bard.");
+    instructions.insert_last("Listen to the melody and count the notes.");
+    instructions.insert_last("");
+    instructions.insert_last("How to play:");
+    instructions.insert_last("  - After the tune, choose the number of notes");
+    instructions.insert_last("  - Use Up/Down to change the number");
+    instructions.insert_last("  - Press Enter to confirm");
+    instructions.insert_last("  - There are 5 rounds, up to 4 points each");
+    instructions.insert_last("");
+    instructions.insert_last("Close this screen to begin.");
+    text_reader_lines(instructions, "Quest Instructions", true);
+
+    wait(500);
+
+    int score = 0;
+    const int rounds = 5;
+
+    for (int round = 0; round < rounds; round++) {
+        int length = random(5, 20);
+
+        for (int i = 0; i < length; i++) {
+            play_skeletal_bard_note();
+            wait(random(200, 400));
+        }
+
+        wait(400);
+
+        int guess = select_note_count(5, 20, 5);
+        int diff = length - guess;
+        if (diff < 0) diff = -diff;
+
+        int points = 4 - diff;
+        if (points < 0) points = 0;
+        score += points;
+
+        speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points + " points. Press Enter to continue.", true);
+        while (true) {
+            wait(5);
+            if (key_pressed(KEY_RETURN)) {
+                break;
+            }
+        }
+    }
+
+    speak_with_history("Skeletal Bard complete. Your score for all five tunes is " + score + ".", true);
+    return score;
+}

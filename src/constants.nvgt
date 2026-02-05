@@ -222,7 +222,7 @@ const int GOOSE_FALL_SPEED = 100; // ms per foot
 const int GOOSE_FLY_AWAY_CHANCE = 0; // Chance out of 1000 per tick to fly away
 const int GOOSE_MAX_DIST_FROM_WATER = 4; // How far they can wander from water
 const int GOOSE_MAX_COUNT = 3;
-const int GOOSE_HOURLY_SPAWN_CHANCE = 35; // Percent chance per hour to spawn a goose
+const int GOOSE_HOURLY_SPAWN_CHANCE = 40; // Percent chance per hour to spawn a goose
 const int GOOSE_SIGHT_RANGE = 0;
 
 // Weather settings

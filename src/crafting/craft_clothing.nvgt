@@ -3,7 +3,11 @@
 // Get total pouches available (unruned + runed)
 int get_total_pouch_count() {
     int total = get_personal_count(ITEM_SKIN_POUCHES);
-    total += get_runed_item_count(EQUIP_POUCH, RUNE_SWIFTNESS);
+    int[] runeTypes;
+    get_all_rune_types(runeTypes);
+    for (uint i = 0; i < runeTypes.length(); i++) {
+        total += get_runed_item_count(EQUIP_POUCH, runeTypes[i]);
+    }
     return total;
 }
 
@@ -21,10 +25,18 @@ void consume_pouches(int amount) {
 
     // Then consume runed pouches if needed
     while (remaining > 0) {
-        if (get_runed_item_count(EQUIP_POUCH, RUNE_SWIFTNESS) > 0) {
-            remove_runed_item(EQUIP_POUCH, RUNE_SWIFTNESS);
-            remaining--;
-        } else {
+        bool removed = false;
+        int[] runeTypes;
+        get_all_rune_types(runeTypes);
+        for (uint i = 0; i < runeTypes.length(); i++) {
+            if (get_runed_item_count(EQUIP_POUCH, runeTypes[i]) > 0) {
+                remove_runed_item(EQUIP_POUCH, runeTypes[i]);
+                remaining--;
+                removed = true;
+                break;
+            }
+        }
+        if (!removed) {
             break;
         }
     }

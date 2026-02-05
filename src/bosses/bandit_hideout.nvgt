@@ -272,7 +272,7 @@ void run_bandit_hideout_adventure() {
 
         if (hideoutBarricadeHealth <= 0) {
             cleanup_bandit_hideout_adventure();
-            p.play_stationary("sounds/actions/break_snare.ogg", false);
+            p.play_stationary("sounds/bosses/bandit/base_destroyed.ogg", false);
             give_bandit_hideout_rewards();
             return;
         }
@@ -446,7 +446,8 @@ void play_hideout_melee_hit(int weaponType) {
 
 bool hideout_melee_hit(int weaponType) {
     int range = (weaponType == ADVENTURE_WEAPON_SPEAR) ? 1 : 0;
-    int damage = (weaponType == ADVENTURE_WEAPON_SPEAR) ? SPEAR_DAMAGE : AXE_DAMAGE;
+    int baseDamage = (weaponType == ADVENTURE_WEAPON_SPEAR) ? SPEAR_DAMAGE : AXE_DAMAGE;
+    int damage = apply_weapon_rune_damage(baseDamage);
 
     for (int offset = -range; offset <= range; offset++) {
         int targetX = hideoutPlayerX + offset;
@@ -653,7 +654,7 @@ void give_bandit_hideout_rewards() {
         rewards.insert_last("Storage rewards:");
         bool anyItems = false;
         for (int itemType = 0; itemType < ITEM_COUNT; itemType++) {
-            int roll = random(0, 9);
+            int roll = random(0, 5);
             if (roll <= 0) continue;
             int addedAmount = add_hideout_storage_item(itemType, roll);
             if (addedAmount <= 0) continue;
@@ -662,6 +663,29 @@ void give_bandit_hideout_rewards() {
         }
         if (!anyItems) {
             rewards.insert_last("No items were recovered.");
+        }
+    }
+
+    bool newRune = !rune_destruction_unlocked;
+    rune_destruction_unlocked = true;
+    rewards.insert_last("");
+    if (newRune) {
+        rewards.insert_last("Learned Rune of Destruction!");
+        rewards.insert_last("You can now engrave weapons with this rune at the crafting menu.");
+    } else {
+        rewards.insert_last("You have already mastered the Rune of Destruction.");
+    }
+
+    if (residents_count < MAX_RESIDENTS) {
+        int survivorRoll = random(1, 100);
+        if (survivorRoll <= 50) {
+            residents_count += 1;
+            if (residents_count > MAX_RESIDENTS) residents_count = MAX_RESIDENTS;
+            rewards.insert_last("");
+            rewards.insert_last("A survivor joins your base.");
+        } else {
+            rewards.insert_last("");
+            rewards.insert_last("No survivors were found.");
         }
     }
 

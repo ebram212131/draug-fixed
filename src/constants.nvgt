@@ -204,6 +204,10 @@ const int RESIDENT_SNARE_CHECK_CHANCE = 15;  // 15% chance per hour to check sna
 const int RESIDENT_FISHING_CHANCE = 6;  // 6% chance per resident per hour to catch a fish
 const int RESIDENT_SMOKE_FISH_CHANCE = 10;  // 10% chance per hour to smoke a stored fish
 const int RESIDENT_TOOL_BREAK_CHANCE = 2;  // 2% chance tools break during resident use (fishing poles, knives, baskets)
+const int PLAYER_ITEM_BREAK_CHANCE_MIN = 1;
+const int PLAYER_ITEM_BREAK_CHANCE_MAX = 100;
+const int PLAYER_ITEM_BREAK_CHANCE_INCREMENT = 1;
+const int PLAYER_ITEM_BREAKS_PER_DAY = 2;
 
 // Goose settings
 const int GOOSE_HEALTH = 1;

@@ -64,10 +64,13 @@ void run_runes_menu() {
     // Build list of unlocked runes
     string[] rune_options;
     int[] rune_types;
-
-    if (rune_swiftness_unlocked) {
-        rune_options.insert_last("Rune of Swiftness (1 Clay, 1 Favor) [Requires Knife]");
-        rune_types.insert_last(RUNE_SWIFTNESS);
+    int[] unlocked_runes;
+    get_unlocked_rune_types(unlocked_runes);
+    for (uint i = 0; i < unlocked_runes.length(); i++) {
+        int rune_type = unlocked_runes[i];
+        string label = get_rune_name(rune_type) + " (1 Clay, 1 Favor) [Requires Knife]";
+        rune_options.insert_last(label);
+        rune_types.insert_last(rune_type);
     }
 
     if (rune_options.length() == 0) {
@@ -112,7 +115,7 @@ void run_rune_equipment_menu(int rune_type) {
     string[] equipment_options;
     int[] equipment_types;
 
-    int[] runeable = get_runeable_equipment_types();
+    int[] runeable = get_runeable_equipment_types_for_rune(rune_type);
     for (uint i = 0; i < runeable.length(); i++) {
         int equip_type = runeable[i];
         int unruned_count = get_unruned_equipment_count(equip_type);

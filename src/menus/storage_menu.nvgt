@@ -271,13 +271,17 @@ void build_storage_inventory_options(string[]@ options, int[]@ item_types) {
 
     // Add stored runed items
     int[] runeable = get_runeable_equipment_types();
+    int[] rune_types;
+    get_all_rune_types(rune_types);
     for (uint i = 0; i < runeable.length(); i++) {
         int equip_type = runeable[i];
-        int count = get_stored_runed_item_count(equip_type, RUNE_SWIFTNESS);
-        if (count > 0) {
-            string name = "Runed " + get_base_equipment_name(equip_type) + " of Quickness";
+        for (uint j = 0; j < rune_types.length(); j++) {
+            int rune_type = rune_types[j];
+            int count = get_stored_runed_item_count(equip_type, rune_type);
+            if (count <= 0) continue;
+            string name = get_runed_item_display_name(equip_type, rune_type);
             options.insert_last(name + ": " + count);
-            item_types.insert_last(encode_runed_item_type(equip_type, RUNE_SWIFTNESS));
+            item_types.insert_last(encode_runed_item_type(equip_type, rune_type));
         }
     }
 }

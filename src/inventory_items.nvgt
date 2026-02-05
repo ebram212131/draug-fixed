@@ -261,6 +261,95 @@ string get_item_count_binding_name(int item_type) {
     return get_item_display_name(item_type);
 }
 
+string get_runed_item_display_name(int equip_type, int rune_type) {
+    return "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+}
+
+string get_equipment_display_name_with_rune(int equip_type, int rune_type) {
+    if (rune_type != RUNE_NONE) {
+        return get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+    }
+    return get_equipment_name(equip_type);
+}
+
+bool is_breakable_item_type(int itemType) {
+    if (is_runed_item_type(itemType)) return true;
+    if (itemType == ITEM_SPEARS) return true;
+    if (itemType == ITEM_SLINGS) return true;
+    if (itemType == ITEM_AXES) return true;
+    if (itemType == ITEM_SNARES) return true;
+    if (itemType == ITEM_KNIVES) return true;
+    if (itemType == ITEM_FISHING_POLES) return true;
+    if (itemType == ITEM_SKIN_HATS) return true;
+    if (itemType == ITEM_SKIN_GLOVES) return true;
+    if (itemType == ITEM_SKIN_PANTS) return true;
+    if (itemType == ITEM_SKIN_TUNICS) return true;
+    if (itemType == ITEM_MOCCASINS) return true;
+    if (itemType == ITEM_SKIN_POUCHES) return true;
+    if (itemType == ITEM_ROPES) return true;
+    if (itemType == ITEM_REED_BASKETS) return true;
+    if (itemType == ITEM_CLAY_POTS) return true;
+    if (itemType == ITEM_BOWS) return true;
+    if (itemType == ITEM_QUIVERS) return true;
+    if (itemType == ITEM_BACKPACKS) return true;
+    if (itemType == ITEM_CANOES) return true;
+    return false;
+}
+
+string get_breakable_item_name(int itemType) {
+    if (is_runed_item_type(itemType)) {
+        int equipType = 0;
+        int runeType = 0;
+        decode_runed_item_type(itemType, equipType, runeType);
+        return "Runed " + get_base_equipment_name(equipType) + " of " + get_rune_effect_name(runeType);
+    }
+    return get_item_label_singular(itemType);
+}
+
+void get_breakable_personal_item_types(int[]@ items) {
+    if (@items == null) return;
+    items.resize(0);
+    for (int itemType = 0; itemType < ITEM_COUNT; itemType++) {
+        if (!is_breakable_item_type(itemType)) continue;
+        if (get_personal_count(itemType) <= 0) continue;
+        items.insert_last(itemType);
+    }
+
+    int[] runeable = get_runeable_equipment_types();
+    for (uint i = 0; i < runeable.length(); i++) {
+        int equipType = runeable[i];
+        int[] runeTypes;
+        get_all_rune_types(runeTypes);
+        for (uint j = 0; j < runeTypes.length(); j++) {
+            int runeType = runeTypes[j];
+            int runedCount = get_runed_item_count(equipType, runeType);
+            if (runedCount <= 0) continue;
+            int encoded = encode_runed_item_type(equipType, runeType);
+            items.insert_last(encoded);
+        }
+    }
+}
+
+bool remove_breakable_personal_item(int itemType) {
+    if (is_runed_item_type(itemType)) {
+        int equipType = 0;
+        int runeType = 0;
+        decode_runed_item_type(itemType, equipType, runeType);
+        int current = get_runed_item_count(equipType, runeType);
+        if (current <= 0) return false;
+        remove_runed_item(equipType, runeType);
+        if (get_runed_item_count(equipType, runeType) <= 0 && get_equipped_rune_for_slot(equipType) == runeType) {
+            clear_equipped_rune_for_slot(equipType);
+        }
+        return true;
+    }
+
+    if (!is_breakable_item_type(itemType)) return false;
+    if (get_personal_count(itemType) <= 0) return false;
+    add_personal_count(itemType, -1);
+    return true;
+}
+
 bool try_consume_heal_scroll() {
     if (player_health > 0) return false;
     if (get_personal_count(ITEM_HEAL_SCROLL) <= 0) return false;
@@ -304,13 +393,13 @@ void activate_quick_slot(int slot_index) {
             }
             set_equipped_rune_for_slot(equip_type, rune_type);
             update_max_health_from_equipment();
-            speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
+            speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " equipped.", true);
             return;
         }
         unequip_equipment_type(equip_type);
         clear_equipped_rune_for_slot(equip_type);
         update_max_health_from_equipment();
-        speak_with_history(get_equipment_name(equip_type) + " unequipped.", true);
+        speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " unequipped.", true);
         return;
     }
 
@@ -327,7 +416,7 @@ void activate_quick_slot(int slot_index) {
     equip_equipment_type(equip_type);
     set_equipped_rune_for_slot(equip_type, rune_type);
     update_max_health_from_equipment();
-    speak_with_history(get_equipment_name(equip_type) + " equipped.", true);
+    speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " equipped.", true);
 }
 
 void check_quick_slot_keys() {

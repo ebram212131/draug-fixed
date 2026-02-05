@@ -16,9 +16,13 @@ bool has_any_equipment() {
 
     // Check runed items
     int[] runeable = get_runeable_equipment_types();
+    int[] rune_types;
+    get_all_rune_types(rune_types);
     for (uint i = 0; i < runeable.length(); i++) {
-        if (get_runed_item_count(runeable[i], RUNE_SWIFTNESS) > 0) {
-            return true;
+        for (uint j = 0; j < rune_types.length(); j++) {
+            if (get_runed_item_count(runeable[i], rune_types[j]) > 0) {
+                return true;
+            }
         }
     }
 
@@ -39,7 +43,7 @@ void check_equipment_menu() {
 string get_full_equipment_name(int equip_type, int rune_type) {
     string base_name = get_base_equipment_name(equip_type);
     if (rune_type != RUNE_NONE) {
-        return "Runed " + base_name + " of " + get_rune_effect_name(rune_type);
+        return get_runed_item_display_name(equip_type, rune_type);
     }
     return base_name;
 }
@@ -132,17 +136,21 @@ void run_equipment_menu() {
         rune_types.insert_last(RUNE_NONE);
     }
 
-    // Add runed items (currently only swiftness rune)
+    // Add runed items
     int[] runeable = get_runeable_equipment_types();
+    int[] all_rune_types;
+    get_all_rune_types(all_rune_types);
     for (uint i = 0; i < runeable.length(); i++) {
         int equip_type = runeable[i];
-        int count = get_runed_item_count(equip_type, RUNE_SWIFTNESS);
-        if (count > 0) {
-            string name = get_full_equipment_name(equip_type, RUNE_SWIFTNESS);
-            string status = is_runed_item_equipped(equip_type, RUNE_SWIFTNESS) ? " (equipped)" : "";
+        for (uint j = 0; j < all_rune_types.length(); j++) {
+            int rune_type = all_rune_types[j];
+            int count = get_runed_item_count(equip_type, rune_type);
+            if (count <= 0) continue;
+            string name = get_full_equipment_name(equip_type, rune_type);
+            string status = is_runed_item_equipped(equip_type, rune_type) ? " (equipped)" : "";
             options.insert_last(name + status);
             equipment_types.insert_last(equip_type);
-            rune_types.insert_last(RUNE_SWIFTNESS);
+            rune_types.insert_last(rune_type);
         }
     }
     string filter_text = "";

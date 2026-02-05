@@ -4,9 +4,11 @@
 // Rune type constants
 const int RUNE_NONE = -1;
 const int RUNE_SWIFTNESS = 0;
+const int RUNE_DESTRUCTION = 1;
 
 // Rune unlock tracking (persisted in save)
 bool rune_swiftness_unlocked = false;
+bool rune_destruction_unlocked = false;
 
 // Boss defeat tracking
 bool unicorn_boss_defeated = false;
@@ -37,24 +39,41 @@ int equipped_weapon_rune = RUNE_NONE;
 // Get display name for a rune type
 string get_rune_name(int rune_type) {
     if (rune_type == RUNE_SWIFTNESS) return "Rune of Swiftness";
+    if (rune_type == RUNE_DESTRUCTION) return "Rune of Destruction";
     return "Unknown Rune";
 }
 
 // Get the effect suffix for runed item names (e.g., "of Quickness")
 string get_rune_effect_name(int rune_type) {
     if (rune_type == RUNE_SWIFTNESS) return "Quickness";
+    if (rune_type == RUNE_DESTRUCTION) return "Destruction";
     return "Unknown";
 }
 
 // Check if any rune has been unlocked
 bool any_rune_unlocked() {
-    return rune_swiftness_unlocked;
+    return rune_swiftness_unlocked || rune_destruction_unlocked;
 }
 
 // Check if a specific rune is unlocked
 bool is_rune_unlocked(int rune_type) {
     if (rune_type == RUNE_SWIFTNESS) return rune_swiftness_unlocked;
+    if (rune_type == RUNE_DESTRUCTION) return rune_destruction_unlocked;
     return false;
+}
+
+void get_all_rune_types(int[]@ runeTypes) {
+    if (@runeTypes == null) return;
+    runeTypes.resize(0);
+    runeTypes.insert_last(RUNE_SWIFTNESS);
+    runeTypes.insert_last(RUNE_DESTRUCTION);
+}
+
+void get_unlocked_rune_types(int[]@ runeTypes) {
+    if (@runeTypes == null) return;
+    runeTypes.resize(0);
+    if (rune_swiftness_unlocked) runeTypes.insert_last(RUNE_SWIFTNESS);
+    if (rune_destruction_unlocked) runeTypes.insert_last(RUNE_DESTRUCTION);
 }
 
 // Create dictionary key for runed item storage
@@ -89,8 +108,11 @@ void remove_runed_item(int equip_type, int rune_type) {
 
 // Check if player has any runed version of an equipment type
 bool has_any_runed_version(int equip_type) {
-    // Check all rune types
-    if (get_runed_item_count(equip_type, RUNE_SWIFTNESS) > 0) return true;
+    int[] runeTypes;
+    get_all_rune_types(runeTypes);
+    for (uint i = 0; i < runeTypes.length(); i++) {
+        if (get_runed_item_count(equip_type, runeTypes[i]) > 0) return true;
+    }
     return false;
 }
 
@@ -191,9 +213,22 @@ int[] get_runeable_equipment_types() {
     return types;
 }
 
+int[] get_runeable_equipment_types_for_rune(int rune_type) {
+    if (rune_type == RUNE_DESTRUCTION) {
+        int[] types;
+        types.insert_last(EQUIP_SPEAR);
+        types.insert_last(EQUIP_AXE);
+        types.insert_last(EQUIP_SLING);
+        types.insert_last(EQUIP_BOW);
+        return types;
+    }
+    return get_runeable_equipment_types();
+}
+
 // Reset all rune data for new game
 void reset_rune_data() {
     rune_swiftness_unlocked = false;
+    rune_destruction_unlocked = false;
     unicorn_boss_defeated = false;
     runed_items.delete_all();
     stored_runed_items.delete_all();

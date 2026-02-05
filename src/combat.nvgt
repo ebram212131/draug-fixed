@@ -102,7 +102,8 @@ bool attack_enemy(int target_x, int damage) {
 void perform_spear_attack(int current_x) {
     p.play_stationary("sounds/weapons/spear_swing.ogg", false);
 
-    int hit_pos = attack_enemy_ranged(current_x - 1, current_x + 1, SPEAR_DAMAGE);
+    int damage = apply_weapon_rune_damage(SPEAR_DAMAGE);
+    int hit_pos = attack_enemy_ranged(current_x - 1, current_x + 1, damage);
     if (hit_pos != -1) {
         p.play_stationary("sounds/weapons/spear_hit.ogg", false);
         // Play hit sound based on enemy type (both use same hit sound for now)
@@ -123,7 +124,8 @@ void perform_spear_attack(int current_x) {
 void perform_axe_attack(int current_x) {
     p.play_stationary("sounds/weapons/axe_swing.ogg", false);
 
-    if (attack_enemy(current_x, AXE_DAMAGE)) {
+    int damage = apply_weapon_rune_damage(AXE_DAMAGE);
+    if (attack_enemy(current_x, damage)) {
         p.play_stationary("sounds/weapons/axe_hit.ogg", false);
         // Play hit sound based on enemy type
         if (get_bandit_at(current_x) != null) {
@@ -140,7 +142,7 @@ void perform_axe_attack(int current_x) {
     // Range: current_x (0 distance)
     // Damage: 4
     // Target: Trees
-    damage_tree(current_x, 4);
+    damage_tree(current_x, damage);
 }
 
 void perform_sling_attack(int current_x) {
@@ -273,6 +275,7 @@ void release_bow_attack(int player_x) {
     }
 
     int damage = get_bow_draw_damage(bow_draw_timer.elapsed);
+    damage = apply_weapon_rune_damage(damage);
     add_personal_count(ITEM_ARROWS, -1);
     p.play_stationary("sounds/weapons/bow_fire.ogg", false);
 
@@ -379,6 +382,7 @@ void release_sling_attack(int player_x) {
     }
 
     int damage = random(SLING_DAMAGE_MIN, SLING_DAMAGE_MAX);
+    damage = apply_weapon_rune_damage(damage);
 
     // Damage the correct enemy type
     if (hit_bandit) {

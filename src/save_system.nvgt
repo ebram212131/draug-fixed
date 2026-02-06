@@ -1300,7 +1300,7 @@ bool load_game_state_from_file(const string&in filename) {
     if (invasion_chance > 100) invasion_chance = 100;
     if (invasion_scheduled_hour < -1) invasion_scheduled_hour = -1;
     if (invasion_scheduled_hour > 23) invasion_scheduled_hour = -1;
-    playerItemBreakChance = int(get_number(saveData, "player_item_break_chance", PLAYER_ITEM_BREAK_CHANCE_MIN));
+    playerItemBreakChance = float(get_number(saveData, "player_item_break_chance", PLAYER_ITEM_BREAK_CHANCE_MIN));
     playerItemBreaksToday = int(get_number(saveData, "player_item_breaks_today", 0));
     playerItemBreakPending = get_bool(saveData, "player_item_break_pending", false);
     playerItemBreakPendingType = int(get_number(saveData, "player_item_break_pending_type", -1));

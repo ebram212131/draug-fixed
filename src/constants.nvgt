@@ -74,6 +74,7 @@ const int WIGHT_DAMAGE_MIN = 6;
 const int WIGHT_DAMAGE_MAX = 8;
 const int WIGHT_SPAWN_CHANCE_START = 5;
 const int WIGHT_SPAWN_CHANCE_STEP = 5;
+const int SPECIAL_UNDEAD_SPAWN_DAYS_PER_EXTRA = 9;
 
 // Vampyr settings (undead abductor)
 const int VAMPYR_HEALTH = 40;
@@ -214,6 +215,7 @@ const int RESIDENT_SNARE_CHECK_CHANCE = 15;  // 15% chance per hour to check sna
 const int RESIDENT_FISHING_CHANCE = 6;  // 6% chance per resident per hour to catch a fish
 const int RESIDENT_SMOKE_FISH_CHANCE = 10;  // 10% chance per hour to smoke a stored fish
 const int RESIDENT_TOOL_BREAK_CHANCE = 2;  // 2% chance tools break during resident use (fishing poles, knives, baskets)
+const int RESIDENT_CLOTHING_REPAIR_COST = 5;
 const float PLAYER_ITEM_BREAK_CHANCE_MIN = 1.0;
 const float PLAYER_ITEM_BREAK_CHANCE_MAX = 100.0;
 const float PLAYER_ITEM_BREAK_CHANCE_INCREMENT = 0.1;

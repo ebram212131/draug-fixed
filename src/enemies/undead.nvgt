@@ -12,9 +12,9 @@ string[] undead_vampyr_sounds = {
 string[] undead_resident_sounds = {"sounds/enemies/undead_resident1.ogg"};
 
 int wight_spawn_chance = WIGHT_SPAWN_CHANCE_START;
-bool wight_spawned_this_night = false;
+int wight_spawned_this_night_count = 0;
 int vampyr_spawn_chance = VAMPYR_SPAWN_CHANCE_START;
-bool vampyr_spawned_this_night = false;
+int vampyr_spawned_this_night_count = 0;
 
 int get_undead_base_health(const string &in undead_type) {
     if (undead_type == "wight") return WIGHT_HEALTH;
@@ -90,22 +90,37 @@ class Undead {
 }
 Undead@[] undeads;
 
-bool has_wight() {
+int count_wights() {
+    int count = 0;
     for (uint i = 0; i < undeads.length(); i++) {
         if (undeads[i].undead_type == "wight") {
-            return true;
+            count++;
         }
     }
-    return false;
+    return count;
+}
+
+bool has_wight() {
+    return count_wights() > 0;
+}
+
+int count_vampyrs() {
+    int count = 0;
+    for (uint i = 0; i < undeads.length(); i++) {
+        if (undeads[i].undead_type == "vampyr") {
+            count++;
+        }
+    }
+    return count;
 }
 
 bool has_vampyr() {
-    for (uint i = 0; i < undeads.length(); i++) {
-        if (undeads[i].undead_type == "vampyr") {
-            return true;
-        }
-    }
-    return false;
+    return count_vampyrs() > 0;
+}
+
+int get_night_special_undead_spawn_limit(int day) {
+    if (day < 1) day = 1;
+    return 1 + (day / SPECIAL_UNDEAD_SPAWN_DAYS_PER_EXTRA);
 }
 
 void update_undead_weapon_range_audio() {
@@ -414,7 +429,7 @@ void update_undeads() {
 
 void attempt_hourly_wight_spawn() {
     if (current_hour == 19) {
-        wight_spawned_this_night = false;
+        wight_spawned_this_night_count = 0;
     }
 
     if (is_daytime) {
@@ -425,19 +440,20 @@ void attempt_hourly_wight_spawn() {
         return;
     }
 
-    if (wight_spawned_this_night) {
-        return;
+    int wight_count = count_wights();
+    if (wight_spawned_this_night_count < wight_count) {
+        wight_spawned_this_night_count = wight_count;
     }
 
-    if (has_wight()) {
-        wight_spawned_this_night = true;
+    int spawn_limit = get_night_special_undead_spawn_limit(current_day);
+    if (wight_spawned_this_night_count >= spawn_limit) {
         return;
     }
 
     int roll = random(1, 100);
     if (roll <= wight_spawn_chance) {
         spawn_undead("wight");
-        wight_spawned_this_night = true;
+        wight_spawned_this_night_count++;
         wight_spawn_chance = WIGHT_SPAWN_CHANCE_START;
         return;
     }
@@ -448,7 +464,7 @@ void attempt_hourly_wight_spawn() {
 
 void attempt_hourly_vampyr_spawn() {
     if (current_hour == 19) {
-        vampyr_spawned_this_night = false;
+        vampyr_spawned_this_night_count = 0;
     }
 
     if (is_daytime) {
@@ -463,19 +479,20 @@ void attempt_hourly_vampyr_spawn() {
         return;
     }
 
-    if (vampyr_spawned_this_night) {
-        return;
+    int vampyr_count = count_vampyrs();
+    if (vampyr_spawned_this_night_count < vampyr_count) {
+        vampyr_spawned_this_night_count = vampyr_count;
     }
 
-    if (has_vampyr()) {
-        vampyr_spawned_this_night = true;
+    int spawn_limit = get_night_special_undead_spawn_limit(current_day);
+    if (vampyr_spawned_this_night_count >= spawn_limit) {
         return;
     }
 
     int roll = random(1, 100);
     if (roll <= vampyr_spawn_chance) {
         spawn_undead("vampyr");
-        vampyr_spawned_this_night = true;
+        vampyr_spawned_this_night_count++;
         vampyr_spawn_chance = VAMPYR_SPAWN_CHANCE_START;
         return;
     }

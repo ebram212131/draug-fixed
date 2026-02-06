@@ -561,6 +561,83 @@ void process_daily_weapon_breakage() {
     }
 }
 
+void attempt_resident_clothing_repairs() {
+    if (residents_count <= 0) return;
+
+    int threshold = BASE_STORAGE_MAX / 2;
+    if (threshold < RESIDENT_CLOTHING_REPAIR_COST) {
+        threshold = RESIDENT_CLOTHING_REPAIR_COST;
+    }
+
+    int vines_used = 0;
+    int skins_used = 0;
+    int down_used = 0;
+    int repairs_done = 0;
+
+    for (int i = 0; i < residents_count; i++) {
+        int best_item = -1;
+        int best_count = -1;
+
+        int vines_count = get_storage_count(ITEM_VINES);
+        if (vines_count >= RESIDENT_CLOTHING_REPAIR_COST && vines_count > threshold && vines_count > best_count) {
+            best_item = ITEM_VINES;
+            best_count = vines_count;
+        }
+
+        int skins_count = get_storage_count(ITEM_SKINS);
+        if (skins_count >= RESIDENT_CLOTHING_REPAIR_COST && skins_count > threshold && skins_count > best_count) {
+            best_item = ITEM_SKINS;
+            best_count = skins_count;
+        }
+
+        int down_count = get_storage_count(ITEM_DOWN);
+        if (down_count >= RESIDENT_CLOTHING_REPAIR_COST && down_count > threshold && down_count > best_count) {
+            best_item = ITEM_DOWN;
+            best_count = down_count;
+        }
+
+        if (best_item == -1) break;
+
+        add_storage_count(best_item, -RESIDENT_CLOTHING_REPAIR_COST);
+        repairs_done++;
+
+        if (best_item == ITEM_VINES) {
+            vines_used += RESIDENT_CLOTHING_REPAIR_COST;
+        } else if (best_item == ITEM_SKINS) {
+            skins_used += RESIDENT_CLOTHING_REPAIR_COST;
+        } else if (best_item == ITEM_DOWN) {
+            down_used += RESIDENT_CLOTHING_REPAIR_COST;
+        }
+    }
+
+    if (repairs_done > 0 && x <= BASE_END) {
+        string msg = (repairs_done == 1)
+            ? "A resident is mending clothing."
+            : "Residents are mending clothing.";
+        string[] materials;
+        if (vines_used > 0) materials.insert_last(vines_used + " vines");
+        if (skins_used > 0) materials.insert_last(skins_used + " skins");
+        if (down_used > 0) materials.insert_last(down_used + " down");
+
+        if (materials.length() > 0) {
+            msg += " Used ";
+            for (uint i = 0; i < materials.length(); i++) {
+                if (i > 0) {
+                    if (i == materials.length() - 1) {
+                        msg += " and ";
+                    } else {
+                        msg += ", ";
+                    }
+                }
+                msg += materials[i];
+            }
+            msg += ".";
+        }
+
+        speak_with_history(msg, true);
+    }
+}
+
 // Resident snare retrieval
 void attempt_resident_snare_retrieval() {
     // Only during daytime

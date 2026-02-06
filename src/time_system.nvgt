@@ -623,6 +623,7 @@ void update_time() {
             process_daily_weapon_breakage();
             attempt_daily_quest();
             attempt_resident_butchering();
+            attempt_resident_clothing_repairs();
         }
         if (should_attempt_resident_foraging(current_hour)) {
             attempt_resident_foraging();

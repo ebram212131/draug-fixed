@@ -53,6 +53,15 @@ const int ARROW_CAPACITY_PER_QUIVER = 12;
 const int ZOMBIE_HEALTH = 12;
 const int ZOMBIE_MAX_COUNT = 5;
 const int ZOMBIE_MAX_COUNT_CAP = 12;
+const int ZOMBIE_SWARM_START_DAY = 4;
+const int ZOMBIE_SWARM_INTERVAL_DAYS = 9;
+const int ZOMBIE_SWARM_CHANCE_INTERVAL_DAYS = 4;
+const int ZOMBIE_SWARM_BASE_DURATION_HOURS = 1;
+const int ZOMBIE_SWARM_DURATION_STEP_HOURS = 1;
+const int ZOMBIE_SWARM_ZOMBIE_MAX_BONUS = 3;
+const int ZOMBIE_SWARM_CHANCE_START = 15;
+const int ZOMBIE_SWARM_CHANCE_STEP = 5;
+const int ZOMBIE_SWARM_CHANCE_CAP = 95;
 const int ZOMBIE_MOVE_INTERVAL = 1000;
 const int ZOMBIE_ATTACK_INTERVAL = 1600;
 const int ZOMBIE_DAMAGE_MIN = 4;
@@ -156,6 +165,8 @@ const int BANDIT_DETECTION_RADIUS = 5;
 const int BANDIT_WANDER_DIRECTION_CHANGE_MIN = 3000;
 const int BANDIT_WANDER_DIRECTION_CHANGE_MAX = 8000;
 const int INVADER_SOUND_VARIANTS_MAX = 5;
+const int EXPANSION_ROAMER_SPAWN_INTERVAL_HOURS = 2;
+const int EXPANSION_ROAMER_MAX_PER_AREA = 3;
 
 // Audio ranges and volume falloff
 // Formula: final_volume = start_volume - (volume_step × distance)
@@ -181,6 +192,7 @@ const float TREE_SOUND_VOLUME_STEP = 4.0;  // Similar to snares for good audibil
 const int TREE_SOUND_RANGE = 4;
 const int TREE_MIN_DISTANCE = 10;
 const int TREE_MAX_PER_AREA = 2;
+const int TREE_AVOID_STEEP_CLIMB_RANGE = 3;
 
 const float RESIDENT_DEFENSE_VOLUME_STEP = 3.0;  // Default volume for resident counter-attacks
 const float PLAYER_WEAPON_SOUND_VOLUME_STEP = 3.0;
@@ -236,6 +248,22 @@ const int GOOSE_MAX_DIST_FROM_WATER = 4; // How far they can wander from water
 const int GOOSE_MAX_COUNT = 3;
 const int GOOSE_HOURLY_SPAWN_CHANCE = 40; // Percent chance per hour to spawn a goose
 const int GOOSE_SIGHT_RANGE = 0;
+
+// Turkey settings
+const int TURKEY_HEALTH = 1;
+const int TURKEY_MOVE_INTERVAL_MIN = 800;
+const int TURKEY_MOVE_INTERVAL_MAX = 2000;
+const int TURKEY_FLYING_HEIGHT_MIN = 10;
+const int TURKEY_FLYING_HEIGHT_MAX = 30;
+const float TURKEY_SOUND_VOLUME_STEP = 3.0;
+const int TURKEY_FLIGHT_SOUND_DELAY_MIN = 2000;
+const int TURKEY_FLIGHT_SOUND_DELAY_MAX = 5000;
+const int TURKEY_FALL_SPEED = 100; // ms per foot
+const int TURKEY_FLY_AWAY_CHANCE = 0; // Chance out of 1000 per tick to fly away
+const int TURKEY_MAX_DIST_FROM_FOREST = 0; // How far they can wander from forest
+const int TURKEY_MAX_COUNT = 3;
+const int TURKEY_HOURLY_SPAWN_CHANCE = 40; // Percent chance per hour to spawn a turkey
+const int TURKEY_SIGHT_RANGE = 0;
 
 // Weather settings
 const int WEATHER_FADE_DURATION = 8000;  // 8 seconds for smooth audio transitions

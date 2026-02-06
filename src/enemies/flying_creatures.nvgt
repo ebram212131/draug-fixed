@@ -2,10 +2,12 @@
 // Config-driven system for spawning and managing flying creatures near water
 
 string[] goose_sounds = {"sounds/game/goose.ogg"};
+string[] turkey_sounds = {"sounds/game/turkey.ogg"};
 
 class FlyingCreatureConfig {
     string id;
     string drop_type;
+    string spawn_mode; // "water" or "forest"
     string[] sounds;
     string fall_sound;
     string impact_sound;
@@ -95,6 +97,7 @@ void init_flying_creature_configs() {
     FlyingCreatureConfig@ goose_cfg = FlyingCreatureConfig();
     goose_cfg.id = "goose";
     goose_cfg.drop_type = "goose";
+    goose_cfg.spawn_mode = "water";
     goose_cfg.sounds = goose_sounds;
     goose_cfg.fall_sound = "sounds/actions/falling.ogg";
     goose_cfg.impact_sound = "sounds/game/game_falls.ogg";
@@ -114,6 +117,30 @@ void init_flying_creature_configs() {
     goose_cfg.sight_range = GOOSE_SIGHT_RANGE;
     goose_cfg.flee_on_sight = false;
     flying_creature_configs.insert_last(goose_cfg);
+
+    FlyingCreatureConfig@ turkey_cfg = FlyingCreatureConfig();
+    turkey_cfg.id = "turkey";
+    turkey_cfg.drop_type = "turkey";
+    turkey_cfg.spawn_mode = "forest";
+    turkey_cfg.sounds = turkey_sounds;
+    turkey_cfg.fall_sound = "sounds/actions/falling.ogg";
+    turkey_cfg.impact_sound = "sounds/game/game_falls.ogg";
+    turkey_cfg.health = TURKEY_HEALTH;
+    turkey_cfg.move_interval_min = TURKEY_MOVE_INTERVAL_MIN;
+    turkey_cfg.move_interval_max = TURKEY_MOVE_INTERVAL_MAX;
+    turkey_cfg.min_height = TURKEY_FLYING_HEIGHT_MIN;
+    turkey_cfg.max_height = TURKEY_FLYING_HEIGHT_MAX;
+    turkey_cfg.sound_volume_step = TURKEY_SOUND_VOLUME_STEP;
+    turkey_cfg.sound_delay_min = TURKEY_FLIGHT_SOUND_DELAY_MIN;
+    turkey_cfg.sound_delay_max = TURKEY_FLIGHT_SOUND_DELAY_MAX;
+    turkey_cfg.fall_speed = TURKEY_FALL_SPEED;
+    turkey_cfg.fly_away_chance = TURKEY_FLY_AWAY_CHANCE;
+    turkey_cfg.max_dist_from_water = TURKEY_MAX_DIST_FROM_FOREST;
+    turkey_cfg.hourly_spawn_chance = TURKEY_HOURLY_SPAWN_CHANCE;
+    turkey_cfg.max_count = TURKEY_MAX_COUNT;
+    turkey_cfg.sight_range = TURKEY_SIGHT_RANGE;
+    turkey_cfg.flee_on_sight = false;
+    flying_creature_configs.insert_last(turkey_cfg);
 }
 
 FlyingCreatureConfig@ get_flying_creature_config(string creature_type) {
@@ -169,30 +196,34 @@ int get_flying_creature_count(string creature_type) {
 }
 
 bool get_random_flying_creature_area(FlyingCreatureConfig@ cfg, int &out area_start, int &out area_end) {
-    int stream_count = int(world_streams.length());
-    int mountain_stream_count = 0;
-    for (uint i = 0; i < world_mountains.length(); i++) {
-        mountain_stream_count += int(world_mountains[i].stream_positions.length());
-    }
-
-    int total_areas = stream_count + mountain_stream_count;
-    if (total_areas <= 0) return false;
-
-    int pick = random(0, total_areas - 1);
-    if (pick < stream_count) {
-        area_start = world_streams[pick].start_position;
-        area_end = world_streams[pick].end_position;
+    if (cfg.spawn_mode == "forest") {
+        if (!get_random_forest_area(area_start, area_end)) return false;
     } else {
-        pick -= stream_count;
+        int stream_count = int(world_streams.length());
+        int mountain_stream_count = 0;
         for (uint i = 0; i < world_mountains.length(); i++) {
-            int local_count = int(world_mountains[i].stream_positions.length());
-            if (pick < local_count) {
-                int stream_pos = world_mountains[i].start_position + world_mountains[i].stream_positions[pick];
-                area_start = stream_pos;
-                area_end = stream_pos;
-                break;
+            mountain_stream_count += int(world_mountains[i].stream_positions.length());
+        }
+
+        int total_areas = stream_count + mountain_stream_count;
+        if (total_areas <= 0) return false;
+
+        int pick = random(0, total_areas - 1);
+        if (pick < stream_count) {
+            area_start = world_streams[pick].start_position;
+            area_end = world_streams[pick].end_position;
+        } else {
+            pick -= stream_count;
+            for (uint i = 0; i < world_mountains.length(); i++) {
+                int local_count = int(world_mountains[i].stream_positions.length());
+                if (pick < local_count) {
+                    int stream_pos = world_mountains[i].start_position + world_mountains[i].stream_positions[pick];
+                    area_start = stream_pos;
+                    area_end = stream_pos;
+                    break;
+                }
+                pick -= local_count;
             }
-            pick -= local_count;
         }
     }
 
@@ -201,6 +232,56 @@ bool get_random_flying_creature_area(FlyingCreatureConfig@ cfg, int &out area_st
     if (area_start < 0) area_start = 0;
     if (area_end >= MAP_SIZE) area_end = MAP_SIZE - 1;
     return true;
+}
+
+bool get_random_forest_area(int &out area_start, int &out area_end) {
+    if (expanded_area_start == -1) return false;
+    int total = int(expanded_terrain_types.length());
+    if (total <= 0) return false;
+
+    int[] segment_starts;
+    int[] segment_ends;
+    int total_tiles = 0;
+
+    int index = 0;
+    while (index < total) {
+        string terrain = expanded_terrain_types[index];
+        if (terrain.find("mountain:") == 0) {
+            terrain = terrain.substr(9);
+        }
+
+        if (terrain == "forest" || terrain == "deep_forest") {
+            int segment_start = index;
+            while (index + 1 < total) {
+                string nextTerrain = expanded_terrain_types[index + 1];
+                if (nextTerrain.find("mountain:") == 0) {
+                    nextTerrain = nextTerrain.substr(9);
+                }
+                if (nextTerrain != terrain) break;
+                index++;
+            }
+            int segment_end = index;
+            segment_starts.insert_last(expanded_area_start + segment_start);
+            segment_ends.insert_last(expanded_area_start + segment_end);
+            total_tiles += (segment_end - segment_start + 1);
+        }
+        index++;
+    }
+
+    if (total_tiles <= 0) return false;
+
+    int pick = random(0, total_tiles - 1);
+    for (uint i = 0; i < segment_starts.length(); i++) {
+        int segment_len = segment_ends[i] - segment_starts[i] + 1;
+        if (pick < segment_len) {
+            area_start = segment_starts[i];
+            area_end = segment_ends[i];
+            return true;
+        }
+        pick -= segment_len;
+    }
+
+    return false;
 }
 
 bool find_flying_creature_spawn(FlyingCreatureConfig@ cfg, int &out spawn_x, int &out area_start, int &out area_end) {

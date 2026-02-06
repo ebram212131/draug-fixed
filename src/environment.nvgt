@@ -316,9 +316,34 @@ int count_trees_in_area(int areaStart, int areaEnd, Tree@ ignoreTree) {
     return count;
 }
 
+bool is_near_required_climb(int pos, int radius) {
+    MountainRange@ mountain = get_mountain_at(pos);
+    if (mountain is null) return false;
+
+    int startPos = mountain.start_position;
+    int endPos = mountain.end_position;
+    int edgeStart = pos - radius - 1;
+    int edgeEnd = pos + radius;
+
+    if (edgeStart < startPos) edgeStart = startPos;
+    if (edgeEnd > endPos - 1) edgeEnd = endPos - 1;
+
+    for (int xPos = edgeStart; xPos <= edgeEnd; xPos++) {
+        if (mountain.is_steep_section(xPos, xPos + 1)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree@ ignoreTree) {
     // Keep trees away from the base edge
     if (pos < BASE_END + 5) {
+        return true;
+    }
+
+    if (is_near_required_climb(pos, TREE_AVOID_STEEP_CLIMB_RANGE)) {
         return true;
     }
 
@@ -883,14 +908,19 @@ void start_climbing_tree(int target_x) {
         return;
     }
 
+    int ground_elevation = get_mountain_elevation_at(target_x);
     climbing = true;
-    climb_target_y = tree.height;
+    climb_target_y = ground_elevation + tree.height;
     climb_timer.restart();
     speak_with_history("Started climbing tree. Height is " + tree.height + " feet.", true);
 }
 
 void update_climbing() {
     if (!climbing) return;
+    if (y == climb_target_y) {
+        climbing = false;
+        return;
+    }
 
     // Climb at 1 foot per 500ms
     if (climb_timer.elapsed > 500) {
@@ -903,7 +933,9 @@ void update_climbing() {
 
             if (y >= climb_target_y) {
                 climbing = false;
-                speak_with_history("Reached the top at " + y + " feet.", true);
+                int ground_elevation = get_mountain_elevation_at(x);
+                int height_above_ground = y - ground_elevation;
+                speak_with_history("Reached the top at " + height_above_ground + " feet.", true);
             }
         }
         // Climbing down
@@ -911,9 +943,9 @@ void update_climbing() {
             y--;
             p.play_stationary("sounds/actions/climb_tree.ogg", false);
 
-            if (y <= 0) {
+            if (y <= climb_target_y) {
                 climbing = false;
-                y = 0;
+                y = climb_target_y;
                 speak_with_history("Safely reached the ground.", true);
             }
         }
@@ -921,10 +953,11 @@ void update_climbing() {
 }
 
 void climb_down_tree() {
-    if (y == 0 || climbing) return;
+    int ground_elevation = get_mountain_elevation_at(x);
+    if (y == ground_elevation || climbing) return;
 
     climbing = true;
-    climb_target_y = 0;
+    climb_target_y = ground_elevation;
     climb_timer.restart();
     speak_with_history("Climbing down.", true);
 }

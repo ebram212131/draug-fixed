@@ -157,18 +157,34 @@ Undead@ get_undead_at(int pos) {
     return null;
 }
 
-void spawn_undead(const string &in undead_type = "zombie") {
-    int spawn_x = -1;
+int pick_undead_spawn_position(int range_start, int range_end) {
+    int start = range_start;
+    int end = range_end;
+    if (start > end) {
+        int temp = start;
+        start = end;
+        end = temp;
+    }
+
     for (int attempts = 0; attempts < 20; attempts++) {
-        int candidate = random(BASE_END + 1, MAP_SIZE - 1);
-        if (get_undead_at(candidate) == null) {
-            spawn_x = candidate;
-            break;
-        }
+        int candidate = random(start, end);
+        if (candidate == x) continue;
+        if (get_undead_at(candidate) != null) continue;
+        return candidate;
     }
-    if (spawn_x == -1) {
-        spawn_x = random(BASE_END + 1, MAP_SIZE - 1);
+
+    for (int candidate = start; candidate <= end; candidate++) {
+        if (candidate == x) continue;
+        if (get_undead_at(candidate) != null) continue;
+        return candidate;
     }
+
+    return -1;
+}
+
+void spawn_undead(const string &in undead_type = "zombie") {
+    int spawn_x = pick_undead_spawn_position(BASE_END + 1, MAP_SIZE - 1);
+    if (spawn_x == -1) return;
 
     Undead@ undead = Undead(spawn_x, undead_type);
     undeads.insert_last(undead);
@@ -354,8 +370,16 @@ void update_undead(Undead@ undead, bool audio_active) {
             return;
         }
     } else {
-        direction = random(-1, 1);
-        if (direction == 0) return;
+        if (zombie_swarm_active && undead.undead_type == "zombie") {
+            if (undead.position > BASE_END + 1) {
+                direction = -1;
+            } else {
+                return;
+            }
+        } else {
+            direction = random(-1, 1);
+            if (direction == 0) return;
+        }
     }
 
     int target_x = undead.position + direction;
@@ -374,9 +398,21 @@ void update_undead(Undead@ undead, bool audio_active) {
 
 void update_undeads() {
     ensure_undead_range_audio_registration();
-    if (is_daytime) {
+    if (is_daytime && !zombie_swarm_active) {
         clear_undeads();
         return;
+    }
+
+    if (is_daytime && zombie_swarm_active) {
+        for (int i = int(undeads.length()) - 1; i >= 0; i--) {
+            if (undeads[i].undead_type != "zombie") {
+                if (undeads[i].sound_handle != -1) {
+                    p.destroy_sound(undeads[i].sound_handle);
+                    undeads[i].sound_handle = -1;
+                }
+                undeads.remove_at(i);
+            }
+        }
     }
 
     int extra = 0;
@@ -384,6 +420,9 @@ void update_undeads() {
         extra = (MAP_SIZE - 35) / 15;
     }
     int maxCount = ZOMBIE_MAX_COUNT + extra;
+    if (zombie_swarm_active) {
+        maxCount += ZOMBIE_SWARM_ZOMBIE_MAX_BONUS;
+    }
     if (maxCount > ZOMBIE_MAX_COUNT_CAP) maxCount = ZOMBIE_MAX_COUNT_CAP;
 
     int zombie_count = 0;
@@ -401,9 +440,11 @@ void update_undeads() {
         zombie_count++;
     }
 
-    while (undead_resident_count < undead_residents_count) {
-        spawn_undead("undead_resident");
-        undead_resident_count++;
+    if (!is_daytime) {
+        while (undead_resident_count < undead_residents_count) {
+            spawn_undead("undead_resident");
+            undead_resident_count++;
+        }
     }
 
     int[] areaStarts;

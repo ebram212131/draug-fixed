@@ -55,6 +55,9 @@ class WorldAltar {
 }
 WorldAltar@[] world_altars;
 
+int horses_count = 0;
+int livestock_count = 0;
+
 // Add functions
 void add_world_firepit(int pos) {
     WorldFirepit@ fp = WorldFirepit(pos);

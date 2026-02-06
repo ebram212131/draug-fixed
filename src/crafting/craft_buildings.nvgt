@@ -1,4 +1,30 @@
 // Crafting buildings
+bool has_building_options() {
+    bool base_has_firepit = false;
+    bool base_has_fire = false;
+    for (uint i = 0; i < world_firepits.length(); i++) {
+        if (world_firepits[i].position <= BASE_END) {
+            base_has_firepit = true;
+            break;
+        }
+    }
+    for (uint i = 0; i < world_fires.length(); i++) {
+        if (world_fires[i].position <= BASE_END) {
+            base_has_fire = true;
+            break;
+        }
+    }
+
+    if (x > BASE_END || !base_has_firepit) return true;
+    if (x > BASE_END || !base_has_fire) return true;
+    if (get_herb_garden_at_base() == null) return true;
+    if (world_storages.length() == 0) return true;
+    if (world_pastures.length() == 0 && world_storages.length() > 0) return true;
+    if (world_stables.length() == 0 && world_storages.length() > 0) return true;
+    if (world_altars.length() == 0) return true;
+    return false;
+}
+
 void run_buildings_menu() {
     speak_with_history("Buildings.", true);
 
@@ -44,15 +70,15 @@ void run_buildings_menu() {
         building_types.insert_last(3);
     }
 
-    // Only show pasture if not built
-    if (world_pastures.length() == 0) {
-        options.insert_last("Pasture (8 Logs, 20 Vines) [Base Only]");
+    // Only show pasture if not built and storage exists
+    if (world_pastures.length() == 0 && world_storages.length() > 0) {
+        options.insert_last("Pasture (8 Logs, 18 Ropes) [Base Only, Requires Storage]");
         building_types.insert_last(4);
     }
 
-    // Only show stable if not built
-    if (world_stables.length() == 0) {
-        options.insert_last("Stable (10 Logs, 15 Stones, 10 Vines) [Base Only]");
+    // Only show stable if not built and storage exists
+    if (world_stables.length() == 0 && world_storages.length() > 0) {
+        options.insert_last("Stable (10 Logs, 15 Stones, 10 Vines) [Base Only, Requires Storage]");
         building_types.insert_last(5);
     }
 
@@ -60,6 +86,11 @@ void run_buildings_menu() {
     if (world_altars.length() == 0) {
         options.insert_last("Altar (9 Stones, 3 Sticks) [Base Only]");
         building_types.insert_last(6);
+    }
+
+    if (options.length() == 0) {
+        speak_with_history("No buildings available.", true);
+        return;
     }
 
     while(true) {
@@ -221,18 +252,22 @@ void craft_pasture() {
         speak_with_history("Pasture must be built in the base.", true);
         return;
     }
+    if (world_storages.length() == 0) {
+        speak_with_history("Storage must be built before a pasture.", true);
+        return;
+    }
     if (world_pastures.length() > 0) {
         speak_with_history("Pasture already built.", true);
         return;
     }
     string missing = "";
     if (get_personal_count(ITEM_LOGS) < PASTURE_LOG_COST) missing += PASTURE_LOG_COST + " logs ";
-    if (get_personal_count(ITEM_VINES) < PASTURE_VINE_COST) missing += PASTURE_VINE_COST + " vines ";
+    if (get_personal_count(ITEM_ROPES) < PASTURE_ROPE_COST) missing += PASTURE_ROPE_COST + " ropes ";
 
     if (missing == "") {
         simulate_crafting(28);
         add_personal_count(ITEM_LOGS, -PASTURE_LOG_COST);
-        add_personal_count(ITEM_VINES, -PASTURE_VINE_COST);
+        add_personal_count(ITEM_ROPES, -PASTURE_ROPE_COST);
         add_world_pasture(x);
         speak_with_history("Pasture built.", true);
     } else {
@@ -243,6 +278,10 @@ void craft_pasture() {
 void craft_stable() {
     if (x > BASE_END) {
         speak_with_history("Stable must be built in the base.", true);
+        return;
+    }
+    if (world_storages.length() == 0) {
+        speak_with_history("Storage must be built before a stable.", true);
         return;
     }
     if (world_stables.length() > 0) {

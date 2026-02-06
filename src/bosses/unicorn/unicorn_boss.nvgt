@@ -620,6 +620,21 @@ void give_unicorn_rewards() {
         rewards.insert_last("You have already mastered the Rune of Swiftness.");
     }
 
+    rewards.insert_last("");
+    if (world_stables.length() == 0 || world_storages.length() == 0) {
+        rewards.insert_last("Stable or storage not built. No horses were captured.");
+    } else if (horses_count >= MAX_HORSES) {
+        rewards.insert_last("Stable is full. No horses were captured.");
+    } else {
+        int horseRoll = random(1, 100);
+        if (horseRoll <= HORSE_ADVENTURE_CHANCE) {
+            horses_count++;
+            rewards.insert_last("A horse joins your stable.");
+        } else {
+            rewards.insert_last("No horses were captured.");
+        }
+    }
+
     append_adventure_completion_rewards(ADVENTURE_UNICORN, rewards);
 
     // Display rewards in text reader

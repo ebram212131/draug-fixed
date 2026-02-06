@@ -115,7 +115,7 @@ const int STORAGE_LOG_COST = 6;
 const int STORAGE_STONE_COST = 9;
 const int STORAGE_VINE_COST = 8;
 const int PASTURE_LOG_COST = 8;
-const int PASTURE_VINE_COST = 20;
+const int PASTURE_ROPE_COST = 18;
 const int STABLE_LOG_COST = 10;
 const int STABLE_STONE_COST = 15;
 const int STABLE_VINE_COST = 10;
@@ -126,6 +126,16 @@ const int INCENSE_VINE_COST = 2;
 const int INCENSE_REED_COST = 1;
 const int INCENSE_HOURS_PER_STICK = 4;
 const double INCENSE_FAVOR_PER_HOUR = 0.3;
+
+// Livestock and stable settings
+const int MAX_HORSES = 9;
+const int MAX_LIVESTOCK = 9;
+const int HORSE_ADVENTURE_CHANCE = 30;
+const int LIVESTOCK_ADVENTURE_CHANCE = 30;
+const int HORSE_SUCCESS_BONUS_PER = 2;
+const int HORSE_DAMAGE_BONUS_STEP = 3;
+const int LIVESTOCK_MEAT_CHANCE = 6;
+const int LIVESTOCK_SKIN_CHANCE = 3;
 
 // Bandit settings
 const int BANDIT_HEALTH = 4;

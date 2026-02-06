@@ -23,8 +23,10 @@ void run_crafting_menu() {
     category_types.insert_last(2);
     categories.insert_last("Clothing");
     category_types.insert_last(3);
-    categories.insert_last("Buildings");
-    category_types.insert_last(4);
+    if (has_building_options()) {
+        categories.insert_last("Buildings");
+        category_types.insert_last(4);
+    }
     categories.insert_last("Barricade");
     category_types.insert_last(5);
 

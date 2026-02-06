@@ -38,11 +38,17 @@ void run_base_info_menu() {
     if (get_herb_garden_at_base() != null) options.insert_last("Herb garden built");
     else options.insert_last("Herb garden not built");
 
-    if (world_pastures.length() > 0) options.insert_last("Pasture built");
-    else options.insert_last("Pasture not built");
+    if (world_pastures.length() > 0) {
+        options.insert_last("Pasture built. Livestock " + livestock_count + " of " + MAX_LIVESTOCK);
+    } else {
+        options.insert_last("Pasture not built");
+    }
 
-    if (world_stables.length() > 0) options.insert_last("Stable built");
-    else options.insert_last("Stable not built");
+    if (world_stables.length() > 0) {
+        options.insert_last("Stable built. Horses " + horses_count + " of " + MAX_HORSES);
+    } else {
+        options.insert_last("Stable not built");
+    }
     string filter_text = "";
     int[] filtered_indices;
     string[] filtered_options;

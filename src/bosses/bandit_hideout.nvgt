@@ -684,6 +684,21 @@ void give_bandit_hideout_rewards() {
         }
     }
 
+    rewards.insert_last("");
+    if (world_pastures.length() == 0 || world_storages.length() == 0) {
+        rewards.insert_last("Pasture or storage not built. No livestock were recovered.");
+    } else if (livestock_count >= MAX_LIVESTOCK) {
+        rewards.insert_last("Pasture is full. No livestock were recovered.");
+    } else {
+        int livestockRoll = random(1, 100);
+        if (livestockRoll <= LIVESTOCK_ADVENTURE_CHANCE) {
+            livestock_count++;
+            rewards.insert_last("Livestock were recovered and added to your pasture.");
+        } else {
+            rewards.insert_last("No livestock were recovered.");
+        }
+    }
+
     bool newRune = !rune_destruction_unlocked;
     rune_destruction_unlocked = true;
     rewards.insert_last("");

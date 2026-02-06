@@ -35,8 +35,27 @@ int get_resident_effect_multiplier() {
     return blessing_resident_active ? 2 : 1;
 }
 
+int get_horse_success_bonus() {
+    if (world_stables.length() == 0) return 0;
+    if (world_storages.length() == 0) return 0;
+    if (horses_count <= 0) return 0;
+    int count = horses_count;
+    if (count > MAX_HORSES) count = MAX_HORSES;
+    return count * HORSE_SUCCESS_BONUS_PER;
+}
+
+int get_horse_damage_bonus() {
+    if (world_stables.length() == 0) return 0;
+    if (world_storages.length() == 0) return 0;
+    if (horses_count <= 0) return 0;
+    int count = horses_count;
+    if (count > MAX_HORSES) count = MAX_HORSES;
+    return count / HORSE_DAMAGE_BONUS_STEP;
+}
+
 int get_resident_success_chance(int base_chance) {
     int chance = base_chance * get_resident_effect_multiplier();
+    chance += get_horse_success_bonus();
     if (chance > 100) chance = 100;
     return chance;
 }
@@ -62,8 +81,12 @@ int get_resident_cooldown(int base_cooldown) {
 }
 
 int apply_resident_damage_bonus(int damage) {
-    if (!blessing_resident_active) return damage;
-    return damage * get_resident_effect_multiplier();
+    int adjusted = damage;
+    if (blessing_resident_active) {
+        adjusted *= get_resident_effect_multiplier();
+    }
+    adjusted += get_horse_damage_bonus();
+    return adjusted;
 }
 
 void consume_food_for_residents() {
@@ -173,6 +196,54 @@ void attempt_resident_fish_smoking() {
         if (x <= BASE_END) {
             speak_with_history("Resident smoked a fish into " + yield + " smoked fish.", true);
         }
+    }
+}
+
+void attempt_livestock_production() {
+    if (world_pastures.length() == 0) return;
+    if (world_storages.length() == 0) return;
+    if (livestock_count <= 0) return;
+
+    int count = livestock_count;
+    if (count > MAX_LIVESTOCK) count = MAX_LIVESTOCK;
+
+    int meat_produced = 0;
+    int skins_produced = 0;
+
+    for (int i = 0; i < count; i++) {
+        if (get_storage_count(ITEM_MEAT) < BASE_STORAGE_MAX) {
+            if (random(1, 100) <= LIVESTOCK_MEAT_CHANCE) {
+                add_storage_count(ITEM_MEAT, 1);
+                meat_produced++;
+            }
+        }
+
+        if (get_storage_count(ITEM_SKINS) < BASE_STORAGE_MAX) {
+            if (random(1, 100) <= LIVESTOCK_SKIN_CHANCE) {
+                add_storage_count(ITEM_SKINS, 1);
+                skins_produced++;
+            }
+        }
+    }
+
+    if ((meat_produced > 0 || skins_produced > 0) && x <= BASE_END) {
+        string msg = "Livestock produced ";
+        string[] outputs;
+        if (meat_produced > 0) outputs.insert_last(meat_produced + " meat");
+        if (skins_produced > 0) outputs.insert_last(skins_produced + " skins");
+
+        for (uint i = 0; i < outputs.length(); i++) {
+            if (i > 0) {
+                if (i == outputs.length() - 1) {
+                    msg += " and ";
+                } else {
+                    msg += ", ";
+                }
+            }
+            msg += outputs[i];
+        }
+        msg += " and added to storage.";
+        speak_with_history(msg, true);
     }
 }
 

@@ -148,6 +148,7 @@ const int HORSE_SUCCESS_BONUS_PER = 2;
 const int HORSE_DAMAGE_BONUS_STEP = 3;
 const int LIVESTOCK_MEAT_CHANCE = 6;
 const int LIVESTOCK_SKIN_CHANCE = 3;
+const int LIVESTOCK_FEATHER_CHANCE = 2;
 
 // Bandit settings
 const int BANDIT_HEALTH = 4;

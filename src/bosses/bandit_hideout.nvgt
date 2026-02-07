@@ -55,6 +55,22 @@ timer hideoutSearchDelayTimer;
 timer hideoutJumpTimer;
 bool hideoutSearching = false;
 
+void restart_hideout_adventure_timers() {
+    hideoutWalkTimer.restart();
+    hideoutAttackTimer.restart();
+    hideoutSearchTimer.restart();
+    hideoutSearchDelayTimer.restart();
+    hideoutJumpTimer.restart();
+    bow_draw_timer.restart();
+    bow_shot_timer.restart();
+    sling_charge_timer.restart();
+
+    for (uint i = 0; i < hideoutBandits.length(); i++) {
+        hideoutBandits[i].moveTimer.restart();
+        hideoutBandits[i].attackTimer.restart();
+    }
+}
+
 string pick_hideout_terrain() {
     int roll = random(0, 2);
     if (roll == 0) return "grass";
@@ -215,6 +231,7 @@ void init_bandit_hideout_adventure() {
     build_hideout_terrain();
     clear_hideout_bandits();
     spawn_hideout_bandits_initial();
+    restart_hideout_adventure_timers();
 }
 
 void cleanup_bandit_hideout_adventure() {
@@ -241,8 +258,27 @@ void run_bandit_hideout_adventure() {
     intro.insert_last("Bandits will, of course, not take this lying down.");
     text_reader_lines(intro, "Adventure", true);
 
+    bool adventurePaused = false;
     while (true) {
         wait(5);
+
+        if (key_pressed(KEY_BACK)) {
+            adventurePaused = !adventurePaused;
+            if (adventurePaused) {
+                p.pause_all();
+                speak_with_history("Paused. Press backspace to resume.", true);
+            } else {
+                p.resume_all();
+                restart_hideout_adventure_timers();
+                restart_all_timers();
+                speak_with_history("Resumed.", true);
+            }
+            continue;
+        }
+
+        if (adventurePaused) {
+            continue;
+        }
 
         if (key_pressed(KEY_ESCAPE)) {
             cleanup_bandit_hideout_adventure();
@@ -252,6 +288,7 @@ void run_bandit_hideout_adventure() {
 
         // Standard game keys
         check_quick_slot_keys();
+        check_equipment_menu();
         check_notification_keys();
         check_speech_history_keys();
 

@@ -102,18 +102,21 @@ void run_buildings_menu() {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= options.length()) selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             int building = building_types[selection];
             if (building == 0) craft_firepit();
             else if (building == 1) craft_campfire();

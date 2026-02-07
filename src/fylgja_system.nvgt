@@ -143,18 +143,21 @@ void run_fylgja_menu() {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= int(options.length())) selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = int(options.length()) - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             int chosenIndex = fylgjaIndices[selection];
             if (activate_fylgja(chosenIndex)) {
                 lastFylgjaDay = current_day;

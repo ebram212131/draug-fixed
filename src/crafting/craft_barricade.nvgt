@@ -42,18 +42,21 @@ void run_barricade_menu() {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= options.length()) selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             int action = action_types[selection];
             if (action == 0) reinforce_barricade_with_sticks();
             else if (action == 1) reinforce_barricade_with_vines();
@@ -63,6 +66,7 @@ void run_barricade_menu() {
         }
 
         if (key_pressed(KEY_TAB)) {
+            play_menu_select_sound();
             int action = action_types[selection];
             if (action == 0) reinforce_barricade_max_with_sticks();
             else if (action == 1) reinforce_barricade_max_with_vines();

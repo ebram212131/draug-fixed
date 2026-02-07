@@ -18,18 +18,21 @@ void run_weapons_menu() {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= options.length()) selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             if (selection == 0) craft_spear();
             else if (selection == 1) craft_sling();
             else if (selection == 2) craft_bow();
@@ -37,6 +40,7 @@ void run_weapons_menu() {
         }
 
         if (key_pressed(KEY_TAB)) {
+            play_menu_select_sound();
             if (selection == 0) craft_spear_max();
             else if (selection == 1) craft_sling_max();
             else if (selection == 2) craft_bow_max();

@@ -45,18 +45,21 @@ void run_crafting_menu() {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= int(categories.length())) selection = 0;
             speak_with_history(categories[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = int(categories.length()) - 1;
             speak_with_history(categories[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             int category = category_types[selection];
             if (category == 0) run_weapons_menu();
             else if (category == 1) run_tools_menu();

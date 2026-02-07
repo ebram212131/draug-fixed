@@ -2,6 +2,9 @@
 // Helper functions used across multiple menu systems
 
 void menu_background_tick() {
+    if (!menuBackgroundUpdatesEnabled) {
+        return;
+    }
     // Keep this list in sync with the main game loop to avoid pausing ambience/weather/time.
     update_time();
     update_crossfade();
@@ -47,6 +50,18 @@ void menu_background_tick() {
             exit();
         }
     }
+}
+
+void play_menu_move_sound() {
+    string soundFile = "sounds/menu/menu_move.ogg";
+    if (!file_exists(soundFile)) return;
+    p.play_stationary(soundFile, false);
+}
+
+void play_menu_select_sound() {
+    string soundFile = "sounds/menu/menu_select.ogg";
+    if (!file_exists(soundFile)) return;
+    p.play_stationary(soundFile, false);
 }
 
 string join_string_list(const string[]@ items) {

@@ -105,18 +105,21 @@ void run_runes_menu() {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= int(rune_options.length())) selection = 0;
             speak_with_history(rune_options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = int(rune_options.length()) - 1;
             speak_with_history(rune_options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             int rune_type = rune_types[selection];
             run_rune_equipment_menu(rune_type);
             break;
@@ -158,24 +161,28 @@ void run_rune_equipment_menu(int rune_type) {
         }
 
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= int(equipment_options.length())) selection = 0;
             speak_with_history(equipment_options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = int(equipment_options.length()) - 1;
             speak_with_history(equipment_options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             int equip_type = equipment_types[selection];
             engrave_rune(equip_type, rune_type);
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
+            play_menu_select_sound();
             int equip_type = equipment_types[selection];
             engrave_rune_max(equip_type, rune_type);
             break;

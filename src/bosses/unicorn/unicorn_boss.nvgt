@@ -52,6 +52,16 @@ bool unicorn_defeated = false;
 bool unicorn_defeated_by_fall = false;
 bool unicorn_in_weapon_range = false;
 
+void restart_unicorn_adventure_timers() {
+    arena_jump_timer.restart();
+    arena_walk_timer.restart();
+    arena_attack_timer.restart();
+    unicorn.move_timer.restart();
+    bow_draw_timer.restart();
+    bow_shot_timer.restart();
+    sling_charge_timer.restart();
+}
+
 void init_unicorn_adventure() {
     unicorn.reset();
     unicorn.x = UNICORN_ARENA_SIZE - 1; // Start at east end
@@ -70,6 +80,7 @@ void init_unicorn_adventure() {
     bridge_supports_health.resize(2);
     bridge_supports_health[0] = BRIDGE_SUPPORT_MAX_HEALTH; // Left support at BRIDGE_START
     bridge_supports_health[1] = BRIDGE_SUPPORT_MAX_HEALTH; // Right support at BRIDGE_END
+    restart_unicorn_adventure_timers();
 }
 
 void cleanup_unicorn_adventure() {
@@ -108,9 +119,28 @@ void run_unicorn_adventure() {
     text_reader_lines(intro, "Adventure", true);
 
     // Adventure Loop
+    bool adventurePaused = false;
     while (true) {
         wait(5);
-        
+
+        if (key_pressed(KEY_BACK)) {
+            adventurePaused = !adventurePaused;
+            if (adventurePaused) {
+                p.pause_all();
+                speak_with_history("Paused. Press backspace to resume.", true);
+            } else {
+                p.resume_all();
+                restart_unicorn_adventure_timers();
+                restart_all_timers();
+                speak_with_history("Resumed.", true);
+            }
+            continue;
+        }
+
+        if (adventurePaused) {
+            continue;
+        }
+
         // Input Handling
         if (key_pressed(KEY_ESCAPE)) {
             cleanup_unicorn_adventure();
@@ -120,6 +150,7 @@ void run_unicorn_adventure() {
 
         // Standard game keys
         check_quick_slot_keys();
+        check_equipment_menu();
         check_notification_keys();
         check_speech_history_keys();
 

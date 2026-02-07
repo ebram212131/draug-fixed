@@ -59,18 +59,21 @@ void run_adventure_menu(int player_x) {
         }
         
         if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
             selection++;
             if (selection >= options.length()) selection = 0;
             speak_with_history(options[selection], true);
         }
         
         if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
             selection--;
             if (selection < 0) selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
         
         if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
             start_adventure(adventure_ids[selection]);
             // Adventure has finished (it blocks until done)
             // Resume main game ambience
@@ -82,9 +85,11 @@ void run_adventure_menu(int player_x) {
 
 void start_adventure(int adventure_id) {
     last_adventure_day = current_day;
+    menuBackgroundUpdatesEnabled = false;
     if (adventure_id == 1) {
         run_unicorn_adventure();
     } else if (adventure_id == ADVENTURE_BANDIT_HIDEOUT) {
         run_bandit_hideout_adventure();
     }
+    menuBackgroundUpdatesEnabled = true;
 }

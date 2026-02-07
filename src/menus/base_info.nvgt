@@ -77,6 +77,7 @@ void run_base_info_menu() {
 
         if (key_pressed(KEY_DOWN)) {
             if (filtered_options.length() > 0) {
+                play_menu_move_sound();
                 selection++;
                 if (selection >= int(filtered_options.length())) selection = 0;
                 speak_with_history(filtered_options[selection], true);
@@ -85,6 +86,7 @@ void run_base_info_menu() {
 
         if (key_pressed(KEY_UP)) {
             if (filtered_options.length() > 0) {
+                play_menu_move_sound();
                 selection--;
                 if (selection < 0) selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);

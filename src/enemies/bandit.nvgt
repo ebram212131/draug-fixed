@@ -155,6 +155,35 @@ int pick_bandit_spawn_position(int range_start, int range_end) {
     return -1;
 }
 
+int pick_bandit_spawn_east_of_player(int min_distance, int max_distance, int range_start, int range_end) {
+    int min_dist = min_distance;
+    int max_dist = max_distance;
+    if (min_dist < 0) min_dist = 0;
+    if (max_dist < min_dist) {
+        int temp = min_dist;
+        min_dist = max_dist;
+        max_dist = temp;
+    }
+
+    int start = x + min_dist;
+    int end = x + max_dist;
+
+    int range_start_norm = range_start;
+    int range_end_norm = range_end;
+    if (range_start_norm > range_end_norm) {
+        int temp = range_start_norm;
+        range_start_norm = range_end_norm;
+        range_end_norm = temp;
+    }
+
+    if (start < range_start_norm) start = range_start_norm;
+    if (end > range_end_norm) end = range_end_norm;
+
+    if (start > end) return -1;
+
+    return pick_bandit_spawn_position(start, end);
+}
+
 int count_bandits_in_range(int range_start, int range_end) {
     int start = range_start;
     int end = range_end;
@@ -174,7 +203,13 @@ int count_bandits_in_range(int range_start, int range_end) {
 }
 
 void spawn_bandit(int expansion_start, int expansion_end, const string&in invader_type = "bandit") {
-    int spawn_x = pick_bandit_spawn_position(expansion_start, expansion_end);
+    int spawn_x = -1;
+    if (invasion_active) {
+        spawn_x = pick_bandit_spawn_east_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, expansion_start, expansion_end);
+    }
+    if (spawn_x == -1) {
+        spawn_x = pick_bandit_spawn_position(expansion_start, expansion_end);
+    }
     if (spawn_x == -1) return;
 
     int home_start = expansion_start;

@@ -182,8 +182,63 @@ int pick_undead_spawn_position(int range_start, int range_end) {
     return -1;
 }
 
+int pick_undead_spawn_near_player(int min_distance, int max_distance) {
+    int min_dist = min_distance;
+    int max_dist = max_distance;
+    if (min_dist < 0) min_dist = 0;
+    if (max_dist < min_dist) {
+        int temp = min_dist;
+        min_dist = max_dist;
+        max_dist = temp;
+    }
+
+    for (int attempts = 0; attempts < 20; attempts++) {
+        int distance = random(min_dist, max_dist);
+        int direction = (random(0, 1) == 0) ? -1 : 1;
+        int candidate = x + (distance * direction);
+        if (candidate <= BASE_END || candidate < 0 || candidate >= MAP_SIZE) continue;
+        if (candidate == x) continue;
+        if (get_undead_at(candidate) != null) continue;
+        return candidate;
+    }
+
+    int left_start = x - max_dist;
+    int left_end = x - min_dist;
+    int right_start = x + min_dist;
+    int right_end = x + max_dist;
+
+    if (left_start < BASE_END + 1) left_start = BASE_END + 1;
+    if (left_end < BASE_END + 1) left_end = BASE_END;
+    if (right_start < BASE_END + 1) right_start = BASE_END + 1;
+
+    if (left_end >= MAP_SIZE) left_end = MAP_SIZE - 1;
+    if (right_start >= MAP_SIZE) right_start = MAP_SIZE;
+    if (right_end >= MAP_SIZE) right_end = MAP_SIZE - 1;
+
+    int candidate = -1;
+    if (random(0, 1) == 0) {
+        if (left_start <= left_end) candidate = pick_undead_spawn_position(left_start, left_end);
+        if (candidate == -1 && right_start <= right_end) {
+            candidate = pick_undead_spawn_position(right_start, right_end);
+        }
+    } else {
+        if (right_start <= right_end) candidate = pick_undead_spawn_position(right_start, right_end);
+        if (candidate == -1 && left_start <= left_end) {
+            candidate = pick_undead_spawn_position(left_start, left_end);
+        }
+    }
+
+    return candidate;
+}
+
 void spawn_undead(const string &in undead_type = "zombie") {
-    int spawn_x = pick_undead_spawn_position(BASE_END + 1, MAP_SIZE - 1);
+    int spawn_x = -1;
+    if (undead_type == "zombie" || undead_type == "undead_resident") {
+        spawn_x = pick_undead_spawn_near_player(ZOMBIE_SPAWN_MIN_DISTANCE, ZOMBIE_SPAWN_MAX_DISTANCE);
+    }
+    if (spawn_x == -1) {
+        spawn_x = pick_undead_spawn_position(BASE_END + 1, MAP_SIZE - 1);
+    }
     if (spawn_x == -1) return;
 
     Undead@ undead = Undead(spawn_x, undead_type);

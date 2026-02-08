@@ -661,7 +661,7 @@ void update_hideout_bandits() {
 
 int add_hideout_storage_item(int itemType, int amount) {
     if (amount <= 0) return 0;
-    int capacity = BASE_STORAGE_MAX - get_storage_count(itemType);
+    int capacity = get_storage_stack_limit() - get_storage_count(itemType);
     if (capacity <= 0) return 0;
     int addedAmount = amount;
     if (addedAmount > capacity) addedAmount = capacity;

@@ -69,6 +69,12 @@ int get_personal_stack_limit() {
     return limit;
 }
 
+int get_storage_stack_limit() {
+    if (storage_level <= STORAGE_LEVEL_BASE) return BASE_STORAGE_START_MAX;
+    if (storage_level == STORAGE_LEVEL_UPGRADE_1) return BASE_STORAGE_UPGRADE_1_MAX;
+    return BASE_STORAGE_UPGRADE_2_MAX;
+}
+
 int get_arrow_limit() {
     // Quiver required to hold arrows
     // Each quiver holds 12 arrows

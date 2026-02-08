@@ -63,7 +63,7 @@ void deposit_item(int item_type) {
         speak_with_history("Nothing to deposit.", true);
         return;
     }
-    int capacity = BASE_STORAGE_MAX - get_storage_count(item_type);
+    int capacity = get_storage_stack_limit() - get_storage_count(item_type);
     if (capacity <= 0) {
         speak_with_history("Storage for that item is full.", true);
         return;
@@ -119,7 +119,7 @@ void deposit_item_max(int item_type) {
         return;
     }
 
-    int capacity = BASE_STORAGE_MAX - get_storage_count(item_type);
+    int capacity = get_storage_stack_limit() - get_storage_count(item_type);
     if (capacity <= 0) {
         speak_with_history("Storage for that item is full.", true);
         return;

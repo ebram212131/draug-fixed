@@ -57,6 +57,7 @@ WorldAltar@[] world_altars;
 
 int horses_count = 0;
 int livestock_count = 0;
+int storage_level = STORAGE_LEVEL_BASE;
 
 // Add functions
 void add_world_firepit(int pos) {
@@ -72,6 +73,12 @@ void add_world_herb_garden(int pos) {
 void add_world_storage(int pos) {
     WorldStorage@ s = WorldStorage(pos);
     world_storages.insert_last(s);
+}
+
+void ensure_base_storage() {
+    if (world_storages.length() == 0) {
+        add_world_storage(0);
+    }
 }
 
 void add_world_pasture(int pos) {

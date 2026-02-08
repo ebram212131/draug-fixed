@@ -18,9 +18,9 @@ bool has_building_options() {
     if (x > BASE_END || !base_has_firepit) return true;
     if (x > BASE_END || !base_has_fire) return true;
     if (get_herb_garden_at_base() == null) return true;
-    if (world_storages.length() == 0) return true;
-    if (world_pastures.length() == 0 && world_storages.length() > 0) return true;
-    if (world_stables.length() == 0 && world_storages.length() > 0) return true;
+    if (storage_level < STORAGE_LEVEL_UPGRADE_2) return true;
+    if (world_pastures.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) return true;
+    if (world_stables.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) return true;
     if (world_altars.length() == 0) return true;
     return false;
 }
@@ -64,21 +64,24 @@ void run_buildings_menu() {
         building_types.insert_last(2);
     }
 
-    // Only show storage if none built yet
-    if (world_storages.length() == 0) {
-        options.insert_last("Storage (6 Logs, 9 Stones, 8 Vines) [Base Only]");
+    // Storage upgrades
+    if (storage_level < STORAGE_LEVEL_UPGRADE_1) {
+        options.insert_last("Upgrade Storage (6 Logs, 9 Stones, 8 Vines) [Base Only, 50 each]");
+        building_types.insert_last(3);
+    } else if (storage_level == STORAGE_LEVEL_UPGRADE_1) {
+        options.insert_last("Upgrade Storage (12 Logs, 18 Stones, 16 Vines) [Base Only, 100 each]");
         building_types.insert_last(3);
     }
 
-    // Only show pasture if not built and storage exists
-    if (world_pastures.length() == 0 && world_storages.length() > 0) {
-        options.insert_last("Pasture (8 Logs, 18 Ropes) [Base Only, Requires Storage]");
+    // Only show pasture if not built and storage is upgraded
+    if (world_pastures.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) {
+        options.insert_last("Pasture (8 Logs, 18 Ropes) [Base Only, Requires Storage Upgrade]");
         building_types.insert_last(4);
     }
 
-    // Only show stable if not built and storage exists
-    if (world_stables.length() == 0 && world_storages.length() > 0) {
-        options.insert_last("Stable (10 Logs, 15 Stones, 10 Vines) [Base Only, Requires Storage]");
+    // Only show stable if not built and storage is upgraded
+    if (world_stables.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) {
+        options.insert_last("Stable (10 Logs, 15 Stones, 10 Vines) [Base Only, Requires Storage Upgrade]");
         building_types.insert_last(5);
     }
 
@@ -229,22 +232,39 @@ void craft_storage() {
         speak_with_history("Storage must be built in the base.", true);
         return;
     }
-    if (world_storages.length() > 0) {
-        speak_with_history("Storage already built.", true);
+    if (storage_level >= STORAGE_LEVEL_UPGRADE_2) {
+        speak_with_history("Storage is fully upgraded.", true);
         return;
     }
     string missing = "";
-    if (get_personal_count(ITEM_LOGS) < STORAGE_LOG_COST) missing += STORAGE_LOG_COST + " logs ";
-    if (get_personal_count(ITEM_STONES) < STORAGE_STONE_COST) missing += STORAGE_STONE_COST + " stones ";
-    if (get_personal_count(ITEM_VINES) < STORAGE_VINE_COST) missing += STORAGE_VINE_COST + " vines ";
+    int logCost = STORAGE_LOG_COST;
+    int stoneCost = STORAGE_STONE_COST;
+    int vineCost = STORAGE_VINE_COST;
+    int targetLevel = STORAGE_LEVEL_UPGRADE_1;
+    int newCapacity = BASE_STORAGE_UPGRADE_1_MAX;
+    int craftTime = 23;
+    if (storage_level >= STORAGE_LEVEL_UPGRADE_1) {
+        logCost = STORAGE_UPGRADE2_LOG_COST;
+        stoneCost = STORAGE_UPGRADE2_STONE_COST;
+        vineCost = STORAGE_UPGRADE2_VINE_COST;
+        targetLevel = STORAGE_LEVEL_UPGRADE_2;
+        newCapacity = BASE_STORAGE_UPGRADE_2_MAX;
+        craftTime = 46;
+    }
+    if (get_personal_count(ITEM_LOGS) < logCost) missing += logCost + " logs ";
+    if (get_personal_count(ITEM_STONES) < stoneCost) missing += stoneCost + " stones ";
+    if (get_personal_count(ITEM_VINES) < vineCost) missing += vineCost + " vines ";
 
     if (missing == "") {
-        simulate_crafting(23);
-        add_personal_count(ITEM_LOGS, -STORAGE_LOG_COST);
-        add_personal_count(ITEM_STONES, -STORAGE_STONE_COST);
-        add_personal_count(ITEM_VINES, -STORAGE_VINE_COST);
-        add_world_storage(x);
-        speak_with_history("Storage built.", true);
+        simulate_crafting(craftTime);
+        add_personal_count(ITEM_LOGS, -logCost);
+        add_personal_count(ITEM_STONES, -stoneCost);
+        add_personal_count(ITEM_VINES, -vineCost);
+        if (world_storages.length() == 0) {
+            add_world_storage(x);
+        }
+        storage_level = targetLevel;
+        speak_with_history("Storage upgraded. Capacity is now " + newCapacity + " per item.", true);
     } else {
         speak_with_history("Missing: " + missing, true);
     }
@@ -255,8 +275,8 @@ void craft_pasture() {
         speak_with_history("Pasture must be built in the base.", true);
         return;
     }
-    if (world_storages.length() == 0) {
-        speak_with_history("Storage must be built before a pasture.", true);
+    if (storage_level < STORAGE_LEVEL_UPGRADE_1) {
+        speak_with_history("Storage must be upgraded before a pasture.", true);
         return;
     }
     if (world_pastures.length() > 0) {
@@ -283,8 +303,8 @@ void craft_stable() {
         speak_with_history("Stable must be built in the base.", true);
         return;
     }
-    if (world_storages.length() == 0) {
-        speak_with_history("Storage must be built before a stable.", true);
+    if (storage_level < STORAGE_LEVEL_UPGRADE_1) {
+        speak_with_history("Storage must be upgraded before a stable.", true);
         return;
     }
     if (world_stables.length() > 0) {

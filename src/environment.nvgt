@@ -1111,8 +1111,7 @@ void start_rope_climb(bool climbing_up, int target_x, int target_elevation) {
     string direction = rope_climb_up ? "up" : "down";
     speak_with_history("Climbing " + direction + ". " + distance + " feet.", true);
 
-    // Start looping rope climbing sound
-    rope_climb_sound_handle = p.play_stationary("sounds/actions/climb_rope.ogg", true);
+    rope_climb_sound_handle = -1;
 }
 
 void update_rope_climbing() {
@@ -1132,6 +1131,7 @@ void update_rope_climbing() {
             // Climbing up
             if (y < rope_climb_target_y) {
                 y++;
+                p.play_stationary("sounds/actions/climb_rope.ogg", false);
 
                 // Check if we've reached the target
                 if (y >= rope_climb_target_y) {
@@ -1142,6 +1142,7 @@ void update_rope_climbing() {
             // Climbing down
             if (y > rope_climb_target_y) {
                 y--;
+                p.play_stationary("sounds/actions/climb_rope.ogg", false);
 
                 // Check if we've reached the target
                 if (y <= rope_climb_target_y) {
@@ -1157,11 +1158,7 @@ void complete_rope_climb() {
     x = rope_climb_target_x;
     y = rope_climb_target_y;
 
-    // Stop looping rope climbing sound
-    if (rope_climb_sound_handle != -1) {
-        p.destroy_sound(rope_climb_sound_handle);
-        rope_climb_sound_handle = -1;
-    }
+    rope_climb_sound_handle = -1;
 
     // Play footstep for new terrain
     play_footstep(x, BASE_END, GRASS_END);
@@ -1173,11 +1170,7 @@ void check_rope_climb_fall() {
     if (!rope_climbing) return;
 
     if (key_down(KEY_LEFT) || key_down(KEY_RIGHT)) {
-        // Stop rope climbing sound
-        if (rope_climb_sound_handle != -1) {
-            p.destroy_sound(rope_climb_sound_handle);
-            rope_climb_sound_handle = -1;
-        }
+        rope_climb_sound_handle = -1;
 
         int currentElevation = get_mountain_elevation_at(x);
         int targetElevation = get_mountain_elevation_at(rope_climb_target_x);

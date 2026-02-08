@@ -38,6 +38,7 @@ sound_pool p(300);
 #include "src/notify.nvgt"
 #include "src/speech_history.nvgt"
 #include "src/text_reader.nvgt"
+#include "src/learn_sounds.nvgt"
 #include "src/bosses/adventure_system.nvgt"
 
 int run_main_menu() {
@@ -45,7 +46,8 @@ int run_main_menu() {
 
     int selection = 0;
     string load_label = has_save_game() ? "Load Game" : "Load Game (no saves found)";
-    string[] options = {"New Game", load_label, "Exit"};
+    string[] options = {"New Game", load_label, "Learn Sounds", "Exit"};
+    int exit_index = options.length() - 1;
 
     speak_with_history(options[selection], true);
 
@@ -72,11 +74,11 @@ int run_main_menu() {
         }
 
         if (key_pressed(KEY_ESCAPE)) {
-            return 2;
+            return exit_index;
         }
     }
 
-    return 2;
+    return exit_index;
 }
 
 void run_game()
@@ -119,6 +121,9 @@ void run_game()
                     if (message == "") message = "Unable to load save.";
                     ui_info_box("Draugnorak", "Load Game", message);
                 }
+            } else if (selection == 2) {
+                run_learn_sounds_menu();
+                continue;
             } else {
                 exit();
             }

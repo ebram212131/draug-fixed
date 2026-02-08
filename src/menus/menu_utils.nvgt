@@ -1,9 +1,12 @@
 // Menu utility functions
 // Helper functions used across multiple menu systems
 
-void menu_background_tick() {
+bool menu_background_tick() {
+    if (return_to_main_menu_requested) {
+        return true;
+    }
     if (!menuBackgroundUpdatesEnabled) {
-        return;
+        return false;
     }
     // Keep this list in sync with the main game loop to avoid pausing ambience/weather/time.
     update_time();
@@ -47,9 +50,12 @@ void menu_background_tick() {
         if (!try_consume_heal_scroll()) {
             speak_with_history("You have died.", true);
             wait(2000);
-            exit();
+            return_to_main_menu_requested = true;
+            return true;
         }
     }
+
+    return false;
 }
 
 void play_menu_move_sound() {

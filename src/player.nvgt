@@ -96,6 +96,7 @@ int last_adventure_day = -1;
 // Pause state
 bool game_paused = false;
 bool menuBackgroundUpdatesEnabled = true;
+bool return_to_main_menu_requested = false;
 
 // Restart all game timers when resuming from pause
 // Prevents time from accumulating while paused

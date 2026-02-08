@@ -21,7 +21,9 @@ int select_note_count(int minNotes, int maxNotes, int startValue) {
 
     while (true) {
         wait(5);
-        quest_menu_background_tick();
+        if (quest_menu_background_tick()) {
+            return selection;
+        }
 
         if (key_pressed(KEY_UP)) {
             if (selection < maxNotes) selection++;
@@ -72,6 +74,9 @@ int run_skeletal_bard() {
         wait(400);
 
         int guess = select_note_count(5, 20, 5);
+        if (return_to_main_menu_requested) {
+            return 0;
+        }
         int diff = length - guess;
         if (diff < 0) diff = -diff;
 
@@ -82,6 +87,9 @@ int run_skeletal_bard() {
         speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points + " points. Press Enter to continue.", true);
         while (true) {
             wait(5);
+            if (return_to_main_menu_requested) {
+                return 0;
+            }
             if (key_pressed(KEY_RETURN)) {
                 break;
             }

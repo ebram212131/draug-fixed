@@ -136,7 +136,9 @@ void run_fylgja_menu() {
 
     while (true) {
         wait(5);
-        menu_background_tick();
+        if (menu_background_tick()) {
+            return;
+        }
 
         if (key_pressed(KEY_ESCAPE)) {
             return;

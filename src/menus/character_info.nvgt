@@ -39,7 +39,13 @@ void run_character_info_menu() {
     options.insert_last("Favor " + format_favor(favor) + ".");
     options.insert_last("Speed " + get_speed_status() + ".");
     if (petActive) {
-        options.insert_last("Pet " + petType + ". Gender " + petGender + ". Loyalty " + petLoyalty + ".");
+        string petInfo = "Pet " + get_pet_display_name() + ". " + petHealth + " health of " + PET_HEALTH_MAX + ".";
+        petInfo += " Loyalty " + petLoyalty + " of " + PET_LOYALTY_MAX + ".";
+        if (petKnockoutHoursRemaining > 0) {
+            string hourLabel = (petKnockoutHoursRemaining == 1) ? "hour" : "hours";
+            petInfo += " Knocked out. " + petKnockoutHoursRemaining + " " + hourLabel + " remaining.";
+        }
+        options.insert_last(petInfo);
     } else {
         options.insert_last("Pet none.");
     }

@@ -13,7 +13,8 @@ string[] learnSoundSkipList = {
     "sounds/actions/fishpole.ogg",
     "sounds/actions/hit_ground.ogg",
     "sounds/menu/",
-    "sounds/nature/"
+    "sounds/nature/",
+    "sounds/pets/"
 };
 
 // Description entries: keep paths/texts aligned by index.

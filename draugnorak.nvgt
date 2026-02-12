@@ -318,7 +318,7 @@ void run_game()
     
             // Health Key
             if (key_pressed(KEY_H)) {
-                speak_with_history(player_health + " health of " + max_health, true);
+                speak_with_history(get_health_report(), true);
             }
     
             // Coordinates Key

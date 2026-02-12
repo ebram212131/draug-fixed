@@ -86,6 +86,7 @@ void init_unicorn_adventure() {
 void cleanup_unicorn_adventure() {
     p.destroy_all();
     reset_adventure_combat_state();
+    end_pet_adventure();
     if (unicorn.sound_handle != -1) {
         p.destroy_sound(unicorn.sound_handle);
         unicorn.sound_handle = -1;
@@ -117,6 +118,8 @@ void run_unicorn_adventure() {
     intro.insert_last("");
     intro.insert_last("Controls: LEFT/RIGHT to move, UP to jump, CTRL to attack, ESC to flee");
     text_reader_lines(intro, "Adventure", true);
+
+    begin_pet_adventure(@pet_find_unicorn_target, @pet_damage_unicorn_target, player_arena_x);
 
     // Adventure Loop
     bool adventurePaused = false;
@@ -159,7 +162,7 @@ void run_unicorn_adventure() {
 
         // Health
         if (key_pressed(KEY_H)) {
-            speak_with_history(player_health + " health of " + max_health, true);
+            speak_with_history(get_health_report(), true);
         }
 
         // Coordinates
@@ -177,6 +180,8 @@ void run_unicorn_adventure() {
         update_unicorn();
         adventure_update_bow_shot(player_arena_x);
         update_unicorn_weapon_range_audio();
+        update_pet_adventure_position(player_arena_x);
+        update_pets();
         
         // Check Conditions - unicorn falls when on collapsed bridge
         if (!unicorn_defeated && bridge_collapsed && unicorn.x >= BRIDGE_START && unicorn.x <= BRIDGE_END) {
@@ -494,6 +499,24 @@ void apply_unicorn_damage(int damage) {
         unicorn.health = 0;
         mark_unicorn_defeated(false);
     }
+}
+
+bool pet_find_unicorn_target(int originPos, int referencePos, int &out targetPos, string &out targetLabel, int &out targetKind) {
+    targetPos = -1;
+    targetLabel = "";
+    targetKind = -1;
+    if (unicorn.health <= 0) return false;
+    if (abs(unicorn.x - originPos) > PET_RANGE) return false;
+    targetPos = unicorn.x;
+    targetLabel = "unicorn";
+    targetKind = 0;
+    return true;
+}
+
+bool pet_damage_unicorn_target(int targetKind, int targetPos, int damage) {
+    if (targetKind != 0) return false;
+    apply_unicorn_damage(damage);
+    return true;
 }
 
 void play_unicorn_ground_death_sequence() {

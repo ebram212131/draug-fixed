@@ -266,6 +266,9 @@ const int PET_LOYALTY_BONUS_THRESHOLD = 5;
 const int PET_MOVE_SPEED = 320; // Slightly faster than base walk speed
 const int PET_TRAVEL_MIN_MS = 100;
 const int PET_RANGE = BOW_RANGE + 2;
+const int PET_HEALTH_MAX = 10;
+const int PET_ATTACK_SELF_DAMAGE = 1;
+const int PET_KNOCKOUT_COOLDOWN_HOURS = 3;
 
 // Goose settings
 const int GOOSE_HEALTH = 1;

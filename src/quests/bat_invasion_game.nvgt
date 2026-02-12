@@ -51,6 +51,7 @@ int run_bat_invasion() {
 
         while (flight_timer.elapsed < flight_time) {
             wait(update_interval);
+            handle_global_volume_keys();
 
             // Calculate current position based on elapsed time
             float progress = float(flight_timer.elapsed) / float(flight_time);

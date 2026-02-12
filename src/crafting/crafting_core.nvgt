@@ -8,8 +8,6 @@ void check_crafting_menu(int x, int base_end_tile) {
 }
 
 void run_crafting_menu() {
-    speak_with_history("Crafting menu.", true);
-
     int selection = 0;
     string[] categories;
     int[] category_types;
@@ -35,6 +33,7 @@ void run_crafting_menu() {
         categories.insert_last("Runes");
         category_types.insert_last(6);
     }
+    speak_with_history("Crafting menu. " + categories[selection], true);
 
     while(true) {
         wait(5);

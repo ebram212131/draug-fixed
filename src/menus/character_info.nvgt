@@ -1,7 +1,7 @@
 // Character info display
 // Functions for displaying character stats and equipment
 
-void show_character_info() {
+void run_character_info_menu() {
     string[] equipped_clothing;
     string[] missing_slots;
 
@@ -19,22 +19,85 @@ void show_character_info() {
     if (equipped_feet == EQUIP_MOCCASINS) equipped_clothing.insert_last("Moccasins");
     else missing_slots.insert_last("feet");
 
-    string info = "Character info. ";
+    string[] options;
     if (player_name != "") {
         string sex_label = (player_sex == SEX_FEMALE) ? "Female" : "Male";
-        info += "Name " + player_name + ". Sex " + sex_label + ". ";
-    }
-    info += "Health " + player_health + " of " + max_health + ". ";
-    info += "Weapon " + get_equipped_weapon_name() + ". ";
-    if (equipped_clothing.length() > 0) {
-        info += "Clothing equipped: " + join_string_list(equipped_clothing) + ". ";
+        options.insert_last("Name " + player_name + ". Sex " + sex_label + ".");
     } else {
-        info += "No clothing equipped. ";
+        options.insert_last("Name unknown.");
+    }
+    options.insert_last("Health " + player_health + " of " + max_health + ".");
+    options.insert_last("Weapon " + get_equipped_weapon_name() + ".");
+    if (equipped_clothing.length() > 0) {
+        options.insert_last("Clothing equipped: " + join_string_list(equipped_clothing) + ".");
+    } else {
+        options.insert_last("No clothing equipped.");
     }
     if (missing_slots.length() > 0) {
-        info += "Missing " + join_string_list(missing_slots) + ". ";
+        options.insert_last("Missing " + join_string_list(missing_slots) + ".");
     }
-    info += "Favor " + format_favor(favor) + ". ";
-    info += "Speed " + get_speed_status() + ".";
-    speak_with_history(info, true);
+    options.insert_last("Favor " + format_favor(favor) + ".");
+    options.insert_last("Speed " + get_speed_status() + ".");
+    if (petActive) {
+        options.insert_last("Pet " + petType + ". Gender " + petGender + ". Loyalty " + petLoyalty + ".");
+    } else {
+        options.insert_last("Pet none.");
+    }
+
+    int selection = 0;
+    string filter_text = "";
+    int[] filtered_indices;
+    string[] filtered_options;
+    apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+    if (filtered_options.length() == 0) {
+        speak_with_history("Character info. No options.", true);
+    } else {
+        speak_with_history("Character info. " + filtered_options[selection], true);
+    }
+
+    while(true) {
+        wait(5);
+        if (menu_background_tick()) {
+            return;
+        }
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Closed.", true);
+            break;
+        }
+
+        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        if (filter_changed) {
+            if (filtered_options.length() == 0) {
+                if (filter_text.length() > 0) {
+                    speak_with_history("No matches for " + filter_text + ".", true);
+                } else {
+                    speak_with_history("No options.", true);
+                }
+            } else {
+                speak_with_history(filtered_options[selection], true);
+            }
+        }
+
+        if (key_pressed(KEY_DOWN)) {
+            if (filtered_options.length() > 0) {
+                play_menu_move_sound();
+                selection++;
+                if (selection >= int(filtered_options.length())) selection = 0;
+                speak_with_history(filtered_options[selection], true);
+            }
+        }
+
+        if (key_pressed(KEY_UP)) {
+            if (filtered_options.length() > 0) {
+                play_menu_move_sound();
+                selection--;
+                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                speak_with_history(filtered_options[selection], true);
+            }
+        }
+    }
+}
+
+void show_character_info() {
+    run_character_info_menu();
 }

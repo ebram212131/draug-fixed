@@ -1,7 +1,5 @@
 // Crafting materials
 void run_materials_menu() {
-    speak_with_history("Materials.", true);
-
     int selection = 0;
     string[] options = {
         "Butcher Game [Requires Game, Knife, Fire nearby]",
@@ -10,6 +8,7 @@ void run_materials_menu() {
         "Bowstring (3 Sinew) [Requires Fire nearby]",
         "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"
     };
+    speak_with_history("Materials. " + options[selection], true);
 
     while(true) {
         wait(5);

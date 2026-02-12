@@ -1,7 +1,5 @@
 // Crafting tools
 void run_tools_menu() {
-    speak_with_history("Tools.", true);
-
     int selection = 0;
     string[] options = {
         "Stone Knife (2 Stones)",
@@ -14,6 +12,7 @@ void run_tools_menu() {
         "Reed Basket (3 Reeds)",
         "Clay Pot (3 Clay)"
     };
+    speak_with_history("Tools. " + options[selection], true);
 
     while(true) {
         wait(5);

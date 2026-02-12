@@ -205,3 +205,39 @@ void safe_destroy_sound(int &inout handle)
         handle = -1;
     }
 }
+
+float master_volume_db = MASTER_VOLUME_MAX_DB;
+
+void init_master_volume() {
+    master_volume_db = MASTER_VOLUME_MAX_DB;
+    sound_master_volume = master_volume_db;
+}
+
+void set_game_master_volume_db(float volume_db, bool announce = true) {
+    float clamped = volume_db;
+    if (clamped > MASTER_VOLUME_MAX_DB) clamped = MASTER_VOLUME_MAX_DB;
+    if (clamped < MASTER_VOLUME_MIN_DB) clamped = MASTER_VOLUME_MIN_DB;
+
+    if (clamped == master_volume_db) return;
+
+    master_volume_db = clamped;
+    sound_master_volume = master_volume_db;
+
+    if (announce) {
+        float range = MASTER_VOLUME_MAX_DB - MASTER_VOLUME_MIN_DB;
+        float normalized = (master_volume_db - MASTER_VOLUME_MIN_DB) / range;
+        int volumePercent = int(normalized * 100.0f + 0.5f);
+        if (volumePercent < 0) volumePercent = 0;
+        if (volumePercent > 100) volumePercent = 100;
+        screen_reader_speak("Volume " + volumePercent + ".", true);
+    }
+}
+
+void handle_global_volume_keys() {
+    if (key_pressed(KEY_PAGEDOWN)) {
+        set_game_master_volume_db(master_volume_db - MASTER_VOLUME_STEP_DB);
+    }
+    if (key_pressed(KEY_PAGEUP)) {
+        set_game_master_volume_db(master_volume_db + MASTER_VOLUME_STEP_DB);
+    }
+}

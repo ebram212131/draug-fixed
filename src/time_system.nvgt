@@ -139,7 +139,7 @@ void attempt_player_item_break_check() {
     get_breakable_personal_item_types(breakableItems);
     if (breakableItems.length() == 0) return;
 
-    int roll = random(1, 100);
+    int roll = random(1, PLAYER_ITEM_BREAK_ROLL_MAX);
     int checkChance = int(playerItemBreakChance); // Floor for comparison
     if (roll <= checkChance) {
         int pickIndex = random(0, int(breakableItems.length()) - 1);
@@ -610,6 +610,11 @@ void end_invasion() {
 
 void transition_bandits_to_wandering() {
     for (uint i = 0; i < bandits.length(); i++) {
+        if (bandits[i].position < bandits[i].home_start) {
+            bandits[i].home_start = bandits[i].position;
+        } else if (bandits[i].position > bandits[i].home_end) {
+            bandits[i].home_end = bandits[i].position;
+        }
         bandits[i].behavior_state = "wandering";
         bandits[i].wander_direction = random(-1, 1);
         bandits[i].wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
@@ -745,6 +750,7 @@ void update_time() {
         if (current_hour % 8 == 0) {
             consume_food_for_residents();
         }
+        handle_pet_hourly_update(current_hour);
 
         if (current_hour == 18 && !sun_setting_warned) {
             notify("The sun is setting.");
@@ -870,7 +876,35 @@ string get_time_string() {
         period = "pm";
     }
     
-    return display_hour + " oclock " + period + " day " + current_day;
+    string result = display_hour + " oclock " + period + " day " + current_day;
+    string[] conditions;
+    if (is_daytime) {
+        if (weather_state == WEATHER_CLEAR) {
+            conditions.insert_last("Sunny");
+        } else {
+            conditions.insert_last("Daylight");
+        }
+    } else {
+        conditions.insert_last("Dark");
+    }
+    if (weather_state == WEATHER_WINDY) {
+        conditions.insert_last("Windy");
+    } else if (weather_state == WEATHER_RAINY) {
+        conditions.insert_last("Raining");
+    } else if (weather_state == WEATHER_STORMY) {
+        conditions.insert_last("Storming");
+    }
+    if (!is_daytime) {
+        conditions.insert_last("Moon and stars");
+    }
+    if (conditions.length() > 0) {
+        string condition_text = conditions[0];
+        for (uint i = 1; i < conditions.length(); i++) {
+            condition_text += ", " + conditions[i];
+        }
+        result += ". " + condition_text;
+    }
+    return result;
 }
 
 void check_ambience_transition() {

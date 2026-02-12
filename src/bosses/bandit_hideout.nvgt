@@ -261,6 +261,7 @@ void run_bandit_hideout_adventure() {
     bool adventurePaused = false;
     while (true) {
         wait(5);
+        handle_global_volume_keys();
 
         if (key_pressed(KEY_BACK)) {
             adventurePaused = !adventurePaused;
@@ -279,6 +280,8 @@ void run_bandit_hideout_adventure() {
         if (adventurePaused) {
             continue;
         }
+
+        check_pet_call_key();
 
         if (key_pressed(KEY_ESCAPE)) {
             cleanup_bandit_hideout_adventure();
@@ -760,4 +763,5 @@ void give_bandit_hideout_rewards() {
     }
 
     text_reader_lines(rewards, "Bandit's Hideout", true);
+    attempt_pet_offer_from_adventure();
 }

@@ -44,6 +44,8 @@ int run_escape_from_hel() {
         int step_time = base_step_time - (total_steps * 8);
         if (step_time < 50) step_time = 50; // Minimum to prevent audio/timing issues
 
+        handle_global_volume_keys();
+
         // Check if jump finished
         if (jumping && jump_timer.elapsed >= JUMP_DURATION) {
             jumping = false;
@@ -61,6 +63,7 @@ int run_escape_from_hel() {
         // Wait for step duration, checking for jump input
         while (step_timer.elapsed < step_time) {
             wait(5);
+            handle_global_volume_keys();
 
             // Allow jump anytime when not already jumping
             if (!jumping && key_pressed(KEY_SPACE)) {

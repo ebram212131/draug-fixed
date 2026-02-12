@@ -41,6 +41,7 @@ void run_practice_mode() {
 
     while (true) {
         wait(5);
+        handle_global_volume_keys();
 
         // Check for practice note input
         int note = get_note_from_key();
@@ -79,12 +80,14 @@ int run_enchanted_melody() {
     while (true) {
         for (uint i = 0; i < pattern.length(); i++) {
             play_note(pattern[i]);
+            handle_global_volume_keys();
             wait(600);
         }
 
         uint index = 0;
         while (index < pattern.length()) {
             wait(5);
+            handle_global_volume_keys();
             int note = get_note_from_key();
             if (note == -1) continue;
             play_note(note);

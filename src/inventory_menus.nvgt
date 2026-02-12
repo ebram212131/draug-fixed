@@ -28,7 +28,7 @@
 // Main key check functions (called from main game loop)
 void check_inventory_keys(int x) {
     if (key_pressed(KEY_P)) {
-        show_character_info();
+        run_character_info_menu();
         return;
     }
     if (key_pressed(KEY_I)) {

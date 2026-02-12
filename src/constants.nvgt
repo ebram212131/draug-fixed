@@ -187,6 +187,9 @@ const int EXPANSION_ROAMER_MAX_PER_AREA = 3;
 const int AUDIO_TILE_SCALE = 10;
 const float AUDIO_PAN_STEP = 2.0;
 const float AUDIO_VOLUME_STEP = 3.0;
+const float MASTER_VOLUME_MAX_DB = 0.0;
+const float MASTER_VOLUME_MIN_DB = -60.0;
+const float MASTER_VOLUME_STEP_DB = 3.0;
 const int SNARE_SOUND_RANGE = 2;
 const float SNARE_SOUND_VOLUME_STEP = 4.0;  // More audible for locating snares
 const float SNARE_SOUND_PAN_STEP = 4.0;     // Stronger pan for direction
@@ -245,6 +248,24 @@ const float PLAYER_ITEM_BREAK_CHANCE_MIN = 1.0;
 const float PLAYER_ITEM_BREAK_CHANCE_MAX = 100.0;
 const float PLAYER_ITEM_BREAK_CHANCE_INCREMENT = 0.1;
 const int PLAYER_ITEM_BREAKS_PER_DAY = 2;
+const int PLAYER_ITEM_BREAK_ROLL_MAX = 200;
+
+// Pet system
+const int PET_START_LOYALTY = 5;
+const int PET_LOYALTY_HELP_LOSS = 1;
+const int PET_LOYALTY_HUNGER_LOSS = 2;
+const int PET_LOYALTY_ACTION_COST = 1;
+const int PET_LOYALTY_EAT_BONUS = 2;
+const int PET_LOYALTY_MAX = 10;
+const int PET_ATTACK_COOLDOWN = 1600; // Same as axe
+const int PET_RETRIEVE_COOLDOWN = 1000;
+const int PET_RANDOM_FIND_CHANCE = 20; // Percent per hour when loyalty is high
+const int PET_ADVENTURE_CHANCE = 5; // Percent chance after adventure victory
+const int PET_TREE_HAWK_CHANCE = 10; // Percent chance after reaching top of a tree
+const int PET_LOYALTY_BONUS_THRESHOLD = 5;
+const int PET_MOVE_SPEED = 320; // Slightly faster than base walk speed
+const int PET_TRAVEL_MIN_MS = 100;
+const int PET_RANGE = BOW_RANGE + 2;
 
 // Goose settings
 const int GOOSE_HEALTH = 1;

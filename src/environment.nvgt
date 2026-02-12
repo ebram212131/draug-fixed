@@ -936,6 +936,7 @@ void update_climbing() {
                 int ground_elevation = get_mountain_elevation_at(x);
                 int height_above_ground = y - ground_elevation;
                 speak_with_history("Reached the top at " + height_above_ground + " feet.", true);
+                attempt_pet_offer_from_tree();
             }
         }
         // Climbing down

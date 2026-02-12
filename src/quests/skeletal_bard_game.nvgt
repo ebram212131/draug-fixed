@@ -87,6 +87,7 @@ int run_skeletal_bard() {
         speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points + " points. Press Enter to continue.", true);
         while (true) {
             wait(5);
+            handle_global_volume_keys();
             if (return_to_main_menu_requested) {
                 return 0;
             }

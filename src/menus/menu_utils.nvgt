@@ -5,6 +5,7 @@ bool menu_background_tick() {
     if (return_to_main_menu_requested) {
         return true;
     }
+    handle_global_volume_keys();
     if (!menuBackgroundUpdatesEnabled) {
         return false;
     }
@@ -22,6 +23,7 @@ bool menu_background_tick() {
     update_flying_creatures();
     update_weapon_range_audio_all();
     update_world_drops();
+    update_pets();
     update_blessings();
     update_notifications();
 

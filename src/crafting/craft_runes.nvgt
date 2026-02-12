@@ -75,8 +75,6 @@ void run_runes_menu() {
         return;
     }
 
-    speak_with_history("Runes.", true);
-
     // Build list of unlocked runes
     string[] rune_options;
     int[] rune_types;
@@ -95,6 +93,7 @@ void run_runes_menu() {
     }
 
     int selection = 0;
+    speak_with_history("Runes. " + rune_options[selection], true);
 
     while(true) {
         wait(5);
@@ -130,8 +129,6 @@ void run_runes_menu() {
 }
 
 void run_rune_equipment_menu(int rune_type) {
-    speak_with_history("Select equipment to engrave with " + get_rune_name(rune_type) + ".", true);
-
     // Build list of equipment that can be runed
     string[] equipment_options;
     int[] equipment_types;
@@ -153,6 +150,7 @@ void run_rune_equipment_menu(int rune_type) {
     }
 
     int selection = 0;
+    speak_with_history("Select equipment to engrave with " + get_rune_name(rune_type) + ". " + equipment_options[selection], true);
 
     while(true) {
         wait(5);

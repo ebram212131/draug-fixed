@@ -153,6 +153,7 @@ void apply_quest_reward(int score) {
     
     message += "\nScore: " + score;
     text_reader(message, "Quest Rewards", true);
+    attempt_pet_offer_from_quest(score);
 }
 
 void run_quest(int quest_type) {

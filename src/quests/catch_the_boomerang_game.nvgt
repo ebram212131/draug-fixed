@@ -32,6 +32,7 @@ int run_catch_the_boomerang() {
 
         while (true) {
             wait(5);
+            handle_global_volume_keys();
             if (key_pressed(KEY_SPACE)) {
                 break;
             }
@@ -46,6 +47,7 @@ int run_catch_the_boomerang() {
 
         while (!resolved) {
             wait(stepDelay);
+            handle_global_volume_keys();
 
             p.play_2d(boomerangSound, 0.0, 0.0, 0.0, boomerangY, false);
 

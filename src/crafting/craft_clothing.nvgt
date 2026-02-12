@@ -43,8 +43,6 @@ void consume_pouches(int amount) {
 }
 
 void run_clothing_menu() {
-    speak_with_history("Clothing.", true);
-
     int selection = 0;
     string[] options = {
         "Skin Hat (1 Skin, 1 Vine)",
@@ -55,6 +53,7 @@ void run_clothing_menu() {
         "Skin Pouch (2 Skins, 1 Vine)",
         "Backpack (11 Skins, 5 Vines, 4 Skin Pouches)"
     };
+    speak_with_history("Clothing. " + options[selection], true);
 
     while(true) {
         wait(5);

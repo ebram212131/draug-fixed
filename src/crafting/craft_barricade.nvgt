@@ -5,8 +5,6 @@ void run_barricade_menu() {
         return;
     }
 
-    speak_with_history("Barricade.", true);
-
     int selection = 0;
     string[] options;
     int[] action_types; // 0 = sticks, 1 = vines, 2 = log, 3 = stones
@@ -32,6 +30,7 @@ void run_barricade_menu() {
         speak_with_history("No materials to reinforce the barricade.", true);
         return;
     }
+    speak_with_history("Barricade. " + options[selection], true);
 
     while(true) {
         wait(5);

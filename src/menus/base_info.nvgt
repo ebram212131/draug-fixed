@@ -7,8 +7,6 @@ void run_base_info_menu() {
         return;
     }
 
-    speak_with_history("Base info.", true);
-
     int selection = 0;
     string[] options;
     options.insert_last("Barricade health " + barricade_health + " of " + BARRICADE_MAX_HEALTH);
@@ -53,6 +51,11 @@ void run_base_info_menu() {
     int[] filtered_indices;
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+    if (filtered_options.length() == 0) {
+        speak_with_history("Base info. No options.", true);
+    } else {
+        speak_with_history("Base info. " + filtered_options[selection], true);
+    }
 
     while(true) {
         wait(5);

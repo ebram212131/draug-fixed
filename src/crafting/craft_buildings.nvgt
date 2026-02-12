@@ -26,8 +26,6 @@ bool has_building_options() {
 }
 
 void run_buildings_menu() {
-    speak_with_history("Buildings.", true);
-
     int selection = 0;
     string[] options;
     int[] building_types;
@@ -95,6 +93,7 @@ void run_buildings_menu() {
         speak_with_history("No buildings available.", true);
         return;
     }
+    speak_with_history("Buildings. " + options[selection], true);
 
     while(true) {
         wait(5);

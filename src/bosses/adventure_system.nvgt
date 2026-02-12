@@ -52,6 +52,7 @@ void run_adventure_menu(int player_x) {
     
     while (true) {
         wait(5);
+        handle_global_volume_keys();
         
         if (key_pressed(KEY_ESCAPE)) {
             speak_with_history("Closed.", true);

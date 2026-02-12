@@ -1,13 +1,12 @@
 // Crafting weapons
 void run_weapons_menu() {
-    speak_with_history("Weapons.", true);
-
     int selection = 0;
     string[] options = {
         "Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]",
         "Sling (1 Skin, 2 Vines)",
         "Bow (1 Stick, 1 Bowstring)"
     };
+    speak_with_history("Weapons. " + options[selection], true);
 
     while(true) {
         wait(5);

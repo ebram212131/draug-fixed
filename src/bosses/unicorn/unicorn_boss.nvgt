@@ -122,6 +122,7 @@ void run_unicorn_adventure() {
     bool adventurePaused = false;
     while (true) {
         wait(5);
+        handle_global_volume_keys();
 
         if (key_pressed(KEY_BACK)) {
             adventurePaused = !adventurePaused;
@@ -140,6 +141,8 @@ void run_unicorn_adventure() {
         if (adventurePaused) {
             continue;
         }
+
+        check_pet_call_key();
 
         // Input Handling
         if (key_pressed(KEY_ESCAPE)) {
@@ -670,4 +673,5 @@ void give_unicorn_rewards() {
 
     // Display rewards in text reader
     text_reader_lines(rewards, "Unicorn Victory", true);
+    attempt_pet_offer_from_adventure();
 }

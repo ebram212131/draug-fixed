@@ -96,6 +96,13 @@ string get_creature_death_sound_from_alert(string alert_sound)
         filename = filename.substr(0, dot_index);
     }
 
+    if (filename == "bandit3" || filename == "bandit4") {
+        string female_death = "sounds/enemies/bandit_female_dies.ogg";
+        if (file_exists(female_death)) {
+            return female_death;
+        }
+    }
+
     // Strip trailing digits (bandit1 -> bandit, goblin2 -> goblin)
     while (filename.length() > 0) {
         string last_char = filename.substr(filename.length() - 1, 1);

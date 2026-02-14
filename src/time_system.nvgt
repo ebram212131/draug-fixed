@@ -894,7 +894,8 @@ string get_time_string() {
     } else if (weather_state == WEATHER_STORMY) {
         conditions.insert_last("Storming");
     }
-    if (!is_daytime) {
+    bool can_see_night_sky = (weather_state == WEATHER_CLEAR || weather_state == WEATHER_WINDY);
+    if (!is_daytime && can_see_night_sky) {
         conditions.insert_last("Moon and stars");
     }
     if (conditions.length() > 0) {

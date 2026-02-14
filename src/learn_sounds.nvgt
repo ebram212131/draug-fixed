@@ -110,6 +110,14 @@ bool sort_string_case_insensitive_sounds(const string &in a, const string &in b)
     return a.lower() < b.lower();
 }
 
+void append_unique_case_insensitive(string[]@ items, const string&in value) {
+    string lowerValue = value.lower();
+    for (uint i = 0; i < items.length(); i++) {
+        if (items[i].lower() == lowerValue) return;
+    }
+    items.insert_last(value);
+}
+
 string collapse_spaces(const string&in text) {
     string result = text;
     while (result.find_first("  ") > -1) {
@@ -159,13 +167,13 @@ void add_doc_entries(string[]@ labels, string[]@ paths, int[]@ types) {
     string[]@ mdFiles = find_files("files/*.md");
     if (@mdFiles !is null) {
         for (uint i = 0; i < mdFiles.length(); i++) {
-            docFiles.insert_last(mdFiles[i]);
+            append_unique_case_insensitive(docFiles, mdFiles[i]);
         }
     }
     string[]@ mdCapsFiles = find_files("files/*.MD");
     if (@mdCapsFiles !is null) {
         for (uint i = 0; i < mdCapsFiles.length(); i++) {
-            docFiles.insert_last(mdCapsFiles[i]);
+            append_unique_case_insensitive(docFiles, mdCapsFiles[i]);
         }
     }
 

@@ -442,7 +442,14 @@ int add_to_stack(int current, int amount) {
 
 string format_favor(double value) {
     if (value < 0) value = 0;
-    return "" + int(value);
+    int scaled = int((value * 100.0) + 0.5);
+    int wholePart = scaled / 100;
+    int fractionalPart = scaled % 100;
+
+    if (fractionalPart <= 0) return "" + wholePart;
+    if (fractionalPart < 10) return wholePart + ".0" + fractionalPart;
+    if (fractionalPart % 10 == 0) return wholePart + "." + (fractionalPart / 10);
+    return wholePart + "." + fractionalPart;
 }
 
 string get_equipped_weapon_name() {

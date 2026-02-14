@@ -404,8 +404,10 @@ void check_pet_call_key() {
     petOut = true;
     petPosition = get_pet_listener_pos();
     petPositionValid = true;
-    if (file_exists("sounds/pets/call_pet.ogg")) {
-        p.play_stationary("sounds/pets/call_pet.ogg", false);
+    if (file_exists("sounds/action/call_pet.ogg")) {
+        /* But I can feel it, black water washes over me.
+          As it soothes I call to you with my control. */
+        p.play_stationary("sounds/action/call_pet.ogg", false);
     }
 }
 
@@ -661,7 +663,7 @@ bool try_pet_pickup_small_game(const string&in gameType, string &out message) {
     }
     add_personal_count(ITEM_SMALL_GAME, 1);
     personal_small_game_types.insert_last(gameType);
-    message = "Your " + get_pet_display_name() + " retrieved " + gameType + ". A " + get_pet_display_name() + " returns to you.";
+    message = "Your " + get_pet_display_name() + " retrieved " + gameType + ".";
     return true;
 }
 
@@ -681,7 +683,7 @@ bool try_pet_pickup_world_drop(WorldDrop@ drop, string &out message) {
             return true;
         }
         add_personal_count(ITEM_ARROWS, 1);
-        message = "Your " + get_pet_display_name() + " retrieved an arrow. A " + get_pet_display_name() + " returns to you.";
+        message = "Your " + get_pet_display_name() + " retrieved an arrow.";
         return true;
     }
     if (drop.type == "boar carcass") {
@@ -690,7 +692,7 @@ bool try_pet_pickup_world_drop(WorldDrop@ drop, string &out message) {
             return true;
         }
         add_personal_count(ITEM_BOAR_CARCASSES, 1);
-        message = "Your " + get_pet_display_name() + " retrieved a boar carcass. A " + get_pet_display_name() + " returns to you.";
+        message = "Your " + get_pet_display_name() + " retrieved a boar carcass.";
         return true;
     }
     return false;
@@ -866,6 +868,11 @@ void handle_pet_hourly_update(int hour) {
             petHealth = PET_HEALTH_MAX;
             notify("Your " + get_pet_display_name() + " has recovered from its injuries.");
         }
+    }
+
+    if (petKnockoutHoursRemaining <= 0 && petHealth > 0 && petHealth < PET_HEALTH_MAX) {
+        petHealth += 1;
+        if (petHealth > PET_HEALTH_MAX) petHealth = PET_HEALTH_MAX;
     }
 
     if (!has_pet_food_available()) {

@@ -653,7 +653,7 @@ void give_unicorn_rewards() {
     speak_with_history("Victory!", true);
 
     // Calculate rewards
-    int favor_reward = 4 + random(1, 4); // 4 + 1d4 = 5-8 favor
+    double favor_reward = double(random(7, 10)) / 10.0; // 0.7-1.0 favor
     favor += favor_reward;
     int scrolls_added = add_to_stack(get_personal_count(ITEM_HEAL_SCROLL), 1);
     add_personal_count(ITEM_HEAL_SCROLL, scrolls_added);
@@ -667,7 +667,7 @@ void give_unicorn_rewards() {
     string[] rewards;
     rewards.insert_last("=== Victory Rewards ===");
     rewards.insert_last("");
-    rewards.insert_last("The gods are pleased with your victory! " + favor_reward + " favor awarded.");
+    rewards.insert_last("The gods are pleased with your victory! " + format_favor(favor_reward) + " favor awarded.");
     rewards.insert_last("Heal Scrolls: +" + scrolls_added + ".");
     rewards.insert_last("");
     if (new_rune) {

@@ -1,6 +1,11 @@
 // Altar/sacrifice menu system
 // Functions for sacrificing items at the altar
 
+string format_altar_favor(double value) {
+    if (value < 0) value = 0;
+    return "" + int(value);
+}
+
 void check_altar_menu(int player_x) {
     if (!key_pressed(KEY_S)) return;
 
@@ -43,7 +48,7 @@ void sacrifice_item(int item_type) {
     cleanup_equipment_after_inventory_change();
     double favor_gain = get_item_favor_value(item_type);
     favor += favor_gain;
-    speak_with_history("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" + format_favor(favor_gain) + ". Total " + format_favor(favor) + ".", true);
+    speak_with_history("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" + format_altar_favor(favor_gain) + ". Total " + format_altar_favor(favor) + ".", true);
 }
 
 void sacrifice_item_max(int item_type) {
@@ -71,11 +76,11 @@ void sacrifice_item_max(int item_type) {
     double total_favor = favor_per_item * available;
     favor += total_favor;
 
-    speak_with_history("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" + format_favor(total_favor) + ". Total " + format_favor(favor) + ".", true);
+    speak_with_history("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" + format_altar_favor(total_favor) + ". Total " + format_altar_favor(favor) + ".", true);
 }
 
 void run_altar_menu() {
-    speak_with_history("Altar. Favor " + format_favor(favor) + ".", true);
+    speak_with_history("Altar. Favor " + format_altar_favor(favor) + ".", true);
 
     int selection = 0;
     string[] options;

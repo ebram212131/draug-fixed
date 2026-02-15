@@ -36,14 +36,17 @@ int get_total_rune_gather_bonus() {
     return bonus;
 }
 
-// Apply gathering time reduction based on rune bonuses
+// Apply gathering time reduction based on runes and blessings
 // Takes base time in ms, returns reduced time
 int apply_rune_gather_bonus(int base_time) {
     int bonus_percent = get_total_rune_gather_bonus();
+    if (blessing_search_active) {
+        bonus_percent += BLESSING_SEARCH_GATHER_BONUS;
+    }
     if (bonus_percent <= 0) return base_time;
 
-    // Cap at 50% reduction to prevent instant gathering
-    if (bonus_percent > 50) bonus_percent = 50;
+    // Keep gathering from becoming instant.
+    if (bonus_percent > GATHER_TIME_REDUCTION_CAP) bonus_percent = GATHER_TIME_REDUCTION_CAP;
 
     int reduction = (base_time * bonus_percent) / 100;
     return base_time - reduction;

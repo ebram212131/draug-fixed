@@ -269,7 +269,7 @@ void try_attack_barricade_undead(Undead@ undead) {
 
     // Resident defense counter-attack
     if (can_residents_defend()) {
-        int counterDamage = perform_resident_defense();
+        int counterDamage = perform_resident_defense(undead.position);
         if (counterDamage > 0) {
             int before_health = undead.health;
             damage_undead_at(undead.position, counterDamage);

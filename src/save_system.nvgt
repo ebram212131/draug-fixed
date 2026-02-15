@@ -623,6 +623,7 @@ void reset_game_state() {
     incense_burning = false;
     blessing_speed_active = false;
     blessing_resident_active = false;
+    blessing_search_active = false;
     reset_fylgja_state();
     reset_pet_state();
 

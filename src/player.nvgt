@@ -80,6 +80,8 @@ bool blessing_speed_active = false;
 timer blessing_speed_timer;
 bool blessing_resident_active = false;
 timer blessing_resident_timer;
+bool blessing_search_active = false;
+timer blessing_search_timer;
 
 // Timers
 timer walktimer;

@@ -662,6 +662,10 @@ void update_blessings() {
         blessing_resident_active = false;
         speak_with_history("The residents' purpose fades.", true);
     }
+    if (blessing_search_active && blessing_search_timer.elapsed >= BLESSING_SEARCH_DURATION) {
+        blessing_search_active = false;
+        speak_with_history("The eagle's sight fades.", true);
+    }
 }
 
 void attempt_blessing() {
@@ -674,6 +678,7 @@ void attempt_blessing() {
     if (!blessing_speed_active) options.insert_last(1);
     if (barricade_health < BARRICADE_MAX_HEALTH) options.insert_last(2);
     if (residents_count > 0 && !blessing_resident_active) options.insert_last(3);
+    if (!blessing_search_active) options.insert_last(4);
     if (options.length() == 0) return;
 
     int choice = options[random(0, options.length() - 1)];
@@ -708,6 +713,10 @@ void attempt_blessing() {
         blessing_resident_active = true;
         blessing_resident_timer.restart();
         notify(god_name + " radiance fills residents with purpose.");
+    } else if (choice == 4) {
+        blessing_search_active = true;
+        blessing_search_timer.restart();
+        notify(god_name + " favor grants you the eyes of an eagle.");
     }
 }
 

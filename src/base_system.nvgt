@@ -44,13 +44,15 @@ int get_horse_success_bonus() {
     return count * HORSE_SUCCESS_BONUS_PER;
 }
 
-int get_horse_damage_bonus() {
+int get_horse_resident_cooldown_reduction() {
     if (world_stables.length() == 0) return 0;
     if (world_storages.length() == 0) return 0;
     if (horses_count <= 0) return 0;
     int count = horses_count;
     if (count > MAX_HORSES) count = MAX_HORSES;
-    return count / HORSE_DAMAGE_BONUS_STEP;
+    int cooldown_range = RESIDENT_COMBAT_BASE_COOLDOWN - RESIDENT_COMBAT_TARGET_COOLDOWN;
+    if (cooldown_range <= 0) return 0;
+    return (cooldown_range * count) / MAX_HORSES;
 }
 
 int get_resident_success_chance(int base_chance) {
@@ -80,12 +82,19 @@ int get_resident_cooldown(int base_cooldown) {
     return cooldown;
 }
 
+int get_resident_combat_cooldown() {
+    int base_cooldown = RESIDENT_COMBAT_BASE_COOLDOWN - get_horse_resident_cooldown_reduction();
+    if (base_cooldown < RESIDENT_COMBAT_TARGET_COOLDOWN) {
+        base_cooldown = RESIDENT_COMBAT_TARGET_COOLDOWN;
+    }
+    return get_resident_cooldown(base_cooldown);
+}
+
 int apply_resident_damage_bonus(int damage) {
     int adjusted = damage;
     if (blessing_resident_active) {
         adjusted *= get_resident_effect_multiplier();
     }
-    adjusted += get_horse_damage_bonus();
     return adjusted;
 }
 
@@ -258,22 +267,43 @@ void attempt_livestock_production() {
 
 void keep_base_fires_fed() {
     if (residents_count <= 0) return;
-    if (!has_any_storage_food()) return;
-    if (get_storage_count(ITEM_STICKS) <= 0 && get_storage_count(ITEM_LOGS) <= 0) return;
+    if (get_storage_count(ITEM_VINES) <= 0 && get_storage_count(ITEM_STICKS) <= 0 && get_storage_count(ITEM_LOGS) <= 0) return;
+
+    // Residents tend fires once per in-game hour from time_system.
+    // Keep a 1-hour buffer above the 24-hour floor so fuel does not dip below 24 between hourly checks.
+    const int fire_floor_ms = 24 * 60000;
+    const int fire_target_ms = fire_floor_ms + 60000;
+    const int vine_fuel_ms = 60000;   // 1 hour
+    const int stick_fuel_ms = 300000; // 5 hours
+    const int log_fuel_ms = 720000;   // 12 hours
 
     for (uint i = 0; i < world_fires.length(); i++) {
         if (world_fires[i].position > BASE_END) continue;
         if (!world_fires[i].is_burning()) continue;
-        if (world_fires[i].fuel_remaining > 300000) continue;
+        if (world_fires[i].fuel_remaining >= fire_target_ms) continue;
 
-        if (get_storage_count(ITEM_STICKS) > 0) {
-            add_storage_count(ITEM_STICKS, -1);
-            world_fires[i].add_fuel(300000); // 5 minutes
-        } else if (get_storage_count(ITEM_LOGS) > 0) {
-            add_storage_count(ITEM_LOGS, -1);
-            world_fires[i].add_fuel(720000); // 12 minutes
+        while (world_fires[i].fuel_remaining < fire_target_ms) {
+            int needed = fire_target_ms - world_fires[i].fuel_remaining;
+
+            if (needed >= log_fuel_ms && get_storage_count(ITEM_LOGS) > 0) {
+                add_storage_count(ITEM_LOGS, -1);
+                world_fires[i].add_fuel(log_fuel_ms);
+            } else if (needed >= stick_fuel_ms && get_storage_count(ITEM_STICKS) > 0) {
+                add_storage_count(ITEM_STICKS, -1);
+                world_fires[i].add_fuel(stick_fuel_ms);
+            } else if (get_storage_count(ITEM_VINES) > 0) {
+                add_storage_count(ITEM_VINES, -1);
+                world_fires[i].add_fuel(vine_fuel_ms);
+            } else if (get_storage_count(ITEM_STICKS) > 0) {
+                add_storage_count(ITEM_STICKS, -1);
+                world_fires[i].add_fuel(stick_fuel_ms);
+            } else if (get_storage_count(ITEM_LOGS) > 0) {
+                add_storage_count(ITEM_LOGS, -1);
+                world_fires[i].add_fuel(log_fuel_ms);
+            } else {
+                break;
+            }
         }
-        break;
     }
 }
 
@@ -374,8 +404,11 @@ int choose_defense_weapon_type() {
     return (roll <= spearCount) ? RESIDENT_WEAPON_SPEAR : RESIDENT_WEAPON_SLING;
 }
 
-int perform_resident_defense() {
+timer resident_combat_timer;
+
+int perform_resident_defense(int target_pos) {
     if (!can_residents_defend()) return 0;
+    if (resident_combat_timer.elapsed < get_resident_combat_cooldown()) return 0;
 
     // Choose weapon type (bows preferred, otherwise weighted by availability)
     int weapon_type = choose_defense_weapon_type();
@@ -389,9 +422,12 @@ int perform_resident_defense() {
 
     int damage = 0;
     if (weapon_type == RESIDENT_WEAPON_BOW && bowCount > 0) {
-        damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
+        damage = apply_resident_damage_bonus(random(RESIDENT_BOW_DAMAGE_MIN, RESIDENT_BOW_DAMAGE_MAX));
         add_storage_count(ITEM_ARROWS, -1);
         play_1d_with_volume_step("sounds/weapons/bow_fire.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
+        if (target_pos >= 0 && random(1, 100) <= 25 && get_drop_at(target_pos) == null) {
+            add_world_drop(target_pos, "arrow");
+        }
     } else if (weapon_type == RESIDENT_WEAPON_SPEAR && spearCount > 0) {
         damage = apply_resident_damage_bonus(RESIDENT_SPEAR_DAMAGE);
         // Weapons don't get consumed on use - they break via daily breakage check
@@ -404,12 +440,14 @@ int perform_resident_defense() {
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
     }
 
+    if (damage > 0) {
+        resident_combat_timer.restart();
+    }
+
     return damage;
 }
 
 // Proactive resident ranged defense
-timer resident_ranged_timer;
-
 void attempt_resident_ranged_defense() {
     // Only if residents exist and have ranged weapons
     if (residents_count <= 0) return;
@@ -419,8 +457,8 @@ void attempt_resident_ranged_defense() {
     bool has_sling = (slingCount > 0 && get_storage_count(ITEM_STONES) > 0);
     if (!has_bow && !has_sling) return;
 
-    // Cooldown between shots
-    if (resident_ranged_timer.elapsed < get_resident_cooldown(RESIDENT_SLING_COOLDOWN)) return;
+    // Shared cooldown for all resident combat actions
+    if (resident_combat_timer.elapsed < get_resident_combat_cooldown()) return;
 
     int range = has_bow ? BOW_RANGE : SLING_RANGE;
     // Find nearest enemy within range
@@ -454,13 +492,18 @@ void attempt_resident_ranged_defense() {
     if (targetPos == -1) return;
 
     // Shoot!
-    resident_ranged_timer.restart();
-    int damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
+    resident_combat_timer.restart();
+    int damage = 0;
     if (has_bow) {
+        damage = apply_resident_damage_bonus(random(RESIDENT_BOW_DAMAGE_MIN, RESIDENT_BOW_DAMAGE_MAX));
         add_storage_count(ITEM_ARROWS, -1);
         play_1d_with_volume_step("sounds/weapons/bow_fire.ogg", x, BASE_END + 1, false, RESIDENT_DEFENSE_VOLUME_STEP);
         play_1d_with_volume_step("sounds/weapons/arrow_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
+        if (random(1, 100) <= 25 && get_drop_at(targetPos) == null) {
+            add_world_drop(targetPos, "arrow");
+        }
     } else {
+        damage = apply_resident_damage_bonus(random(RESIDENT_SLING_DAMAGE_MIN, RESIDENT_SLING_DAMAGE_MAX));
         add_storage_count(ITEM_STONES, -1);
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", x, targetPos, false, RESIDENT_DEFENSE_VOLUME_STEP);
     }

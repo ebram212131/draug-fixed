@@ -184,6 +184,54 @@ int pick_bandit_spawn_east_of_player(int min_distance, int max_distance, int ran
     return pick_bandit_spawn_position(start, end);
 }
 
+int pick_bandit_spawn_west_of_player(int min_distance, int max_distance, int range_start, int range_end) {
+    int min_dist = min_distance;
+    int max_dist = max_distance;
+    if (min_dist < 0) min_dist = 0;
+    if (max_dist < min_dist) {
+        int temp = min_dist;
+        min_dist = max_dist;
+        max_dist = temp;
+    }
+
+    int start = x - max_dist;
+    int end = x - min_dist;
+
+    int range_start_norm = range_start;
+    int range_end_norm = range_end;
+    if (range_start_norm > range_end_norm) {
+        int temp = range_start_norm;
+        range_start_norm = range_end_norm;
+        range_end_norm = temp;
+    }
+
+    if (start < range_start_norm) start = range_start_norm;
+    if (end > range_end_norm) end = range_end_norm;
+
+    if (start > end) return -1;
+
+    return pick_bandit_spawn_position(start, end);
+}
+
+int pick_bandit_spawn_near_player(int range_start, int range_end) {
+    // Preferred: 30-50 tiles east of player.
+    int spawn_x = pick_bandit_spawn_east_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
+    if (spawn_x != -1) return spawn_x;
+
+    // Fallback: 30-50 tiles west when east side is not available.
+    spawn_x = pick_bandit_spawn_west_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
+    if (spawn_x != -1) return spawn_x;
+
+    // If map bounds are tight, relax minimum distance but keep around player.
+    spawn_x = pick_bandit_spawn_east_of_player(1, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
+    if (spawn_x != -1) return spawn_x;
+
+    spawn_x = pick_bandit_spawn_west_of_player(1, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
+    if (spawn_x != -1) return spawn_x;
+
+    return -1;
+}
+
 int count_bandits_in_range(int range_start, int range_end) {
     int start = range_start;
     int end = range_end;
@@ -205,7 +253,7 @@ int count_bandits_in_range(int range_start, int range_end) {
 void spawn_bandit(int expansion_start, int expansion_end, const string&in invader_type = "bandit") {
     int spawn_x = -1;
     if (invasion_active) {
-        spawn_x = pick_bandit_spawn_east_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, expansion_start, expansion_end);
+        spawn_x = pick_bandit_spawn_near_player(expansion_start, expansion_end);
     }
     if (spawn_x == -1) {
         spawn_x = pick_bandit_spawn_position(expansion_start, expansion_end);
@@ -309,7 +357,7 @@ void try_attack_barricade_bandit(Bandit@ bandit) {
 
     // Resident defense counter-attack
     if (can_residents_defend()) {
-        int counterDamage = perform_resident_defense();
+        int counterDamage = perform_resident_defense(bandit.position);
         if (counterDamage > 0) {
             int before_health = bandit.health;
             damage_bandit_at(bandit.position, counterDamage);

@@ -1,0 +1,36 @@
+#include "libstorm-nvgt/notifications.nvgt"
+
+const int NOTIFICATION_HISTORY_LIMIT = 10;
+const int NOTIFICATION_DELAY_MS = 3000;
+const string NOTIFICATION_SOUND_PATH = "sounds/notify";
+
+bool notificationsCompatConfigured = false;
+
+void notify_compat_speak(const string &in message, bool interrupt) {
+    speak_with_history(message, interrupt);
+}
+
+void configure_notification_compat_if_needed() {
+    if (notificationsCompatConfigured) return;
+
+    notifications_set_max_history(NOTIFICATION_HISTORY_LIMIT);
+    notifications_set_delay_ms(NOTIFICATION_DELAY_MS);
+    notifications_set_sound_path(NOTIFICATION_SOUND_PATH);
+    notifications_set_speak_callback(notify_compat_speak);
+    notificationsCompatConfigured = true;
+}
+
+void notify(string message) {
+    configure_notification_compat_if_needed();
+    notifications_enqueue(message);
+}
+
+void update_notifications() {
+    configure_notification_compat_if_needed();
+    notifications_update();
+}
+
+void check_notification_keys() {
+    configure_notification_compat_if_needed();
+    notifications_check_keys();
+}

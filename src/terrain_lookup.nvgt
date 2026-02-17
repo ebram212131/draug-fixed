@@ -1,0 +1,26 @@
+// Game-specific terrain lookup used by movement, menus, and reports.
+string get_terrain_at_position(int posX) {
+    if (is_position_in_water(posX) || is_mountain_stream_at(posX)) {
+        return "water";
+    }
+
+    MountainRange@ mountain = get_mountain_at(posX);
+    if (mountain !is null) {
+        return mountain.get_terrain_at(posX);
+    }
+
+    if (posX <= BASE_END) return "wood";
+    if (posX <= GRASS_END) return "grass";
+    if (posX <= GRAVEL_END) return "gravel";
+
+    int index = posX - expanded_area_start;
+    if (index >= 0 && index < int(expanded_terrain_types.length())) {
+        string terrain = expanded_terrain_types[index];
+        if (terrain.find("mountain:") == 0) {
+            terrain = terrain.substr(9);
+        }
+        return terrain;
+    }
+
+    return "unknown";
+}

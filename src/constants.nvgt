@@ -269,12 +269,14 @@ const int PET_RANDOM_FIND_CHANCE = 20; // Percent per hour when loyalty is high
 const int PET_ADVENTURE_CHANCE = 5; // Percent chance after adventure victory
 const int PET_TREE_HAWK_CHANCE = 10; // Percent chance after reaching top of a tree
 const int PET_LOYALTY_BONUS_THRESHOLD = 5;
-const int PET_MOVE_SPEED = 320; // Slightly faster than base walk speed
 const int PET_TRAVEL_MIN_MS = 100;
 const int PET_RANGE = BOW_RANGE + 2;
 const int PET_HEALTH_MAX = 10;
 const int PET_ATTACK_SELF_DAMAGE = 1;
-const int PET_KNOCKOUT_COOLDOWN_HOURS = 3;
+const int PET_KNOCKOUT_COOLDOWN_HOURS = 4;
+const float PET_CHARGE_SPEED_MULTIPLIER = 1.5;
+const int PET_FOLLOW_COMFORT_DISTANCE = 2;
+const int PET_FOLLOW_MAX_DISTANCE = 5;
 
 // Goose settings
 const int GOOSE_HEALTH = 1;

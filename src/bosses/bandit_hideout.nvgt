@@ -11,6 +11,7 @@ const int BANDIT_HIDEOUT_BASE_SPAWN_RANGE = 10;
 const int BANDIT_HIDEOUT_START_SPAWN_RANGE = 10;
 const int BANDIT_HIDEOUT_BARRICADE_HP_PER_DAY = 34;
 const int BANDIT_HIDEOUT_BARRICADE_HP_MAX = 500;
+const int BANDIT_HIDEOUT_ITEM_REWARD_MAX = 4;
 const double BANDIT_HIDEOUT_FAVOR_PER_KILL = 0.08;
 const double BANDIT_HIDEOUT_BASE_FAVOR = 0.30;
 const double BANDIT_HIDEOUT_FAVOR_MAX = 1.0;
@@ -743,7 +744,7 @@ void give_bandit_hideout_rewards() {
         rewards.insert_last("Storage rewards:");
         bool anyItems = false;
         for (int itemType = 0; itemType < ITEM_COUNT; itemType++) {
-            int roll = random(0, 5);
+            int roll = random(0, BANDIT_HIDEOUT_ITEM_REWARD_MAX);
             if (roll <= 0) continue;
             int addedAmount = add_hideout_storage_item(itemType, roll);
             if (addedAmount <= 0) continue;

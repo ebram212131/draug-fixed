@@ -26,6 +26,7 @@ const int PET_TRAVEL_NONE = 0;
 const int PET_TRAVEL_ATTACK = 1;
 const int PET_TRAVEL_RETRIEVE = 2;
 const int PET_TRAVEL_RETURN = 3;
+const int PET_TRAVEL_LEAVE = 4;
 
 bool petTravelActive = false;
 int petTravelAction = PET_TRAVEL_NONE;
@@ -36,6 +37,8 @@ string petTravelTargetLabel = "";
 int petTravelDurationMs = 0;
 int petTravelSoundHandle = -1;
 timer petTravelTimer;
+bool petLeaving = false;
+string petLeavingName = "";
 
 string[] petSoundPaths;
 bool petSoundsInitialized = false;
@@ -238,6 +241,8 @@ bool is_hawk_pet() {
 }
 
 void play_pet_travel_step_sound(int stepPos) {
+    if (stepPos < 0 || stepPos >= MAP_SIZE) return;
+
     int listenerPos = get_pet_listener_pos();
     if (abs(stepPos - listenerPos) > CREATURE_DEFAULT_FOOTSTEP_DISTANCE) return;
 
@@ -321,6 +326,16 @@ void queue_pet_return_event() {
 
 bool is_pet_at_player_position() {
     return petPositionValid && petPosition == get_pet_listener_pos();
+}
+
+bool is_pet_within_follow_distance() {
+    if (!petPositionValid) return false;
+    return abs(petPosition - get_pet_listener_pos()) <= PET_FOLLOW_MAX_DISTANCE;
+}
+
+bool is_pet_within_follow_comfort_distance() {
+    if (!petPositionValid) return false;
+    return abs(petPosition - get_pet_listener_pos()) <= PET_FOLLOW_COMFORT_DISTANCE;
 }
 
 void complete_pet_return() {
@@ -409,16 +424,59 @@ void reset_pet_state() {
     petTravelDurationMs = 0;
     safe_destroy_sound(petTravelSoundHandle);
     petTravelSoundHandle = -1;
+    petLeaving = false;
+    petLeavingName = "";
     petAttackTimer.restart();
     petRetrieveTimer.restart();
     petTravelTimer.restart();
 }
 
 void pet_leave() {
+    if (!petActive) return;
+
     string oldPet = normalize_pet_name_text(petType);
-    reset_pet_state();
-    if (oldPet != "") {
-        speak_with_history(oldPet + " leaves.", true);
+    if (oldPet == "") oldPet = "pet";
+    speak_with_history(oldPet + " leaves.", true);
+
+    if (!petOut) {
+        reset_pet_state();
+        return;
+    }
+
+    petRecallRequested = false;
+    petLeaving = true;
+    petLeavingName = oldPet;
+    stop_pet_travel();
+}
+
+void start_pet_travel_leave() {
+    stop_pet_travel();
+    petTravelActive = true;
+    petTravelAction = PET_TRAVEL_LEAVE;
+    petTravelStartPos = petPositionValid ? petPosition : get_pet_listener_pos();
+    petPosition = petTravelStartPos;
+    petPositionValid = true;
+
+    int listenerPos = get_pet_listener_pos();
+    int runDirection = (petTravelStartPos >= listenerPos) ? 1 : -1;
+    int outOfRangeDistance = PET_FOLLOW_MAX_DISTANCE + 1;
+    if (runDirection > 0) {
+        petTravelTargetPos = MAP_SIZE + outOfRangeDistance;
+    } else {
+        petTravelTargetPos = -outOfRangeDistance;
+    }
+
+    petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, petTravelTargetPos, true);
+    petTravelTimer.restart();
+
+    if (petSoundPath != "" && file_exists(petSoundPath)) {
+        petTravelSoundHandle = play_1d_with_volume_step(
+            petSoundPath,
+            get_pet_listener_pos(),
+            petTravelStartPos,
+            true,
+            PLAYER_WEAPON_SOUND_VOLUME_STEP
+        );
     }
 }
 
@@ -438,6 +496,12 @@ void adjust_pet_loyalty(int delta) {
 
 void check_pet_call_key() {
     if (!key_pressed(KEY_SPACE)) return;
+    if (petLeaving) {
+        string name = petLeavingName;
+        if (name == "") name = "pet";
+        speak_with_history("Your " + name + " is leaving.", true);
+        return;
+    }
     if (!petActive) {
         speak_with_history("No pet.", true);
         return;
@@ -506,9 +570,15 @@ void stop_pet_travel() {
     petTravelSoundHandle = -1;
 }
 
-int get_pet_travel_duration_ms(int startPos, int targetPos) {
+int get_pet_travel_duration_ms(int startPos, int targetPos, bool chargeTravel = false) {
     int distance = abs(targetPos - startPos);
-    int duration = distance * PET_MOVE_SPEED;
+    int speedPerTile = walk_speed;
+    if (chargeTravel) {
+        speedPerTile = int(float(walk_speed) / PET_CHARGE_SPEED_MULTIPLIER);
+        if (speedPerTile < 1) speedPerTile = 1;
+    }
+
+    int duration = distance * speedPerTile;
     if (duration < PET_TRAVEL_MIN_MS) duration = PET_TRAVEL_MIN_MS;
     return duration;
 }
@@ -523,7 +593,7 @@ void start_pet_travel_attack(int targetPos, const string&in targetLabel, int tar
     petTravelTargetPos = targetPos;
     petTravelTargetLabel = targetLabel;
     petTravelTargetKind = targetKind;
-    petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, targetPos);
+    petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, targetPos, true);
     petTravelTimer.restart();
 
     if (petSoundPath != "" && file_exists(petSoundPath)) {
@@ -545,7 +615,7 @@ void start_pet_travel_retrieve(int targetPos) {
     petPosition = petTravelStartPos;
     petPositionValid = true;
     petTravelTargetPos = targetPos;
-    petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, targetPos);
+    petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, targetPos, true);
     petTravelTimer.restart();
 }
 
@@ -562,6 +632,7 @@ void start_pet_travel_return(int targetPos) {
 }
 
 void request_pet_return() {
+    if (petLeaving) return;
     if (!petActive || !petOut) return;
     if (!petPositionValid) {
         petPosition = get_pet_listener_pos();
@@ -575,13 +646,14 @@ void request_pet_return() {
 }
 
 void request_pet_follow() {
+    if (petLeaving) return;
     if (!petActive || !petOut) return;
     petRecallRequested = false;
     if (!petPositionValid) {
         petPosition = get_pet_listener_pos();
         petPositionValid = true;
     }
-    if (is_pet_at_player_position()) {
+    if (is_pet_within_follow_comfort_distance()) {
         stop_pet_travel();
         return;
     }
@@ -603,13 +675,61 @@ void update_pet_travel() {
     if (!petTravelActive) return;
     if (petTravelDurationMs < 1) petTravelDurationMs = 1;
 
+    if (petTravelAction == PET_TRAVEL_RETURN) {
+        if (!petPositionValid) {
+            petPosition = petTravelStartPos;
+            petPositionValid = true;
+        }
+
+        petTravelTargetPos = get_pet_listener_pos();
+        int distanceToPlayer = abs(petTravelTargetPos - petPosition);
+
+        if (petRecallRequested) {
+            if (distanceToPlayer == 0) {
+                complete_pet_return();
+                return;
+            }
+        } else if (distanceToPlayer <= PET_FOLLOW_COMFORT_DISTANCE) {
+            stop_pet_travel();
+            return;
+        }
+
+        int stepInterval = walk_speed;
+        if (distanceToPlayer > PET_FOLLOW_MAX_DISTANCE) {
+            stepInterval = int(float(walk_speed) / PET_CHARGE_SPEED_MULTIPLIER);
+            if (stepInterval < 1) stepInterval = 1;
+        }
+        if (stepInterval < PET_TRAVEL_MIN_MS) stepInterval = PET_TRAVEL_MIN_MS;
+
+        if (petTravelTimer.elapsed < stepInterval) {
+            return;
+        }
+        petTravelTimer.restart();
+
+        int stepDir = (petTravelTargetPos > petPosition) ? 1 : -1;
+        int stepPos = petPosition + stepDir;
+        update_pet_travel_position(stepPos);
+        if (petTravelSoundHandle != -1) {
+            p.update_sound_1d(petTravelSoundHandle, stepPos);
+        }
+
+        if (petRecallRequested && is_pet_at_player_position()) {
+            complete_pet_return();
+            return;
+        }
+        if (!petRecallRequested && is_pet_within_follow_comfort_distance()) {
+            stop_pet_travel();
+            return;
+        }
+
+        return;
+    }
+
     if (petTravelAction == PET_TRAVEL_ATTACK) {
         int refreshedTargetPos = -1;
         if (find_pet_attack_target_by_kind(petTravelTargetKind, petTravelTargetPos, refreshedTargetPos)) {
             petTravelTargetPos = refreshedTargetPos;
         }
-    } else if (petTravelAction == PET_TRAVEL_RETURN) {
-        petTravelTargetPos = get_pet_listener_pos();
     }
 
     int elapsed = petTravelTimer.elapsed;
@@ -690,18 +810,8 @@ void update_pet_travel() {
                 request_pet_follow();
             }
         }
-    } else if (petTravelAction == PET_TRAVEL_RETURN) {
-        petPosition = petTravelTargetPos;
-        petPositionValid = true;
-        if (is_pet_at_player_position()) {
-            if (petRecallRequested) {
-                complete_pet_return();
-            } else {
-                stop_pet_travel();
-            }
-            return;
-        }
-        start_pet_travel_return(get_pet_listener_pos());
+    } else if (petTravelAction == PET_TRAVEL_LEAVE) {
+        reset_pet_state();
         return;
     }
 
@@ -987,7 +1097,7 @@ void update_pet_follow() {
     int targetKind = -1;
     if (find_pet_attack_target(targetPos, targetLabel, targetKind)) return;
 
-    if (is_pet_at_player_position()) return;
+    if (is_pet_within_follow_comfort_distance()) return;
     request_pet_follow();
 }
 
@@ -1010,6 +1120,7 @@ void attempt_pet_random_find() {
 
 void handle_pet_hourly_update(int hour) {
     if (!petActive) return;
+    if (petLeaving) return;
 
     if (petKnockoutHoursRemaining > 0) {
         petKnockoutHoursRemaining--;
@@ -1027,7 +1138,7 @@ void handle_pet_hourly_update(int hour) {
 
     if (petOut) {
         adjust_pet_loyalty(-1);
-        if (!petActive) return;
+        if (!petActive || petLeaving) return;
         if (petLoyalty <= 1 && !petHungryWarned) {
             notify("A " + get_pet_display_name() + " is getting hungry.");
             petHungryWarned = true;
@@ -1047,6 +1158,10 @@ void handle_pet_hourly_update(int hour) {
 }
 
 void update_pets() {
+    if (petLeaving && !petTravelActive) {
+        start_pet_travel_leave();
+    }
+
     update_pet_travel();
     if (petActive && petOut) {
         update_pet_retrieval();

@@ -1,21 +1,22 @@
 // Enchanted Melody quest game
-string[] quest_notes = {
-    "sounds/quests/bone1.ogg",
-    "sounds/quests/bone2.ogg",
-    "sounds/quests/bone3.ogg",
-    "sounds/quests/bone4.ogg"
-};
+string[] quest_notes = {"sounds/quests/bone1.ogg", "sounds/quests/bone2.ogg", "sounds/quests/bone3.ogg",
+                        "sounds/quests/bone4.ogg"};
 
 void play_note(int note_index) {
-    if (note_index < 0 || note_index >= int(quest_notes.length())) return;
+    if (note_index < 0 || note_index >= int(quest_notes.length()))
+        return;
     p.play_stationary(quest_notes[note_index], false);
 }
 
 int get_note_from_key() {
-    if (key_pressed(KEY_F) || key_pressed(KEY_K)) return 0;
-    if (key_pressed(KEY_D) || key_pressed(KEY_J)) return 1;
-    if (key_pressed(KEY_R) || key_pressed(KEY_I)) return 2;
-    if (key_pressed(KEY_E) || key_pressed(KEY_U)) return 3;
+    if (key_pressed(KEY_F) || key_pressed(KEY_K))
+        return 0;
+    if (key_pressed(KEY_D) || key_pressed(KEY_J))
+        return 1;
+    if (key_pressed(KEY_R) || key_pressed(KEY_I))
+        return 2;
+    if (key_pressed(KEY_E) || key_pressed(KEY_U))
+        return 3;
     return -1;
 }
 
@@ -89,7 +90,8 @@ int run_enchanted_melody() {
             wait(5);
             handle_global_volume_keys();
             int note = get_note_from_key();
-            if (note == -1) continue;
+            if (note == -1)
+                continue;
             play_note(note);
             if (note != pattern[index]) {
                 int score = rounds * 2;

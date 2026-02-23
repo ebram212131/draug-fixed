@@ -2,15 +2,12 @@
 void run_materials_menu() {
     int selection = 0;
     string[] options = {
-        "Butcher Game [Requires Game, Knife, Fire nearby]",
-        "Smoke Fish (1 Fish, 1 Stick) [Requires Fire nearby]",
-        "Arrows (2 Sticks, 4 Feathers, 2 Stones) [Requires Quiver]",
-        "Bowstring (3 Sinew) [Requires Fire nearby]",
-        "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"
-    };
+        "Butcher Game [Requires Game, Knife, Fire nearby]", "Smoke Fish (1 Fish, 1 Stick) [Requires Fire nearby]",
+        "Arrows (2 Sticks, 4 Feathers, 2 Stones) [Requires Quiver]", "Bowstring (3 Sinew) [Requires Fire nearby]",
+        "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"};
     speak_with_history("Materials. " + options[selection], true);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -23,34 +20,46 @@ void run_materials_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
-            if (selection == 0) butcher_small_game();
-            else if (selection == 1) craft_smoke_fish();
-            else if (selection == 2) craft_arrows();
-            else if (selection == 3) craft_bowstring();
-            else if (selection == 4) craft_incense();
+            if (selection == 0)
+                butcher_small_game();
+            else if (selection == 1)
+                craft_smoke_fish();
+            else if (selection == 2)
+                craft_arrows();
+            else if (selection == 3)
+                craft_bowstring();
+            else if (selection == 4)
+                craft_incense();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             play_menu_select_sound();
-            if (selection == 0) butcher_small_game_max();
-            else if (selection == 1) craft_smoke_fish_max();
-            else if (selection == 2) craft_arrows_max();
-            else if (selection == 3) craft_bowstring_max();
-            else if (selection == 4) craft_incense_max();
+            if (selection == 0)
+                butcher_small_game_max();
+            else if (selection == 1)
+                craft_smoke_fish_max();
+            else if (selection == 2)
+                craft_arrows_max();
+            else if (selection == 3)
+                craft_bowstring_max();
+            else if (selection == 4)
+                craft_incense_max();
             break;
         }
     }
@@ -70,9 +79,12 @@ void craft_arrows() {
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_STICKS) < 2) missing += "2 sticks ";
-    if (get_personal_count(ITEM_FEATHERS) < 4) missing += "4 feathers ";
-    if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+    if (get_personal_count(ITEM_STICKS) < 2)
+        missing += "2 sticks ";
+    if (get_personal_count(ITEM_FEATHERS) < 4)
+        missing += "4 feathers ";
+    if (get_personal_count(ITEM_STONES) < 2)
+        missing += "2 stones ";
 
     if (missing == "") {
         simulate_crafting(8);
@@ -104,15 +116,21 @@ void craft_arrows_max() {
     int maxByFeathers = get_personal_count(ITEM_FEATHERS) / 4;
     int maxByStones = get_personal_count(ITEM_STONES) / 2;
     int maxCraft = maxBySticks;
-    if (maxByFeathers < maxCraft) maxCraft = maxByFeathers;
-    if (maxByStones < maxCraft) maxCraft = maxByStones;
-    if (maxByCapacity < maxCraft) maxCraft = maxByCapacity;
+    if (maxByFeathers < maxCraft)
+        maxCraft = maxByFeathers;
+    if (maxByStones < maxCraft)
+        maxCraft = maxByStones;
+    if (maxByCapacity < maxCraft)
+        maxCraft = maxByCapacity;
 
     if (maxCraft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 2) missing += "2 sticks ";
-        if (get_personal_count(ITEM_FEATHERS) < 4) missing += "4 feathers ";
-        if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+        if (get_personal_count(ITEM_STICKS) < 2)
+            missing += "2 sticks ";
+        if (get_personal_count(ITEM_FEATHERS) < 4)
+            missing += "4 feathers ";
+        if (get_personal_count(ITEM_STONES) < 2)
+            missing += "2 stones ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -128,14 +146,15 @@ void craft_arrows_max() {
 }
 
 void craft_bowstring() {
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
         speak_with_history("You need a fire within 3 tiles to make bowstring.", true);
         return;
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_SINEW) < 3) missing += "3 sinew ";
+    if (get_personal_count(ITEM_SINEW) < 3)
+        missing += "3 sinew ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_BOWSTRINGS) >= get_personal_stack_limit()) {
@@ -152,7 +171,7 @@ void craft_bowstring() {
 }
 
 void craft_bowstring_max() {
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
         speak_with_history("You need a fire within 3 tiles to make bowstring.", true);
         return;
@@ -167,7 +186,8 @@ void craft_bowstring_max() {
     int max_craft = max_by_sinew;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_BOWSTRINGS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         speak_with_history("Missing: 3 sinew", true);
@@ -189,9 +209,12 @@ void craft_incense() {
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_STICKS) < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
-    if (get_personal_count(ITEM_VINES) < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
-    if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
+    if (get_personal_count(ITEM_STICKS) < INCENSE_STICK_COST)
+        missing += INCENSE_STICK_COST + " sticks ";
+    if (get_personal_count(ITEM_VINES) < INCENSE_VINE_COST)
+        missing += INCENSE_VINE_COST + " vines ";
+    if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST)
+        missing += INCENSE_REED_COST + " reed ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_INCENSE) >= get_personal_stack_limit()) {
@@ -224,22 +247,29 @@ void craft_incense_max() {
     int max_by_vines = get_personal_count(ITEM_VINES) / INCENSE_VINE_COST;
     int max_by_reeds = get_personal_count(ITEM_REEDS) / INCENSE_REED_COST;
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
-    if (max_by_reeds < max_craft) max_craft = max_by_reeds;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
+    if (max_by_reeds < max_craft)
+        max_craft = max_by_reeds;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_INCENSE);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < INCENSE_STICK_COST) missing += INCENSE_STICK_COST + " sticks ";
-        if (get_personal_count(ITEM_VINES) < INCENSE_VINE_COST) missing += INCENSE_VINE_COST + " vines ";
-        if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST) missing += INCENSE_REED_COST + " reed ";
+        if (get_personal_count(ITEM_STICKS) < INCENSE_STICK_COST)
+            missing += INCENSE_STICK_COST + " sticks ";
+        if (get_personal_count(ITEM_VINES) < INCENSE_VINE_COST)
+            missing += INCENSE_VINE_COST + " vines ";
+        if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST)
+            missing += INCENSE_REED_COST + " reed ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
 
-    int total_cost = (max_craft * INCENSE_STICK_COST) + (max_craft * INCENSE_VINE_COST) + (max_craft * INCENSE_REED_COST);
+    int total_cost =
+        (max_craft * INCENSE_STICK_COST) + (max_craft * INCENSE_VINE_COST) + (max_craft * INCENSE_REED_COST);
     simulate_crafting(total_cost);
     add_personal_count(ITEM_STICKS, -(max_craft * INCENSE_STICK_COST));
     add_personal_count(ITEM_VINES, -(max_craft * INCENSE_VINE_COST));
@@ -249,15 +279,17 @@ void craft_incense_max() {
 }
 
 void craft_smoke_fish() {
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
         speak_with_history("You need a fire within 3 tiles to smoke fish.", true);
         return;
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_FISH) < 1) missing += "1 fish ";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
+    if (get_personal_count(ITEM_FISH) < 1)
+        missing += "1 fish ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
 
     if (missing == "") {
         int weight = (personal_fish_weights.length() > 0) ? personal_fish_weights[0] : get_default_fish_weight();
@@ -279,7 +311,7 @@ void craft_smoke_fish() {
 }
 
 void craft_smoke_fish_max() {
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
         speak_with_history("You need a fire within 3 tiles to smoke fish.", true);
         return;
@@ -288,12 +320,15 @@ void craft_smoke_fish_max() {
     int max_by_fish = get_personal_count(ITEM_FISH);
     int max_by_sticks = get_personal_count(ITEM_STICKS);
     int max_craft = max_by_fish;
-    if (max_by_sticks < max_craft) max_craft = max_by_sticks;
+    if (max_by_sticks < max_craft)
+        max_craft = max_by_sticks;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_FISH) < 1) missing += "1 fish ";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
+        if (get_personal_count(ITEM_FISH) < 1)
+            missing += "1 fish ";
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -309,7 +344,8 @@ void craft_smoke_fish_max() {
     for (int i = 0; i < max_craft; i++) {
         int weight = (i < int(personal_fish_weights.length())) ? personal_fish_weights[i] : get_default_fish_weight();
         int yield = get_smoked_fish_yield(weight);
-        if (total_yield + yield > space) break;
+        if (total_yield + yield > space)
+            break;
         total_yield += yield;
         fish_to_smoke++;
     }
@@ -335,13 +371,15 @@ void butcher_small_game() {
     string missing = "";
 
     // Check for knife
-    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
+    if (get_personal_count(ITEM_KNIVES) < 1)
+        missing += "Stone Knife ";
 
     // Check for small game or boar
-    if (get_personal_count(ITEM_SMALL_GAME) < 1 && get_personal_count(ITEM_BOAR_CARCASSES) < 1) missing += "Game ";
+    if (get_personal_count(ITEM_SMALL_GAME) < 1 && get_personal_count(ITEM_BOAR_CARCASSES) < 1)
+        missing += "Game ";
 
     // Check for fire within 3 tiles (can hear it)
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
         speak_with_history("You need a fire within 3 tiles to butcher.", true);
         return;
@@ -411,7 +449,7 @@ void butcher_small_game_max() {
     }
 
     // Check for fire within 3 tiles (can hear it)
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
         speak_with_history("You need a fire within 3 tiles to butcher.", true);
         return;
@@ -435,8 +473,10 @@ void butcher_small_game_max() {
 
     // Determine limiting factor
     int max_craft = total_game;
-    if (meat_space < max_craft) max_craft = meat_space;
-    if (skins_space < max_craft) max_craft = skins_space;
+    if (meat_space < max_craft)
+        max_craft = meat_space;
+    if (skins_space < max_craft)
+        max_craft = skins_space;
 
     if (max_craft <= 0) {
         speak_with_history("No space for outputs.", true);
@@ -468,8 +508,10 @@ void butcher_small_game_max() {
             game_type = personal_small_game_types[0];
             personal_small_game_types.remove_at(0);
             add_personal_count(ITEM_SMALL_GAME, -1);
-            if (game_type == "goose") geese_count++;
-            if (game_type == "turkey") turkey_count++;
+            if (game_type == "goose")
+                geese_count++;
+            if (game_type == "turkey")
+                turkey_count++;
         }
 
         if (game_type == "goose") {
@@ -498,10 +540,14 @@ void butcher_small_game_max() {
 
     // Build result message
     string result = "Butchered " + max_craft + " game. Got " + total_meat + " meat";
-    if (total_skins > 0) result += ", " + total_skins + " skins";
-    if (total_feathers > 0) result += ", feathers";
-    if (total_down > 0) result += ", and down";
-    if (total_sinew > 0) result += ", and " + total_sinew + " sinew";
+    if (total_skins > 0)
+        result += ", " + total_skins + " skins";
+    if (total_feathers > 0)
+        result += ", feathers";
+    if (total_down > 0)
+        result += ", and down";
+    if (total_sinew > 0)
+        result += ", and " + total_sinew + " sinew";
     result += ".";
 
     speak_with_history(result, true);

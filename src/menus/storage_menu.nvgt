@@ -34,8 +34,10 @@ void move_fish_to_personal(int amount) {
 int prompt_transfer_amount(const string prompt, int max_amount) {
     string input = ui_input_box("Inventory", prompt + " (max " + max_amount + ")", "");
     int amount = parse_int(input);
-    if (amount <= 0) return 0;
-    if (amount > max_amount) amount = max_amount;
+    if (amount <= 0)
+        return 0;
+    if (amount > max_amount)
+        amount = max_amount;
     return amount;
 }
 
@@ -70,7 +72,8 @@ void deposit_item(int item_type) {
     }
     int max_transfer = (available < capacity) ? available : capacity;
     int amount = prompt_transfer_amount("Deposit how many?", max_transfer);
-    if (amount <= 0) return;
+    if (amount <= 0)
+        return;
 
     // Transfer the items
     add_personal_count(item_type, -amount);
@@ -177,7 +180,8 @@ void withdraw_item(int item_type) {
     }
     int max_transfer = (available < capacity) ? available : capacity;
     int amount = prompt_transfer_amount("Withdraw how many?", max_transfer);
-    if (amount <= 0) return;
+    if (amount <= 0)
+        return;
 
     // Transfer the items
     add_storage_count(item_type, -amount);
@@ -256,7 +260,7 @@ void withdraw_item_max(int item_type) {
     speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
 }
 
-void build_storage_inventory_options(string[]@ options, int[]@ item_types) {
+void build_storage_inventory_options(string[] @options, int[] @item_types) {
     options.resize(0);
     item_types.resize(0);
 
@@ -278,7 +282,8 @@ void build_storage_inventory_options(string[]@ options, int[]@ item_types) {
         for (uint j = 0; j < rune_types.length(); j++) {
             int rune_type = rune_types[j];
             int count = get_stored_runed_item_count(equip_type, rune_type);
-            if (count <= 0) continue;
+            if (count <= 0)
+                continue;
             string name = get_runed_item_display_name(equip_type, rune_type);
             options.insert_last(name + ": " + count);
             item_types.insert_last(encode_runed_item_type(equip_type, rune_type));
@@ -303,7 +308,7 @@ void run_storage_menu() {
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -313,7 +318,8 @@ void run_storage_menu() {
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
@@ -330,7 +336,8 @@ void run_storage_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -339,7 +346,8 @@ void run_storage_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -350,7 +358,8 @@ void run_storage_menu() {
                 withdraw_item(item_types[filtered_indices[selection]]);
                 build_storage_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
@@ -365,7 +374,8 @@ void run_storage_menu() {
                 withdraw_item_max(item_types[filtered_indices[selection]]);
                 build_storage_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {

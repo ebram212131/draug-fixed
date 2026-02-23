@@ -5,7 +5,7 @@
 bool learnSoundsConfigured = false;
 bool docsBrowserConfigured = false;
 
-void learn_sounds_bridge_speak(const string &in message, bool interrupt) {
+void learn_sounds_bridge_speak(const string& in message, bool interrupt) {
     speak_with_history(message, interrupt);
 }
 
@@ -14,7 +14,8 @@ void learn_sounds_bridge_tick() {
 }
 
 void configure_docs_browser_if_needed() {
-    if (docsBrowserConfigured) return;
+    if (docsBrowserConfigured)
+        return;
 
     docs_browser_set_speak_callback(learn_sounds_bridge_speak);
     docs_browser_set_tick_callback(learn_sounds_bridge_tick);
@@ -26,13 +27,14 @@ void configure_docs_browser_if_needed() {
     docsBrowserConfigured = true;
 }
 
-void add_doc_entries(string[]@ labels, string[]@ paths, int[]@ types) {
+void add_doc_entries(string[] @labels, string[] @paths, int[] @types) {
     configure_docs_browser_if_needed();
     docs_browser_add_entries(labels, paths, types, 1);
 }
 
 void configure_learn_sounds_if_needed() {
-    if (learnSoundsConfigured) return;
+    if (learnSoundsConfigured)
+        return;
 
     learn_sounds_set_speak_callback(learn_sounds_bridge_speak);
     learn_sounds_set_tick_callback(learn_sounds_bridge_tick);

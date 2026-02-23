@@ -1,14 +1,7 @@
 // Skeletal Bard quest game
-string[] skeletalBardNotes = {
-    "sounds/quests/bone1.ogg",
-    "sounds/quests/bone2.ogg",
-    "sounds/quests/bone3.ogg",
-    "sounds/quests/bone4.ogg",
-    "sounds/quests/bone5.ogg",
-    "sounds/quests/bone6.ogg",
-    "sounds/quests/bone7.ogg",
-    "sounds/quests/bone8.ogg"
-};
+string[] skeletalBardNotes = {"sounds/quests/bone1.ogg", "sounds/quests/bone2.ogg", "sounds/quests/bone3.ogg",
+                              "sounds/quests/bone4.ogg", "sounds/quests/bone5.ogg", "sounds/quests/bone6.ogg",
+                              "sounds/quests/bone7.ogg", "sounds/quests/bone8.ogg"};
 
 void play_skeletal_bard_note() {
     int noteIndex = random(0, skeletalBardNotes.length() - 1);
@@ -26,12 +19,14 @@ int select_note_count(int minNotes, int maxNotes, int startValue) {
         }
 
         if (key_pressed(KEY_UP)) {
-            if (selection < maxNotes) selection++;
+            if (selection < maxNotes)
+                selection++;
             speak_with_history("" + selection + ".", true);
         }
 
         if (key_pressed(KEY_DOWN)) {
-            if (selection > minNotes) selection--;
+            if (selection > minNotes)
+                selection--;
             speak_with_history("" + selection + ".", true);
         }
 
@@ -78,13 +73,17 @@ int run_skeletal_bard() {
             return 0;
         }
         int diff = length - guess;
-        if (diff < 0) diff = -diff;
+        if (diff < 0)
+            diff = -diff;
 
         int points = 4 - diff;
-        if (points < 0) points = 0;
+        if (points < 0)
+            points = 0;
         score += points;
 
-        speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points + " points. Press Enter to continue.", true);
+        speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points +
+                               " points. Press Enter to continue.",
+                           true);
         while (true) {
             wait(5);
             handle_global_volume_keys();

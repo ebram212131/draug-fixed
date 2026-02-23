@@ -1,14 +1,11 @@
 // Crafting weapons
 void run_weapons_menu() {
     int selection = 0;
-    string[] options = {
-        "Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]",
-        "Sling (1 Skin, 2 Vines)",
-        "Bow (1 Stick, 1 Bowstring)"
-    };
+    string[] options = {"Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]", "Sling (1 Skin, 2 Vines)",
+                        "Bow (1 Stick, 1 Bowstring)"};
     speak_with_history("Weapons. " + options[selection], true);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -21,30 +18,38 @@ void run_weapons_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
-            if (selection == 0) craft_spear();
-            else if (selection == 1) craft_sling();
-            else if (selection == 2) craft_bow();
+            if (selection == 0)
+                craft_spear();
+            else if (selection == 1)
+                craft_sling();
+            else if (selection == 2)
+                craft_bow();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             play_menu_select_sound();
-            if (selection == 0) craft_spear_max();
-            else if (selection == 1) craft_sling_max();
-            else if (selection == 2) craft_bow_max();
+            if (selection == 0)
+                craft_spear_max();
+            else if (selection == 1)
+                craft_sling_max();
+            else if (selection == 2)
+                craft_bow_max();
             break;
         }
     }
@@ -52,10 +57,14 @@ void run_weapons_menu() {
 
 void craft_spear() {
     string missing = "";
-    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-    if (get_personal_count(ITEM_STONES) < 1) missing += "1 stone ";
+    if (get_personal_count(ITEM_KNIVES) < 1)
+        missing += "Stone Knife ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_VINES) < 1)
+        missing += "1 vine ";
+    if (get_personal_count(ITEM_STONES) < 1)
+        missing += "1 stone ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_SPEARS) >= get_personal_stack_limit()) {
@@ -87,17 +96,23 @@ void craft_spear_max() {
     int max_by_vines = get_personal_count(ITEM_VINES);
     int max_by_stones = get_personal_count(ITEM_STONES);
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
-    if (max_by_stones < max_craft) max_craft = max_by_stones;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
+    if (max_by_stones < max_craft)
+        max_craft = max_by_stones;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_SPEARS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-        if (get_personal_count(ITEM_STONES) < 1) missing += "1 stone ";
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_VINES) < 1)
+            missing += "1 vine ";
+        if (get_personal_count(ITEM_STONES) < 1)
+            missing += "1 stone ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -114,8 +129,10 @@ void craft_spear_max() {
 
 void craft_sling() {
     string missing = "";
-    if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
-    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+    if (get_personal_count(ITEM_SKINS) < 1)
+        missing += "1 skin ";
+    if (get_personal_count(ITEM_VINES) < 2)
+        missing += "2 vines ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_SLINGS) >= get_personal_stack_limit()) {
@@ -141,15 +158,19 @@ void craft_sling_max() {
     int max_by_skins = get_personal_count(ITEM_SKINS);
     int max_by_vines = get_personal_count(ITEM_VINES) / 2;
     int max_craft = max_by_skins;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_SLINGS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
-        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+        if (get_personal_count(ITEM_SKINS) < 1)
+            missing += "1 skin ";
+        if (get_personal_count(ITEM_VINES) < 2)
+            missing += "2 vines ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -165,8 +186,10 @@ void craft_sling_max() {
 
 void craft_bow() {
     string missing = "";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_BOWSTRINGS) < 1) missing += "1 bowstring ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_BOWSTRINGS) < 1)
+        missing += "1 bowstring ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
@@ -192,15 +215,19 @@ void craft_bow_max() {
     int max_by_sticks = get_personal_count(ITEM_STICKS);
     int max_by_bowstrings = get_personal_count(ITEM_BOWSTRINGS);
     int max_craft = max_by_sticks;
-    if (max_by_bowstrings < max_craft) max_craft = max_by_bowstrings;
+    if (max_by_bowstrings < max_craft)
+        max_craft = max_by_bowstrings;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_BOWS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_BOWSTRINGS) < 1) missing += "1 bowstring ";
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_BOWSTRINGS) < 1)
+            missing += "1 bowstring ";
         speak_with_history("Missing: " + missing, true);
         return;
     }
@@ -216,10 +243,14 @@ void craft_bow_max() {
 
 void craft_axe() {
     string missing = "";
-    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-    if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+    if (get_personal_count(ITEM_KNIVES) < 1)
+        missing += "Stone Knife ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_VINES) < 1)
+        missing += "1 vine ";
+    if (get_personal_count(ITEM_STONES) < 2)
+        missing += "2 stones ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_AXES) >= get_personal_stack_limit()) {
@@ -251,17 +282,23 @@ void craft_axe_max() {
     int max_by_vines = get_personal_count(ITEM_VINES);
     int max_by_stones = get_personal_count(ITEM_STONES) / 2;
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
-    if (max_by_stones < max_craft) max_craft = max_by_stones;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
+    if (max_by_stones < max_craft)
+        max_craft = max_by_stones;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_AXES);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-        if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_VINES) < 1)
+            missing += "1 vine ";
+        if (get_personal_count(ITEM_STONES) < 2)
+            missing += "2 stones ";
         speak_with_history("Missing: " + missing, true);
         return;
     }

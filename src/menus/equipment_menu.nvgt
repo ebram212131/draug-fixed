@@ -6,11 +6,10 @@ bool has_any_equipment() {
     // Check unruned items
     if (get_personal_count(ITEM_SPEARS) > 0 || get_personal_count(ITEM_AXES) > 0 ||
         get_personal_count(ITEM_SLINGS) > 0 || get_personal_count(ITEM_BOWS) > 0 ||
-        get_personal_count(ITEM_FISHING_POLES) > 0 ||
-        get_personal_count(ITEM_SKIN_HATS) > 0 || get_personal_count(ITEM_SKIN_GLOVES) > 0 ||
-        get_personal_count(ITEM_SKIN_PANTS) > 0 || get_personal_count(ITEM_SKIN_TUNICS) > 0 ||
-        get_personal_count(ITEM_MOCCASINS) > 0 || get_personal_count(ITEM_SKIN_POUCHES) > 0 ||
-        get_personal_count(ITEM_BACKPACKS) > 0) {
+        get_personal_count(ITEM_FISHING_POLES) > 0 || get_personal_count(ITEM_SKIN_HATS) > 0 ||
+        get_personal_count(ITEM_SKIN_GLOVES) > 0 || get_personal_count(ITEM_SKIN_PANTS) > 0 ||
+        get_personal_count(ITEM_SKIN_TUNICS) > 0 || get_personal_count(ITEM_MOCCASINS) > 0 ||
+        get_personal_count(ITEM_SKIN_POUCHES) > 0 || get_personal_count(ITEM_BACKPACKS) > 0) {
         return true;
     }
 
@@ -50,7 +49,8 @@ string get_full_equipment_name(int equip_type, int rune_type) {
 
 // Check if an item with specific rune is equipped
 bool is_runed_item_equipped(int equip_type, int rune_type) {
-    if (!equipment_is_equipped(equip_type)) return false;
+    if (!equipment_is_equipped(equip_type))
+        return false;
     return get_equipped_rune_for_slot(equip_type) == rune_type;
 }
 
@@ -145,7 +145,8 @@ void run_equipment_menu() {
         for (uint j = 0; j < all_rune_types.length(); j++) {
             int rune_type = all_rune_types[j];
             int count = get_runed_item_count(equip_type, rune_type);
-            if (count <= 0) continue;
+            if (count <= 0)
+                continue;
             string name = get_full_equipment_name(equip_type, rune_type);
             string status = is_runed_item_equipped(equip_type, rune_type) ? " (equipped)" : "";
             options.insert_last(name + status);
@@ -158,7 +159,7 @@ void run_equipment_menu() {
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -168,7 +169,8 @@ void run_equipment_menu() {
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
@@ -185,7 +187,8 @@ void run_equipment_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -194,7 +197,8 @@ void run_equipment_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }

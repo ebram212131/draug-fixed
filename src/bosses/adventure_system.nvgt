@@ -23,12 +23,12 @@ void run_adventure_menu(int player_x) {
     }
 
     string terrain = get_terrain_at_position(player_x);
-    MountainRange@ mountain = get_mountain_at(player_x);
-    
+    MountainRange @mountain = get_mountain_at(player_x);
+
     // Check available adventures based on terrain
     string[] options;
     int[] adventure_ids; // 1 = Unicorn, 2 = Bandit's Hideout
-    
+
     if (mountain !is null) {
         // Mountain terrain
         options.insert_last("Unicorn Hunt (Mountain Boss)");
@@ -39,40 +39,42 @@ void run_adventure_menu(int player_x) {
         options.insert_last("Bandit's Hideout");
         adventure_ids.insert_last(ADVENTURE_BANDIT_HIDEOUT);
     }
-    
+
     if (options.length() == 0) {
         speak_with_history("No adventures found in this area.", true);
         return;
     }
-    
+
     // Show Menu
     speak_with_history("Adventure Menu.", true);
     int selection = 0;
     speak_with_history(options[selection], true);
-    
+
     while (true) {
         wait(5);
         handle_global_volume_keys();
-        
+
         if (key_pressed(KEY_ESCAPE)) {
             speak_with_history("Closed.", true);
             return;
         }
-        
+
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
-        
+
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
-        
+
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
             start_adventure(adventure_ids[selection]);

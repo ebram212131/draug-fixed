@@ -17,7 +17,7 @@ class WorldSnare {
     int escape_chance;
     int sound_handle;
     timer hour_timer;
-    bool active; // To prevent immediate breakage on placement
+    bool active;          // To prevent immediate breakage on placement
     int hours_with_catch; // Track how long animal has been caught (game hours)
 
     WorldSnare(int pos) {
@@ -51,7 +51,8 @@ class WorldSnare {
                 }
                 sound_handle = p.play_1d("sounds/actions/set_snare.ogg", x, position, true);
                 if (sound_handle != -1) {
-                    p.update_sound_positioning_values(sound_handle, SNARE_SOUND_PAN_STEP, SNARE_SOUND_VOLUME_STEP, true);
+                    p.update_sound_positioning_values(sound_handle, SNARE_SOUND_PAN_STEP, SNARE_SOUND_VOLUME_STEP,
+                                                      true);
                 }
             }
         } else if (sound_handle != -1) {
@@ -71,7 +72,8 @@ class WorldSnare {
                 // After that: escape chance increases by 2% per game hour
                 if (hours_with_catch > 1) {
                     escape_chance = (hours_with_catch - 1) * 2;
-                    if (escape_chance > 95) escape_chance = 95;
+                    if (escape_chance > 95)
+                        escape_chance = 95;
 
                     int roll = random(1, 100);
                     if (roll <= escape_chance) {
@@ -83,7 +85,8 @@ class WorldSnare {
                 }
             } else {
                 // Trying to catch small game
-                if (catch_chance < 75) catch_chance += 5;
+                if (catch_chance < 75)
+                    catch_chance += 5;
 
                 int roll = random(1, 100);
                 if (roll <= catch_chance) {
@@ -104,15 +107,14 @@ class WorldSnare {
             sound_handle = -1;
         }
     }
-}
-WorldSnare@[] world_snares;
+} WorldSnare @[] world_snares;
 
 void add_world_snare(int pos) {
-    WorldSnare@ s = WorldSnare(pos);
+    WorldSnare @s = WorldSnare(pos);
     world_snares.insert_last(s);
 }
 
-WorldSnare@ get_snare_at(int pos) {
+WorldSnare @get_snare_at(int pos) {
     for (uint i = 0; i < world_snares.length(); i++) {
         if (world_snares[i].position == pos) {
             return @world_snares[i];
@@ -133,7 +135,7 @@ void remove_snare_at(int pos) {
 
 // Called when player moves onto a tile
 void check_snare_collision(int player_x) {
-    WorldSnare@ s = get_snare_at(player_x);
+    WorldSnare @s = get_snare_at(player_x);
     if (s != null && s.active) {
         // Break the snare
         p.play_stationary("sounds/actions/break_snare.ogg", false);
@@ -155,7 +157,7 @@ void update_snares() {
     bool limit_audio = (areaStarts.length() > 0);
 
     for (int i = int(world_snares.length()) - 1; i >= 0; i--) {
-        WorldSnare@ snare = world_snares[i];
+        WorldSnare @snare = world_snares[i];
         snare.update();
         if (limit_audio && !range_overlaps_active_areas(snare.position, snare.position, areaStarts, areaEnds)) {
             if (snare.sound_handle != -1) {

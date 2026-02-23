@@ -38,15 +38,19 @@ int equipped_weapon_rune = RUNE_NONE;
 
 // Get display name for a rune type
 string get_rune_name(int rune_type) {
-    if (rune_type == RUNE_SWIFTNESS) return "Rune of Swiftness";
-    if (rune_type == RUNE_DESTRUCTION) return "Rune of Destruction";
+    if (rune_type == RUNE_SWIFTNESS)
+        return "Rune of Swiftness";
+    if (rune_type == RUNE_DESTRUCTION)
+        return "Rune of Destruction";
     return "Unknown Rune";
 }
 
 // Get the effect suffix for runed item names (e.g., "of Quickness")
 string get_rune_effect_name(int rune_type) {
-    if (rune_type == RUNE_SWIFTNESS) return "Quickness";
-    if (rune_type == RUNE_DESTRUCTION) return "Destruction";
+    if (rune_type == RUNE_SWIFTNESS)
+        return "Quickness";
+    if (rune_type == RUNE_DESTRUCTION)
+        return "Destruction";
     return "Unknown";
 }
 
@@ -57,23 +61,29 @@ bool any_rune_unlocked() {
 
 // Check if a specific rune is unlocked
 bool is_rune_unlocked(int rune_type) {
-    if (rune_type == RUNE_SWIFTNESS) return rune_swiftness_unlocked;
-    if (rune_type == RUNE_DESTRUCTION) return rune_destruction_unlocked;
+    if (rune_type == RUNE_SWIFTNESS)
+        return rune_swiftness_unlocked;
+    if (rune_type == RUNE_DESTRUCTION)
+        return rune_destruction_unlocked;
     return false;
 }
 
-void get_all_rune_types(int[]@ runeTypes) {
-    if (@runeTypes == null) return;
+void get_all_rune_types(int[] @runeTypes) {
+    if (@runeTypes == null)
+        return;
     runeTypes.resize(0);
     runeTypes.insert_last(RUNE_SWIFTNESS);
     runeTypes.insert_last(RUNE_DESTRUCTION);
 }
 
-void get_unlocked_rune_types(int[]@ runeTypes) {
-    if (@runeTypes == null) return;
+void get_unlocked_rune_types(int[] @runeTypes) {
+    if (@runeTypes == null)
+        return;
     runeTypes.resize(0);
-    if (rune_swiftness_unlocked) runeTypes.insert_last(RUNE_SWIFTNESS);
-    if (rune_destruction_unlocked) runeTypes.insert_last(RUNE_DESTRUCTION);
+    if (rune_swiftness_unlocked)
+        runeTypes.insert_last(RUNE_SWIFTNESS);
+    if (rune_destruction_unlocked)
+        runeTypes.insert_last(RUNE_DESTRUCTION);
 }
 
 // Create dictionary key for runed item storage
@@ -111,7 +121,8 @@ bool has_any_runed_version(int equip_type) {
     int[] runeTypes;
     get_all_rune_types(runeTypes);
     for (uint i = 0; i < runeTypes.length(); i++) {
-        if (get_runed_item_count(equip_type, runeTypes[i]) > 0) return true;
+        if (get_runed_item_count(equip_type, runeTypes[i]) > 0)
+            return true;
     }
     return false;
 }
@@ -144,7 +155,8 @@ void remove_stored_runed_item(int equip_type, int rune_type) {
 // Deposit runed item from personal inventory to storage
 bool deposit_runed_item(int equip_type, int rune_type) {
     int personal = get_runed_item_count(equip_type, rune_type);
-    if (personal <= 0) return false;
+    if (personal <= 0)
+        return false;
 
     remove_runed_item(equip_type, rune_type);
     add_stored_runed_item(equip_type, rune_type);
@@ -154,7 +166,8 @@ bool deposit_runed_item(int equip_type, int rune_type) {
 // Withdraw runed item from storage to personal inventory
 bool withdraw_runed_item(int equip_type, int rune_type) {
     int stored = get_stored_runed_item_count(equip_type, rune_type);
-    if (stored <= 0) return false;
+    if (stored <= 0)
+        return false;
 
     remove_stored_runed_item(equip_type, rune_type);
     add_runed_item(equip_type, rune_type);
@@ -163,32 +176,54 @@ bool withdraw_runed_item(int equip_type, int rune_type) {
 
 // Get the rune type on equipped item for a given slot
 int get_equipped_rune_for_slot(int equip_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE ||
-        equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
+    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
         return equipped_weapon_rune;
     }
-    if (equip_type == EQUIP_HAT) return equipped_head_rune;
-    if (equip_type == EQUIP_TUNIC) return equipped_torso_rune;
-    if (equip_type == EQUIP_POUCH || equip_type == EQUIP_BACKPACK) return equipped_arms_rune;
-    if (equip_type == EQUIP_GLOVES) return equipped_hands_rune;
-    if (equip_type == EQUIP_PANTS) return equipped_legs_rune;
-    if (equip_type == EQUIP_MOCCASINS) return equipped_feet_rune;
+    if (equip_type == EQUIP_HAT)
+        return equipped_head_rune;
+    if (equip_type == EQUIP_TUNIC)
+        return equipped_torso_rune;
+    if (equip_type == EQUIP_POUCH || equip_type == EQUIP_BACKPACK)
+        return equipped_arms_rune;
+    if (equip_type == EQUIP_GLOVES)
+        return equipped_hands_rune;
+    if (equip_type == EQUIP_PANTS)
+        return equipped_legs_rune;
+    if (equip_type == EQUIP_MOCCASINS)
+        return equipped_feet_rune;
     return RUNE_NONE;
 }
 
 // Set the rune on an equipped item slot
 void set_equipped_rune_for_slot(int equip_type, int rune_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE ||
-        equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
+    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
         equipped_weapon_rune = rune_type;
         return;
     }
-    if (equip_type == EQUIP_HAT) { equipped_head_rune = rune_type; return; }
-    if (equip_type == EQUIP_TUNIC) { equipped_torso_rune = rune_type; return; }
-    if (equip_type == EQUIP_POUCH || equip_type == EQUIP_BACKPACK) { equipped_arms_rune = rune_type; return; }
-    if (equip_type == EQUIP_GLOVES) { equipped_hands_rune = rune_type; return; }
-    if (equip_type == EQUIP_PANTS) { equipped_legs_rune = rune_type; return; }
-    if (equip_type == EQUIP_MOCCASINS) { equipped_feet_rune = rune_type; return; }
+    if (equip_type == EQUIP_HAT) {
+        equipped_head_rune = rune_type;
+        return;
+    }
+    if (equip_type == EQUIP_TUNIC) {
+        equipped_torso_rune = rune_type;
+        return;
+    }
+    if (equip_type == EQUIP_POUCH || equip_type == EQUIP_BACKPACK) {
+        equipped_arms_rune = rune_type;
+        return;
+    }
+    if (equip_type == EQUIP_GLOVES) {
+        equipped_hands_rune = rune_type;
+        return;
+    }
+    if (equip_type == EQUIP_PANTS) {
+        equipped_legs_rune = rune_type;
+        return;
+    }
+    if (equip_type == EQUIP_MOCCASINS) {
+        equipped_feet_rune = rune_type;
+        return;
+    }
 }
 
 // Clear rune from an equipped slot

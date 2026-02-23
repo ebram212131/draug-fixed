@@ -30,34 +30,36 @@ void speak_ammo_blocked(string message) {
     speak_with_history(message, true);
 }
 
-int find_ranged_enemy(int player_x, int range, int direction, bool allow_flying, bool &out hit_bandit, bool &out hit_boar, bool &out hit_flying_creature) {
+int find_ranged_enemy(int player_x, int range, int direction, bool allow_flying, bool& out hit_bandit,
+                      bool& out hit_boar, bool& out hit_flying_creature) {
     hit_bandit = false;
     hit_boar = false;
     hit_flying_creature = false;
 
     for (int dist = 1; dist <= range; dist++) {
         int check_x = player_x + (dist * direction);
-        if (check_x < 0 || check_x >= MAP_SIZE) break;
+        if (check_x < 0 || check_x >= MAP_SIZE)
+            break;
 
-        Bandit@ bandit = get_bandit_at(check_x);
+        Bandit @bandit = get_bandit_at(check_x);
         if (bandit != null) {
             hit_bandit = true;
             return check_x;
         }
 
-        GroundGame@ boar = get_boar_at(check_x);
+        GroundGame @boar = get_boar_at(check_x);
         if (boar != null) {
             hit_boar = true;
             return check_x;
         }
 
-        Undead@ undead = get_zombie_at(check_x);
+        Undead @undead = get_zombie_at(check_x);
         if (undead != null) {
             return check_x;
         }
 
         if (allow_flying) {
-            FlyingCreature@ creature = get_flying_creature_at(check_x);
+            FlyingCreature @creature = get_flying_creature_at(check_x);
             if (creature != null && creature.state == "flying") {
                 hit_flying_creature = true;
                 return check_x;
@@ -152,7 +154,7 @@ void perform_sling_attack(int current_x) {
 }
 
 void hit_tree_with_spear(int target_x) {
-    Tree@ target = get_tree_at(target_x);
+    Tree @target = get_tree_at(target_x);
     if (@target != null && !target.is_chopped) {
         p.play_stationary("sounds/weapons/spear_hit.ogg", false);
     }
@@ -160,7 +162,7 @@ void hit_tree_with_spear(int target_x) {
 
 void update_sling_charge() {
     int elapsed = sling_charge_timer.elapsed;
-    int cycle_time = 1500; // 1.5 seconds
+    int cycle_time = 1500;    // 1.5 seconds
     int stage_duration = 500; // 0.5 seconds per stage
 
     // Loop the charge cycle
@@ -184,13 +186,17 @@ void update_sling_charge() {
 
 int get_bow_draw_damage(int elapsed_ms) {
     int clamped = elapsed_ms;
-    if (clamped < 0) clamped = 0;
-    if (clamped > BOW_DRAW_TIME_MS) clamped = BOW_DRAW_TIME_MS;
+    if (clamped < 0)
+        clamped = 0;
+    if (clamped > BOW_DRAW_TIME_MS)
+        clamped = BOW_DRAW_TIME_MS;
 
     float ratio = float(clamped) / float(BOW_DRAW_TIME_MS);
     int damage = int(ratio * BOW_DAMAGE_MAX);
-    if (damage < BOW_DAMAGE_MIN) damage = BOW_DAMAGE_MIN;
-    if (damage > BOW_DAMAGE_MAX) damage = BOW_DAMAGE_MAX;
+    if (damage < BOW_DAMAGE_MIN)
+        damage = BOW_DAMAGE_MIN;
+    if (damage > BOW_DAMAGE_MAX)
+        damage = BOW_DAMAGE_MAX;
     return damage;
 }
 
@@ -213,24 +219,23 @@ void start_bow_shot_audio(int start_x, int end_x, int hit_x, int hit_type, int d
     bow_shot_duration_ms = duration_ms;
     bow_shot_drop_pending = false;
     bow_shot_drop_pos = -1;
-    if (bow_shot_duration_ms < 1) bow_shot_duration_ms = 1;
+    if (bow_shot_duration_ms < 1)
+        bow_shot_duration_ms = 1;
 
-    bow_shot_sound_handle = play_1d_with_volume_step(
-        "sounds/weapons/arrow_flies.ogg",
-        x,
-        bow_shot_start_x,
-        false,
-        PLAYER_WEAPON_SOUND_VOLUME_STEP
-    );
+    bow_shot_sound_handle = play_1d_with_volume_step("sounds/weapons/arrow_flies.ogg", x, bow_shot_start_x, false,
+                                                     PLAYER_WEAPON_SOUND_VOLUME_STEP);
 }
 
 void update_bow_shot() {
-    if (!bow_shot_active) return;
-    if (bow_shot_duration_ms < 1) bow_shot_duration_ms = 1;
+    if (!bow_shot_active)
+        return;
+    if (bow_shot_duration_ms < 1)
+        bow_shot_duration_ms = 1;
 
     int elapsed = bow_shot_timer.elapsed;
     float progress = float(elapsed) / float(bow_shot_duration_ms);
-    if (progress > 1.0f) progress = 1.0f;
+    if (progress > 1.0f)
+        progress = 1.0f;
 
     int travel = int(float(bow_shot_end_x - bow_shot_start_x) * progress);
     int current_pos = bow_shot_start_x + travel;
@@ -245,13 +250,7 @@ void update_bow_shot() {
         int drop_pos = bow_shot_drop_pos;
         stop_bow_shot_audio();
         if (hit_x >= 0) {
-            play_1d_with_volume_step(
-                "sounds/weapons/arrow_hit.ogg",
-                x,
-                hit_x,
-                false,
-                PLAYER_WEAPON_SOUND_VOLUME_STEP
-            );
+            play_1d_with_volume_step("sounds/weapons/arrow_hit.ogg", x, hit_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
             if (hit_type == BOW_HIT_BANDIT) {
                 play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, BANDIT_SOUND_VOLUME_STEP);
             } else if (hit_type == BOW_HIT_BOAR) {
@@ -283,14 +282,16 @@ void release_bow_attack(int player_x) {
     bool hit_bandit = false;
     bool hit_flying_creature = false;
     bool hit_boar = false;
-    int target_x = find_ranged_enemy(player_x, BOW_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
+    int target_x =
+        find_ranged_enemy(player_x, BOW_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
     bool hit_tree = false;
 
     if (target_x == -1) {
         for (int dist = 1; dist <= BOW_RANGE; dist++) {
             int check_x = player_x + (dist * search_direction);
-            if (check_x < 0 || check_x >= MAP_SIZE) break;
-            Tree@ tree = get_tree_at(check_x);
+            if (check_x < 0 || check_x >= MAP_SIZE)
+                break;
+            Tree @tree = get_tree_at(check_x);
             if (tree != null && !tree.is_chopped) {
                 target_x = check_x;
                 hit_tree = true;
@@ -318,16 +319,16 @@ void release_bow_attack(int player_x) {
         hit_type = BOW_HIT_NONE;
     }
 
-    int end_x = (target_x != -1)
-        ? target_x
-        : (player_x + (search_direction * (BOW_RANGE + BOW_MISS_EXTRA_TILES)));
+    int end_x = (target_x != -1) ? target_x : (player_x + (search_direction * (BOW_RANGE + BOW_MISS_EXTRA_TILES)));
 
     int duration_ms = ARROW_FLIES_DURATION_MS;
     if (target_x != -1) {
         int distance = abs(target_x - player_x);
-        if (distance < 1) distance = 1;
+        if (distance < 1)
+            distance = 1;
         duration_ms = int(float(ARROW_FLIES_DURATION_MS) * (float(distance) / float(BOW_RANGE)));
-        if (duration_ms < 1) duration_ms = 1;
+        if (duration_ms < 1)
+            duration_ms = 1;
     }
 
     int hit_x = (target_x != -1) ? target_x : -1;
@@ -349,7 +350,6 @@ void release_sling_attack(int player_x) {
 
     // Only hit if released during in-range window (stage 1)
     if (stage != 1) {
-        speak_with_history("Stone missed.", true);
         return;
     }
 
@@ -359,17 +359,20 @@ void release_sling_attack(int player_x) {
     bool hit_bandit = false;
     bool hit_flying_creature = false;
     bool hit_boar = false;
-    target_x = find_ranged_enemy(player_x, SLING_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
+    target_x =
+        find_ranged_enemy(player_x, SLING_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
 
     // If no enemy found, check for trees (but don't damage them)
     if (target_x == -1) {
         for (int dist = 1; dist <= SLING_RANGE; dist++) {
             int check_x = player_x + (dist * search_direction);
-            if (check_x < 0 || check_x >= MAP_SIZE) break;
-            Tree@ tree = get_tree_at(check_x);
+            if (check_x < 0 || check_x >= MAP_SIZE)
+                break;
+            Tree @tree = get_tree_at(check_x);
             if (tree != null && !tree.is_chopped) {
                 // Stone hits tree but doesn't damage it
-                play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, check_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+                play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, check_x, false,
+                                         PLAYER_WEAPON_SOUND_VOLUME_STEP);
                 return;
             }
         }
@@ -377,7 +380,6 @@ void release_sling_attack(int player_x) {
 
     // No target found
     if (target_x == -1) {
-        speak_with_history("Stone missed.", true);
         return;
     }
 
@@ -387,19 +389,23 @@ void release_sling_attack(int player_x) {
     // Damage the correct enemy type
     if (hit_bandit) {
         damage_bandit_at(target_x, damage);
-        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
+                                 PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, BANDIT_SOUND_VOLUME_STEP);
     } else if (hit_boar) {
         damage_boar_at(target_x, damage);
-        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
+                                 PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, BOAR_SOUND_VOLUME_STEP);
     } else if (hit_flying_creature) {
         damage_flying_creature_at(target_x, damage);
-        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
+                                 PLAYER_WEAPON_SOUND_VOLUME_STEP);
         // Falling sound handled by damage_flying_creature_at
     } else {
         damage_zombie_at(target_x, damage);
-        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
+                                 PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, ZOMBIE_SOUND_VOLUME_STEP);
     }
 }

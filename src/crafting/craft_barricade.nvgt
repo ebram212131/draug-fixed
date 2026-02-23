@@ -10,19 +10,23 @@ void run_barricade_menu() {
     int[] action_types; // 0 = sticks, 1 = vines, 2 = log, 3 = stones
 
     if (get_personal_count(ITEM_STICKS) >= BARRICADE_STICK_COST) {
-        options.insert_last("Reinforce with sticks (" + BARRICADE_STICK_COST + " sticks, +" + BARRICADE_STICK_HEALTH + " health)");
+        options.insert_last("Reinforce with sticks (" + BARRICADE_STICK_COST + " sticks, +" + BARRICADE_STICK_HEALTH +
+                            " health)");
         action_types.insert_last(0);
     }
     if (get_personal_count(ITEM_VINES) >= BARRICADE_VINE_COST) {
-        options.insert_last("Reinforce with vines (" + BARRICADE_VINE_COST + " vines, +" + BARRICADE_VINE_HEALTH + " health)");
+        options.insert_last("Reinforce with vines (" + BARRICADE_VINE_COST + " vines, +" + BARRICADE_VINE_HEALTH +
+                            " health)");
         action_types.insert_last(1);
     }
     if (get_personal_count(ITEM_LOGS) >= BARRICADE_LOG_COST) {
-        options.insert_last("Reinforce with log (" + BARRICADE_LOG_COST + " log, +" + BARRICADE_LOG_HEALTH + " health)");
+        options.insert_last("Reinforce with log (" + BARRICADE_LOG_COST + " log, +" + BARRICADE_LOG_HEALTH +
+                            " health)");
         action_types.insert_last(2);
     }
     if (get_personal_count(ITEM_STONES) >= BARRICADE_STONE_COST) {
-        options.insert_last("Reinforce with stones (" + BARRICADE_STONE_COST + " stones, +" + BARRICADE_STONE_HEALTH + " health)");
+        options.insert_last("Reinforce with stones (" + BARRICADE_STONE_COST + " stones, +" + BARRICADE_STONE_HEALTH +
+                            " health)");
         action_types.insert_last(3);
     }
 
@@ -32,7 +36,7 @@ void run_barricade_menu() {
     }
     speak_with_history("Barricade. " + options[selection], true);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -45,34 +49,44 @@ void run_barricade_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
             int action = action_types[selection];
-            if (action == 0) reinforce_barricade_with_sticks();
-            else if (action == 1) reinforce_barricade_with_vines();
-            else if (action == 2) reinforce_barricade_with_log();
-            else if (action == 3) reinforce_barricade_with_stones();
+            if (action == 0)
+                reinforce_barricade_with_sticks();
+            else if (action == 1)
+                reinforce_barricade_with_vines();
+            else if (action == 2)
+                reinforce_barricade_with_log();
+            else if (action == 3)
+                reinforce_barricade_with_stones();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             play_menu_select_sound();
             int action = action_types[selection];
-            if (action == 0) reinforce_barricade_max_with_sticks();
-            else if (action == 1) reinforce_barricade_max_with_vines();
-            else if (action == 2) reinforce_barricade_max_with_log();
-            else if (action == 3) reinforce_barricade_max_with_stones();
+            if (action == 0)
+                reinforce_barricade_max_with_sticks();
+            else if (action == 1)
+                reinforce_barricade_max_with_vines();
+            else if (action == 2)
+                reinforce_barricade_max_with_log();
+            else if (action == 3)
+                reinforce_barricade_max_with_stones();
             break;
         }
     }
@@ -91,7 +105,9 @@ void reinforce_barricade_with_sticks() {
     simulate_crafting(BARRICADE_STICK_COST);
     add_personal_count(ITEM_STICKS, -BARRICADE_STICK_COST);
     int gained = add_barricade_health(BARRICADE_STICK_HEALTH);
-    speak_with_history("Reinforced barricade with sticks. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with sticks. +" + gained + " health. Now " + barricade_health + " of " +
+                           BARRICADE_MAX_HEALTH + ".",
+                       true);
 }
 
 void reinforce_barricade_with_vines() {
@@ -107,7 +123,9 @@ void reinforce_barricade_with_vines() {
     simulate_crafting(BARRICADE_VINE_COST);
     add_personal_count(ITEM_VINES, -BARRICADE_VINE_COST);
     int gained = add_barricade_health(BARRICADE_VINE_HEALTH);
-    speak_with_history("Reinforced barricade with vines. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with vines. +" + gained + " health. Now " + barricade_health + " of " +
+                           BARRICADE_MAX_HEALTH + ".",
+                       true);
 }
 
 void reinforce_barricade_with_log() {
@@ -123,7 +141,9 @@ void reinforce_barricade_with_log() {
     simulate_crafting(BARRICADE_LOG_COST);
     add_personal_count(ITEM_LOGS, -BARRICADE_LOG_COST);
     int gained = add_barricade_health(BARRICADE_LOG_HEALTH);
-    speak_with_history("Reinforced barricade with log. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with log. +" + gained + " health. Now " + barricade_health + " of " +
+                           BARRICADE_MAX_HEALTH + ".",
+                       true);
 }
 
 void reinforce_barricade_with_stones() {
@@ -139,7 +159,9 @@ void reinforce_barricade_with_stones() {
     simulate_crafting(BARRICADE_STONE_COST);
     add_personal_count(ITEM_STONES, -BARRICADE_STONE_COST);
     int gained = add_barricade_health(BARRICADE_STONE_HEALTH);
-    speak_with_history("Reinforced barricade with stones. +" + gained + " health. Now " + barricade_health + " of " + BARRICADE_MAX_HEALTH + ".", true);
+    speak_with_history("Reinforced barricade with stones. +" + gained + " health. Now " + barricade_health + " of " +
+                           BARRICADE_MAX_HEALTH + ".",
+                       true);
 }
 
 void reinforce_barricade_max_with_sticks() {
@@ -164,9 +186,11 @@ void reinforce_barricade_max_with_sticks() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_STICKS, -total_cost);
     barricade_health += (to_do * BARRICADE_STICK_HEALTH);
-    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+    if (barricade_health > BARRICADE_MAX_HEALTH)
+        barricade_health = BARRICADE_MAX_HEALTH;
 
-    speak_with_history("Reinforced barricade " + to_do + " times with sticks. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with sticks. Health now " + barricade_health + ".",
+                       true);
 }
 
 void reinforce_barricade_max_with_vines() {
@@ -191,9 +215,11 @@ void reinforce_barricade_max_with_vines() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_VINES, -total_cost);
     barricade_health += (to_do * BARRICADE_VINE_HEALTH);
-    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+    if (barricade_health > BARRICADE_MAX_HEALTH)
+        barricade_health = BARRICADE_MAX_HEALTH;
 
-    speak_with_history("Reinforced barricade " + to_do + " times with vines. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with vines. Health now " + barricade_health + ".",
+                       true);
 }
 
 void reinforce_barricade_max_with_log() {
@@ -218,7 +244,8 @@ void reinforce_barricade_max_with_log() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_LOGS, -total_cost);
     barricade_health += (to_do * BARRICADE_LOG_HEALTH);
-    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+    if (barricade_health > BARRICADE_MAX_HEALTH)
+        barricade_health = BARRICADE_MAX_HEALTH;
 
     speak_with_history("Reinforced barricade " + to_do + " times with log. Health now " + barricade_health + ".", true);
 }
@@ -245,7 +272,9 @@ void reinforce_barricade_max_with_stones() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_STONES, -total_cost);
     barricade_health += (to_do * BARRICADE_STONE_HEALTH);
-    if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+    if (barricade_health > BARRICADE_MAX_HEALTH)
+        barricade_health = BARRICADE_MAX_HEALTH;
 
-    speak_with_history("Reinforced barricade " + to_do + " times with stones. Health now " + barricade_health + ".", true);
+    speak_with_history("Reinforced barricade " + to_do + " times with stones. Health now " + barricade_health + ".",
+                       true);
 }

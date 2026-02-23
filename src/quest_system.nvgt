@@ -16,11 +16,16 @@ int[] quest_queue;
 bool quest_roll_done_today = false;
 
 string get_quest_name(int quest_type) {
-    if (quest_type == QUEST_BAT_INVASION) return "Bat Invasion";
-    if (quest_type == QUEST_CATCH_BOOMERANG) return "Catch the Boomerang";
-    if (quest_type == QUEST_ENCHANTED_MELODY) return "Enchanted Melody";
-    if (quest_type == QUEST_ESCAPE_FROM_HEL) return "Escape from Hel";
-    if (quest_type == QUEST_SKELETAL_BARD) return "Skeletal Bard";
+    if (quest_type == QUEST_BAT_INVASION)
+        return "Bat Invasion";
+    if (quest_type == QUEST_CATCH_BOOMERANG)
+        return "Catch the Boomerang";
+    if (quest_type == QUEST_ENCHANTED_MELODY)
+        return "Enchanted Melody";
+    if (quest_type == QUEST_ESCAPE_FROM_HEL)
+        return "Escape from Hel";
+    if (quest_type == QUEST_SKELETAL_BARD)
+        return "Skeletal Bard";
     return "Unknown Quest";
 }
 
@@ -45,8 +50,10 @@ string get_quest_description(int quest_type) {
 
 int get_quest_chance_from_favor() {
     int chance = int(favor * QUEST_CHANCE_PER_FAVOR);
-    if (chance < QUEST_MIN_CHANCE && favor >= 1.0) chance = QUEST_MIN_CHANCE;
-    if (chance > 100) chance = 100;
+    if (chance < QUEST_MIN_CHANCE && favor >= 1.0)
+        chance = QUEST_MIN_CHANCE;
+    if (chance > 100)
+        chance = 100;
     return chance;
 }
 
@@ -59,21 +66,27 @@ void quest_boomerang_hit_sound() {
 }
 
 void add_quest(int quest_type) {
-    if (quest_queue.length() >= QUEST_MAX_ACTIVE) return;
+    if (quest_queue.length() >= QUEST_MAX_ACTIVE)
+        return;
     quest_queue.insert_last(quest_type);
     notify("A new quest is available: " + get_quest_name(quest_type) + ".");
 }
 
 void attempt_daily_quest() {
-    if (quest_roll_done_today) return;
-    if (favor < 1.0) return;
-    if (world_altars.length() == 0) return;
-    if (quest_queue.length() >= QUEST_MAX_ACTIVE) return;
+    if (quest_roll_done_today)
+        return;
+    if (favor < 1.0)
+        return;
+    if (world_altars.length() == 0)
+        return;
+    if (quest_queue.length() >= QUEST_MAX_ACTIVE)
+        return;
 
     quest_roll_done_today = true;
     int chance = get_quest_chance_from_favor();
     int roll = random(1, 100);
-    if (roll > chance) return;
+    if (roll > chance)
+        return;
 
     int quest_type = random(0, QUEST_TYPE_COUNT - 1);
     add_quest(quest_type);
@@ -94,18 +107,24 @@ void check_quest_menu() {
 }
 
 string get_quest_favor_phrase(int score) {
-    if (score <= 2) return "The gods are displeased with your performance.";
-    if (score < QUEST_STONE_SCORE) return "The gods are pleased with your performance.";
+    if (score <= 2)
+        return "The gods are displeased with your performance.";
+    if (score < QUEST_STONE_SCORE)
+        return "The gods are pleased with your performance.";
     int extreme_threshold = QUEST_LOG_SCORE - 2;
-    if (score < extreme_threshold) return "The gods are very pleased with your performance.";
-    if (score < QUEST_LOG_SCORE) return "The gods are extremely pleased with your performance.";
+    if (score < extreme_threshold)
+        return "The gods are very pleased with your performance.";
+    if (score < QUEST_LOG_SCORE)
+        return "The gods are extremely pleased with your performance.";
     return "The gods are ultimately pleased with your performance.";
 }
 
 void apply_quest_reward(int score) {
     double favor_gain = score * QUEST_FAVOR_PER_POINT;
-    if (favor_gain < 0) favor_gain = 0;
-    if (favor_gain > 1.0) favor_gain = 1.0;
+    if (favor_gain < 0)
+        favor_gain = 0;
+    if (favor_gain > 1.0)
+        favor_gain = 1.0;
     favor += favor_gain;
 
     // Determine quantity based on score
@@ -115,24 +134,26 @@ void apply_quest_reward(int score) {
     // 8-9: 3
     // >= 10: 4
     int quantity = 0;
-    if (score >= QUEST_LOG_SCORE) quantity = 4;
-    else if (score >= QUEST_LOG_SCORE - 2) quantity = 3;
-    else if (score >= QUEST_STONE_SCORE) quantity = 2;
-    else if (score > 2) quantity = 1;
+    if (score >= QUEST_LOG_SCORE)
+        quantity = 4;
+    else if (score >= QUEST_LOG_SCORE - 2)
+        quantity = 3;
+    else if (score >= QUEST_STONE_SCORE)
+        quantity = 2;
+    else if (score > 2)
+        quantity = 1;
 
     // Select reward item
-    int[] possible_rewards = {
-        ITEM_STICKS, ITEM_VINES, ITEM_REEDS, ITEM_STONES, ITEM_LOGS, ITEM_CLAY,
-        ITEM_MEAT, ITEM_SKINS, ITEM_FEATHERS, ITEM_DOWN, ITEM_FISH, ITEM_SMOKED_FISH,
-        ITEM_HEAL_SCROLL, ITEM_INCENSE, ITEM_BASKET_FOOD
-    };
+    int[] possible_rewards = {ITEM_STICKS, ITEM_VINES,       ITEM_REEDS,       ITEM_STONES,   ITEM_LOGS,
+                              ITEM_CLAY,   ITEM_MEAT,        ITEM_SKINS,       ITEM_FEATHERS, ITEM_DOWN,
+                              ITEM_FISH,   ITEM_SMOKED_FISH, ITEM_HEAL_SCROLL, ITEM_INCENSE,  ITEM_BASKET_FOOD};
     int reward_item = possible_rewards[random(0, possible_rewards.length() - 1)];
-    
+
     int added_amount = 0;
     if (quantity > 0) {
         added_amount = add_to_stack(get_personal_count(reward_item), quantity);
         add_personal_count(reward_item, added_amount);
-        
+
         // Special handling for fish which needs weights
         if (reward_item == ITEM_FISH) {
             for (int i = 0; i < added_amount; i++) {
@@ -144,7 +165,7 @@ void apply_quest_reward(int score) {
     string message = "Quest Complete!\n\nRewards:\n";
     message += get_quest_favor_phrase(score) + "\n";
     message += "Favor: +" + format_favor(favor_gain) + "\n";
-    
+
     if (added_amount > 0) {
         message += get_item_display_name(reward_item) + ": +" + added_amount + "\n";
     } else if (quantity > 0) {
@@ -152,7 +173,7 @@ void apply_quest_reward(int score) {
     } else {
         message += "No items awarded.\n";
     }
-    
+
     message += "\nScore: " + score;
     text_reader(message, "Quest Rewards", true);
     attempt_pet_offer_from_quest(score);
@@ -161,11 +182,16 @@ void apply_quest_reward(int score) {
 void run_quest(int quest_type) {
     p.pause_all();
     int score = 0;
-    if (quest_type == QUEST_BAT_INVASION) score = run_bat_invasion();
-    else if (quest_type == QUEST_CATCH_BOOMERANG) score = run_catch_the_boomerang();
-    else if (quest_type == QUEST_ENCHANTED_MELODY) score = run_enchanted_melody();
-    else if (quest_type == QUEST_ESCAPE_FROM_HEL) score = run_escape_from_hel();
-    else if (quest_type == QUEST_SKELETAL_BARD) score = run_skeletal_bard();
+    if (quest_type == QUEST_BAT_INVASION)
+        score = run_bat_invasion();
+    else if (quest_type == QUEST_CATCH_BOOMERANG)
+        score = run_catch_the_boomerang();
+    else if (quest_type == QUEST_ENCHANTED_MELODY)
+        score = run_enchanted_melody();
+    else if (quest_type == QUEST_ESCAPE_FROM_HEL)
+        score = run_escape_from_hel();
+    else if (quest_type == QUEST_SKELETAL_BARD)
+        score = run_skeletal_bard();
     if (return_to_main_menu_requested) {
         p.resume_all();
         return;
@@ -183,7 +209,7 @@ void run_quest_menu() {
         options.insert_last(get_quest_name(quest_queue[i]));
     }
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -192,13 +218,14 @@ void run_quest_menu() {
             speak_with_history("Closed.", true);
             break;
         }
-        
+
         string count_str = " " + (selection + 1) + " of " + options.length();
 
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             count_str = " " + (selection + 1) + " of " + options.length();
             speak_with_history(options[selection] + count_str, true);
         }
@@ -206,7 +233,8 @@ void run_quest_menu() {
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             count_str = " " + (selection + 1) + " of " + options.length();
             speak_with_history(options[selection] + count_str, true);
         }

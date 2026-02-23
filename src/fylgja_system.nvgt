@@ -6,17 +6,8 @@ const int FYLGJA_STAGE_COUNT = 9;
 const int FYLGJA_UNICORN = 0;
 const int UNICORN_TRAMPLE_DAMAGE = 20;
 
-string[] fylgjaStageNames = {
-    "tenuous",
-    "faint",
-    "stirring",
-    "budding",
-    "kindled",
-    "bound",
-    "sworn",
-    "ascendant",
-    "ultimate"
-};
+string[] fylgjaStageNames = {"tenuous", "faint", "stirring",  "budding", "kindled",
+                             "bound",   "sworn", "ascendant", "ultimate"};
 
 int[] adventureIds = {ADVENTURE_UNICORN};
 string[] adventureStageTargets = {"unicorn"};
@@ -49,50 +40,59 @@ void reset_fylgja_state() {
 
 int get_adventure_index(int adventureId) {
     for (uint i = 0; i < adventureIds.length(); i++) {
-        if (adventureIds[i] == adventureId) return int(i);
+        if (adventureIds[i] == adventureId)
+            return int(i);
     }
     return -1;
 }
 
 int get_fylgja_index_for_adventure(int adventureId) {
     for (uint i = 0; i < fylgjaAdventureIds.length(); i++) {
-        if (fylgjaAdventureIds[i] == adventureId) return int(i);
+        if (fylgjaAdventureIds[i] == adventureId)
+            return int(i);
     }
     return -1;
 }
 
 bool is_fylgja_unlocked(int fylgjaIndex) {
-    if (fylgjaIndex < 0 || fylgjaIndex >= int(fylgjaAdventureIds.length())) return false;
+    if (fylgjaIndex < 0 || fylgjaIndex >= int(fylgjaAdventureIds.length()))
+        return false;
     int adventureIndex = get_adventure_index(fylgjaAdventureIds[fylgjaIndex]);
-    if (adventureIndex < 0) return false;
+    if (adventureIndex < 0)
+        return false;
     return adventureCompletionCounts[adventureIndex] >= FYLGJA_STAGE_COUNT;
 }
 
 int get_unlocked_fylgja_count() {
     int unlockedCount = 0;
     for (uint i = 0; i < fylgjaNames.length(); i++) {
-        if (is_fylgja_unlocked(int(i))) unlockedCount++;
+        if (is_fylgja_unlocked(int(i)))
+            unlockedCount++;
     }
     return unlockedCount;
 }
 
-void append_adventure_completion_rewards(int adventureId, string[]@ rewards) {
+void append_adventure_completion_rewards(int adventureId, string[] @rewards) {
     int adventureIndex = get_adventure_index(adventureId);
-    if (adventureIndex < 0 || @rewards == null) return;
+    if (adventureIndex < 0 || @rewards == null)
+        return;
 
     adventureCompletionCounts[adventureIndex]++;
     int completionCount = adventureCompletionCounts[adventureIndex];
 
     int stageIndex = completionCount - 1;
-    if (stageIndex < 0) stageIndex = 0;
-    if (stageIndex >= int(fylgjaStageNames.length())) stageIndex = int(fylgjaStageNames.length()) - 1;
+    if (stageIndex < 0)
+        stageIndex = 0;
+    if (stageIndex >= int(fylgjaStageNames.length()))
+        stageIndex = int(fylgjaStageNames.length()) - 1;
 
     string stageName = fylgjaStageNames[stageIndex];
     string targetName = adventureStageTargets[adventureIndex];
     rewards.insert_last("You have a " + stageName + " connection with the " + targetName + ".");
 
     int fylgjaIndex = get_fylgja_index_for_adventure(adventureId);
-    if (fylgjaIndex == -1) return;
+    if (fylgjaIndex == -1)
+        return;
 
     if (completionCount >= FYLGJA_STAGE_COUNT) {
         if (completionCount == FYLGJA_STAGE_COUNT) {
@@ -104,9 +104,12 @@ void append_adventure_completion_rewards(int adventureId, string[]@ rewards) {
 }
 
 void check_fylgja_menu() {
-    if (!key_pressed(KEY_F)) return;
-    if (fylgjaCharging) return;
-    if (get_unlocked_fylgja_count() == 0) return;
+    if (!key_pressed(KEY_F))
+        return;
+    if (fylgjaCharging)
+        return;
+    if (get_unlocked_fylgja_count() == 0)
+        return;
 
     if (lastFylgjaDay == current_day) {
         speak_with_history("You have already used your Fylgja today.", true);
@@ -127,7 +130,8 @@ void run_fylgja_menu() {
         }
     }
 
-    if (options.length() == 0) return;
+    if (options.length() == 0)
+        return;
 
     speak_with_history("Fylgja menu.", true);
 
@@ -147,14 +151,16 @@ void run_fylgja_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= int(options.length())) selection = 0;
+            if (selection >= int(options.length()))
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = int(options.length()) - 1;
+            if (selection < 0)
+                selection = int(options.length()) - 1;
             speak_with_history(options[selection], true);
         }
 
@@ -182,11 +188,14 @@ bool activate_fylgja(int fylgjaIndex) {
 }
 
 bool can_start_unicorn_fylgja_charge() {
-    if (x <= BASE_END) return false;
+    if (x <= BASE_END)
+        return false;
     int step = (facing == 1) ? 1 : -1;
     int targetX = x + step;
-    if (targetX < 0 || targetX >= MAP_SIZE) return false;
-    if (should_stop_charge_for_climb_up(x, targetX)) return false;
+    if (targetX < 0 || targetX >= MAP_SIZE)
+        return false;
+    if (should_stop_charge_for_climb_up(x, targetX))
+        return false;
     return true;
 }
 
@@ -225,8 +234,9 @@ void start_unicorn_fylgja_charge() {
 }
 
 bool should_stop_charge_for_climb_up(int fromX, int toX) {
-    MountainRange@ mountain = get_mountain_at(toX);
-    if (mountain is null) return false;
+    MountainRange @mountain = get_mountain_at(toX);
+    if (mountain is null)
+        return false;
 
     int elevationChange = mountain.get_elevation_change(fromX, toX);
     return elevationChange >= MOUNTAIN_STEEP_THRESHOLD;
@@ -248,7 +258,8 @@ string get_unicorn_charge_sound(int posX) {
 
 void update_fylgja_charge_audio() {
     string soundFile = get_unicorn_charge_sound(x);
-    bool needNewSound = (fylgjaSoundHandle == -1 || !p.sound_is_active(fylgjaSoundHandle) || currentFylgjaSound != soundFile);
+    bool needNewSound =
+        (fylgjaSoundHandle == -1 || !p.sound_is_active(fylgjaSoundHandle) || currentFylgjaSound != soundFile);
 
     if (needNewSound) {
         if (fylgjaSoundHandle != -1) {
@@ -272,7 +283,8 @@ void stop_fylgja_charge() {
 }
 
 void update_fylgja_charge() {
-    if (!fylgjaCharging) return;
+    if (!fylgjaCharging)
+        return;
 
     if (key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT)) {
         stop_fylgja_charge();

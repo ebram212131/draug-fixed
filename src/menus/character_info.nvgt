@@ -1,25 +1,88 @@
 // Character info display
 // Functions for displaying character stats and equipment
 
+bool run_pet_abandon_confirm_menu() {
+    if (!petActive) {
+        speak_with_history("No pet.", true);
+        return false;
+    }
+
+    string[] options;
+    options.insert_last("No");
+    options.insert_last("Yes");
+    int selection = 0;
+
+    speak_with_history("Really abandon your pet? " + options[selection], true);
+
+    while (true) {
+        wait(5);
+        if (menu_background_tick()) {
+            return false;
+        }
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history("Canceled.", true);
+            return false;
+        }
+        if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
+            selection++;
+            if (selection >= int(options.length()))
+                selection = 0;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
+            selection--;
+            if (selection < 0)
+                selection = int(options.length()) - 1;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
+            if (selection == 1) {
+                return abandon_pet();
+            }
+            speak_with_history("Canceled.", true);
+            return false;
+        }
+    }
+
+    return false;
+}
+
 void run_character_info_menu() {
     string[] equipped_clothing;
     string[] missing_slots;
 
-    if (equipped_head == EQUIP_HAT) equipped_clothing.insert_last("Skin Hat");
-    else missing_slots.insert_last("head");
-    if (equipped_torso == EQUIP_TUNIC) equipped_clothing.insert_last("Skin Tunic");
-    else missing_slots.insert_last("torso");
-    if (equipped_arms == EQUIP_POUCH) equipped_clothing.insert_last("Skin Pouch");
-    else if (equipped_arms == EQUIP_BACKPACK) equipped_clothing.insert_last("Backpack");
-    else missing_slots.insert_last("arms");
-    if (equipped_hands == EQUIP_GLOVES) equipped_clothing.insert_last("Skin Gloves");
-    else missing_slots.insert_last("hands");
-    if (equipped_legs == EQUIP_PANTS) equipped_clothing.insert_last("Skin Pants");
-    else missing_slots.insert_last("legs");
-    if (equipped_feet == EQUIP_MOCCASINS) equipped_clothing.insert_last("Moccasins");
-    else missing_slots.insert_last("feet");
+    if (equipped_head == EQUIP_HAT)
+        equipped_clothing.insert_last("Skin Hat");
+    else
+        missing_slots.insert_last("head");
+    if (equipped_torso == EQUIP_TUNIC)
+        equipped_clothing.insert_last("Skin Tunic");
+    else
+        missing_slots.insert_last("torso");
+    if (equipped_arms == EQUIP_POUCH)
+        equipped_clothing.insert_last("Skin Pouch");
+    else if (equipped_arms == EQUIP_BACKPACK)
+        equipped_clothing.insert_last("Backpack");
+    else
+        missing_slots.insert_last("arms");
+    if (equipped_hands == EQUIP_GLOVES)
+        equipped_clothing.insert_last("Skin Gloves");
+    else
+        missing_slots.insert_last("hands");
+    if (equipped_legs == EQUIP_PANTS)
+        equipped_clothing.insert_last("Skin Pants");
+    else
+        missing_slots.insert_last("legs");
+    if (equipped_feet == EQUIP_MOCCASINS)
+        equipped_clothing.insert_last("Moccasins");
+    else
+        missing_slots.insert_last("feet");
 
     string[] options;
+    int petOptionIndex = -1;
     if (player_name != "") {
         string sex_label = (player_sex == SEX_FEMALE) ? "Female" : "Male";
         options.insert_last("Name " + player_name + ". Sex " + sex_label + ".");
@@ -46,6 +109,7 @@ void run_character_info_menu() {
             petInfo += " Knocked out. " + petKnockoutHoursRemaining + " " + hourLabel + " remaining.";
         }
         options.insert_last(petInfo);
+        petOptionIndex = options.length() - 1;
     } else {
         options.insert_last("Pet none.");
     }
@@ -61,7 +125,7 @@ void run_character_info_menu() {
         speak_with_history("Character info. " + filtered_options[selection], true);
     }
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -71,7 +135,8 @@ void run_character_info_menu() {
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
@@ -88,7 +153,8 @@ void run_character_info_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -97,8 +163,33 @@ void run_character_info_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
+            }
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            if (filtered_options.length() == 0)
+                continue;
+
+            int optionIndex = filtered_indices[selection];
+            if (optionIndex == petOptionIndex && petActive) {
+                if (is_pet_knocked_out()) {
+                    speak_with_history(
+                        "Your " + get_pet_display_name() + " is unconscious. You can't abandon it right now.", true);
+                    continue;
+                }
+
+                play_menu_select_sound();
+                if (run_pet_abandon_confirm_menu()) {
+                    return;
+                }
+                if (selection >= int(filtered_options.length()))
+                    selection = int(filtered_options.length()) - 1;
+                if (selection >= 0 && selection < int(filtered_options.length())) {
+                    speak_with_history(filtered_options[selection], true);
+                }
             }
         }
     }

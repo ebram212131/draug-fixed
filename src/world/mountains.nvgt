@@ -32,8 +32,10 @@ class MountainRange {
 
         // Clamp values to valid range
         for (int i = 0; i < size; i++) {
-            if (elevations[i] < MOUNTAIN_MIN_ELEVATION) elevations[i] = MOUNTAIN_MIN_ELEVATION;
-            if (elevations[i] > MOUNTAIN_MAX_ELEVATION) elevations[i] = MOUNTAIN_MAX_ELEVATION;
+            if (elevations[i] < MOUNTAIN_MIN_ELEVATION)
+                elevations[i] = MOUNTAIN_MIN_ELEVATION;
+            if (elevations[i] > MOUNTAIN_MAX_ELEVATION)
+                elevations[i] = MOUNTAIN_MAX_ELEVATION;
         }
 
         // Smooth to enforce max slope constraint
@@ -63,7 +65,8 @@ class MountainRange {
     }
 
     void midpoint_displace(int left, int right, int roughness) {
-        if (right - left <= 1) return;
+        if (right - left <= 1)
+            return;
 
         int mid = (left + right) / 2;
         int avg = (elevations[left] + elevations[right]) / 2;
@@ -71,7 +74,8 @@ class MountainRange {
         elevations[mid] = avg + displacement;
 
         int new_roughness = roughness * 7 / 10;
-        if (new_roughness < 1) new_roughness = 1;
+        if (new_roughness < 1)
+            new_roughness = 1;
 
         midpoint_displace(left, mid, new_roughness);
         midpoint_displace(mid, right, new_roughness);
@@ -85,12 +89,12 @@ class MountainRange {
             iterations++;
 
             for (int i = 1; i < int(elevations.length()); i++) {
-                int diff = elevations[i] - elevations[i-1];
+                int diff = elevations[i] - elevations[i - 1];
                 if (diff > MOUNTAIN_MAX_SLOPE) {
-                    elevations[i] = elevations[i-1] + MOUNTAIN_MAX_SLOPE;
+                    elevations[i] = elevations[i - 1] + MOUNTAIN_MAX_SLOPE;
                     changed = true;
                 } else if (diff < -MOUNTAIN_MAX_SLOPE) {
-                    elevations[i] = elevations[i-1] - MOUNTAIN_MAX_SLOPE;
+                    elevations[i] = elevations[i - 1] - MOUNTAIN_MAX_SLOPE;
                     changed = true;
                 }
             }
@@ -105,7 +109,7 @@ class MountainRange {
         // Find all steep sections (positions where rope would be needed)
         int[] steep_positions;
         for (int i = 1; i < size; i++) {
-            if (abs(elevations[i] - elevations[i-1]) >= MOUNTAIN_STEEP_THRESHOLD) {
+            if (abs(elevations[i] - elevations[i - 1]) >= MOUNTAIN_STEEP_THRESHOLD) {
                 steep_positions.insert_last(i);
             }
         }
@@ -115,7 +119,8 @@ class MountainRange {
             int steep_pos = steep_positions[s];
 
             // Check if we have enough tiles after this steep section for a plateau
-            if (steep_pos + MIN_PLATEAU_TILES >= size) continue;
+            if (steep_pos + MIN_PLATEAU_TILES >= size)
+                continue;
 
             // Get the elevation after the steep climb
             int plateau_start_elevation = elevations[steep_pos];
@@ -123,7 +128,8 @@ class MountainRange {
             // Ensure next MIN_PLATEAU_TILES have gentle slopes
             for (int p = 1; p <= MIN_PLATEAU_TILES; p++) {
                 int tile_idx = steep_pos + p;
-                if (tile_idx >= size) break;
+                if (tile_idx >= size)
+                    break;
 
                 // Calculate max allowed elevation change for gentle slope
                 int prev_elevation = elevations[tile_idx - 1];
@@ -146,7 +152,8 @@ class MountainRange {
 
         // Final pass: ensure no negative elevations anywhere
         for (int i = 0; i < size; i++) {
-            if (elevations[i] < 0) elevations[i] = 0;
+            if (elevations[i] < 0)
+                elevations[i] = 0;
         }
 
         // Prefer climbing up before descending by adjusting early terrain
@@ -170,15 +177,19 @@ class MountainRange {
         // Find valley bottoms (local minima)
         int[] valleys;
         for (int i = 2; i < int(elevations.length()) - 2; i++) {
-            if (elevations[i] < elevations[i-1] && elevations[i] < elevations[i+1] &&
-                elevations[i] < elevations[i-2] && elevations[i] < elevations[i+2]) {
-                valleys.insert_last(i);
+            if (elevations[i] < elevations[i - 1] && elevations[i] < elevations[i + 1] &&
+                elevations[i] < elevations[i - 2] && elevations[i] < elevations[i + 2]) {
+                // Keep mountain streams off both extreme edge tiles.
+                if (i > 0 && i < int(elevations.length()) - 1) {
+                    valleys.insert_last(i);
+                }
             }
         }
 
         // Place 1-3 streams in valleys
         int num_streams = random(1, 3);
-        if (num_streams > int(valleys.length())) num_streams = int(valleys.length());
+        if (num_streams > int(valleys.length()))
+            num_streams = int(valleys.length());
 
         for (int i = 0; i < num_streams && valleys.length() > 0; i++) {
             int idx = random(0, int(valleys.length()) - 1);
@@ -193,12 +204,12 @@ class MountainRange {
         // Check if we already have a steep climb (≥7) to/from 10-20 elevation
         bool has_steep_climb = false;
         for (int i = 1; i < size; i++) {
-            int diff = abs(elevations[i] - elevations[i-1]);
+            int diff = abs(elevations[i] - elevations[i - 1]);
 
             if (diff >= MOUNTAIN_STEEP_THRESHOLD) {
                 // Check if either elevation is in 10-20 range
                 if ((elevations[i] >= 10 && elevations[i] <= 20) ||
-                    (elevations[i-1] >= 10 && elevations[i-1] <= 20)) {
+                    (elevations[i - 1] >= 10 && elevations[i - 1] <= 20)) {
                     has_steep_climb = true;
                     break;
                 }
@@ -248,24 +259,26 @@ class MountainRange {
 
         // Last transition: tile size-2 to tile size-1
         if (size >= 2) {
-            if (abs(elevations[size-1] - elevations[size-2]) > 20) {
-                if (elevations[size-2] > elevations[size-1]) {
-                    elevations[size-2] = elevations[size-1] + 20;
+            if (abs(elevations[size - 1] - elevations[size - 2]) > 20) {
+                if (elevations[size - 2] > elevations[size - 1]) {
+                    elevations[size - 2] = elevations[size - 1] + 20;
                 } else {
-                    elevations[size-2] = elevations[size-1] - 20;
+                    elevations[size - 2] = elevations[size - 1] - 20;
                 }
             }
         }
     }
 
     int get_elevation_at(int world_x) {
-        if (world_x < start_position || world_x > end_position) return 0;
+        if (world_x < start_position || world_x > end_position)
+            return 0;
         int index = world_x - start_position;
         return elevations[index];
     }
 
     string get_terrain_at(int world_x) {
-        if (world_x < start_position || world_x > end_position) return "stone";
+        if (world_x < start_position || world_x > end_position)
+            return "stone";
         int index = world_x - start_position;
         return terrain_types[index];
     }
@@ -285,16 +298,19 @@ class MountainRange {
     }
 
     bool is_stream_at(int world_x) {
-        if (!contains_position(world_x)) return false;
+        if (!contains_position(world_x))
+            return false;
         int index = world_x - start_position;
         for (uint i = 0; i < stream_positions.length(); i++) {
-            if (stream_positions[i] == index) return true;
+            if (stream_positions[i] == index)
+                return true;
         }
         return false;
     }
 
     void update() {
-        if (stream_positions.length() == 0) return;
+        if (stream_positions.length() == 0)
+            return;
 
         // Find nearest stream to player
         int nearest_stream = -1;
@@ -336,10 +352,9 @@ class MountainRange {
         }
         stream_sound_position = -1;
     }
-}
-MountainRange@[] world_mountains;
+} MountainRange @[] world_mountains;
 
-MountainRange@ get_mountain_at(int world_x) {
+MountainRange @get_mountain_at(int world_x) {
     for (uint i = 0; i < world_mountains.length(); i++) {
         if (world_mountains[i].contains_position(world_x)) {
             return @world_mountains[i];
@@ -349,21 +364,24 @@ MountainRange@ get_mountain_at(int world_x) {
 }
 
 int get_mountain_elevation_at(int world_x) {
-    MountainRange@ mountain = get_mountain_at(world_x);
-    if (mountain is null) return 0;
+    MountainRange @mountain = get_mountain_at(world_x);
+    if (mountain is null)
+        return 0;
     return mountain.get_elevation_at(world_x);
 }
 
 bool is_mountain_stream_at(int world_x) {
-    MountainRange@ mountain = get_mountain_at(world_x);
-    if (mountain is null) return false;
+    MountainRange @mountain = get_mountain_at(world_x);
+    if (mountain is null)
+        return false;
     return mountain.is_stream_at(world_x);
 }
 
-void update_mountains_with_audio_areas(int[]@ areaStarts, int[]@ areaEnds) {
+void update_mountains_with_audio_areas(int[] @areaStarts, int[] @areaEnds) {
     bool limit_audio = (areaStarts.length() > 0);
     for (uint i = 0; i < world_mountains.length(); i++) {
-        if (limit_audio && !range_overlaps_active_areas(world_mountains[i].start_position, world_mountains[i].end_position, areaStarts, areaEnds)) {
+        if (limit_audio && !range_overlaps_active_areas(world_mountains[i].start_position,
+                                                        world_mountains[i].end_position, areaStarts, areaEnds)) {
             world_mountains[i].destroy();
             continue;
         }

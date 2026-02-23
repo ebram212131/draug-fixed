@@ -3,16 +3,136 @@
 const string SAVE_EXTENSION = ".dat";
 const string SAVE_ENCRYPTION_KEY = "draugnorak_save_v1";
 const int SAVE_VERSION = 3;
+const string SAVE_COMPANY_NAME = "stormux";
+const string SAVE_PRODUCT_NAME = "Draugnorak";
+const string SAVE_CRASH_LOG_FILENAME = "crash.log";
 string last_save_error = "";
 string current_save_file = "";
+string save_directory_path = "";
+bool save_directory_path_ready = false;
+bool legacy_save_migration_checked = false;
+
+bool is_absolute_path(const string& in path) {
+    if (path.length() == 0)
+        return false;
+    string first = path.substr(0, 1);
+    if (first == "/" || first == "\\")
+        return true;
+    if (path.length() >= 2 && path.substr(1, 1) == ":")
+        return true;
+    return false;
+}
+
+string trim_trailing_path_separator(string path) {
+    while (path.length() > 1) {
+        string last = path.substr(path.length() - 1, 1);
+        if (last != "/" && last != "\\")
+            break;
+        path = path.substr(0, path.length() - 1);
+    }
+    return path;
+}
+
+string get_path_basename(const string& in path) {
+    int lastSeparator = -1;
+    for (uint i = 0; i < path.length(); i++) {
+        string ch = path.substr(i, 1);
+        if (ch == "/" || ch == "\\") {
+            lastSeparator = int(i);
+        }
+    }
+
+    if (lastSeparator < 0)
+        return path;
+    int start = lastSeparator + 1;
+    if (start >= int(path.length()))
+        return "";
+    return path.substr(start);
+}
+
+string get_save_directory_path() {
+    if (save_directory_path_ready && save_directory_path != "") {
+        return save_directory_path;
+    }
+
+    string path = join({DIRECTORY_APPDATA, SAVE_COMPANY_NAME, SAVE_PRODUCT_NAME}, "/");
+
+    path = trim_trailing_path_separator(path);
+    if (path == "") {
+        path = ".";
+    }
+
+    if (!directory_exists(path) && !directory_create(path)) {
+        path = ".";
+    }
+
+    save_directory_path = path;
+    save_directory_path_ready = true;
+    return save_directory_path;
+}
+
+string resolve_save_path(const string& in filename) {
+    if (filename == "")
+        return get_save_directory_path();
+    if (is_absolute_path(filename))
+        return filename;
+
+    string saveDir = get_save_directory_path();
+    if (saveDir == "." || saveDir == "") {
+        return filename;
+    }
+    return saveDir + "/" + filename;
+}
+
+string get_crash_log_path() {
+    return resolve_save_path(SAVE_CRASH_LOG_FILENAME);
+}
+
+void migrate_legacy_save_files_if_needed() {
+    if (legacy_save_migration_checked)
+        return;
+    legacy_save_migration_checked = true;
+
+    string saveDir = get_save_directory_path();
+    if (saveDir == "." || saveDir == "")
+        return;
+
+    string[] @legacyItems = glob("*" + SAVE_EXTENSION);
+    if (@legacyItems == null)
+        return;
+
+    for (uint i = 0; i < legacyItems.length(); i++) {
+        string legacyPath = legacyItems[i];
+        string legacyName = get_path_basename(legacyPath);
+        if (legacyName == "")
+            continue;
+
+        string targetPath = resolve_save_path(legacyName);
+        if (file_exists(targetPath))
+            continue;
+
+        file legacyFile;
+        if (!legacyFile.open(legacyPath, "rb"))
+            continue;
+        string legacyData = legacyFile.read();
+        legacyFile.close();
+        if (legacyData.length() == 0)
+            continue;
+
+        save_data(legacyName, legacyData);
+    }
+}
 
 string[] get_save_files() {
+    migrate_legacy_save_files_if_needed();
+
     string[] result;
-    string[]@ items = glob("*" + SAVE_EXTENSION);
-    if (@items == null) return result;
+    string[] @items = glob(resolve_save_path("*" + SAVE_EXTENSION));
+    if (@items == null)
+        return result;
 
     for (uint i = 0; i < items.length(); i++) {
-        string item = items[i];
+        string item = get_path_basename(items[i]);
         if (item.length() >= SAVE_EXTENSION.length() &&
             item.substr(item.length() - SAVE_EXTENSION.length()) == SAVE_EXTENSION) {
             result.insert_last(item);
@@ -24,7 +144,7 @@ string[] get_save_files() {
     return result;
 }
 
-bool sort_string_case_insensitive(const string &in a, const string &in b) {
+bool sort_string_case_insensitive(const string& in a, const string& in b) {
     return a.lower() < b.lower();
 }
 
@@ -32,20 +152,21 @@ bool has_save_game() {
     return get_save_files().length() > 0;
 }
 
-string encrypt_save_data(const string&in rawData) {
+string encrypt_save_data(const string& in rawData) {
     return string_aes_encrypt(rawData, SAVE_ENCRYPTION_KEY);
 }
 
-string decrypt_save_data(const string&in encryptedData) {
+string decrypt_save_data(const string& in encryptedData) {
     return string_aes_decrypt(encryptedData, SAVE_ENCRYPTION_KEY);
 }
 
-bool save_data(const string&in filename, const string&in data) {
+bool save_data(const string& in filename, const string& in data) {
     if (data.length() == 0) {
         return false;
     }
+    string resolvedPath = resolve_save_path(filename);
     file tmp;
-    if (!tmp.open(filename, "wb")) {
+    if (!tmp.open(resolvedPath, "wb")) {
         return false;
     }
 
@@ -58,9 +179,10 @@ bool save_data(const string&in filename, const string&in data) {
     return true;
 }
 
-bool read_file_string(const string&in filename, string&out data) {
+bool read_file_string(const string& in filename, string& out data) {
+    string resolvedPath = resolve_save_path(filename);
     file tmp;
-    if (!tmp.open(filename, "rb")) {
+    if (!tmp.open(resolvedPath, "rb")) {
         return false;
     }
     data = tmp.read();
@@ -68,12 +190,15 @@ bool read_file_string(const string&in filename, string&out data) {
     return data.length() > 0;
 }
 
-double get_number(dictionary@ data, const string&in key, double defaultValue) {
+double get_number(dictionary @data, const string& in key, double defaultValue) {
     double value;
-    if (@data == null) return defaultValue;
-    if (data.get(key, value)) return value;
+    if (@data == null)
+        return defaultValue;
+    if (data.get(key, value))
+        return value;
     int value_int;
-    if (data.get(key, value_int)) return value_int;
+    if (data.get(key, value_int))
+        return value_int;
     string value_str;
     if (data.get(key, value_str)) {
         return parse_int(value_str);
@@ -81,42 +206,53 @@ double get_number(dictionary@ data, const string&in key, double defaultValue) {
     return defaultValue;
 }
 
-bool get_bool(dictionary@ data, const string&in key, bool defaultValue) {
+bool get_bool(dictionary @data, const string& in key, bool defaultValue) {
     bool value;
-    if (@data == null) return defaultValue;
-    if (data.get(key, value)) return value;
+    if (@data == null)
+        return defaultValue;
+    if (data.get(key, value))
+        return value;
     int value_int;
-    if (data.get(key, value_int)) return value_int != 0;
+    if (data.get(key, value_int))
+        return value_int != 0;
     string value_str;
-    if (data.get(key, value_str)) return value_str == "1" || value_str == "true";
+    if (data.get(key, value_str))
+        return value_str == "1" || value_str == "true";
     return defaultValue;
 }
 
-bool dictionary_has_keys(dictionary@ data) {
-    if (@data == null) return false;
-    string[]@ keys = data.get_keys();
+bool dictionary_has_keys(dictionary @data) {
+    if (@data == null)
+        return false;
+    string[] @keys = data.get_keys();
     return keys.length() > 0;
 }
 
-bool has_number_key(dictionary@ data, const string&in key) {
+bool has_number_key(dictionary @data, const string& in key) {
     double value;
-    if (@data == null) return false;
-    if (data.get(key, value)) return true;
+    if (@data == null)
+        return false;
+    if (data.get(key, value))
+        return true;
     int value_int;
-    if (data.get(key, value_int)) return true;
+    if (data.get(key, value_int))
+        return true;
     string value_str;
-    if (data.get(key, value_str)) return value_str.length() > 0;
+    if (data.get(key, value_str))
+        return value_str.length() > 0;
     return false;
 }
 
-string[] get_string_list(dictionary@ data, const string&in key) {
+string[] get_string_list(dictionary @data, const string& in key) {
     string[] result;
-    if (@data == null) return result;
-    if (!data.get(key, result)) return result;
+    if (@data == null)
+        return result;
+    if (!data.get(key, result))
+        return result;
     return result;
 }
 
-string flatten_exception_text(const string&in text) {
+string flatten_exception_text(const string& in text) {
     string result = "";
     bool lastWasSpace = false;
     for (uint i = 0; i < text.length(); i++) {
@@ -140,7 +276,7 @@ string format_log_timestamp() {
     return "[" + stamp + "]";
 }
 
-void log_unhandled_exception(const string&in context) {
+void log_unhandled_exception(const string& in context) {
     string info = get_exception_info();
     string filePath = get_exception_file();
     int line = get_exception_line();
@@ -148,16 +284,22 @@ void log_unhandled_exception(const string&in context) {
     string stack = flatten_exception_text(last_exception_call_stack);
 
     string message = "Unhandled exception";
-    if (context != "") message += " (" + context + ")";
-    if (info != "") message += ": " + info;
-    if (filePath != "") message += " at " + filePath;
-    if (line > 0) message += ":" + line;
-    if (func != "") message += " in " + func;
-    if (stack != "") message += " | stack: " + stack;
+    if (context != "")
+        message += " (" + context + ")";
+    if (info != "")
+        message += ": " + info;
+    if (filePath != "")
+        message += " at " + filePath;
+    if (line > 0)
+        message += ":" + line;
+    if (func != "")
+        message += " in " + func;
+    if (stack != "")
+        message += " | stack: " + stack;
     message += " " + format_log_timestamp();
 
     file logFile;
-    if (logFile.open("crash.log", "ab")) {
+    if (logFile.open(get_crash_log_path(), "ab")) {
         logFile.write(message + "\r\n");
         logFile.close();
     }
@@ -185,15 +327,18 @@ string normalize_player_name(string name) {
     return result;
 }
 
-bool is_windows_reserved_name(const string&in upperName) {
-    if (upperName == "CON" || upperName == "PRN" || upperName == "AUX" || upperName == "NUL") return true;
+bool is_windows_reserved_name(const string& in upperName) {
+    if (upperName == "CON" || upperName == "PRN" || upperName == "AUX" || upperName == "NUL")
+        return true;
     if (upperName.length() == 4 && upperName.substr(0, 3) == "COM") {
         int num = parse_int(upperName.substr(3));
-        if (num >= 1 && num <= 9) return true;
+        if (num >= 1 && num <= 9)
+            return true;
     }
     if (upperName.length() == 4 && upperName.substr(0, 3) == "LPT") {
         int num = parse_int(upperName.substr(3));
-        if (num >= 1 && num <= 9) return true;
+        if (num >= 1 && num <= 9)
+            return true;
     }
     return false;
 }
@@ -244,26 +389,27 @@ string sanitize_save_filename_base(string name) {
     return result;
 }
 
-string get_save_filename_for_name(const string&in name) {
+string get_save_filename_for_name(const string& in name) {
     return sanitize_save_filename_base(name) + SAVE_EXTENSION;
 }
 
-string strip_save_extension(const string&in filename) {
-    if (filename.length() >= SAVE_EXTENSION.length() &&
-        filename.substr(filename.length() - SAVE_EXTENSION.length()) == SAVE_EXTENSION) {
-        return filename.substr(0, filename.length() - SAVE_EXTENSION.length());
+string strip_save_extension(const string& in filename) {
+    string baseName = get_path_basename(filename);
+    if (baseName.length() >= SAVE_EXTENSION.length() &&
+        baseName.substr(baseName.length() - SAVE_EXTENSION.length()) == SAVE_EXTENSION) {
+        return baseName.substr(0, baseName.length() - SAVE_EXTENSION.length());
     }
-    return filename;
+    return baseName;
 }
 
-bool read_save_metadata(const string&in filename, string &out displayName, int &out sex, int &out day) {
+bool read_save_metadata(const string& in filename, string& out displayName, int& out sex, int& out day) {
     string encryptedData;
     if (!read_file_string(filename, encryptedData)) {
         return false;
     }
 
     string rawData = decrypt_save_data(encryptedData);
-    dictionary@ saveData = deserialize(rawData);
+    dictionary @saveData = deserialize(rawData);
     if (@saveData == null || !dictionary_has_keys(saveData)) {
         saveData = deserialize(encryptedData);
     }
@@ -276,27 +422,33 @@ bool read_save_metadata(const string&in filename, string &out displayName, int &
         displayName = "";
     }
     sex = int(get_number(saveData, "player_sex", SEX_MALE));
-    if (sex != SEX_FEMALE) sex = SEX_MALE;
+    if (sex != SEX_FEMALE)
+        sex = SEX_MALE;
     day = int(get_number(saveData, "time_current_day", 1));
-    if (day < 1) day = 1;
+    if (day < 1)
+        day = 1;
     if (displayName == "") {
         displayName = strip_save_extension(filename);
     }
     return true;
 }
 
-bool is_name_used(const string&in name, const string[]@ usedNames) {
+bool is_name_used(const string& in name, const string[] @usedNames) {
+    migrate_legacy_save_files_if_needed();
+
     string target = name.lower();
     if (@usedNames != null) {
         for (uint i = 0; i < usedNames.length(); i++) {
-            if (usedNames[i].lower() == target) return true;
+            if (usedNames[i].lower() == target)
+                return true;
         }
     }
-    if (file_exists(get_save_filename_for_name(name))) return true;
+    if (file_exists(resolve_save_path(get_save_filename_for_name(name))))
+        return true;
     return false;
 }
 
-string pick_random_name(const string[]@ pool, const string[]@ usedNames) {
+string pick_random_name(const string[] @pool, const string[] @usedNames) {
     string[] available;
     if (@pool != null) {
         for (uint i = 0; i < pool.length(); i++) {
@@ -305,11 +457,12 @@ string pick_random_name(const string[]@ pool, const string[]@ usedNames) {
             }
         }
     }
-    const string[]@ pickFrom = @available;
+    const string[] @pickFrom = @available;
     if (available.length() == 0) {
         @pickFrom = pool;
     }
-    if (@pickFrom == null || pickFrom.length() == 0) return "character";
+    if (@pickFrom == null || pickFrom.length() == 0)
+        return "character";
     int index = random(0, int(pickFrom.length()) - 1);
     return pickFrom[index];
 }
@@ -331,29 +484,27 @@ string[] get_existing_character_names() {
 }
 
 string[] male_name_pool = {
-    "Arne", "Asbjorn", "Aegir", "Bjorn", "Brand", "Egil", "Einar", "Eirik", "Erik", "Gunnar",
-    "Gudmund", "Hakon", "Halfdan", "Hallvard", "Harald", "Hjalmar", "Hrafn", "Hrolf", "Ivar", "Ketil",
-    "Knut", "Leif", "Magnus", "Njord", "Odd", "Olaf", "Orm", "Ragnar", "Roald", "Rolf",
-    "Sigurd", "Sten", "Stig", "Sven", "Svend", "Thor", "Toke", "Torbjorn", "Torstein", "Trygve",
-    "Ulf", "Ulrik", "Valdemar", "Vidar", "Yngvar", "Haldor", "Skjold", "Eystein", "Gorm", "Havard"
-};
+    "Arne",    "Asbjorn", "Aegir",    "Bjorn",    "Brand",  "Egil",    "Einar",  "Eirik",    "Erik",     "Gunnar",
+    "Gudmund", "Hakon",   "Halfdan",  "Hallvard", "Harald", "Hjalmar", "Hrafn",  "Hrolf",    "Ivar",     "Ketil",
+    "Knut",    "Leif",    "Magnus",   "Njord",    "Odd",    "Olaf",    "Orm",    "Ragnar",   "Roald",    "Rolf",
+    "Sigurd",  "Sten",    "Stig",     "Sven",     "Svend",  "Thor",    "Toke",   "Torbjorn", "Torstein", "Trygve",
+    "Ulf",     "Ulrik",   "Valdemar", "Vidar",    "Yngvar", "Haldor",  "Skjold", "Eystein",  "Gorm",     "Havard"};
 
 string[] female_name_pool = {
-    "Astrid", "Asta", "Birgit", "Brynhild", "Dagny", "Eira", "Freya", "Frida", "Gerda", "Gudrun",
-    "Gunhild", "Halla", "Helga", "Hild", "Hilda", "Inga", "Ingrid", "Kari", "Lagertha", "Liv",
-    "Ragna", "Ragnhild", "Randi", "Runa", "Sif", "Signy", "Sigrid", "Solveig", "Sunniva", "Thora",
-    "Thyra", "Tora", "Tove", "Tyrna", "Ulla", "Yrsa", "Ylva", "Aud", "Eydis", "Herdis",
-    "Ingunn", "Jorunn", "Ragnheid", "Sigrun", "Torhild", "Ase", "Alfhild", "Gudlaug", "Katra", "Rikissa"
-};
+    "Astrid",  "Asta",     "Birgit",   "Brynhild", "Dagny",   "Eira",  "Freya",   "Frida",   "Gerda",    "Gudrun",
+    "Gunhild", "Halla",    "Helga",    "Hild",     "Hilda",   "Inga",  "Ingrid",  "Kari",    "Lagertha", "Liv",
+    "Ragna",   "Ragnhild", "Randi",    "Runa",     "Sif",     "Signy", "Sigrid",  "Solveig", "Sunniva",  "Thora",
+    "Thyra",   "Tora",     "Tove",     "Tyrna",    "Ulla",    "Yrsa",  "Ylva",    "Aud",     "Eydis",    "Herdis",
+    "Ingunn",  "Jorunn",   "Ragnheid", "Sigrun",   "Torhild", "Ase",   "Alfhild", "Gudlaug", "Katra",    "Rikissa"};
 
-string pick_random_name_for_sex(int sex, const string[]@ usedNames) {
+string pick_random_name_for_sex(int sex, const string[] @usedNames) {
     if (sex == SEX_FEMALE) {
         return pick_random_name(female_name_pool, usedNames);
     }
     return pick_random_name(male_name_pool, usedNames);
 }
 
-bool select_player_sex(int &out sex) {
+bool select_player_sex(int& out sex) {
     string[] options = {"Male", "Female"};
     int selection = 0;
     string prompt = "Choose your sex.";
@@ -364,13 +515,15 @@ bool select_player_sex(int &out sex) {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
         if (key_pressed(KEY_RETURN)) {
@@ -386,6 +539,8 @@ bool select_player_sex(int &out sex) {
 }
 
 bool setup_new_character() {
+    migrate_legacy_save_files_if_needed();
+
     int selectedSex = SEX_MALE;
     if (!select_player_sex(selectedSex)) {
         return false;
@@ -399,7 +554,7 @@ bool setup_new_character() {
             normalized = pick_random_name_for_sex(selectedSex, existingNames);
         }
         string saveFile = get_save_filename_for_name(normalized);
-        if (file_exists(saveFile)) {
+        if (file_exists(resolve_save_path(saveFile))) {
             int confirm = ui_question("", "Save found for " + normalized + ". Overwrite?");
             if (confirm != 1) {
                 continue;
@@ -413,10 +568,11 @@ bool setup_new_character() {
     return false;
 }
 
-bool select_save_file(string &out filename) {
+bool select_save_file(string& out filename) {
     while (true) {
         string[] files = get_save_files();
-        if (files.length() == 0) return false;
+        if (files.length() == 0)
+            return false;
 
         string[] options;
         string[] displayNames;
@@ -451,13 +607,15 @@ bool select_save_file(string &out filename) {
             if (key_pressed(KEY_DOWN)) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= options.length()) selection = 0;
+                if (selection >= options.length())
+                    selection = 0;
                 speak_with_history(options[selection], true);
             }
             if (key_pressed(KEY_UP)) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(options.length()) - 1;
+                if (selection < 0)
+                    selection = int(options.length()) - 1;
                 speak_with_history(options[selection], true);
             }
             if (key_pressed(KEY_RETURN)) {
@@ -475,7 +633,7 @@ bool select_save_file(string &out filename) {
                 }
                 int confirm = ui_question("", prompt);
                 if (confirm == 1) {
-                    if (file_delete(files[selection])) {
+                    if (file_delete(resolve_save_path(files[selection]))) {
                         speak_with_history("Save deleted.", true);
                         refreshList = true;
                         break;
@@ -725,54 +883,62 @@ string serialize_bool(bool value) {
     return value ? "1" : "0";
 }
 
-string serialize_tree(Tree@ tree) {
-    return tree.position + "|" + tree.sticks + "|" + tree.vines + "|" + tree.health + "|" + tree.height + "|" + serialize_bool(tree.depleted) + "|" + serialize_bool(tree.is_chopped) + "|" + tree.minutes_since_depletion;
+string serialize_tree(Tree @tree) {
+    return tree.position + "|" + tree.sticks + "|" + tree.vines + "|" + tree.health + "|" + tree.height + "|" +
+           serialize_bool(tree.depleted) + "|" + serialize_bool(tree.is_chopped) + "|" + tree.minutes_since_depletion;
 }
 
-string serialize_snare(WorldSnare@ snare) {
-    return snare.position + "|" + serialize_bool(snare.has_catch) + "|" + snare.catch_type + "|" + snare.catch_chance + "|" + snare.escape_chance + "|" + serialize_bool(snare.active) + "|" + snare.hours_with_catch;
+string serialize_snare(WorldSnare @snare) {
+    return snare.position + "|" + serialize_bool(snare.has_catch) + "|" + snare.catch_type + "|" + snare.catch_chance +
+           "|" + snare.escape_chance + "|" + serialize_bool(snare.active) + "|" + snare.hours_with_catch;
 }
 
-string serialize_fire(WorldFire@ fire) {
+string serialize_fire(WorldFire @fire) {
     return fire.position + "|" + fire.fuel_remaining + "|" + serialize_bool(fire.low_fuel_warned);
 }
 
-string serialize_stream(WorldStream@ stream) {
+string serialize_stream(WorldStream @stream) {
     return stream.start_position + "|" + stream.get_width();
 }
 
-string serialize_bandit(Bandit@ bandit) {
-    return bandit.position + "|" + bandit.health + "|" + bandit.weapon_type + "|" + bandit.behavior_state + "|" + bandit.wander_direction + "|" + bandit.move_interval + "|" + bandit.invader_type + "|" + bandit.home_start + "|" + bandit.home_end;
+string serialize_bandit(Bandit @bandit) {
+    return bandit.position + "|" + bandit.health + "|" + bandit.weapon_type + "|" + bandit.behavior_state + "|" +
+           bandit.wander_direction + "|" + bandit.move_interval + "|" + bandit.invader_type + "|" + bandit.home_start +
+           "|" + bandit.home_end;
 }
 
-string serialize_mountain(MountainRange@ mountain) {
+string serialize_mountain(MountainRange @mountain) {
     string result = mountain.start_position + "|" + mountain.end_position + "|";
 
     // Serialize elevations
     for (int i = 0; i < int(mountain.elevations.length()); i++) {
-        if (i > 0) result += ",";
+        if (i > 0)
+            result += ",";
         result += mountain.elevations[i];
     }
     result += "|";
 
     // Serialize terrain types
     for (int i = 0; i < int(mountain.terrain_types.length()); i++) {
-        if (i > 0) result += ",";
+        if (i > 0)
+            result += ",";
         result += mountain.terrain_types[i];
     }
     result += "|";
 
     // Serialize stream positions
     for (uint i = 0; i < mountain.stream_positions.length(); i++) {
-        if (i > 0) result += ",";
+        if (i > 0)
+            result += ",";
         result += mountain.stream_positions[i];
     }
 
     return result;
 }
 
-string join_string_array(const string[]@ arr) {
-    if (@arr == null || arr.length() == 0) return "";
+string join_string_array(const string[] @arr) {
+    if (@arr == null || arr.length() == 0)
+        return "";
     string result = arr[0];
     for (uint i = 1; i < arr.length(); i++) {
         result += "\n" + arr[i];
@@ -780,16 +946,18 @@ string join_string_array(const string[]@ arr) {
     return result;
 }
 
-string[] split_string_array(const string&in data) {
+string[] split_string_array(const string& in data) {
     string[] result;
-    if (data.length() == 0) return result;
+    if (data.length() == 0)
+        return result;
     result = data.split("\n");
     return result;
 }
 
-string[] get_string_list_or_split(dictionary@ data, const string&in key) {
+string[] get_string_list_or_split(dictionary @data, const string& in key) {
     string[] result = get_string_list(data, key);
-    if (result.length() > 0) return result;
+    if (result.length() > 0)
+        return result;
     string value;
     if (@data != null && data.get(key, value)) {
         return split_string_array(value);
@@ -798,8 +966,9 @@ string[] get_string_list_or_split(dictionary@ data, const string&in key) {
 }
 
 // Serialize inventory array to comma-separated string
-string serialize_inventory_array(const int[]@ arr) {
-    if (@arr == null || arr.length() == 0) return "";
+string serialize_inventory_array(const int[] @arr) {
+    if (@arr == null || arr.length() == 0)
+        return "";
     string result = "" + arr[0];
     for (uint i = 1; i < arr.length(); i++) {
         result += "," + arr[i];
@@ -808,16 +977,18 @@ string serialize_inventory_array(const int[]@ arr) {
 }
 
 // Deserialize comma-separated string to inventory array
-void deserialize_inventory_array(const string&in data, int[]@ arr, int expected_size) {
+void deserialize_inventory_array(const string& in data, int[] @arr, int expected_size) {
     arr.resize(expected_size);
     for (int i = 0; i < expected_size; i++) {
         arr[i] = 0;
     }
-    if (data.length() == 0) return;
+    if (data.length() == 0)
+        return;
 
-    string[]@ parts = data.split(",");
+    string[] @parts = data.split(",");
     uint count = parts.length();
-    if (count > uint(expected_size)) count = uint(expected_size);
+    if (count > uint(expected_size))
+        count = uint(expected_size);
     for (uint i = 0; i < count; i++) {
         arr[i] = parse_int(parts[i]);
     }
@@ -906,7 +1077,7 @@ bool save_game_state() {
 
     // Save runed items dictionary as key:value pairs
     string[] runed_items_data;
-    string[]@ keys = runed_items.get_keys();
+    string[] @keys = runed_items.get_keys();
     for (uint i = 0; i < keys.length(); i++) {
         string key = keys[i];
         int count = int(runed_items[key]);
@@ -918,7 +1089,7 @@ bool save_game_state() {
 
     // Save stored runed items dictionary
     string[] stored_runed_items_data;
-    string[]@ stored_keys = stored_runed_items.get_keys();
+    string[] @stored_keys = stored_runed_items.get_keys();
     for (uint i = 0; i < stored_keys.length(); i++) {
         string key = stored_keys[i];
         int count = int(stored_runed_items[key]);
@@ -1064,9 +1235,10 @@ bool save_game_state() {
     return save_data(current_save_file, encryptedData);
 }
 
-bool load_game_state_from_file(const string&in filename) {
+bool load_game_state_from_file(const string& in filename) {
     last_save_error = "";
-    if (!file_exists(filename)) {
+    string resolvedFilename = resolve_save_path(filename);
+    if (!file_exists(resolvedFilename)) {
         last_save_error = "No save file found.";
         return false;
     }
@@ -1078,7 +1250,7 @@ bool load_game_state_from_file(const string&in filename) {
     }
 
     string rawData = decrypt_save_data(encryptedData);
-    dictionary@ saveData = deserialize(rawData);
+    dictionary @saveData = deserialize(rawData);
     if (@saveData == null || !dictionary_has_keys(saveData)) {
         saveData = deserialize(encryptedData);
     }
@@ -1089,7 +1261,8 @@ bool load_game_state_from_file(const string&in filename) {
     double version;
     bool has_version = saveData.get("version", version);
     if (!has_version) {
-        if (!has_number_key(saveData, "player_x") || !has_number_key(saveData, "player_health") || !has_number_key(saveData, "time_current_day")) {
+        if (!has_number_key(saveData, "player_x") || !has_number_key(saveData, "player_health") ||
+            !has_number_key(saveData, "time_current_day")) {
             last_save_error = "Save file is missing required data.";
             return false;
         }
@@ -1097,7 +1270,7 @@ bool load_game_state_from_file(const string&in filename) {
     }
 
     reset_game_state();
-    current_save_file = filename;
+    current_save_file = get_path_basename(filename);
 
     MAP_SIZE = int(get_number(saveData, "world_map_size", 35));
     expanded_area_start = int(get_number(saveData, "world_expanded_area_start", -1));
@@ -1112,22 +1285,31 @@ bool load_game_state_from_file(const string&in filename) {
     barricade_initialized = get_bool(saveData, "world_barricade_initialized", true);
     barricade_health = int(get_number(saveData, "world_barricade_health", BARRICADE_BASE_HEALTH));
     residents_count = int(get_number(saveData, "world_residents_count", 0));
-    if (residents_count < 0) residents_count = 0;
+    if (residents_count < 0)
+        residents_count = 0;
     undead_residents_count = int(get_number(saveData, "world_undead_residents_count", 0));
-    if (undead_residents_count < 0) undead_residents_count = 0;
+    if (undead_residents_count < 0)
+        undead_residents_count = 0;
     undead_residents_pending = int(get_number(saveData, "world_undead_residents_pending", 0));
-    if (undead_residents_pending < 0) undead_residents_pending = 0;
+    if (undead_residents_pending < 0)
+        undead_residents_pending = 0;
     horses_count = int(get_number(saveData, "world_horses_count", 0));
     livestock_count = int(get_number(saveData, "world_livestock_count", 0));
-    if (horses_count < 0) horses_count = 0;
-    if (livestock_count < 0) livestock_count = 0;
-    if (horses_count > MAX_HORSES) horses_count = MAX_HORSES;
-    if (livestock_count > MAX_LIVESTOCK) livestock_count = MAX_LIVESTOCK;
+    if (horses_count < 0)
+        horses_count = 0;
+    if (livestock_count < 0)
+        livestock_count = 0;
+    if (horses_count > MAX_HORSES)
+        horses_count = MAX_HORSES;
+    if (livestock_count > MAX_LIVESTOCK)
+        livestock_count = MAX_LIVESTOCK;
     if (!barricade_initialized) {
         init_barricade();
     } else {
-        if (barricade_health < 0) barricade_health = 0;
-        if (barricade_health > BARRICADE_MAX_HEALTH) barricade_health = BARRICADE_MAX_HEALTH;
+        if (barricade_health < 0)
+            barricade_health = 0;
+        if (barricade_health > BARRICADE_MAX_HEALTH)
+            barricade_health = BARRICADE_MAX_HEALTH;
     }
 
     x = int(get_number(saveData, "player_x", 0));
@@ -1143,7 +1325,8 @@ bool load_game_state_from_file(const string&in filename) {
         player_name = strip_save_extension(filename);
     }
     player_sex = int(get_number(saveData, "player_sex", SEX_MALE));
-    if (player_sex != SEX_FEMALE) player_sex = SEX_MALE;
+    if (player_sex != SEX_FEMALE)
+        player_sex = SEX_MALE;
     favor = get_number(saveData, "player_favor", 0.0);
     last_adventure_day = int(get_number(saveData, "player_last_adventure_day", -1));
     string adventureCountsStr;
@@ -1152,7 +1335,8 @@ bool load_game_state_from_file(const string&in filename) {
     }
     incense_hours_remaining = int(get_number(saveData, "incense_hours_remaining", 0));
     incense_burning = get_bool(saveData, "incense_burning", false);
-    if (incense_hours_remaining > 0) incense_burning = true;
+    if (incense_hours_remaining > 0)
+        incense_burning = true;
     petActive = get_bool(saveData, "pet_active", false);
     string loadedPetSound;
     petSoundPath = "";
@@ -1180,7 +1364,7 @@ bool load_game_state_from_file(const string&in filename) {
         petHealth = 0;
         petKnockoutHoursRemaining = 0;
     }
-    if (petActive && petSoundPath != "" && !file_exists(petSoundPath)) {
+    if (petActive && petSoundPath != "" && !audio_asset_exists(petSoundPath)) {
         petActive = false;
         petSoundPath = "";
         petType = "";
@@ -1190,24 +1374,31 @@ bool load_game_state_from_file(const string&in filename) {
         petKnockoutHoursRemaining = 0;
     }
     if (petActive) {
-        if (petKnockoutHoursRemaining < 0) petKnockoutHoursRemaining = 0;
+        if (petKnockoutHoursRemaining < 0)
+            petKnockoutHoursRemaining = 0;
         if (petKnockoutHoursRemaining > PET_KNOCKOUT_COOLDOWN_HOURS) {
             petKnockoutHoursRemaining = PET_KNOCKOUT_COOLDOWN_HOURS;
         }
         if (petKnockoutHoursRemaining > 0) {
             petHealth = 0;
         } else {
-            if (petHealth <= 0) petHealth = PET_HEALTH_MAX;
-            if (petHealth > PET_HEALTH_MAX) petHealth = PET_HEALTH_MAX;
+            if (petHealth <= 0)
+                petHealth = PET_HEALTH_MAX;
+            if (petHealth > PET_HEALTH_MAX)
+                petHealth = PET_HEALTH_MAX;
         }
         petAttackTimer.restart();
         petRetrieveTimer.restart();
     }
 
-    if (x < 0) x = 0;
-    if (x >= MAP_SIZE) x = MAP_SIZE - 1;
-    if (y < 0) y = 0;
-    if (facing != 0 && facing != 1) facing = 1;
+    if (x < 0)
+        x = 0;
+    if (x >= MAP_SIZE)
+        x = MAP_SIZE - 1;
+    if (y < 0)
+        y = 0;
+    if (facing != 0 && facing != 1)
+        facing = 1;
 
     // Load inventory using new array format
     string personal_inv_str;
@@ -1297,7 +1488,8 @@ bool load_game_state_from_file(const string&in filename) {
     reset_quick_slots();
     string[] loadedQuickSlots = get_string_list_or_split(saveData, "equipment_quick_slots");
     uint slot_count = loadedQuickSlots.length();
-    if (slot_count > quick_slots.length()) slot_count = quick_slots.length();
+    if (slot_count > quick_slots.length())
+        slot_count = quick_slots.length();
     for (uint i = 0; i < slot_count; i++) {
         int slot_value = parse_int(loadedQuickSlots[i]);
         if (slot_value >= EQUIP_NONE && slot_value <= EQUIP_FISHING_POLE) {
@@ -1306,7 +1498,8 @@ bool load_game_state_from_file(const string&in filename) {
     }
     string[] loadedQuickSlotRunes = get_string_list_or_split(saveData, "equipment_quick_slot_runes");
     uint rune_slot_count = loadedQuickSlotRunes.length();
-    if (rune_slot_count > quick_slot_runes.length()) rune_slot_count = quick_slot_runes.length();
+    if (rune_slot_count > quick_slot_runes.length())
+        rune_slot_count = quick_slot_runes.length();
     for (uint i = 0; i < rune_slot_count; i++) {
         int slot_value = parse_int(loadedQuickSlotRunes[i]);
         if (slot_value >= RUNE_NONE) {
@@ -1316,7 +1509,8 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] loadedItemCountSlots = get_string_list_or_split(saveData, "item_count_slots");
     uint count_slot_count = loadedItemCountSlots.length();
-    if (count_slot_count > item_count_slots.length()) count_slot_count = item_count_slots.length();
+    if (count_slot_count > item_count_slots.length())
+        count_slot_count = item_count_slots.length();
     for (uint i = 0; i < count_slot_count; i++) {
         int slot_value = parse_int(loadedItemCountSlots[i]);
         if (slot_value >= 0 && slot_value < ITEM_COUNT) {
@@ -1369,14 +1563,21 @@ bool load_game_state_from_file(const string&in filename) {
     }
 
     // Validate equipped items now that runed items are loaded
-    if (!equipment_available(EQUIP_SPEAR)) spear_equipped = false;
-    if (!equipment_available(EQUIP_AXE)) axe_equipped = false;
-    if (!equipment_available(EQUIP_SLING)) sling_equipped = false;
-    if (!equipment_available(EQUIP_BOW)) bow_equipped = false;
-    if (!equipment_available(EQUIP_FISHING_POLE)) fishing_pole_equipped = false;
+    if (!equipment_available(EQUIP_SPEAR))
+        spear_equipped = false;
+    if (!equipment_available(EQUIP_AXE))
+        axe_equipped = false;
+    if (!equipment_available(EQUIP_SLING))
+        sling_equipped = false;
+    if (!equipment_available(EQUIP_BOW))
+        bow_equipped = false;
+    if (!equipment_available(EQUIP_FISHING_POLE))
+        fishing_pole_equipped = false;
 
-    bool any_weapon_equipped = spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
-    if (!any_weapon_equipped) equipped_weapon_rune = RUNE_NONE;
+    bool any_weapon_equipped =
+        spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
+    if (!any_weapon_equipped)
+        equipped_weapon_rune = RUNE_NONE;
 
     if (!equipment_available(equipped_head)) {
         equipped_head = EQUIP_NONE;
@@ -1438,13 +1639,20 @@ bool load_game_state_from_file(const string&in filename) {
     zombie_swarm_triggered_today = get_bool(saveData, "time_zombie_swarm_triggered_today", false);
     zombie_swarm_roll_done_today = get_bool(saveData, "time_zombie_swarm_roll_done_today", false);
     zombie_swarm_duration_hours = int(get_number(saveData, "time_zombie_swarm_duration_hours", 0));
-    if (invasion_chance < 0) invasion_chance = 0;
-    if (invasion_chance > 100) invasion_chance = 100;
-    if (invasion_scheduled_hour < -1) invasion_scheduled_hour = -1;
-    if (invasion_scheduled_hour > 23) invasion_scheduled_hour = -1;
-    if (zombie_swarm_start_hour < -1 || zombie_swarm_start_hour > 23) zombie_swarm_start_hour = -1;
-    if (zombie_swarm_scheduled_hour < -1 || zombie_swarm_scheduled_hour > 23) zombie_swarm_scheduled_hour = -1;
-    if (zombie_swarm_duration_hours < 0) zombie_swarm_duration_hours = 0;
+    if (invasion_chance < 0)
+        invasion_chance = 0;
+    if (invasion_chance > 100)
+        invasion_chance = 100;
+    if (invasion_scheduled_hour < -1)
+        invasion_scheduled_hour = -1;
+    if (invasion_scheduled_hour > 23)
+        invasion_scheduled_hour = -1;
+    if (zombie_swarm_start_hour < -1 || zombie_swarm_start_hour > 23)
+        zombie_swarm_start_hour = -1;
+    if (zombie_swarm_scheduled_hour < -1 || zombie_swarm_scheduled_hour > 23)
+        zombie_swarm_scheduled_hour = -1;
+    if (zombie_swarm_duration_hours < 0)
+        zombie_swarm_duration_hours = 0;
     if (!zombie_swarm_active) {
         zombie_swarm_start_hour = -1;
         zombie_swarm_duration_hours = 0;
@@ -1459,13 +1667,14 @@ bool load_game_state_from_file(const string&in filename) {
     if (playerItemBreakChance > PLAYER_ITEM_BREAK_CHANCE_MAX) {
         playerItemBreakChance = PLAYER_ITEM_BREAK_CHANCE_MAX;
     }
-    if (playerItemBreaksToday < 0) playerItemBreaksToday = 0;
+    if (playerItemBreaksToday < 0)
+        playerItemBreaksToday = 0;
     if (playerItemBreaksToday > PLAYER_ITEM_BREAKS_PER_DAY) {
         playerItemBreaksToday = PLAYER_ITEM_BREAKS_PER_DAY;
     }
     if (playerItemBreakPending) {
-        bool validPending = (playerItemBreakPendingType >= 0 && playerItemBreakPendingType < ITEM_COUNT)
-            || is_runed_item_type(playerItemBreakPendingType);
+        bool validPending = (playerItemBreakPendingType >= 0 && playerItemBreakPendingType < ITEM_COUNT) ||
+                            is_runed_item_type(playerItemBreakPendingType);
         if (!validPending) {
             playerItemBreakPending = false;
             playerItemBreakPendingType = -1;
@@ -1481,18 +1690,24 @@ bool load_game_state_from_file(const string&in filename) {
     } else {
         wight_spawned_this_night_count = get_bool(saveData, "wight_spawned_this_night", false) ? 1 : 0;
     }
-    if (wight_spawned_this_night_count < 0) wight_spawned_this_night_count = 0;
-    if (wight_spawn_chance < WIGHT_SPAWN_CHANCE_START) wight_spawn_chance = WIGHT_SPAWN_CHANCE_START;
-    if (wight_spawn_chance > 100) wight_spawn_chance = 100;
+    if (wight_spawned_this_night_count < 0)
+        wight_spawned_this_night_count = 0;
+    if (wight_spawn_chance < WIGHT_SPAWN_CHANCE_START)
+        wight_spawn_chance = WIGHT_SPAWN_CHANCE_START;
+    if (wight_spawn_chance > 100)
+        wight_spawn_chance = 100;
     vampyr_spawn_chance = int(get_number(saveData, "vampyr_spawn_chance", VAMPYR_SPAWN_CHANCE_START));
     if (has_number_key(saveData, "vampyr_spawned_this_night")) {
         vampyr_spawned_this_night_count = int(get_number(saveData, "vampyr_spawned_this_night", 0));
     } else {
         vampyr_spawned_this_night_count = get_bool(saveData, "vampyr_spawned_this_night", false) ? 1 : 0;
     }
-    if (vampyr_spawned_this_night_count < 0) vampyr_spawned_this_night_count = 0;
-    if (vampyr_spawn_chance < VAMPYR_SPAWN_CHANCE_START) vampyr_spawn_chance = VAMPYR_SPAWN_CHANCE_START;
-    if (vampyr_spawn_chance > 100) vampyr_spawn_chance = 100;
+    if (vampyr_spawned_this_night_count < 0)
+        vampyr_spawned_this_night_count = 0;
+    if (vampyr_spawn_chance < VAMPYR_SPAWN_CHANCE_START)
+        vampyr_spawn_chance = VAMPYR_SPAWN_CHANCE_START;
+    if (vampyr_spawn_chance > 100)
+        vampyr_spawn_chance = 100;
 
     quest_queue.resize(0);
     string[] loadedQuests = get_string_list_or_split(saveData, "quest_queue");
@@ -1500,13 +1715,17 @@ bool load_game_state_from_file(const string&in filename) {
         int quest_type = parse_int(loadedQuests[i]);
         if (quest_type >= 0 && quest_type < QUEST_TYPE_COUNT) {
             quest_queue.insert_last(quest_type);
-            if (quest_queue.length() >= QUEST_MAX_ACTIVE) break;
+            if (quest_queue.length() >= QUEST_MAX_ACTIVE)
+                break;
         }
     }
 
-    if (current_hour < 0) current_hour = 0;
-    if (current_hour > 23) current_hour = 23;
-    if (current_day < 1) current_day = 1;
+    if (current_hour < 0)
+        current_hour = 0;
+    if (current_hour > 23)
+        current_hour = 23;
+    if (current_day < 1)
+        current_day = 1;
 
     is_daytime = (current_hour >= 6 && current_hour < 19);
     hour_timer.restart();
@@ -1520,11 +1739,12 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] treeData = get_string_list_or_split(saveData, "trees_data");
     for (uint i = 0; i < treeData.length(); i++) {
-        string[]@ parts = treeData[i].split("|");
-        if (parts.length() < 8) continue;
+        string[] @parts = treeData[i].split("|");
+        if (parts.length() < 8)
+            continue;
 
         int pos = parse_int(parts[0]);
-        Tree@ tree = Tree(pos);
+        Tree @tree = Tree(pos);
         tree.sticks = parse_int(parts[1]);
         tree.vines = parse_int(parts[2]);
         tree.health = parse_int(parts[3]);
@@ -1539,11 +1759,12 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] snareData = get_string_list_or_split(saveData, "snares_data");
     for (uint i = 0; i < snareData.length(); i++) {
-        string[]@ parts = snareData[i].split("|");
-        if (parts.length() < 6) continue;
+        string[] @parts = snareData[i].split("|");
+        if (parts.length() < 6)
+            continue;
 
         int pos = parse_int(parts[0]);
-        WorldSnare@ snare = WorldSnare(pos);
+        WorldSnare @snare = WorldSnare(pos);
         snare.has_catch = (parse_int(parts[1]) == 1);
         snare.catch_type = parts[2];
         snare.catch_chance = parse_int(parts[3]);
@@ -1559,11 +1780,12 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] fireData = get_string_list_or_split(saveData, "fires_data");
     for (uint i = 0; i < fireData.length(); i++) {
-        string[]@ parts = fireData[i].split("|");
-        if (parts.length() < 3) continue;
+        string[] @parts = fireData[i].split("|");
+        if (parts.length() < 3)
+            continue;
 
         int pos = parse_int(parts[0]);
-        WorldFire@ fire = WorldFire(pos);
+        WorldFire @fire = WorldFire(pos);
         fire.fuel_remaining = parse_int(parts[1]);
         fire.low_fuel_warned = (parse_int(parts[2]) == 1);
         fire.fuel_timer.restart();
@@ -1609,19 +1831,22 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] streamData = get_string_list_or_split(saveData, "streams_data");
     for (uint i = 0; i < streamData.length(); i++) {
-        string[]@ parts = streamData[i].split("|");
-        if (parts.length() < 2) continue;
+        string[] @parts = streamData[i].split("|");
+        if (parts.length() < 2)
+            continue;
 
         int startPos = parse_int(parts[0]);
         int width = parse_int(parts[1]);
-        if (width < 1) width = 1;
+        if (width < 1)
+            width = 1;
         add_world_stream(startPos, width);
     }
 
     string[] banditData = get_string_list_or_split(saveData, "bandits_data");
     for (uint i = 0; i < banditData.length(); i++) {
-        string[]@ parts = banditData[i].split("|");
-        if (parts.length() < 6) continue;
+        string[] @parts = banditData[i].split("|");
+        if (parts.length() < 6)
+            continue;
 
         int pos = parse_int(parts[0]);
         int health = parse_int(parts[1]);
@@ -1634,7 +1859,8 @@ bool load_game_state_from_file(const string&in filename) {
         int home_end = pos;
         if (parts.length() >= 7) {
             invader_type = parts[6];
-            if (invader_type == "") invader_type = "bandit";
+            if (invader_type == "")
+                invader_type = "bandit";
         }
         if (parts.length() >= 9) {
             home_start = parse_int(parts[7]);
@@ -1651,7 +1877,7 @@ bool load_game_state_from_file(const string&in filename) {
         }
 
         // Create bandit with dummy expansion area (position will be overridden)
-        Bandit@ b = Bandit(pos, home_start, home_end, invader_type);
+        Bandit @b = Bandit(pos, home_start, home_end, invader_type);
         b.position = pos;
         b.health = health;
         b.weapon_type = weapon;
@@ -1659,7 +1885,8 @@ bool load_game_state_from_file(const string&in filename) {
         b.wander_direction = wander_dir;
         b.move_interval = move_int;
         b.invader_type = invader_type;
-        b.wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
+        b.wander_direction_change_interval =
+            random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
         b.wander_direction_timer.restart();
         b.move_timer.restart();
         b.attack_timer.restart();
@@ -1679,27 +1906,28 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] mountainData = get_string_list_or_split(saveData, "mountains_data");
     for (uint i = 0; i < mountainData.length(); i++) {
-        string[]@ parts = mountainData[i].split("|");
-        if (parts.length() < 5) continue;
+        string[] @parts = mountainData[i].split("|");
+        if (parts.length() < 5)
+            continue;
 
         int start_pos = parse_int(parts[0]);
         int end_pos = parse_int(parts[1]);
         int size = end_pos - start_pos + 1;
 
         // Create mountain with minimal init (we'll override everything)
-        MountainRange@ mountain = MountainRange(start_pos, 1);
+        MountainRange @mountain = MountainRange(start_pos, 1);
         mountain.start_position = start_pos;
         mountain.end_position = end_pos;
 
         // Parse elevations
-        string[]@ elev_parts = parts[2].split(",");
+        string[] @elev_parts = parts[2].split(",");
         mountain.elevations.resize(elev_parts.length());
         for (uint j = 0; j < elev_parts.length(); j++) {
             mountain.elevations[j] = parse_int(elev_parts[j]);
         }
 
         // Parse terrain types
-        string[]@ terrain_parts = parts[3].split(",");
+        string[] @terrain_parts = parts[3].split(",");
         mountain.terrain_types.resize(terrain_parts.length());
         for (uint j = 0; j < terrain_parts.length(); j++) {
             mountain.terrain_types[j] = terrain_parts[j];
@@ -1707,7 +1935,7 @@ bool load_game_state_from_file(const string&in filename) {
 
         // Parse stream positions
         if (parts[4].length() > 0) {
-            string[]@ stream_parts = parts[4].split(",");
+            string[] @stream_parts = parts[4].split(",");
             for (uint j = 0; j < stream_parts.length(); j++) {
                 mountain.stream_positions.insert_last(parse_int(stream_parts[j]));
             }
@@ -1718,8 +1946,9 @@ bool load_game_state_from_file(const string&in filename) {
 
     string[] dropData = get_string_list_or_split(saveData, "drops_data");
     for (uint i = 0; i < dropData.length(); i++) {
-        string[]@ parts = dropData[i].split("|");
-        if (parts.length() < 2) continue;
+        string[] @parts = dropData[i].split("|");
+        if (parts.length() < 2)
+            continue;
         add_world_drop(parse_int(parts[0]), parts[1]);
     }
 

@@ -43,7 +43,8 @@ string petLeavingName = "";
 string[] petSoundPaths;
 bool petSoundsInitialized = false;
 
-funcdef bool PetAdventureFindTargetCallback(int originPos, int referencePos, int &out targetPos, string &out targetLabel, int &out targetKind);
+funcdef bool PetAdventureFindTargetCallback(int originPos, int referencePos, int& out targetPos,
+                                            string& out targetLabel, int& out targetKind);
 funcdef bool PetAdventureDamageCallback(int targetKind, int targetPos, int damage);
 
 bool petAdventureMode = false;
@@ -51,14 +52,14 @@ int petAdventurePlayerPos = -1;
 bool petAdventurePreOut = false;
 int petAdventurePrePosition = 0;
 bool petAdventurePrePositionValid = false;
-PetAdventureFindTargetCallback@ petAdventureFindTarget = null;
-PetAdventureDamageCallback@ petAdventureDamageTarget = null;
+PetAdventureFindTargetCallback @petAdventureFindTarget = null;
+PetAdventureDamageCallback @petAdventureDamageTarget = null;
 
-string normalize_pet_path(const string&in path) {
+string normalize_pet_path(const string& in path) {
     return path.replace("\\", "/", true);
 }
 
-string collapse_pet_spaces(const string&in text) {
+string collapse_pet_spaces(const string& in text) {
     string result = text;
     while (result.find_first("  ") > -1) {
         result = result.replace("  ", " ", true);
@@ -66,7 +67,7 @@ string collapse_pet_spaces(const string&in text) {
     return result;
 }
 
-string normalize_pet_name_text(const string&in raw) {
+string normalize_pet_name_text(const string& in raw) {
     string name = raw;
     name = name.replace("_", " ", true);
     name = name.replace("-", " ", true);
@@ -75,15 +76,15 @@ string normalize_pet_name_text(const string&in raw) {
     return name;
 }
 
-void gather_pet_sound_files(const string&in basePath, string[]@ outFiles) {
-    string[]@ files = find_files(basePath + "/*.ogg");
+void gather_pet_sound_files(const string& in basePath, string[] @outFiles) {
+    string[] @files = find_files(basePath + "/*.ogg");
     if (@files !is null) {
         for (uint i = 0; i < files.length(); i++) {
             outFiles.insert_last(basePath + "/" + files[i]);
         }
     }
 
-    string[]@ folders = find_directories(basePath + "/*");
+    string[] @folders = find_directories(basePath + "/*");
     if (@folders !is null) {
         for (uint i = 0; i < folders.length(); i++) {
             gather_pet_sound_files(basePath + "/" + folders[i], outFiles);
@@ -91,22 +92,24 @@ void gather_pet_sound_files(const string&in basePath, string[]@ outFiles) {
     }
 }
 
-bool sort_pet_sound_paths(const string &in a, const string &in b) {
+bool sort_pet_sound_paths(const string& in a, const string& in b) {
     return a.lower() < b.lower();
 }
 
 void init_pet_sounds() {
-    if (petSoundsInitialized) return;
+    if (petSoundsInitialized)
+        return;
     petSoundsInitialized = true;
     petSoundPaths.resize(0);
-    if (!directory_exists("sounds/pets")) return;
+    if (!directory_exists("sounds/pets"))
+        return;
     gather_pet_sound_files("sounds/pets", petSoundPaths);
     if (petSoundPaths.length() > 1) {
         petSoundPaths.sort(sort_pet_sound_paths);
     }
 }
 
-string get_pet_name_from_sound_path(const string&in soundPath) {
+string get_pet_name_from_sound_path(const string& in soundPath) {
     string normalizedPath = normalize_pet_path(soundPath);
     int slashPos = normalizedPath.find_last_of("/");
     string name = (slashPos >= 0) ? normalizedPath.substr(slashPos + 1) : normalizedPath;
@@ -119,13 +122,15 @@ string get_pet_name_from_sound_path(const string&in soundPath) {
     name = collapse_pet_spaces(name);
     name = name.lower();
     name.trim_whitespace_this();
-    if (name.length() == 0) return "Pet";
+    if (name.length() == 0)
+        return "Pet";
     string first = name.substr(0, 1).upper();
-    if (name.length() == 1) return first;
+    if (name.length() == 1)
+        return first;
     return first + name.substr(1);
 }
 
-string get_pet_sound_for_name(const string&in petName) {
+string get_pet_sound_for_name(const string& in petName) {
     init_pet_sounds();
     string target = petName.lower();
     for (uint i = 0; i < petSoundPaths.length(); i++) {
@@ -144,17 +149,13 @@ string get_pet_sound_for_name(const string&in petName) {
 }
 
 int get_pet_food_personal_total() {
-    return get_personal_count(ITEM_MEAT)
-        + get_personal_count(ITEM_SMOKED_FISH)
-        + get_personal_count(ITEM_FISH)
-        + get_personal_count(ITEM_BASKET_FOOD);
+    return get_personal_count(ITEM_MEAT) + get_personal_count(ITEM_SMOKED_FISH) + get_personal_count(ITEM_FISH) +
+           get_personal_count(ITEM_BASKET_FOOD);
 }
 
 int get_pet_food_storage_total() {
-    return get_storage_count(ITEM_MEAT)
-        + get_storage_count(ITEM_SMOKED_FISH)
-        + get_storage_count(ITEM_FISH)
-        + get_storage_count(ITEM_BASKET_FOOD);
+    return get_storage_count(ITEM_MEAT) + get_storage_count(ITEM_SMOKED_FISH) + get_storage_count(ITEM_FISH) +
+           get_storage_count(ITEM_BASKET_FOOD);
 }
 
 bool has_pet_food_available() {
@@ -199,9 +200,11 @@ bool consume_pet_food() {
     return false;
 }
 
-void queue_pet_event(const string&in message, int soundPos = -1, bool playSound = true) {
-    if (!petActive) return;
-    if (message.length() == 0) return;
+void queue_pet_event(const string& in message, int soundPos = -1, bool playSound = true) {
+    if (!petActive)
+        return;
+    if (message.length() == 0)
+        return;
     petEventMessages.insert_last(message);
     if (playSound) {
         petEventSounds.insert_last(petSoundPath);
@@ -213,12 +216,14 @@ void queue_pet_event(const string&in message, int soundPos = -1, bool playSound 
 
 string get_pet_display_name() {
     string name = normalize_pet_name_text(petType);
-    if (name == "") return "pet";
+    if (name == "")
+        return "pet";
     return name;
 }
 
 int get_pet_listener_pos() {
-    if (petAdventurePlayerPos >= 0) return petAdventurePlayerPos;
+    if (petAdventurePlayerPos >= 0)
+        return petAdventurePlayerPos;
     return x;
 }
 
@@ -232,7 +237,8 @@ string get_health_report() {
 }
 
 int get_pet_search_origin() {
-    if (petOut && petPositionValid) return petPosition;
+    if (petOut && petPositionValid)
+        return petPosition;
     return get_pet_listener_pos();
 }
 
@@ -241,14 +247,16 @@ bool is_hawk_pet() {
 }
 
 void play_pet_travel_step_sound(int stepPos) {
-    if (stepPos < 0 || stepPos >= MAP_SIZE) return;
+    if (stepPos < 0 || stepPos >= MAP_SIZE)
+        return;
 
     int listenerPos = get_pet_listener_pos();
-    if (abs(stepPos - listenerPos) > CREATURE_DEFAULT_FOOTSTEP_DISTANCE) return;
+    if (abs(stepPos - listenerPos) > CREATURE_DEFAULT_FOOTSTEP_DISTANCE)
+        return;
 
     if (is_hawk_pet()) {
         string flySoundPath = "sounds/terrain/fly.ogg";
-        if (file_exists(flySoundPath)) {
+        if (audio_asset_exists(flySoundPath)) {
             play_1d_with_volume_step(flySoundPath, listenerPos, stepPos, false, CREATURE_DEFAULT_VOLUME_STEP);
             return;
         }
@@ -264,13 +272,15 @@ void update_pet_travel_position(int currentPos) {
         petPositionValid = true;
         previousPos = petPosition;
     }
-    if (currentPos == previousPos) return;
+    if (currentPos == previousPos)
+        return;
 
     int stepDir = (currentPos > previousPos) ? 1 : -1;
     int stepPos = previousPos + stepDir;
     while (true) {
         play_pet_travel_step_sound(stepPos);
-        if (stepPos == currentPos) break;
+        if (stepPos == currentPos)
+            break;
         stepPos += stepDir;
     }
     petPosition = currentPos;
@@ -280,7 +290,8 @@ bool is_pet_knocked_out() {
     return petKnockoutHoursRemaining > 0 || petHealth <= 0;
 }
 
-void begin_pet_adventure(PetAdventureFindTargetCallback@ findTarget, PetAdventureDamageCallback@ damageTarget, int playerPos) {
+void begin_pet_adventure(PetAdventureFindTargetCallback @findTarget, PetAdventureDamageCallback @damageTarget,
+                         int playerPos) {
     petAdventureMode = true;
     petAdventurePlayerPos = playerPos;
     petAdventurePreOut = petOut;
@@ -320,7 +331,8 @@ void end_pet_adventure() {
 }
 
 void queue_pet_return_event() {
-    if (!petActive) return;
+    if (!petActive)
+        return;
     queue_pet_event("A " + get_pet_display_name() + " returns to you.");
 }
 
@@ -329,12 +341,14 @@ bool is_pet_at_player_position() {
 }
 
 bool is_pet_within_follow_distance() {
-    if (!petPositionValid) return false;
+    if (!petPositionValid)
+        return false;
     return abs(petPosition - get_pet_listener_pos()) <= PET_FOLLOW_MAX_DISTANCE;
 }
 
 bool is_pet_within_follow_comfort_distance() {
-    if (!petPositionValid) return false;
+    if (!petPositionValid)
+        return false;
     return abs(petPosition - get_pet_listener_pos()) <= PET_FOLLOW_COMFORT_DISTANCE;
 }
 
@@ -347,7 +361,8 @@ void complete_pet_return() {
 }
 
 void knock_out_pet() {
-    if (!petActive) return;
+    if (!petActive)
+        return;
     petHealth = 0;
     petKnockoutHoursRemaining = PET_KNOCKOUT_COOLDOWN_HOURS;
     petOut = false;
@@ -377,9 +392,10 @@ void update_pet_events() {
 
     string soundPath = petEventSounds[0];
     int soundPos = petEventPositions[0];
-    if (soundPath != "" && file_exists(soundPath)) {
+    if (soundPath != "" && audio_asset_exists(soundPath)) {
         if (soundPos >= 0) {
-            petEventSoundHandle = play_1d_with_volume_step(soundPath, get_pet_listener_pos(), soundPos, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+            petEventSoundHandle = play_1d_with_volume_step(soundPath, get_pet_listener_pos(), soundPos, false,
+                                                           PLAYER_WEAPON_SOUND_VOLUME_STEP);
         } else {
             petEventSoundHandle = p.play_stationary(soundPath, false);
         }
@@ -432,10 +448,12 @@ void reset_pet_state() {
 }
 
 void pet_leave() {
-    if (!petActive) return;
+    if (!petActive)
+        return;
 
     string oldPet = normalize_pet_name_text(petType);
-    if (oldPet == "") oldPet = "pet";
+    if (oldPet == "")
+        oldPet = "pet";
     speak_with_history(oldPet + " leaves.", true);
 
     if (!petOut) {
@@ -447,6 +465,28 @@ void pet_leave() {
     petLeaving = true;
     petLeavingName = oldPet;
     stop_pet_travel();
+}
+
+bool abandon_pet() {
+    if (!petActive)
+        return false;
+
+    if (is_pet_knocked_out()) {
+        speak_with_history("Your " + get_pet_display_name() + " is unconscious. You can't abandon it right now.", true);
+        return false;
+    }
+
+    // Force the pet out first so leaving uses travel-out behavior instead of instant reset.
+    if (!petOut) {
+        petOut = true;
+        petRecallRequested = false;
+        petPosition = get_pet_listener_pos();
+        petPositionValid = true;
+    }
+
+    petLoyalty = 0;
+    pet_leave();
+    return true;
 }
 
 void start_pet_travel_leave() {
@@ -469,24 +509,22 @@ void start_pet_travel_leave() {
     petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, petTravelTargetPos, true);
     petTravelTimer.restart();
 
-    if (petSoundPath != "" && file_exists(petSoundPath)) {
-        petTravelSoundHandle = play_1d_with_volume_step(
-            petSoundPath,
-            get_pet_listener_pos(),
-            petTravelStartPos,
-            true,
-            PLAYER_WEAPON_SOUND_VOLUME_STEP
-        );
+    if (petSoundPath != "" && audio_asset_exists(petSoundPath)) {
+        petTravelSoundHandle = play_1d_with_volume_step(petSoundPath, get_pet_listener_pos(), petTravelStartPos, true,
+                                                        PLAYER_WEAPON_SOUND_VOLUME_STEP);
     }
 }
 
 void clamp_pet_loyalty() {
-    if (petLoyalty < 0) petLoyalty = 0;
-    if (petLoyalty > PET_LOYALTY_MAX) petLoyalty = PET_LOYALTY_MAX;
+    if (petLoyalty < 0)
+        petLoyalty = 0;
+    if (petLoyalty > PET_LOYALTY_MAX)
+        petLoyalty = PET_LOYALTY_MAX;
 }
 
 void adjust_pet_loyalty(int delta) {
-    if (!petActive) return;
+    if (!petActive)
+        return;
     petLoyalty += delta;
     clamp_pet_loyalty();
     if (petLoyalty <= 0) {
@@ -495,10 +533,12 @@ void adjust_pet_loyalty(int delta) {
 }
 
 void check_pet_call_key() {
-    if (!key_pressed(KEY_SPACE)) return;
+    if (!key_pressed(KEY_SPACE))
+        return;
     if (petLeaving) {
         string name = petLeavingName;
-        if (name == "") name = "pet";
+        if (name == "")
+            name = "pet";
         speak_with_history("Your " + name + " is leaving.", true);
         return;
     }
@@ -527,19 +567,20 @@ void check_pet_call_key() {
         return;
     }
     adjust_pet_loyalty(-PET_LOYALTY_CALLOUT_COST);
-    if (!petActive) return;
+    if (!petActive)
+        return;
     petOut = true;
     petRecallRequested = false;
     petPosition = get_pet_listener_pos();
     petPositionValid = true;
-    if (file_exists("sounds/actions/call_pet.ogg")) {
+    if (audio_asset_exists("sounds/actions/call_pet.ogg")) {
         /* But I can feel it, black water washes over me.
           As it soothes I call to you with my control. */
         p.play_stationary("sounds/actions/call_pet.ogg", false);
     }
 }
 
-void adopt_pet(const string&in soundPath) {
+void adopt_pet(const string& in soundPath) {
     petActive = true;
     petSoundPath = soundPath;
     petType = get_pet_name_from_sound_path(soundPath);
@@ -575,15 +616,17 @@ int get_pet_travel_duration_ms(int startPos, int targetPos, bool chargeTravel = 
     int speedPerTile = walk_speed;
     if (chargeTravel) {
         speedPerTile = int(float(walk_speed) / PET_CHARGE_SPEED_MULTIPLIER);
-        if (speedPerTile < 1) speedPerTile = 1;
+        if (speedPerTile < 1)
+            speedPerTile = 1;
     }
 
     int duration = distance * speedPerTile;
-    if (duration < PET_TRAVEL_MIN_MS) duration = PET_TRAVEL_MIN_MS;
+    if (duration < PET_TRAVEL_MIN_MS)
+        duration = PET_TRAVEL_MIN_MS;
     return duration;
 }
 
-void start_pet_travel_attack(int targetPos, const string&in targetLabel, int targetKind) {
+void start_pet_travel_attack(int targetPos, const string& in targetLabel, int targetKind) {
     stop_pet_travel();
     petTravelActive = true;
     petTravelAction = PET_TRAVEL_ATTACK;
@@ -596,14 +639,9 @@ void start_pet_travel_attack(int targetPos, const string&in targetLabel, int tar
     petTravelDurationMs = get_pet_travel_duration_ms(petTravelStartPos, targetPos, true);
     petTravelTimer.restart();
 
-    if (petSoundPath != "" && file_exists(petSoundPath)) {
-        petTravelSoundHandle = play_1d_with_volume_step(
-            petSoundPath,
-            get_pet_listener_pos(),
-            petTravelStartPos,
-            true,
-            PLAYER_WEAPON_SOUND_VOLUME_STEP
-        );
+    if (petSoundPath != "" && audio_asset_exists(petSoundPath)) {
+        petTravelSoundHandle = play_1d_with_volume_step(petSoundPath, get_pet_listener_pos(), petTravelStartPos, true,
+                                                        PLAYER_WEAPON_SOUND_VOLUME_STEP);
     }
 }
 
@@ -632,8 +670,10 @@ void start_pet_travel_return(int targetPos) {
 }
 
 void request_pet_return() {
-    if (petLeaving) return;
-    if (!petActive || !petOut) return;
+    if (petLeaving)
+        return;
+    if (!petActive || !petOut)
+        return;
     if (!petPositionValid) {
         petPosition = get_pet_listener_pos();
         petPositionValid = true;
@@ -646,8 +686,10 @@ void request_pet_return() {
 }
 
 void request_pet_follow() {
-    if (petLeaving) return;
-    if (!petActive || !petOut) return;
+    if (petLeaving)
+        return;
+    if (!petActive || !petOut)
+        return;
     petRecallRequested = false;
     if (!petPositionValid) {
         petPosition = get_pet_listener_pos();
@@ -661,8 +703,10 @@ void request_pet_follow() {
 }
 
 void play_pet_recall_ack() {
-    if (!petActive) return;
-    if (petSoundPath == "" || !file_exists(petSoundPath)) return;
+    if (!petActive)
+        return;
+    if (petSoundPath == "" || !audio_asset_exists(petSoundPath))
+        return;
     int listenerPos = get_pet_listener_pos();
     if (petPositionValid) {
         play_1d_with_volume_step(petSoundPath, listenerPos, petPosition, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
@@ -672,8 +716,10 @@ void play_pet_recall_ack() {
 }
 
 void update_pet_travel() {
-    if (!petTravelActive) return;
-    if (petTravelDurationMs < 1) petTravelDurationMs = 1;
+    if (!petTravelActive)
+        return;
+    if (petTravelDurationMs < 1)
+        petTravelDurationMs = 1;
 
     if (petTravelAction == PET_TRAVEL_RETURN) {
         if (!petPositionValid) {
@@ -697,9 +743,11 @@ void update_pet_travel() {
         int stepInterval = walk_speed;
         if (distanceToPlayer > PET_FOLLOW_MAX_DISTANCE) {
             stepInterval = int(float(walk_speed) / PET_CHARGE_SPEED_MULTIPLIER);
-            if (stepInterval < 1) stepInterval = 1;
+            if (stepInterval < 1)
+                stepInterval = 1;
         }
-        if (stepInterval < PET_TRAVEL_MIN_MS) stepInterval = PET_TRAVEL_MIN_MS;
+        if (stepInterval < PET_TRAVEL_MIN_MS)
+            stepInterval = PET_TRAVEL_MIN_MS;
 
         if (petTravelTimer.elapsed < stepInterval) {
             return;
@@ -734,7 +782,8 @@ void update_pet_travel() {
 
     int elapsed = petTravelTimer.elapsed;
     float progress = float(elapsed) / float(petTravelDurationMs);
-    if (progress > 1.0f) progress = 1.0f;
+    if (progress > 1.0f)
+        progress = 1.0f;
 
     int travel = int(float(petTravelTargetPos - petTravelStartPos) * progress);
     int currentPos = petTravelStartPos + travel;
@@ -743,7 +792,14 @@ void update_pet_travel() {
         p.update_sound_1d(petTravelSoundHandle, currentPos);
     }
 
-    if (elapsed < petTravelDurationMs) return;
+    if (petTravelAction == PET_TRAVEL_LEAVE &&
+        abs(currentPos - get_pet_listener_pos()) >= PET_LEAVE_DESPAWN_DISTANCE) {
+        reset_pet_state();
+        return;
+    }
+
+    if (elapsed < petTravelDurationMs)
+        return;
 
     safe_destroy_sound(petTravelSoundHandle);
     petTravelSoundHandle = -1;
@@ -776,7 +832,7 @@ void update_pet_travel() {
         int nextTargetKind = -1;
         bool hasNextTarget = find_pet_attack_target(nextTargetPos, nextTargetLabel, nextTargetKind);
         if (!hasNextTarget) {
-            WorldDrop@ drop = find_pet_drop_target();
+            WorldDrop @drop = find_pet_drop_target();
             if (drop !is null) {
                 petRetrieveTimer.restart();
                 start_pet_travel_retrieve(drop.position);
@@ -785,7 +841,7 @@ void update_pet_travel() {
             request_pet_follow();
         }
     } else if (petTravelAction == PET_TRAVEL_RETRIEVE) {
-        WorldDrop@ drop = get_drop_at(petTravelTargetPos);
+        WorldDrop @drop = get_drop_at(petTravelTargetPos);
         if (drop !is null) {
             string message = "";
             if (try_pet_pickup_world_drop(drop, message)) {
@@ -793,7 +849,7 @@ void update_pet_travel() {
                 queue_pet_event(message, -1, false);
                 petPosition = petTravelTargetPos;
                 petPositionValid = true;
-                WorldDrop@ nextDrop = find_pet_drop_target();
+                WorldDrop @nextDrop = find_pet_drop_target();
                 if (nextDrop !is null) {
                     petRetrieveTimer.restart();
                     start_pet_travel_retrieve(nextDrop.position);
@@ -818,10 +874,13 @@ void update_pet_travel() {
     stop_pet_travel();
 }
 
-bool run_pet_offer_menu(const string&in soundPath, const string&in reasonText) {
-    if (petActive) return false;
-    if (soundPath == "" || !file_exists(soundPath)) return false;
-    if (!has_pet_food_available()) return false;
+bool run_pet_offer_menu(const string& in soundPath, const string& in reasonText) {
+    if (petActive)
+        return false;
+    if (soundPath == "" || !audio_asset_exists(soundPath))
+        return false;
+    if (!has_pet_food_available())
+        return false;
 
     string petName = get_pet_name_from_sound_path(soundPath);
     string prompt = "A friendly looking " + petName + " begs for food. Accept?";
@@ -848,13 +907,15 @@ bool run_pet_offer_menu(const string&in soundPath, const string&in reasonText) {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= int(options.length())) selection = 0;
+            if (selection >= int(options.length()))
+                selection = 0;
             speak_with_history(options[selection], true);
         }
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = int(options.length()) - 1;
+            if (selection < 0)
+                selection = int(options.length()) - 1;
             speak_with_history(options[selection], true);
         }
         if (key_pressed(KEY_RETURN)) {
@@ -870,35 +931,44 @@ bool run_pet_offer_menu(const string&in soundPath, const string&in reasonText) {
     return false;
 }
 
-void attempt_pet_offer_random(const string&in reasonText) {
-    if (petActive) return;
-    if (!has_pet_food_available()) return;
+void attempt_pet_offer_random(const string& in reasonText) {
+    if (petActive)
+        return;
+    if (!has_pet_food_available())
+        return;
     init_pet_sounds();
-    if (petSoundPaths.length() == 0) return;
+    if (petSoundPaths.length() == 0)
+        return;
     int pick = random(0, petSoundPaths.length() - 1);
     run_pet_offer_menu(petSoundPaths[pick], reasonText);
 }
 
 void attempt_pet_offer_from_quest(int score) {
-    if (score < QUEST_LOG_SCORE) return;
+    if (score < QUEST_LOG_SCORE)
+        return;
     attempt_pet_offer_random("");
 }
 
 void attempt_pet_offer_from_adventure() {
-    if (petActive) return;
-    if (random(1, 100) > PET_ADVENTURE_CHANCE) return;
+    if (petActive)
+        return;
+    if (random(1, 100) > PET_ADVENTURE_CHANCE)
+        return;
     attempt_pet_offer_random("");
 }
 
 void attempt_pet_offer_from_tree() {
-    if (petActive) return;
-    if (random(1, 100) > PET_TREE_HAWK_CHANCE) return;
+    if (petActive)
+        return;
+    if (random(1, 100) > PET_TREE_HAWK_CHANCE)
+        return;
     string hawkSound = get_pet_sound_for_name("hawk");
-    if (hawkSound == "") return;
+    if (hawkSound == "")
+        return;
     run_pet_offer_menu(hawkSound, "");
 }
 
-bool try_pet_pickup_small_game(const string&in gameType, string &out message) {
+bool try_pet_pickup_small_game(const string& in gameType, string& out message) {
     if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
         message = "You can't carry a " + gameType + ", so you give it to a " + get_pet_display_name() + " to chew on.";
         return true;
@@ -909,8 +979,9 @@ bool try_pet_pickup_small_game(const string&in gameType, string &out message) {
     return true;
 }
 
-bool try_pet_pickup_world_drop(WorldDrop@ drop, string &out message) {
-    if (drop is null) return false;
+bool try_pet_pickup_world_drop(WorldDrop @drop, string& out message) {
+    if (drop is null)
+        return false;
     if (get_flying_creature_config_by_drop_type(drop.type) !is null) {
         return try_pet_pickup_small_game(drop.type, message);
     }
@@ -940,13 +1011,14 @@ bool try_pet_pickup_world_drop(WorldDrop@ drop, string &out message) {
     return false;
 }
 
-WorldDrop@ find_pet_drop_target() {
+WorldDrop @find_pet_drop_target() {
     int bestDistance = PET_RANGE + 1;
-    WorldDrop@ best = null;
+    WorldDrop @best = null;
     int origin = get_pet_search_origin();
     for (uint i = 0; i < world_drops.length(); i++) {
         int distance = abs(world_drops[i].position - origin);
-        if (distance > PET_RANGE) continue;
+        if (distance > PET_RANGE)
+            continue;
         if (distance < bestDistance) {
             bestDistance = distance;
             @best = world_drops[i];
@@ -956,23 +1028,32 @@ WorldDrop@ find_pet_drop_target() {
 }
 
 void update_pet_retrieval() {
-    if (!petActive) return;
-    if (!petOut) return;
-    if (petLoyalty <= 0) return;
-    if (petAdventureMode) return;
-    if (is_pet_knocked_out()) return;
-    if (petRetrieveTimer.elapsed < PET_RETRIEVE_COOLDOWN) return;
-    if (petEventMessages.length() > 2) return;
-    if (petTravelActive) return;
+    if (!petActive)
+        return;
+    if (!petOut)
+        return;
+    if (petLoyalty <= 0)
+        return;
+    if (petAdventureMode)
+        return;
+    if (is_pet_knocked_out())
+        return;
+    if (petRetrieveTimer.elapsed < PET_RETRIEVE_COOLDOWN)
+        return;
+    if (petEventMessages.length() > 2)
+        return;
+    if (petTravelActive)
+        return;
 
-    WorldDrop@ drop = find_pet_drop_target();
-    if (drop is null) return;
+    WorldDrop @drop = find_pet_drop_target();
+    if (drop is null)
+        return;
 
     petRetrieveTimer.restart();
     start_pet_travel_retrieve(drop.position);
 }
 
-bool find_pet_attack_target(int &out targetPos, string &out targetLabel, int &out targetKind) {
+bool find_pet_attack_target(int& out targetPos, string& out targetLabel, int& out targetKind) {
     int bestDistance = PET_RANGE + 1;
     targetPos = -1;
     targetLabel = "";
@@ -984,7 +1065,8 @@ bool find_pet_attack_target(int &out targetPos, string &out targetLabel, int &ou
 
     for (uint i = 0; i < bandits.length(); i++) {
         int distance = abs(bandits[i].position - origin);
-        if (distance > PET_RANGE) continue;
+        if (distance > PET_RANGE)
+            continue;
         if (distance < bestDistance) {
             bestDistance = distance;
             targetPos = bandits[i].position;
@@ -994,9 +1076,11 @@ bool find_pet_attack_target(int &out targetPos, string &out targetLabel, int &ou
     }
 
     for (uint i = 0; i < undeads.length(); i++) {
-        if (undeads[i].undead_type == "undead_resident") continue;
+        if (undeads[i].undead_type == "undead_resident")
+            continue;
         int distance = abs(undeads[i].position - origin);
-        if (distance > PET_RANGE) continue;
+        if (distance > PET_RANGE)
+            continue;
         if (distance < bestDistance) {
             bestDistance = distance;
             targetPos = undeads[i].position;
@@ -1007,7 +1091,8 @@ bool find_pet_attack_target(int &out targetPos, string &out targetLabel, int &ou
 
     for (uint i = 0; i < ground_games.length(); i++) {
         int distance = abs(ground_games[i].position - origin);
-        if (distance > PET_RANGE) continue;
+        if (distance > PET_RANGE)
+            continue;
         if (distance < bestDistance) {
             bestDistance = distance;
             targetPos = ground_games[i].position;
@@ -1019,7 +1104,7 @@ bool find_pet_attack_target(int &out targetPos, string &out targetLabel, int &ou
     return targetPos != -1;
 }
 
-bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int &out targetPos) {
+bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int& out targetPos) {
     int bestDistance = PET_RANGE + 1;
     targetPos = -1;
     int origin = get_pet_search_origin();
@@ -1032,7 +1117,8 @@ bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int &out t
     if (targetKind == 0) {
         for (uint i = 0; i < bandits.length(); i++) {
             int distanceToOrigin = abs(bandits[i].position - origin);
-            if (distanceToOrigin > PET_RANGE) continue;
+            if (distanceToOrigin > PET_RANGE)
+                continue;
             int distance = abs(bandits[i].position - referencePos);
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -1041,9 +1127,11 @@ bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int &out t
         }
     } else if (targetKind == 1) {
         for (uint i = 0; i < undeads.length(); i++) {
-            if (undeads[i].undead_type == "undead_resident") continue;
+            if (undeads[i].undead_type == "undead_resident")
+                continue;
             int distanceToOrigin = abs(undeads[i].position - origin);
-            if (distanceToOrigin > PET_RANGE) continue;
+            if (distanceToOrigin > PET_RANGE)
+                continue;
             int distance = abs(undeads[i].position - referencePos);
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -1053,7 +1141,8 @@ bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int &out t
     } else if (targetKind == 2) {
         for (uint i = 0; i < ground_games.length(); i++) {
             int distanceToOrigin = abs(ground_games[i].position - origin);
-            if (distanceToOrigin > PET_RANGE) continue;
+            if (distanceToOrigin > PET_RANGE)
+                continue;
             int distance = abs(ground_games[i].position - referencePos);
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -1066,61 +1155,84 @@ bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int &out t
 }
 
 void update_pet_attack() {
-    if (!petActive) return;
-    if (!petOut) return;
-    if (petLoyalty <= 0) return;
-    if (is_pet_knocked_out()) return;
-    if (petAttackTimer.elapsed < PET_ATTACK_COOLDOWN) return;
-    if (petTravelActive) return;
+    if (!petActive)
+        return;
+    if (!petOut)
+        return;
+    if (petLoyalty <= 0)
+        return;
+    if (is_pet_knocked_out())
+        return;
+    if (petAttackTimer.elapsed < PET_ATTACK_COOLDOWN)
+        return;
+    if (petTravelActive)
+        return;
 
     int targetPos = -1;
     string targetLabel = "";
     int targetKind = -1;
-    if (!find_pet_attack_target(targetPos, targetLabel, targetKind)) return;
+    if (!find_pet_attack_target(targetPos, targetLabel, targetKind))
+        return;
 
     petAttackTimer.restart();
     start_pet_travel_attack(targetPos, targetLabel, targetKind);
 }
 
 void update_pet_follow() {
-    if (!petActive) return;
-    if (!petOut) return;
-    if (petAdventureMode) return;
-    if (is_pet_knocked_out()) return;
-    if (petTravelActive) return;
+    if (!petActive)
+        return;
+    if (!petOut)
+        return;
+    if (petAdventureMode)
+        return;
+    if (is_pet_knocked_out())
+        return;
+    if (petTravelActive)
+        return;
 
-    WorldDrop@ drop = find_pet_drop_target();
-    if (drop !is null) return;
+    WorldDrop @drop = find_pet_drop_target();
+    if (drop !is null)
+        return;
 
     int targetPos = -1;
     string targetLabel = "";
     int targetKind = -1;
-    if (find_pet_attack_target(targetPos, targetLabel, targetKind)) return;
+    if (find_pet_attack_target(targetPos, targetLabel, targetKind))
+        return;
 
-    if (is_pet_within_follow_comfort_distance()) return;
+    if (is_pet_within_follow_comfort_distance())
+        return;
     request_pet_follow();
 }
 
 void attempt_pet_random_find() {
-    if (!petActive) return;
-    if (!petOut) return;
-    if (petLoyalty < PET_LOYALTY_BONUS_THRESHOLD) return;
-    if (random(1, 100) > PET_RANDOM_FIND_CHANCE) return;
+    if (!petActive)
+        return;
+    if (!petOut)
+        return;
+    if (petLoyalty < PET_LOYALTY_BONUS_THRESHOLD)
+        return;
+    if (random(1, 100) > PET_RANDOM_FIND_CHANCE)
+        return;
 
     int[] possibleItems = {ITEM_STICKS, ITEM_VINES, ITEM_STONES, ITEM_CLAY};
     int itemType = possibleItems[random(0, possibleItems.length() - 1)];
     int added = add_to_stack(get_personal_count(itemType), 1);
-    if (added <= 0) return;
+    if (added <= 0)
+        return;
 
     add_personal_count(itemType, added);
     string itemName = (added == 1) ? item_registry[itemType].singular : item_registry[itemType].name;
-    queue_pet_event("Your " + get_pet_display_name() + " retrieved " + added + " " + itemName + ".", petPositionValid ? petPosition : x, false);
+    queue_pet_event("Your " + get_pet_display_name() + " retrieved " + added + " " + itemName + ".",
+                    petPositionValid ? petPosition : x, false);
     request_pet_follow();
 }
 
 void handle_pet_hourly_update(int hour) {
-    if (!petActive) return;
-    if (petLeaving) return;
+    if (!petActive)
+        return;
+    if (petLeaving)
+        return;
 
     if (petKnockoutHoursRemaining > 0) {
         petKnockoutHoursRemaining--;
@@ -1133,12 +1245,14 @@ void handle_pet_hourly_update(int hour) {
 
     if (petKnockoutHoursRemaining <= 0 && !petOut && petHealth > 0 && petHealth < PET_HEALTH_MAX) {
         petHealth += 1;
-        if (petHealth > PET_HEALTH_MAX) petHealth = PET_HEALTH_MAX;
+        if (petHealth > PET_HEALTH_MAX)
+            petHealth = PET_HEALTH_MAX;
     }
 
     if (petOut) {
         adjust_pet_loyalty(-1);
-        if (!petActive || petLeaving) return;
+        if (!petActive || petLeaving)
+            return;
         if (petLoyalty <= 1 && !petHungryWarned) {
             notify("A " + get_pet_display_name() + " is getting hungry.");
             petHungryWarned = true;

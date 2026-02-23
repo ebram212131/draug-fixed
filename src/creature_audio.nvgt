@@ -46,15 +46,16 @@ const int CREATURE_DEFAULT_FOOTSTEP_DISTANCE = 6;
 
 // Plays a creature's voice/alert sound with consistent positioning
 // Returns the sound handle for tracking
-int play_creature_voice(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
-{
+int play_creature_voice(string sound_file, int listener_x, int creature_x,
+                        float volume_step = CREATURE_DEFAULT_VOLUME_STEP) {
     return play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
 }
 
 // Plays a creature's footstep sound with consistent positioning
 // Only plays if within max_distance to avoid cluttering the soundscape
-void play_creature_footstep(int listener_x, int creature_x, int base_end, int grass_end, int max_distance = CREATURE_DEFAULT_FOOTSTEP_DISTANCE, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
-{
+void play_creature_footstep(int listener_x, int creature_x, int base_end, int grass_end,
+                            int max_distance = CREATURE_DEFAULT_FOOTSTEP_DISTANCE,
+                            float volume_step = CREATURE_DEFAULT_VOLUME_STEP) {
     int distance = creature_x - listener_x;
     if (distance < 0) {
         distance = -distance;
@@ -68,19 +69,18 @@ void play_creature_footstep(int listener_x, int creature_x, int base_end, int gr
 }
 
 // Plays a creature attack sound (hitting player, hitting barricade, etc.)
-void play_creature_attack_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
-{
+void play_creature_attack_sound(string sound_file, int listener_x, int creature_x,
+                                float volume_step = CREATURE_DEFAULT_VOLUME_STEP) {
     play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
 }
 
 // Plays a creature death/fall sound
-void play_creature_death_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
-{
+void play_creature_death_sound(string sound_file, int listener_x, int creature_x,
+                               float volume_step = CREATURE_DEFAULT_VOLUME_STEP) {
     play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
 }
 
-string get_creature_death_sound_from_alert(string alert_sound)
-{
+string get_creature_death_sound_from_alert(string alert_sound) {
     if (alert_sound == "") {
         return "";
     }
@@ -98,7 +98,7 @@ string get_creature_death_sound_from_alert(string alert_sound)
 
     if (filename == "bandit3" || filename == "bandit4") {
         string female_death = "sounds/enemies/bandit_female_dies.ogg";
-        if (file_exists(female_death)) {
+        if (audio_asset_exists(female_death)) {
             return female_death;
         }
     }
@@ -118,15 +118,15 @@ string get_creature_death_sound_from_alert(string alert_sound)
     }
 
     string death_sound = "sounds/enemies/" + filename + "_dies.ogg";
-    if (!file_exists(death_sound)) {
+    if (!audio_asset_exists(death_sound)) {
         return "";
     }
 
     return death_sound;
 }
 
-void play_creature_death_sounds(string default_sound, string alert_sound, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
-{
+void play_creature_death_sounds(string default_sound, string alert_sound, int listener_x, int creature_x,
+                                float volume_step = CREATURE_DEFAULT_VOLUME_STEP) {
     play_creature_death_sound(default_sound, listener_x, creature_x, volume_step);
 
     string death_sound = get_creature_death_sound_from_alert(alert_sound);
@@ -136,7 +136,7 @@ void play_creature_death_sounds(string default_sound, string alert_sound, int li
 }
 
 // Plays a creature hit/damage sound (when player damages the creature)
-void play_creature_hit_sound(string sound_file, int listener_x, int creature_x, float volume_step = CREATURE_DEFAULT_VOLUME_STEP)
-{
+void play_creature_hit_sound(string sound_file, int listener_x, int creature_x,
+                             float volume_step = CREATURE_DEFAULT_VOLUME_STEP) {
     play_1d_with_volume_step(sound_file, listener_x, creature_x, false, volume_step);
 }

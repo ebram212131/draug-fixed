@@ -42,7 +42,8 @@ int run_escape_from_hel() {
     while (true) {
         // Speed increases indefinitely until player can't keep up
         int step_time = base_step_time - (total_steps * 8);
-        if (step_time < 50) step_time = 50; // Minimum to prevent audio/timing issues
+        if (step_time < 50)
+            step_time = 50; // Minimum to prevent audio/timing issues
 
         handle_global_volume_keys();
 

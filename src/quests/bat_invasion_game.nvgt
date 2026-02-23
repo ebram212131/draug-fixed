@@ -25,8 +25,8 @@ int run_bat_invasion() {
 
     // Position configuration
     const int BAT_START_DISTANCE = 15; // How far left/right the bat starts
-    const int CENTER_TOLERANCE = 2; // How close to center counts as a hit
-    const int LISTENER_POS = 0; // Player is at center
+    const int CENTER_TOLERANCE = 2;    // How close to center counts as a hit
+    const int LISTENER_POS = 0;        // Player is at center
 
     for (int i = 0; i < turns; i++) {
         // Pick random bat sound

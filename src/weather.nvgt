@@ -21,12 +21,12 @@ bool rain_fading = false;
 float rain_fade_from_volume = WEATHER_MIN_VOLUME;
 float rain_fade_to_volume = WEATHER_MIN_VOLUME;
 timer rain_fade_timer;
-int rain_fade_duration = 0;  // Custom duration per fade
+int rain_fade_duration = 0; // Custom duration per fade
 
 // Thunder object state
 class ThunderStrike {
     int position;
-    int direction;  // -1 = moving west, 1 = moving east, 0 = stationary
+    int direction; // -1 = moving west, 1 = moving east, 0 = stationary
     int sound_handle;
     timer movement_timer;
     int movement_speed;
@@ -47,12 +47,13 @@ class ThunderStrike {
     }
 
     void update() {
-        if (direction == 0) return; // Stationary thunder
+        if (direction == 0)
+            return; // Stationary thunder
 
         if (movement_timer.elapsed >= movement_speed) {
             position += direction;
             movement_timer.restart();
-            
+
             // Update sound position
             if (sound_handle != -1 && p.sound_is_active(sound_handle)) {
                 p.update_sound_1d(sound_handle, position);
@@ -65,23 +66,16 @@ class ThunderStrike {
     }
 }
 
-ThunderStrike@[] active_thunder;
+ThunderStrike @[] active_thunder;
 timer thunder_timer;
 int next_thunder_interval = 0;
 
 // Sound file paths
-string[] wind_sounds = {
-    "",  // INTENSITY_NONE placeholder
-    "sounds/nature/wind_low.ogg",
-    "sounds/nature/wind_medium.ogg",
-    "sounds/nature/wind_high.ogg"
-};
+string[] wind_sounds = {"", // INTENSITY_NONE placeholder
+                        "sounds/nature/wind_low.ogg", "sounds/nature/wind_medium.ogg", "sounds/nature/wind_high.ogg"};
 
-string[] thunder_sounds = {
-    "sounds/nature/thunder_low.ogg",
-    "sounds/nature/thunder_medium.ogg",
-    "sounds/nature/thunder_high.ogg"
-};
+string[] thunder_sounds = {"sounds/nature/thunder_low.ogg", "sounds/nature/thunder_medium.ogg",
+                           "sounds/nature/thunder_high.ogg"};
 
 void init_weather() {
     stop_all_weather_sounds();
@@ -236,8 +230,10 @@ void maybe_change_wind_intensity() {
     if (random(1, 100) <= 30) {
         int change = random(-1, 1);
         int new_intensity = wind_intensity + change;
-        if (new_intensity < INTENSITY_LOW) new_intensity = INTENSITY_LOW;
-        if (new_intensity > INTENSITY_HIGH) new_intensity = INTENSITY_HIGH;
+        if (new_intensity < INTENSITY_LOW)
+            new_intensity = INTENSITY_LOW;
+        if (new_intensity > INTENSITY_HIGH)
+            new_intensity = INTENSITY_HIGH;
         wind_intensity = new_intensity;
     }
 }
@@ -246,8 +242,10 @@ void maybe_change_rain_intensity() {
     if (random(1, 100) <= 30) {
         int change = random(-1, 1);
         int new_intensity = rain_intensity + change;
-        if (new_intensity < INTENSITY_LOW) new_intensity = INTENSITY_LOW;
-        if (new_intensity > INTENSITY_HIGH) new_intensity = INTENSITY_HIGH;
+        if (new_intensity < INTENSITY_LOW)
+            new_intensity = INTENSITY_LOW;
+        if (new_intensity > INTENSITY_HIGH)
+            new_intensity = INTENSITY_HIGH;
         if (new_intensity != rain_intensity) {
             fade_rain_to_intensity(new_intensity);
         }
@@ -258,15 +256,19 @@ void maybe_change_storm_intensity() {
     // Possibly change wind
     if (random(1, 100) <= 25) {
         int new_wind = wind_intensity + random(-1, 1);
-        if (new_wind < INTENSITY_LOW) new_wind = INTENSITY_LOW;
-        if (new_wind > INTENSITY_HIGH) new_wind = INTENSITY_HIGH;
+        if (new_wind < INTENSITY_LOW)
+            new_wind = INTENSITY_LOW;
+        if (new_wind > INTENSITY_HIGH)
+            new_wind = INTENSITY_HIGH;
         wind_intensity = new_wind;
     }
     // Possibly change rain
     if (random(1, 100) <= 25) {
         int new_rain = rain_intensity + random(-1, 1);
-        if (new_rain < INTENSITY_LOW) new_rain = INTENSITY_LOW;
-        if (new_rain > INTENSITY_HIGH) new_rain = INTENSITY_HIGH;
+        if (new_rain < INTENSITY_LOW)
+            new_rain = INTENSITY_LOW;
+        if (new_rain > INTENSITY_HIGH)
+            new_rain = INTENSITY_HIGH;
         if (new_rain != rain_intensity) {
             fade_rain_to_intensity(new_rain);
         }
@@ -275,7 +277,8 @@ void maybe_change_storm_intensity() {
 
 // Wind gust implementation
 void update_wind_gusts() {
-    if (wind_intensity == INTENSITY_NONE) return;
+    if (wind_intensity == INTENSITY_NONE)
+        return;
 
     // Check if it's time for next gust
     if (wind_gust_timer.elapsed >= next_wind_gust_delay) {
@@ -286,7 +289,8 @@ void update_wind_gusts() {
 }
 
 void play_wind_gust() {
-    if (wind_intensity == INTENSITY_NONE || wind_intensity > INTENSITY_HIGH) return;
+    if (wind_intensity == INTENSITY_NONE || wind_intensity > INTENSITY_HIGH)
+        return;
 
     // Clean up previous wind gust if it's stale
     if (wind_sound_handle != -1 && !p.sound_is_active(wind_sound_handle)) {
@@ -300,14 +304,18 @@ void play_wind_gust() {
 
 // Rain fade implementation
 float get_rain_target_volume(int intensity) {
-    if (intensity == INTENSITY_NONE) return WEATHER_MIN_VOLUME;
-    if (intensity == INTENSITY_LOW) return RAIN_VOLUME_LIGHT;
-    if (intensity == INTENSITY_MEDIUM) return RAIN_VOLUME_MODERATE;
+    if (intensity == INTENSITY_NONE)
+        return WEATHER_MIN_VOLUME;
+    if (intensity == INTENSITY_LOW)
+        return RAIN_VOLUME_LIGHT;
+    if (intensity == INTENSITY_MEDIUM)
+        return RAIN_VOLUME_MODERATE;
     return RAIN_VOLUME_HEAVY;
 }
 
 void fade_rain_to_intensity(int new_intensity) {
-    if (new_intensity == rain_intensity && !rain_fading) return;
+    if (new_intensity == rain_intensity && !rain_fading)
+        return;
 
     // Complete any current fade
     if (rain_fading) {
@@ -337,18 +345,20 @@ void fade_rain_to_intensity(int new_intensity) {
 
     rain_fading = true;
     rain_fade_timer.restart();
-    rain_intensity = new_intensity;  // Track target intensity
+    rain_intensity = new_intensity; // Track target intensity
 }
 
 void update_rain_fade() {
-    if (!rain_fading) return;
+    if (!rain_fading)
+        return;
     if (rain_sound_handle == -1) {
         rain_fading = false;
         return;
     }
 
     float progress = float(rain_fade_timer.elapsed) / float(rain_fade_duration);
-    if (progress > 1.0) progress = 1.0;
+    if (progress > 1.0)
+        progress = 1.0;
 
     float current_vol = rain_fade_from_volume + ((rain_fade_to_volume - rain_fade_from_volume) * progress);
     p.update_sound_start_values(rain_sound_handle, 0.0, current_vol, 1.0);
@@ -384,7 +394,8 @@ void update_thunder() {
         }
     }
 
-    if (!thunder_enabled) return;
+    if (!thunder_enabled)
+        return;
 
     // Check if it's time for new thunder
     if (thunder_timer.elapsed >= next_thunder_interval) {
@@ -407,7 +418,7 @@ void spawn_thunder() {
     if (random(1, 100) > 20) {
         // Thunder moves in random direction - may move toward or away from player
         int spawn_direction = random(0, 1) == 0 ? -1 : 1;
-        direction = spawn_direction;  // Movement direction matches spawn side
+        direction = spawn_direction; // Movement direction matches spawn side
         int thunder_pos = x + (distance * spawn_direction);
 
         // Random speed: 100ms (fast rip) to 1200ms (slow roll) - halved from original
@@ -417,7 +428,7 @@ void spawn_thunder() {
         int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
 
         if (handle != -1) {
-            ThunderStrike@ strike = ThunderStrike(thunder_pos, direction, handle, speed);
+            ThunderStrike @strike = ThunderStrike(thunder_pos, direction, handle, speed);
             active_thunder.insert_last(strike);
         }
     } else {
@@ -429,7 +440,7 @@ void spawn_thunder() {
         int handle = play_1d_with_volume_step(thunder_file, x, thunder_pos, false, THUNDER_SOUND_VOLUME_STEP);
 
         if (handle != -1) {
-            ThunderStrike@ strike = ThunderStrike(thunder_pos, 0, handle, 0);
+            ThunderStrike @strike = ThunderStrike(thunder_pos, 0, handle, 0);
             active_thunder.insert_last(strike);
         }
     }
@@ -462,7 +473,7 @@ string serialize_weather() {
 }
 
 void deserialize_weather(string data) {
-    string[]@ parts = data.split("|");
+    string[] @parts = data.split("|");
     if (parts.length() < 4) {
         init_weather();
         return;

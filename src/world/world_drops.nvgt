@@ -13,24 +13,24 @@ class WorldDrop {
         // Start looping item sound at position
         sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
         if (sound_handle != -1) {
-             p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
+            p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
         }
     }
 
     void update() {
         if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
-             // Clean up invalid handle if it exists
-             if (sound_handle != -1) {
-                 p.destroy_sound(sound_handle);
-                 sound_handle = -1;
-             }
-             sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
-             if (sound_handle != -1) {
-                 p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
-             }
+            // Clean up invalid handle if it exists
+            if (sound_handle != -1) {
+                p.destroy_sound(sound_handle);
+                sound_handle = -1;
+            }
+            sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
+            if (sound_handle != -1) {
+                p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
+            }
         } else {
-             // Update source position for 1d sound
-             p.update_sound_1d(sound_handle, position);
+            // Update source position for 1d sound
+            p.update_sound_1d(sound_handle, position);
         }
     }
 
@@ -40,11 +40,10 @@ class WorldDrop {
             sound_handle = -1;
         }
     }
-}
-WorldDrop@[] world_drops;
+} WorldDrop @[] world_drops;
 
 void add_world_drop(int pos, string type) {
-    WorldDrop@ d = WorldDrop(pos, type);
+    WorldDrop @d = WorldDrop(pos, type);
     world_drops.insert_last(d);
 }
 
@@ -55,7 +54,8 @@ void update_world_drops() {
     bool limit_audio = (areaStarts.length() > 0);
 
     for (uint i = 0; i < world_drops.length(); i++) {
-        if (limit_audio && !range_overlaps_active_areas(world_drops[i].position, world_drops[i].position, areaStarts, areaEnds)) {
+        if (limit_audio &&
+            !range_overlaps_active_areas(world_drops[i].position, world_drops[i].position, areaStarts, areaEnds)) {
             world_drops[i].destroy();
             continue;
         }
@@ -63,7 +63,7 @@ void update_world_drops() {
     }
 }
 
-WorldDrop@ get_drop_at(int pos) {
+WorldDrop @get_drop_at(int pos) {
     for (uint i = 0; i < world_drops.length(); i++) {
         if (world_drops[i].position == pos) {
             return @world_drops[i];
@@ -100,7 +100,7 @@ bool try_pickup_small_game(string game_type) {
     return true;
 }
 
-bool try_pickup_world_drop(WorldDrop@ drop) {
+bool try_pickup_world_drop(WorldDrop @drop) {
     if (get_flying_creature_config_by_drop_type(drop.type) !is null) {
         return try_pickup_small_game(drop.type);
     }

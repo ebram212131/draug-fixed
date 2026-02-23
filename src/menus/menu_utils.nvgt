@@ -28,7 +28,7 @@ bool menu_background_tick() {
     update_notifications();
 
     // Fire damage check (only if not jumping)
-    WorldFire@ fire_on_tile = get_fire_at(x);
+    WorldFire @fire_on_tile = get_fire_at(x);
     if (fire_on_tile != null && !jumping && fire_damage_timer.elapsed > 1000) {
         player_health--;
         fire_damage_timer.restart();
@@ -37,7 +37,7 @@ bool menu_background_tick() {
 
     // Healing in base area
     if (x <= BASE_END && player_health < max_health) {
-        WorldHerbGarden@ herb_garden = get_herb_garden_at_base();
+        WorldHerbGarden @herb_garden = get_herb_garden_at_base();
         int heal_interval = (herb_garden != null) ? 30000 : 150000; // 30 seconds with garden, 2.5 minutes without
 
         if (healing_timer.elapsed > heal_interval) {
@@ -62,18 +62,21 @@ bool menu_background_tick() {
 
 void play_menu_move_sound() {
     string soundFile = "sounds/menu/menu_move.ogg";
-    if (!file_exists(soundFile)) return;
+    if (!audio_asset_exists(soundFile))
+        return;
     p.play_stationary(soundFile, false);
 }
 
 void play_menu_select_sound() {
     string soundFile = "sounds/menu/menu_select.ogg";
-    if (!file_exists(soundFile)) return;
+    if (!audio_asset_exists(soundFile))
+        return;
     p.play_stationary(soundFile, false);
 }
 
-string join_string_list(const string[]@ items) {
-    if (@items == null || items.length() == 0) return "";
+string join_string_list(const string[] @items) {
+    if (@items == null || items.length() == 0)
+        return "";
     string result = items[0];
     for (uint i = 1; i < items.length(); i++) {
         result += ", " + items[i];
@@ -100,7 +103,8 @@ string get_base_fire_status() {
             }
         }
     }
-    if (total == 0) return "No fires in base";
+    if (total == 0)
+        return "No fires in base";
     return "Fires in base: " + burning + " burning, " + total + " total";
 }
 
@@ -108,10 +112,12 @@ string get_menu_filter_letter() {
     return menu_get_filter_letter();
 }
 
-void apply_menu_filter(const string &in filter_text, const string[]@ options, int[]@ filtered_indices, string[]@ filtered_options) {
+void apply_menu_filter(const string& in filter_text, const string[] @options, int[] @filtered_indices,
+                       string[] @filtered_options) {
     menu_apply_prefix_filter(filter_text, options, filtered_indices, filtered_options);
 }
 
-bool update_menu_filter_state(string &inout filter_text, const string[]@ options, int[]@ filtered_indices, string[]@ filtered_options, int &inout selection) {
+bool update_menu_filter_state(string& inout filter_text, const string[] @options, int[] @filtered_indices,
+                              string[] @filtered_options, int& inout selection) {
     return menu_update_prefix_filter(filter_text, options, filtered_indices, filtered_options, selection);
 }

@@ -27,7 +27,7 @@ class HideoutBandit {
     timer attackTimer;
     int moveInterval;
 
-    HideoutBandit(int pos, const string&in alert, const string&in weapon, int interval) {
+    HideoutBandit(int pos, const string& in alert, const string& in weapon, int interval) {
         position = pos;
         health = BANDIT_HEALTH;
         alertSound = alert;
@@ -40,7 +40,7 @@ class HideoutBandit {
     }
 }
 
-HideoutBandit@[] hideoutBandits;
+HideoutBandit @[] hideoutBandits;
 string[] hideoutTerrain;
 int hideoutPlayerX = 0;
 int hideoutPlayerFacing = 1; // 0 = west, 1 = east
@@ -74,8 +74,10 @@ void restart_hideout_adventure_timers() {
 
 string pick_hideout_terrain() {
     int roll = random(0, 2);
-    if (roll == 0) return "grass";
-    if (roll == 1) return "gravel";
+    if (roll == 0)
+        return "grass";
+    if (roll == 1)
+        return "gravel";
     return "stone";
 }
 
@@ -96,30 +98,35 @@ void build_hideout_terrain() {
 }
 
 string get_hideout_terrain_at(int pos) {
-    if (pos < 0 || pos >= int(hideoutTerrain.length())) return "grass";
+    if (pos < 0 || pos >= int(hideoutTerrain.length()))
+        return "grass";
     string terrain = hideoutTerrain[pos];
-    if (terrain == "") return "grass";
+    if (terrain == "")
+        return "grass";
     return terrain;
 }
 
 string get_hideout_footstep_sound(int pos) {
     string terrain = get_hideout_terrain_at(pos);
-    if (terrain == "stone") return "sounds/terrain/stone.ogg";
-    if (terrain == "gravel") return "sounds/terrain/gravel.ogg";
+    if (terrain == "stone")
+        return "sounds/terrain/stone.ogg";
+    if (terrain == "gravel")
+        return "sounds/terrain/gravel.ogg";
     return "sounds/terrain/grass.ogg";
 }
 
 void play_hideout_player_footstep() {
     string soundFile = get_hideout_footstep_sound(hideoutPlayerX);
-    if (file_exists(soundFile)) {
+    if (audio_asset_exists(soundFile)) {
         p.play_stationary(soundFile, false);
     }
 }
 
 void play_hideout_positional_footstep(int listenerX, int stepX, int maxDistance, float volumeStep) {
-    if (abs(stepX - listenerX) > maxDistance) return;
+    if (abs(stepX - listenerX) > maxDistance)
+        return;
     string soundFile = get_hideout_footstep_sound(stepX);
-    if (file_exists(soundFile)) {
+    if (audio_asset_exists(soundFile)) {
         play_1d_with_volume_step(soundFile, listenerX, stepX, false, volumeStep);
     }
 }
@@ -135,7 +142,7 @@ void clear_hideout_bandits() {
     hideoutBandits.resize(0);
 }
 
-HideoutBandit@ get_hideout_bandit_at(int pos) {
+HideoutBandit @get_hideout_bandit_at(int pos) {
     for (uint i = 0; i < hideoutBandits.length(); i++) {
         if (hideoutBandits[i].position == pos) {
             return @hideoutBandits[i];
@@ -144,7 +151,8 @@ HideoutBandit@ get_hideout_bandit_at(int pos) {
     return null;
 }
 
-bool pet_find_hideout_target(int originPos, int referencePos, int &out targetPos, string &out targetLabel, int &out targetKind) {
+bool pet_find_hideout_target(int originPos, int referencePos, int& out targetPos, string& out targetLabel,
+                             int& out targetKind) {
     int bestDistance = PET_RANGE + 1;
     targetPos = -1;
     targetLabel = "";
@@ -152,7 +160,8 @@ bool pet_find_hideout_target(int originPos, int referencePos, int &out targetPos
 
     for (uint i = 0; i < hideoutBandits.length(); i++) {
         int distanceToOrigin = abs(hideoutBandits[i].position - originPos);
-        if (distanceToOrigin > PET_RANGE) continue;
+        if (distanceToOrigin > PET_RANGE)
+            continue;
         int distance = abs(hideoutBandits[i].position - referencePos);
         if (distance < bestDistance) {
             bestDistance = distance;
@@ -166,19 +175,24 @@ bool pet_find_hideout_target(int originPos, int referencePos, int &out targetPos
 }
 
 bool pet_damage_hideout_target(int targetKind, int targetPos, int damage) {
-    if (targetKind != 0) return false;
+    if (targetKind != 0)
+        return false;
     return damage_hideout_bandit_at(targetPos, damage);
 }
 
 int clamp_hideout_spawn_start(int startX) {
-    if (startX < 0) return 0;
-    if (startX >= BANDIT_HIDEOUT_MAP_SIZE) return BANDIT_HIDEOUT_MAP_SIZE - 1;
+    if (startX < 0)
+        return 0;
+    if (startX >= BANDIT_HIDEOUT_MAP_SIZE)
+        return BANDIT_HIDEOUT_MAP_SIZE - 1;
     return startX;
 }
 
 int clamp_hideout_spawn_end(int endX) {
-    if (endX < 0) return 0;
-    if (endX >= BANDIT_HIDEOUT_MAP_SIZE) return BANDIT_HIDEOUT_MAP_SIZE - 1;
+    if (endX < 0)
+        return 0;
+    if (endX >= BANDIT_HIDEOUT_MAP_SIZE)
+        return BANDIT_HIDEOUT_MAP_SIZE - 1;
     return endX;
 }
 
@@ -194,8 +208,10 @@ int pick_hideout_spawn_position(int startX, int endX) {
     int spawnX = -1;
     for (int attempt = 0; attempt < 20; attempt++) {
         int candidate = random(startClamp, endClamp);
-        if (candidate == hideoutPlayerX) continue;
-        if (get_hideout_bandit_at(candidate) != null) continue;
+        if (candidate == hideoutPlayerX)
+            continue;
+        if (get_hideout_bandit_at(candidate) != null)
+            continue;
         spawnX = candidate;
         break;
     }
@@ -208,13 +224,15 @@ int pick_hideout_spawn_position(int startX, int endX) {
 void spawn_hideout_bandit_in_range(int startX, int endX) {
     int spawnX = pick_hideout_spawn_position(startX, endX);
     string alertSound = pick_invader_alert_sound("bandit");
-    if (alertSound == "") alertSound = "sounds/enemies/bandit1.ogg";
+    if (alertSound == "")
+        alertSound = "sounds/enemies/bandit1.ogg";
     string weaponType = (random(0, 1) == 0) ? "spear" : "axe";
     int moveInterval = random(BANDIT_MOVE_INTERVAL_MIN, BANDIT_MOVE_INTERVAL_MAX);
 
-    HideoutBandit@ bandit = HideoutBandit(spawnX, alertSound, weaponType, moveInterval);
+    HideoutBandit @bandit = HideoutBandit(spawnX, alertSound, weaponType, moveInterval);
     hideoutBandits.insert_last(bandit);
-    bandit.soundHandle = play_1d_with_volume_step(bandit.alertSound, hideoutPlayerX, bandit.position, true, BANDIT_SOUND_VOLUME_STEP);
+    bandit.soundHandle =
+        play_1d_with_volume_step(bandit.alertSound, hideoutPlayerX, bandit.position, true, BANDIT_SOUND_VOLUME_STEP);
 }
 
 void spawn_hideout_bandits_initial() {
@@ -228,7 +246,8 @@ void spawn_hideout_bandits_initial() {
 void respawn_hideout_bandit() {
     int startSpawnStart = 0;
     int startSpawnEnd = BANDIT_HIDEOUT_START_SPAWN_RANGE - 1;
-    if (startSpawnEnd > hideoutBaseX) startSpawnEnd = hideoutBaseX;
+    if (startSpawnEnd > hideoutBaseX)
+        startSpawnEnd = hideoutBaseX;
 
     int baseSpawnStart = hideoutBaseX - (BANDIT_HIDEOUT_BASE_SPAWN_RANGE - 1);
     int baseSpawnEnd = hideoutBaseX;
@@ -250,8 +269,10 @@ void init_bandit_hideout_adventure() {
     hideoutPlayerJumping = false;
 
     int barricadeBase = current_day * BANDIT_HIDEOUT_BARRICADE_HP_PER_DAY;
-    if (barricadeBase < BANDIT_HIDEOUT_BARRICADE_HP_PER_DAY) barricadeBase = BANDIT_HIDEOUT_BARRICADE_HP_PER_DAY;
-    if (barricadeBase > BANDIT_HIDEOUT_BARRICADE_HP_MAX) barricadeBase = BANDIT_HIDEOUT_BARRICADE_HP_MAX;
+    if (barricadeBase < BANDIT_HIDEOUT_BARRICADE_HP_PER_DAY)
+        barricadeBase = BANDIT_HIDEOUT_BARRICADE_HP_PER_DAY;
+    if (barricadeBase > BANDIT_HIDEOUT_BARRICADE_HP_MAX)
+        barricadeBase = BANDIT_HIDEOUT_BARRICADE_HP_MAX;
     hideoutBarricadeMax = barricadeBase;
     hideoutBarricadeHealth = barricadeBase;
 
@@ -331,9 +352,13 @@ void run_bandit_hideout_adventure() {
 
         if (key_pressed(KEY_X)) {
             int distanceToBase = hideoutBaseX - hideoutPlayerX;
-            if (distanceToBase < 0) distanceToBase = 0;
+            if (distanceToBase < 0)
+                distanceToBase = 0;
             string terrain = get_hideout_terrain_at(hideoutPlayerX);
-            speak_with_history("x " + hideoutPlayerX + ", terrain " + terrain + ". Base " + distanceToBase + " tiles east. Barricade " + hideoutBarricadeHealth + " of " + hideoutBarricadeMax + ".", true);
+            speak_with_history("x " + hideoutPlayerX + ", terrain " + terrain + ". Base " + distanceToBase +
+                                   " tiles east. Barricade " + hideoutBarricadeHealth + " of " + hideoutBarricadeMax +
+                                   ".",
+                               true);
         }
 
         handle_hideout_player_movement();
@@ -381,12 +406,14 @@ void handle_hideout_player_movement() {
             hideoutPlayerFacing = 0;
             hideoutPlayerX--;
             hideoutWalkTimer.restart();
-            if (player_health > 0 && !hideoutPlayerJumping) play_hideout_player_footstep();
+            if (player_health > 0 && !hideoutPlayerJumping)
+                play_hideout_player_footstep();
         } else if (key_down(KEY_RIGHT) && hideoutPlayerX < hideoutBaseX) {
             hideoutPlayerFacing = 1;
             hideoutPlayerX++;
             hideoutWalkTimer.restart();
-            if (player_health > 0 && !hideoutPlayerJumping) play_hideout_player_footstep();
+            if (player_health > 0 && !hideoutPlayerJumping)
+                play_hideout_player_footstep();
         }
     }
 
@@ -444,13 +471,17 @@ void handle_hideout_player_actions() {
     }
 
     if (!bow_equipped && !bow_drawing && !sling_equipped && !sling_charging) {
-        if (fishing_pole_equipped) return;
+        if (fishing_pole_equipped)
+            return;
         int weaponType = get_hideout_melee_weapon_type();
-        if (weaponType == -1) return;
+        if (weaponType == -1)
+            return;
 
         int attackCooldown = 1000;
-        if (weaponType == ADVENTURE_WEAPON_SPEAR) attackCooldown = 800;
-        if (weaponType == ADVENTURE_WEAPON_AXE) attackCooldown = 1600;
+        if (weaponType == ADVENTURE_WEAPON_SPEAR)
+            attackCooldown = 800;
+        if (weaponType == ADVENTURE_WEAPON_AXE)
+            attackCooldown = 1600;
 
         if (ctrlDown && hideoutAttackTimer.elapsed > attackCooldown) {
             hideoutAttackTimer.restart();
@@ -506,8 +537,10 @@ void perform_hideout_search() {
 }
 
 int get_hideout_melee_weapon_type() {
-    if (spear_equipped) return ADVENTURE_WEAPON_SPEAR;
-    if (axe_equipped) return ADVENTURE_WEAPON_AXE;
+    if (spear_equipped)
+        return ADVENTURE_WEAPON_SPEAR;
+    if (axe_equipped)
+        return ADVENTURE_WEAPON_AXE;
     return -1;
 }
 
@@ -550,18 +583,23 @@ bool hideout_melee_hit(int weaponType) {
 }
 
 bool apply_hideout_barricade_damage(int damage) {
-    if (damage <= 0) return false;
-    if (hideoutBarricadeHealth <= 0) return false;
+    if (damage <= 0)
+        return false;
+    if (hideoutBarricadeHealth <= 0)
+        return false;
     hideoutBarricadeHealth -= damage;
-    if (hideoutBarricadeHealth < 0) hideoutBarricadeHealth = 0;
-    play_1d_with_volume_step("sounds/weapons/axe_hit.ogg", hideoutPlayerX, hideoutBaseX, false, BANDIT_SOUND_VOLUME_STEP);
+    if (hideoutBarricadeHealth < 0)
+        hideoutBarricadeHealth = 0;
+    play_1d_with_volume_step("sounds/weapons/axe_hit.ogg", hideoutPlayerX, hideoutBaseX, false,
+                             BANDIT_SOUND_VOLUME_STEP);
     return true;
 }
 
 int find_hideout_ranged_target(int playerX, int direction, int range) {
     for (int dist = 1; dist <= range; dist++) {
         int checkX = playerX + (dist * direction);
-        if (checkX < 0 || checkX >= BANDIT_HIDEOUT_MAP_SIZE) break;
+        if (checkX < 0 || checkX >= BANDIT_HIDEOUT_MAP_SIZE)
+            break;
 
         if (get_hideout_bandit_at(checkX) != null) {
             return checkX;
@@ -576,7 +614,8 @@ int find_hideout_ranged_target(int playerX, int direction, int range) {
 
 int bandit_hideout_ranged_attack(int playerX, int direction, int range, int weaponType, int damage) {
     int targetX = find_hideout_ranged_target(playerX, direction, range);
-    if (targetX == -1) return -1;
+    if (targetX == -1)
+        return -1;
 
     if (targetX == hideoutBaseX) {
         apply_hideout_barricade_damage(damage);
@@ -602,7 +641,8 @@ bool damage_hideout_bandit_at(int pos, int damage) {
                 if (hideoutBandits[i].inWeaponRange) {
                     play_weapon_range_sound("sounds/enemies/exit_range.ogg", hideoutBandits[i].position);
                 }
-                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", hideoutBandits[i].alertSound, hideoutPlayerX, pos, BANDIT_SOUND_VOLUME_STEP);
+                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", hideoutBandits[i].alertSound,
+                                           hideoutPlayerX, pos, BANDIT_SOUND_VOLUME_STEP);
                 hideoutBandits.remove_at(i);
                 hideoutBanditsKilled++;
                 respawn_hideout_bandit();
@@ -616,37 +656,46 @@ bool damage_hideout_bandit_at(int pos, int damage) {
 void update_hideout_player_jump() {
     if (hideoutPlayerJumping && hideoutJumpTimer.elapsed > 850) {
         hideoutPlayerJumping = false;
-        if (player_health > 0) play_hideout_player_footstep();
+        if (player_health > 0)
+            play_hideout_player_footstep();
     }
 }
 
-bool try_hideout_bandit_attack_player(HideoutBandit@ bandit) {
-    if (player_health <= 0) return false;
-    if (abs(bandit.position - hideoutPlayerX) > 1) return false;
-    if (bandit.attackTimer.elapsed < BANDIT_ATTACK_INTERVAL) return false;
+bool try_hideout_bandit_attack_player(HideoutBandit @bandit) {
+    if (player_health <= 0)
+        return false;
+    if (abs(bandit.position - hideoutPlayerX) > 1)
+        return false;
+    if (bandit.attackTimer.elapsed < BANDIT_ATTACK_INTERVAL)
+        return false;
 
     bandit.attackTimer.restart();
 
     if (bandit.weaponType == "spear") {
-        play_creature_attack_sound("sounds/weapons/spear_swing.ogg", hideoutPlayerX, bandit.position, BANDIT_SOUND_VOLUME_STEP);
+        play_creature_attack_sound("sounds/weapons/spear_swing.ogg", hideoutPlayerX, bandit.position,
+                                   BANDIT_SOUND_VOLUME_STEP);
     } else {
-        play_creature_attack_sound("sounds/weapons/axe_swing.ogg", hideoutPlayerX, bandit.position, BANDIT_SOUND_VOLUME_STEP);
+        play_creature_attack_sound("sounds/weapons/axe_swing.ogg", hideoutPlayerX, bandit.position,
+                                   BANDIT_SOUND_VOLUME_STEP);
     }
 
     int damage = random(BANDIT_DAMAGE_MIN, BANDIT_DAMAGE_MAX);
     player_health -= damage;
-    if (player_health < 0) player_health = 0;
+    if (player_health < 0)
+        player_health = 0;
 
     if (bandit.weaponType == "spear") {
-        play_creature_attack_sound("sounds/weapons/spear_hit.ogg", hideoutPlayerX, bandit.position, BANDIT_SOUND_VOLUME_STEP);
+        play_creature_attack_sound("sounds/weapons/spear_hit.ogg", hideoutPlayerX, bandit.position,
+                                   BANDIT_SOUND_VOLUME_STEP);
     } else {
-        play_creature_attack_sound("sounds/weapons/axe_hit.ogg", hideoutPlayerX, bandit.position, BANDIT_SOUND_VOLUME_STEP);
+        play_creature_attack_sound("sounds/weapons/axe_hit.ogg", hideoutPlayerX, bandit.position,
+                                   BANDIT_SOUND_VOLUME_STEP);
     }
     play_player_damage_sound();
     return true;
 }
 
-void update_hideout_bandit_audio(HideoutBandit@ bandit) {
+void update_hideout_bandit_audio(HideoutBandit @bandit) {
     if (bandit.soundHandle != -1 && p.sound_is_active(bandit.soundHandle)) {
         p.update_sound_1d(bandit.soundHandle, bandit.position);
         return;
@@ -654,10 +703,11 @@ void update_hideout_bandit_audio(HideoutBandit@ bandit) {
     if (bandit.soundHandle != -1) {
         p.destroy_sound(bandit.soundHandle);
     }
-    bandit.soundHandle = play_1d_with_volume_step(bandit.alertSound, hideoutPlayerX, bandit.position, true, BANDIT_SOUND_VOLUME_STEP);
+    bandit.soundHandle =
+        play_1d_with_volume_step(bandit.alertSound, hideoutPlayerX, bandit.position, true, BANDIT_SOUND_VOLUME_STEP);
 }
 
-void update_hideout_bandit(HideoutBandit@ bandit) {
+void update_hideout_bandit(HideoutBandit @bandit) {
     update_weapon_range_audio_with_listener(hideoutPlayerX, bandit.position, bandit.inWeaponRange);
 
     if (try_hideout_bandit_attack_player(bandit)) {
@@ -672,15 +722,18 @@ void update_hideout_bandit(HideoutBandit@ bandit) {
     bandit.moveTimer.restart();
 
     int direction = 0;
-    if (hideoutPlayerX > bandit.position) direction = 1;
-    else if (hideoutPlayerX < bandit.position) direction = -1;
+    if (hideoutPlayerX > bandit.position)
+        direction = 1;
+    else if (hideoutPlayerX < bandit.position)
+        direction = -1;
 
     if (direction != 0) {
         int targetX = bandit.position + direction;
         if (targetX >= 0 && targetX < BANDIT_HIDEOUT_MAP_SIZE) {
             if (get_hideout_bandit_at(targetX) == null) {
                 bandit.position = targetX;
-                play_hideout_positional_footstep(hideoutPlayerX, bandit.position, BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
+                play_hideout_positional_footstep(hideoutPlayerX, bandit.position, BANDIT_FOOTSTEP_MAX_DISTANCE,
+                                                 BANDIT_SOUND_VOLUME_STEP);
             }
         }
     }
@@ -695,12 +748,16 @@ void update_hideout_bandits() {
 }
 
 int add_hideout_storage_item(int itemType, int amount) {
-    if (amount <= 0) return 0;
+    if (amount <= 0)
+        return 0;
     int capacity = get_storage_stack_limit() - get_storage_count(itemType);
-    if (capacity <= 0) return 0;
+    if (capacity <= 0)
+        return 0;
     int addedAmount = amount;
-    if (addedAmount > capacity) addedAmount = capacity;
-    if (addedAmount <= 0) return 0;
+    if (addedAmount > capacity)
+        addedAmount = capacity;
+    if (addedAmount <= 0)
+        return 0;
 
     add_storage_count(itemType, addedAmount);
 
@@ -728,8 +785,10 @@ void give_bandit_hideout_rewards() {
 
     if (world_altars.length() > 0) {
         double favorReward = BANDIT_HIDEOUT_BASE_FAVOR + (hideoutBanditsKilled * BANDIT_HIDEOUT_FAVOR_PER_KILL);
-        if (favorReward > BANDIT_HIDEOUT_FAVOR_MAX) favorReward = BANDIT_HIDEOUT_FAVOR_MAX;
-        if (favorReward < BANDIT_HIDEOUT_BASE_FAVOR) favorReward = BANDIT_HIDEOUT_BASE_FAVOR;
+        if (favorReward > BANDIT_HIDEOUT_FAVOR_MAX)
+            favorReward = BANDIT_HIDEOUT_FAVOR_MAX;
+        if (favorReward < BANDIT_HIDEOUT_BASE_FAVOR)
+            favorReward = BANDIT_HIDEOUT_BASE_FAVOR;
         favor += favorReward;
         rewards.insert_last("Favor awarded: " + format_favor(favorReward) + ".");
     } else {
@@ -745,9 +804,11 @@ void give_bandit_hideout_rewards() {
         bool anyItems = false;
         for (int itemType = 0; itemType < ITEM_COUNT; itemType++) {
             int roll = random(0, BANDIT_HIDEOUT_ITEM_REWARD_MAX);
-            if (roll <= 0) continue;
+            if (roll <= 0)
+                continue;
             int addedAmount = add_hideout_storage_item(itemType, roll);
-            if (addedAmount <= 0) continue;
+            if (addedAmount <= 0)
+                continue;
             rewards.insert_last(get_item_display_name(itemType) + ": +" + addedAmount + ".");
             anyItems = true;
         }
@@ -785,7 +846,8 @@ void give_bandit_hideout_rewards() {
         int survivorRoll = random(1, 100);
         if (survivorRoll <= 50) {
             residents_count += 1;
-            if (residents_count > MAX_RESIDENTS) residents_count = MAX_RESIDENTS;
+            if (residents_count > MAX_RESIDENTS)
+                residents_count = MAX_RESIDENTS;
             rewards.insert_last("");
             rewards.insert_last("A survivor joins your base.");
         } else {

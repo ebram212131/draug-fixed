@@ -15,13 +15,20 @@ bool has_building_options() {
         }
     }
 
-    if (x > BASE_END || !base_has_firepit) return true;
-    if (x > BASE_END || !base_has_fire) return true;
-    if (get_herb_garden_at_base() == null) return true;
-    if (storage_level < STORAGE_LEVEL_UPGRADE_2) return true;
-    if (world_pastures.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) return true;
-    if (world_stables.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) return true;
-    if (world_altars.length() == 0) return true;
+    if (x > BASE_END || !base_has_firepit)
+        return true;
+    if (x > BASE_END || !base_has_fire)
+        return true;
+    if (get_herb_garden_at_base() == null)
+        return true;
+    if (storage_level < STORAGE_LEVEL_UPGRADE_2)
+        return true;
+    if (world_pastures.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1)
+        return true;
+    if (world_stables.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1)
+        return true;
+    if (world_altars.length() == 0)
+        return true;
     return false;
 }
 
@@ -95,7 +102,7 @@ void run_buildings_menu() {
     }
     speak_with_history("Buildings. " + options[selection], true);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -108,27 +115,36 @@ void run_buildings_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
             int building = building_types[selection];
-            if (building == 0) craft_firepit();
-            else if (building == 1) craft_campfire();
-            else if (building == 2) craft_herb_garden();
-            else if (building == 3) craft_storage();
-            else if (building == 4) craft_pasture();
-            else if (building == 5) craft_stable();
-            else if (building == 6) craft_altar();
+            if (building == 0)
+                craft_firepit();
+            else if (building == 1)
+                craft_campfire();
+            else if (building == 2)
+                craft_herb_garden();
+            else if (building == 3)
+                craft_storage();
+            else if (building == 4)
+                craft_pasture();
+            else if (building == 5)
+                craft_stable();
+            else if (building == 6)
+                craft_altar();
             break;
         }
     }
@@ -152,7 +168,8 @@ void craft_firepit() {
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_STONES) < 9) missing += "9 stones ";
+    if (get_personal_count(ITEM_STONES) < 9)
+        missing += "9 stones ";
 
     if (missing == "") {
         simulate_crafting(9);
@@ -166,7 +183,7 @@ void craft_firepit() {
 
 void craft_campfire() {
     // Check if there's a firepit within 2 tiles
-    WorldFirepit@ firepit = get_firepit_near(x, 2);
+    WorldFirepit @firepit = get_firepit_near(x, 2);
     if (firepit == null) {
         speak_with_history("You need a firepit within 2 tiles to build a fire.", true);
         return;
@@ -183,8 +200,10 @@ void craft_campfire() {
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_LOGS) < 1) missing += "1 log ";
-    if (get_personal_count(ITEM_STICKS) < 2) missing += "2 sticks ";
+    if (get_personal_count(ITEM_LOGS) < 1)
+        missing += "1 log ";
+    if (get_personal_count(ITEM_STICKS) < 2)
+        missing += "2 sticks ";
 
     if (missing == "") {
         simulate_crafting(3);
@@ -212,9 +231,12 @@ void craft_herb_garden() {
     }
 
     string missing = "";
-    if (get_personal_count(ITEM_STONES) < 9) missing += "9 stones ";
-    if (get_personal_count(ITEM_VINES) < 3) missing += "3 vines ";
-    if (get_personal_count(ITEM_LOGS) < 2) missing += "2 logs ";
+    if (get_personal_count(ITEM_STONES) < 9)
+        missing += "9 stones ";
+    if (get_personal_count(ITEM_VINES) < 3)
+        missing += "3 vines ";
+    if (get_personal_count(ITEM_LOGS) < 2)
+        missing += "2 logs ";
 
     if (missing == "") {
         simulate_crafting(14);
@@ -252,9 +274,12 @@ void craft_storage() {
         newCapacity = BASE_STORAGE_UPGRADE_2_MAX;
         craftTime = 46;
     }
-    if (get_personal_count(ITEM_LOGS) < logCost) missing += logCost + " logs ";
-    if (get_personal_count(ITEM_STONES) < stoneCost) missing += stoneCost + " stones ";
-    if (get_personal_count(ITEM_VINES) < vineCost) missing += vineCost + " vines ";
+    if (get_personal_count(ITEM_LOGS) < logCost)
+        missing += logCost + " logs ";
+    if (get_personal_count(ITEM_STONES) < stoneCost)
+        missing += stoneCost + " stones ";
+    if (get_personal_count(ITEM_VINES) < vineCost)
+        missing += vineCost + " vines ";
 
     if (missing == "") {
         simulate_crafting(craftTime);
@@ -285,8 +310,10 @@ void craft_pasture() {
         return;
     }
     string missing = "";
-    if (get_personal_count(ITEM_LOGS) < PASTURE_LOG_COST) missing += PASTURE_LOG_COST + " logs ";
-    if (get_personal_count(ITEM_ROPES) < PASTURE_ROPE_COST) missing += PASTURE_ROPE_COST + " ropes ";
+    if (get_personal_count(ITEM_LOGS) < PASTURE_LOG_COST)
+        missing += PASTURE_LOG_COST + " logs ";
+    if (get_personal_count(ITEM_ROPES) < PASTURE_ROPE_COST)
+        missing += PASTURE_ROPE_COST + " ropes ";
 
     if (missing == "") {
         simulate_crafting(28);
@@ -313,9 +340,12 @@ void craft_stable() {
         return;
     }
     string missing = "";
-    if (get_personal_count(ITEM_LOGS) < STABLE_LOG_COST) missing += STABLE_LOG_COST + " logs ";
-    if (get_personal_count(ITEM_STONES) < STABLE_STONE_COST) missing += STABLE_STONE_COST + " stones ";
-    if (get_personal_count(ITEM_VINES) < STABLE_VINE_COST) missing += STABLE_VINE_COST + " vines ";
+    if (get_personal_count(ITEM_LOGS) < STABLE_LOG_COST)
+        missing += STABLE_LOG_COST + " logs ";
+    if (get_personal_count(ITEM_STONES) < STABLE_STONE_COST)
+        missing += STABLE_STONE_COST + " stones ";
+    if (get_personal_count(ITEM_VINES) < STABLE_VINE_COST)
+        missing += STABLE_VINE_COST + " vines ";
 
     if (missing == "") {
         simulate_crafting(35);
@@ -339,8 +369,10 @@ void craft_altar() {
         return;
     }
     string missing = "";
-    if (get_personal_count(ITEM_STONES) < ALTAR_STONE_COST) missing += ALTAR_STONE_COST + " stones ";
-    if (get_personal_count(ITEM_STICKS) < ALTAR_STICK_COST) missing += ALTAR_STICK_COST + " sticks ";
+    if (get_personal_count(ITEM_STONES) < ALTAR_STONE_COST)
+        missing += ALTAR_STONE_COST + " stones ";
+    if (get_personal_count(ITEM_STICKS) < ALTAR_STICK_COST)
+        missing += ALTAR_STICK_COST + " sticks ";
 
     if (missing == "") {
         simulate_crafting(12);

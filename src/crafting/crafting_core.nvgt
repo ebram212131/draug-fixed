@@ -35,7 +35,7 @@ void run_crafting_menu() {
     }
     speak_with_history("Crafting menu. " + categories[selection], true);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -48,27 +48,36 @@ void run_crafting_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= int(categories.length())) selection = 0;
+            if (selection >= int(categories.length()))
+                selection = 0;
             speak_with_history(categories[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = int(categories.length()) - 1;
+            if (selection < 0)
+                selection = int(categories.length()) - 1;
             speak_with_history(categories[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
             int category = category_types[selection];
-            if (category == 0) run_weapons_menu();
-            else if (category == 1) run_tools_menu();
-            else if (category == 2) run_materials_menu();
-            else if (category == 3) run_clothing_menu();
-            else if (category == 4) run_buildings_menu();
-            else if (category == 5) run_barricade_menu();
-            else if (category == 6) run_runes_menu();
+            if (category == 0)
+                run_weapons_menu();
+            else if (category == 1)
+                run_tools_menu();
+            else if (category == 2)
+                run_materials_menu();
+            else if (category == 3)
+                run_clothing_menu();
+            else if (category == 4)
+                run_buildings_menu();
+            else if (category == 5)
+                run_barricade_menu();
+            else if (category == 6)
+                run_runes_menu();
             break;
         }
     }
@@ -77,15 +86,15 @@ void run_crafting_menu() {
 void simulate_crafting(int item_count) {
     speak_with_history("Crafting...", true);
     // Nothing should take less than 4.
-    if(item_count < 4) {
+    if (item_count < 4) {
         item_count = 4;
     }
-    for(int i = 0; i < item_count; i++) {
+    for (int i = 0; i < item_count; i++) {
         float pitch = random(85, 115);
         p.play_stationary_extended("sounds/crafting.ogg", false, 0, 0, 0, pitch);
 
         timer t;
-        while(t.elapsed < 800) {
+        while (t.elapsed < 800) {
             wait(5);
             if (menu_background_tick()) {
                 return;

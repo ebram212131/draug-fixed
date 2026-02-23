@@ -1,7 +1,7 @@
 // Personal inventory menu system
 // Functions for displaying and managing personal inventory
 
-void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
+void build_personal_inventory_options(string[] @options, int[] @item_types) {
     options.resize(0);
     item_types.resize(0);
 
@@ -23,7 +23,8 @@ void build_personal_inventory_options(string[]@ options, int[]@ item_types) {
         for (uint j = 0; j < rune_types.length(); j++) {
             int rune_type = rune_types[j];
             int count = get_runed_item_count(equip_type, rune_type);
-            if (count <= 0) continue;
+            if (count <= 0)
+                continue;
             string name = get_runed_item_display_name(equip_type, rune_type);
             options.insert_last(name + ": " + count);
             item_types.insert_last(encode_runed_item_type(equip_type, rune_type));
@@ -40,7 +41,8 @@ void show_inventory() {
         int item_type = inventory_display_order[i];
         int count = get_personal_count(item_type);
         if (count > 0) {
-            if (!first) info += ", ";
+            if (!first)
+                info += ", ";
             info += count + " " + get_item_label(item_type);
             first = false;
         }
@@ -60,8 +62,10 @@ void show_inventory() {
         for (uint j = 0; j < rune_types.length(); j++) {
             int rune_type = rune_types[j];
             int count = get_runed_item_count(equip_type, rune_type);
-            if (count <= 0) continue;
-            if (runed_info.length() > 0) runed_info += ", ";
+            if (count <= 0)
+                continue;
+            if (runed_info.length() > 0)
+                runed_info += ", ";
             runed_info += count + " " + get_runed_item_display_name(equip_type, rune_type);
         }
     }
@@ -79,7 +83,7 @@ void run_inventory_root_menu() {
     int selection = 0;
     string[] options = {"Personal inventory", "Base storage"};
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -92,21 +96,25 @@ void run_inventory_root_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
-            if (selection == 0) run_inventory_menu(true);
-            else run_storage_menu();
+            if (selection == 0)
+                run_inventory_menu(true);
+            else
+                run_storage_menu();
             break;
         }
     }
@@ -124,7 +132,7 @@ void run_inventory_menu(bool allow_deposit) {
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -134,7 +142,8 @@ void run_inventory_menu(bool allow_deposit) {
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
@@ -151,7 +160,8 @@ void run_inventory_menu(bool allow_deposit) {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -160,7 +170,8 @@ void run_inventory_menu(bool allow_deposit) {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -181,7 +192,8 @@ void run_inventory_menu(bool allow_deposit) {
                 deposit_item(item_types[filtered_indices[selection]]);
                 build_personal_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
@@ -196,7 +208,8 @@ void run_inventory_menu(bool allow_deposit) {
                 deposit_item_max(item_types[filtered_indices[selection]]);
                 build_personal_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {

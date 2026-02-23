@@ -2,12 +2,14 @@
 // Functions for sacrificing items at the altar
 
 string format_altar_favor(double value) {
-    if (value < 0) value = 0;
+    if (value < 0)
+        value = 0;
     return "" + int(value);
 }
 
 void check_altar_menu(int player_x) {
-    if (!key_pressed(KEY_S)) return;
+    if (!key_pressed(KEY_S))
+        return;
 
     // Must be in base
     if (player_x > BASE_END) {
@@ -40,15 +42,16 @@ void sacrifice_item(int item_type) {
         if (personal_small_game_types.length() > 0) {
             personal_small_game_types.remove_at(0);
         }
-    }
-    else {
+    } else {
         add_personal_count(item_type, -1);
     }
 
     cleanup_equipment_after_inventory_change();
     double favor_gain = get_item_favor_value(item_type);
     favor += favor_gain;
-    speak_with_history("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" + format_altar_favor(favor_gain) + ". Total " + format_altar_favor(favor) + ".", true);
+    speak_with_history("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" +
+                           format_altar_favor(favor_gain) + ". Total " + format_altar_favor(favor) + ".",
+                       true);
 }
 
 void sacrifice_item_max(int item_type) {
@@ -67,8 +70,7 @@ void sacrifice_item_max(int item_type) {
     if (item_type == ITEM_SMALL_GAME) {
         set_personal_count(ITEM_SMALL_GAME, 0);
         personal_small_game_types.resize(0);
-    }
-    else {
+    } else {
         set_personal_count(item_type, 0);
     }
 
@@ -76,7 +78,9 @@ void sacrifice_item_max(int item_type) {
     double total_favor = favor_per_item * available;
     favor += total_favor;
 
-    speak_with_history("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" + format_altar_favor(total_favor) + ". Total " + format_altar_favor(favor) + ".", true);
+    speak_with_history("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" +
+                           format_altar_favor(total_favor) + ". Total " + format_altar_favor(favor) + ".",
+                       true);
 }
 
 void run_altar_menu() {
@@ -91,7 +95,7 @@ void run_altar_menu() {
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
@@ -101,7 +105,8 @@ void run_altar_menu() {
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
@@ -118,7 +123,8 @@ void run_altar_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -127,7 +133,8 @@ void run_altar_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -138,7 +145,8 @@ void run_altar_menu() {
                 sacrifice_item(item_types[filtered_indices[selection]]);
                 build_personal_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
@@ -153,7 +161,8 @@ void run_altar_menu() {
                 sacrifice_item_max(item_types[filtered_indices[selection]]);
                 build_personal_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {

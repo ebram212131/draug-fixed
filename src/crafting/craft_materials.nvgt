@@ -1,11 +1,12 @@
 // Crafting materials
 void run_materials_menu() {
     int selection = 0;
-    string[] options = {
-        "Butcher Game [Requires Game, Knife, Fire nearby]", "Smoke Fish (1 Fish, 1 Stick) [Requires Fire nearby]",
-        "Arrows (2 Sticks, 4 Feathers, 2 Stones) [Requires Quiver]", "Bowstring (3 Sinew) [Requires Fire nearby]",
-        "Incense (6 Sticks, 2 Vines, 1 Reed) [Requires Altar]"};
-    speak_with_history("Materials. " + options[selection], true);
+    string[] options = {tr("system.crafting.materials.option.butcher_game"),
+                        tr("system.crafting.materials.option.smoke_fish"),
+                        tr("system.crafting.materials.option.arrows"),
+                        tr("system.crafting.materials.option.bowstring"),
+                        tr("system.crafting.materials.option.incense")};
+    speak_menu_prompt("system.crafting.materials.prompt", options[selection]);
 
     while (true) {
         wait(5);
@@ -94,7 +95,7 @@ void craft_arrows() {
         add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT);
         speak_with_history("Crafted " + ARROWS_PER_CRAFT + " arrows.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -131,7 +132,7 @@ void craft_arrows_max() {
             missing += "4 feathers ";
         if (get_personal_count(ITEM_STONES) < 2)
             missing += "2 stones ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -148,7 +149,7 @@ void craft_arrows_max() {
 void craft_bowstring() {
     WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to make bowstring.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_bowstring"), true);
         return;
     }
 
@@ -158,7 +159,7 @@ void craft_bowstring() {
 
     if (missing == "") {
         if (get_personal_count(ITEM_BOWSTRINGS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more bowstrings.", true);
+            speak_cant_carry_any_more_item(ITEM_BOWSTRINGS);
             return;
         }
         simulate_crafting(3);
@@ -166,19 +167,19 @@ void craft_bowstring() {
         add_personal_count(ITEM_BOWSTRINGS, 1);
         speak_with_history("Crafted a bowstring.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_bowstring_max() {
     WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to make bowstring.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_bowstring"), true);
         return;
     }
 
     if (get_personal_count(ITEM_BOWSTRINGS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more bowstrings.", true);
+        speak_cant_carry_any_more_item(ITEM_BOWSTRINGS);
         return;
     }
 
@@ -190,7 +191,7 @@ void craft_bowstring_max() {
         max_craft = space;
 
     if (max_craft <= 0) {
-        speak_with_history("Missing: 3 sinew", true);
+        speak_crafting_missing("3 sinew");
         return;
     }
 
@@ -204,7 +205,7 @@ void craft_bowstring_max() {
 
 void craft_incense() {
     if (world_altars.length() == 0) {
-        speak_with_history("You need an altar to craft incense.", true);
+        speak_with_history(tr("system.crafting.require.altar_incense"), true);
         return;
     }
 
@@ -218,7 +219,7 @@ void craft_incense() {
 
     if (missing == "") {
         if (get_personal_count(ITEM_INCENSE) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more incense.", true);
+            speak_cant_carry_any_more_item(ITEM_INCENSE);
             return;
         }
         simulate_crafting(INCENSE_STICK_COST + INCENSE_VINE_COST + INCENSE_REED_COST);
@@ -228,18 +229,18 @@ void craft_incense() {
         add_personal_count(ITEM_INCENSE, 1);
         speak_with_history("Crafted incense.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_incense_max() {
     if (world_altars.length() == 0) {
-        speak_with_history("You need an altar to craft incense.", true);
+        speak_with_history(tr("system.crafting.require.altar_incense"), true);
         return;
     }
 
     if (get_personal_count(ITEM_INCENSE) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more incense.", true);
+        speak_cant_carry_any_more_item(ITEM_INCENSE);
         return;
     }
 
@@ -264,7 +265,7 @@ void craft_incense_max() {
             missing += INCENSE_VINE_COST + " vines ";
         if (get_personal_count(ITEM_REEDS) < INCENSE_REED_COST)
             missing += INCENSE_REED_COST + " reed ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -281,7 +282,7 @@ void craft_incense_max() {
 void craft_smoke_fish() {
     WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to smoke fish.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_smoke_fish"), true);
         return;
     }
 
@@ -296,7 +297,7 @@ void craft_smoke_fish() {
         int yield = get_smoked_fish_yield(weight);
         int space = get_personal_stack_limit() - get_personal_count(ITEM_SMOKED_FISH);
         if (space < yield) {
-            speak_with_history("You can't carry any more smoked fish.", true);
+            speak_cant_carry_any_more_item(ITEM_SMOKED_FISH);
             return;
         }
         simulate_crafting(2);
@@ -306,14 +307,14 @@ void craft_smoke_fish() {
         add_personal_count(ITEM_SMOKED_FISH, yield);
         speak_with_history("Smoked a fish into " + yield + " smoked fish.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_smoke_fish_max() {
     WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to smoke fish.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_smoke_fish"), true);
         return;
     }
 
@@ -329,13 +330,13 @@ void craft_smoke_fish_max() {
             missing += "1 fish ";
         if (get_personal_count(ITEM_STICKS) < 1)
             missing += "1 stick ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_SMOKED_FISH);
     if (space <= 0) {
-        speak_with_history("You can't carry any more smoked fish.", true);
+        speak_cant_carry_any_more_item(ITEM_SMOKED_FISH);
         return;
     }
 
@@ -351,7 +352,7 @@ void craft_smoke_fish_max() {
     }
 
     if (fish_to_smoke <= 0) {
-        speak_with_history("You can't carry any more smoked fish.", true);
+        speak_cant_carry_any_more_item(ITEM_SMOKED_FISH);
         return;
     }
 
@@ -381,17 +382,17 @@ void butcher_small_game() {
     // Check for fire within 3 tiles (can hear it)
     WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to butcher.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_butcher"), true);
         return;
     }
 
     if (missing == "") {
         if (get_personal_count(ITEM_MEAT) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more meat.", true);
+            speak_cant_carry_any_more_item(ITEM_MEAT);
             return;
         }
         if (get_personal_count(ITEM_SKINS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more skins.", true);
+            speak_cant_carry_any_more_item(ITEM_SKINS);
             return;
         }
         simulate_crafting(1);
@@ -429,7 +430,7 @@ void butcher_small_game() {
         // Play sound
         p.play_stationary("sounds/items/miscellaneous.ogg", false);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -438,20 +439,20 @@ void butcher_small_game_max() {
 
     // Check for knife
     if (get_personal_count(ITEM_KNIVES) < 1) {
-        speak_with_history("Missing: Stone Knife", true);
+        speak_crafting_missing("Stone Knife");
         return;
     }
 
     // Check for small game or boar
     if (get_personal_count(ITEM_SMALL_GAME) < 1 && get_personal_count(ITEM_BOAR_CARCASSES) < 1) {
-        speak_with_history("Missing: Game", true);
+        speak_crafting_missing("Game");
         return;
     }
 
     // Check for fire within 3 tiles (can hear it)
     WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to butcher.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_butcher"), true);
         return;
     }
 
@@ -460,11 +461,11 @@ void butcher_small_game_max() {
     int skins_space = get_personal_stack_limit() - get_personal_count(ITEM_SKINS);
 
     if (meat_space <= 0) {
-        speak_with_history("You can't carry any more meat.", true);
+        speak_cant_carry_any_more_item(ITEM_MEAT);
         return;
     }
     if (skins_space <= 0) {
-        speak_with_history("You can't carry any more skins.", true);
+        speak_cant_carry_any_more_item(ITEM_SKINS);
         return;
     }
 

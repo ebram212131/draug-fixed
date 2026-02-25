@@ -94,38 +94,14 @@ void clamp_arrows_to_quiver_limit() {
 
     set_personal_count(ITEM_ARROWS, maxArrows);
     if (maxArrows == 0) {
-        speak_with_history("You need a quiver to carry arrows.", true);
+        speak_need_quiver_for_arrows();
     } else {
         speak_with_history("You can only carry " + maxArrows + " arrows with your current quivers.", true);
     }
 }
 
 string get_equipment_name(int equip_type) {
-    if (equip_type == EQUIP_SPEAR)
-        return "Spear";
-    if (equip_type == EQUIP_AXE)
-        return "Stone Axe";
-    if (equip_type == EQUIP_SLING)
-        return "Sling";
-    if (equip_type == EQUIP_BOW)
-        return "Bow";
-    if (equip_type == EQUIP_HAT)
-        return "Skin Hat";
-    if (equip_type == EQUIP_GLOVES)
-        return "Skin Gloves";
-    if (equip_type == EQUIP_PANTS)
-        return "Skin Pants";
-    if (equip_type == EQUIP_TUNIC)
-        return "Skin Tunic";
-    if (equip_type == EQUIP_MOCCASINS)
-        return "Moccasins";
-    if (equip_type == EQUIP_POUCH)
-        return "Skin Pouch";
-    if (equip_type == EQUIP_BACKPACK)
-        return "Backpack";
-    if (equip_type == EQUIP_FISHING_POLE)
-        return "Fishing Pole";
-    return "Unknown";
+    return get_base_equipment_name(equip_type);
 }
 
 bool equipment_available(int equip_type) {
@@ -481,7 +457,9 @@ void activate_quick_slot(int slot_index) {
             int count = get_item_count_for_type(item_type);
             speak_with_history(get_item_count_label(item_type, count) + ".", true);
         } else {
-            speak_with_history("No item bound to slot " + slot_index + ".", true);
+            dictionary args;
+            args.set("slot", slot_index);
+            speak_with_history(trf("system.quick_slot.no_item_bound", args), true);
         }
         return;
     }
@@ -556,34 +534,35 @@ string format_favor(double value) {
 
 string get_equipped_weapon_name() {
     if (spear_equipped)
-        return "Spear";
+        return get_base_equipment_name(EQUIP_SPEAR);
     if (axe_equipped)
-        return "Stone Axe";
+        return get_base_equipment_name(EQUIP_AXE);
     if (sling_equipped)
-        return "Sling";
+        return get_base_equipment_name(EQUIP_SLING);
     if (bow_equipped)
-        return "Bow";
+        return get_base_equipment_name(EQUIP_BOW);
     if (fishing_pole_equipped)
-        return "Fishing Pole";
-    return "None";
+        return get_base_equipment_name(EQUIP_FISHING_POLE);
+    return i18n_lookup_key_with_fallback("system.equipment.name.none", "None");
 }
 
 string get_speed_status() {
-    string status = "";
     int rune_bonus = get_total_rune_walk_speed_bonus();
 
     if (blessing_speed_active) {
-        status = "blessed";
-    } else if (equipped_feet == EQUIP_MOCCASINS && rune_bonus > 0) {
-        status = "boosted by moccasins and runes";
-    } else if (equipped_feet == EQUIP_MOCCASINS) {
-        status = "boosted by moccasins";
-    } else if (rune_bonus > 0) {
-        status = "boosted by runes";
-    } else {
-        status = "normal";
+        return i18n_lookup_key_with_fallback("system.character.speed.blessed", "blessed");
     }
-    return status;
+    if (equipped_feet == EQUIP_MOCCASINS && rune_bonus > 0) {
+        return i18n_lookup_key_with_fallback(
+            "system.character.speed.boosted_moccasins_and_runes", "boosted by moccasins and runes");
+    }
+    if (equipped_feet == EQUIP_MOCCASINS) {
+        return i18n_lookup_key_with_fallback("system.character.speed.boosted_moccasins", "boosted by moccasins");
+    }
+    if (rune_bonus > 0) {
+        return i18n_lookup_key_with_fallback("system.character.speed.boosted_runes", "boosted by runes");
+    }
+    return i18n_lookup_key_with_fallback("system.character.speed.normal", "normal");
 }
 
 void cleanup_equipment_after_inventory_change() {

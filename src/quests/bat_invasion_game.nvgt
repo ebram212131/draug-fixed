@@ -9,13 +9,14 @@ int run_bat_invasion() {
     instructions.insert_last("Bats are invading! Throw your spear to defend.");
     instructions.insert_last("");
     instructions.insert_last("How to play:");
-    instructions.insert_last("  - Listen for bats flying past from left or right");
-    instructions.insert_last("  - Press SPACE to throw your spear when the bat sounds centered");
-    instructions.insert_last("  - Accurate throws earn 2 points each");
-    instructions.insert_last("  - You have 10 attempts");
+    instructions.insert_last("- Listen for bats flying past from left or right");
+    instructions.insert_last("- Press SPACE to throw your spear when the bat sounds centered");
+    instructions.insert_last("- Accurate throws earn 2 points each");
+    instructions.insert_last("- You have 10 attempts");
     instructions.insert_last("");
     instructions.insert_last("Close this screen to begin.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     speak_with_history("Starting.", true);
     wait(500);

@@ -37,7 +37,7 @@ void check_inventory_keys(int x) {
             run_inventory_root_menu();
         } else {
             if (in_base && world_storages.length() == 0) {
-                speak_with_history("No storage built.", true);
+                speak_with_history(tr("system.storage.no_storage_built"), true);
             }
             run_inventory_menu(false);
         }

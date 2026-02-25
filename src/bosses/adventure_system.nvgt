@@ -40,6 +40,8 @@ void run_adventure_menu(int player_x) {
         adventure_ids.insert_last(ADVENTURE_BANDIT_HIDEOUT);
     }
 
+    i18n_translate_string_array_in_place(options);
+
     if (options.length() == 0) {
         speak_with_history("No adventures found in this area.", true);
         return;

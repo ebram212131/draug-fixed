@@ -1,0 +1,4 @@
+interface:
+  display_name: "NVGT Engine Dev"
+  short_description: "Use NVGT docs/source for clean modular scripting."
+  default_prompt: "Use NVGT authoritative docs, includes, and engine source to verify API behavior, design clean module boundaries, and implement accessible .nvgt game code."

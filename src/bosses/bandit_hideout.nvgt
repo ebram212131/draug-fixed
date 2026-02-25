@@ -302,10 +302,11 @@ void run_bandit_hideout_adventure() {
     intro.insert_last("The base lies far to the east, guarded by a barricade.");
     intro.insert_last("");
     intro.insert_last("Objective:");
-    intro.insert_last("  - Reach the base and destroy the barricade");
+    intro.insert_last("- Reach the base and destroy the barricade");
     intro.insert_last("");
     intro.insert_last("Bandits will, of course, not take this lying down.");
-    text_reader_lines(intro, "Adventure", true);
+    i18n_translate_string_array_in_place(intro);
+    text_reader_lines(intro, i18n_text("Adventure"), true);
 
     begin_pet_adventure(@pet_find_hideout_target, @pet_damage_hideout_target, hideoutPlayerX);
 
@@ -522,7 +523,7 @@ void update_hideout_search() {
 
 void perform_hideout_search() {
     if (random(1, 100) <= 10) {
-        speak_with_history("Found nothing.", true);
+        speak_with_history(tr("system.search.found_nothing"), true);
         return;
     }
 
@@ -533,7 +534,7 @@ void perform_hideout_search() {
         }
     }
 
-    speak_with_history("Found nothing.", true);
+    speak_with_history(tr("system.search.found_nothing"), true);
 }
 
 int get_hideout_melee_weapon_type() {
@@ -763,7 +764,7 @@ int add_hideout_storage_item(int itemType, int amount) {
 
     if (itemType == ITEM_SMALL_GAME) {
         for (int i = 0; i < addedAmount; i++) {
-            storage_small_game_types.insert_last("small game");
+            storage_small_game_types.insert_last(i18n_text("small game"));
         }
     }
     if (itemType == ITEM_FISH) {
@@ -856,6 +857,7 @@ void give_bandit_hideout_rewards() {
         }
     }
 
-    text_reader_lines(rewards, "Bandit's Hideout", true);
+    i18n_translate_string_array_in_place(rewards);
+    text_reader_lines(rewards, i18n_text("Bandit's Hideout"), true);
     attempt_pet_offer_from_adventure();
 }

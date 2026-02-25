@@ -110,14 +110,15 @@ void run_unicorn_adventure() {
     intro.insert_last("that can be destroyed with an axe.");
     intro.insert_last("");
     intro.insert_last("Strategy:");
-    intro.insert_last("  - Use your axe to destroy a bridge support");
-    intro.insert_last("  - Lure the Unicorn onto the bridge");
-    intro.insert_last("  - Or fight the Unicorn directly (it has massive health)");
-    intro.insert_last("  - Jump (UP arrow) to avoid being trampled");
-    intro.insert_last("  - When the bridge collapses with the Unicorn on it, you win!");
+    intro.insert_last("- Use your axe to destroy a bridge support");
+    intro.insert_last("- Lure the Unicorn onto the bridge");
+    intro.insert_last("- Or fight the Unicorn directly (it has massive health)");
+    intro.insert_last("- Jump (UP arrow) to avoid being trampled");
+    intro.insert_last("- When the bridge collapses with the Unicorn on it, you win!");
     intro.insert_last("");
     intro.insert_last("Controls: LEFT/RIGHT to move, UP to jump, CTRL to attack, ESC to flee");
-    text_reader_lines(intro, "Adventure", true);
+    i18n_translate_string_array_in_place(intro);
+    text_reader_lines(intro, i18n_text("Adventure"), true);
 
     begin_pet_adventure(@pet_find_unicorn_target, @pet_damage_unicorn_target, player_arena_x);
 
@@ -723,6 +724,7 @@ void give_unicorn_rewards() {
     append_adventure_completion_rewards(ADVENTURE_UNICORN, rewards);
 
     // Display rewards in text reader
-    text_reader_lines(rewards, "Unicorn Victory", true);
+    i18n_translate_string_array_in_place(rewards);
+    text_reader_lines(rewards, i18n_text("Unicorn Victory"), true);
     attempt_pet_offer_from_adventure();
 }

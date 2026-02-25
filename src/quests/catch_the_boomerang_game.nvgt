@@ -6,13 +6,14 @@ int run_catch_the_boomerang() {
     instructions.insert_last("Throw a boomerang and catch it on the return.");
     instructions.insert_last("");
     instructions.insert_last("How to play:");
-    instructions.insert_last("  - Press Space to throw");
-    instructions.insert_last("  - Press Space again when it sounds close");
-    instructions.insert_last("  - There are 5 turns");
-    instructions.insert_last("  - Better timing earns more points (up to 4)");
+    instructions.insert_last("- Press Space to throw");
+    instructions.insert_last("- Press Space again when it sounds close");
+    instructions.insert_last("- There are 5 turns");
+    instructions.insert_last("- Better timing earns more points (up to 4)");
     instructions.insert_last("");
     instructions.insert_last("Close this screen to begin.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     wait(500);
 

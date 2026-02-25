@@ -55,44 +55,44 @@ void run_buildings_menu() {
     // Firepit and Fire are always available outside base,
     // but only one of each can exist in base.
     if (x > BASE_END || !base_has_firepit) {
-        options.insert_last("Firepit (9 Stones)");
+        options.insert_last(tr("system.crafting.buildings.option.firepit"));
         building_types.insert_last(0);
     }
     if (x > BASE_END || !base_has_fire) {
-        options.insert_last("Fire (2 Sticks, 1 Log) [Requires Firepit]");
+        options.insert_last(tr("system.crafting.buildings.option.fire"));
         building_types.insert_last(1);
     }
 
     // Only show herb garden if not already built in base
     if (get_herb_garden_at_base() == null) {
-        options.insert_last("Herb Garden (9 Stones, 3 Vines, 2 Logs) [Base Only]");
+        options.insert_last(tr("system.crafting.buildings.option.herb_garden"));
         building_types.insert_last(2);
     }
 
     // Storage upgrades
     if (storage_level < STORAGE_LEVEL_UPGRADE_1) {
-        options.insert_last("Upgrade Storage (6 Logs, 9 Stones, 8 Vines) [Base Only, 50 each]");
+        options.insert_last(tr("system.crafting.buildings.option.storage_upgrade_1"));
         building_types.insert_last(3);
     } else if (storage_level == STORAGE_LEVEL_UPGRADE_1) {
-        options.insert_last("Upgrade Storage (12 Logs, 18 Stones, 16 Vines) [Base Only, 100 each]");
+        options.insert_last(tr("system.crafting.buildings.option.storage_upgrade_2"));
         building_types.insert_last(3);
     }
 
     // Only show pasture if not built and storage is upgraded
     if (world_pastures.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) {
-        options.insert_last("Pasture (8 Logs, 18 Ropes) [Base Only, Requires Storage Upgrade]");
+        options.insert_last(tr("system.crafting.buildings.option.pasture"));
         building_types.insert_last(4);
     }
 
     // Only show stable if not built and storage is upgraded
     if (world_stables.length() == 0 && storage_level >= STORAGE_LEVEL_UPGRADE_1) {
-        options.insert_last("Stable (10 Logs, 15 Stones, 10 Vines) [Base Only, Requires Storage Upgrade]");
+        options.insert_last(tr("system.crafting.buildings.option.stable"));
         building_types.insert_last(5);
     }
 
     // Only show altar if not built
     if (world_altars.length() == 0) {
-        options.insert_last("Altar (9 Stones, 3 Sticks) [Base Only]");
+        options.insert_last(tr("system.crafting.buildings.option.altar"));
         building_types.insert_last(6);
     }
 
@@ -100,7 +100,7 @@ void run_buildings_menu() {
         speak_with_history("No buildings available.", true);
         return;
     }
-    speak_with_history("Buildings. " + options[selection], true);
+    speak_menu_prompt("system.crafting.buildings.prompt", options[selection]);
 
     while (true) {
         wait(5);
@@ -177,7 +177,7 @@ void craft_firepit() {
         add_world_firepit(x);
         speak_with_history("Firepit built here.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -213,7 +213,7 @@ void craft_campfire() {
         add_world_fire(firepit.position);
         speak_with_history("Fire built at firepit.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -246,7 +246,7 @@ void craft_herb_garden() {
         add_world_herb_garden(x);
         speak_with_history("Herb garden built. The base now heals faster.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -292,7 +292,7 @@ void craft_storage() {
         storage_level = targetLevel;
         speak_with_history("Storage upgraded. Capacity is now " + newCapacity + " per item.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -322,7 +322,7 @@ void craft_pasture() {
         add_world_pasture(x);
         speak_with_history("Pasture built.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -355,7 +355,7 @@ void craft_stable() {
         add_world_stable(x);
         speak_with_history("Stable built.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -381,6 +381,6 @@ void craft_altar() {
         add_world_altar(x);
         speak_with_history("Altar built.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }

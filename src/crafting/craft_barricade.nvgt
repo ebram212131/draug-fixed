@@ -1,4 +1,11 @@
 // Crafting barricade reinforcements
+string get_barricade_option_text(const string& in key, int cost, int health) {
+    dictionary args;
+    args.set("cost", cost);
+    args.set("health", health);
+    return trf(key, args);
+}
+
 void run_barricade_menu() {
     if (barricade_health >= BARRICADE_MAX_HEALTH) {
         speak_with_history("Barricade is already at full health.", true);
@@ -10,23 +17,24 @@ void run_barricade_menu() {
     int[] action_types; // 0 = sticks, 1 = vines, 2 = log, 3 = stones
 
     if (get_personal_count(ITEM_STICKS) >= BARRICADE_STICK_COST) {
-        options.insert_last("Reinforce with sticks (" + BARRICADE_STICK_COST + " sticks, +" + BARRICADE_STICK_HEALTH +
-                            " health)");
+        options.insert_last(get_barricade_option_text("system.crafting.barricade.option.reinforce_sticks",
+                                                      BARRICADE_STICK_COST, BARRICADE_STICK_HEALTH));
         action_types.insert_last(0);
     }
     if (get_personal_count(ITEM_VINES) >= BARRICADE_VINE_COST) {
-        options.insert_last("Reinforce with vines (" + BARRICADE_VINE_COST + " vines, +" + BARRICADE_VINE_HEALTH +
-                            " health)");
+        options.insert_last(get_barricade_option_text("system.crafting.barricade.option.reinforce_vines",
+                                                      BARRICADE_VINE_COST, BARRICADE_VINE_HEALTH));
         action_types.insert_last(1);
     }
     if (get_personal_count(ITEM_LOGS) >= BARRICADE_LOG_COST) {
-        options.insert_last("Reinforce with log (" + BARRICADE_LOG_COST + " log, +" + BARRICADE_LOG_HEALTH +
-                            " health)");
+        options.insert_last(
+            get_barricade_option_text("system.crafting.barricade.option.reinforce_log", BARRICADE_LOG_COST,
+                                      BARRICADE_LOG_HEALTH));
         action_types.insert_last(2);
     }
     if (get_personal_count(ITEM_STONES) >= BARRICADE_STONE_COST) {
-        options.insert_last("Reinforce with stones (" + BARRICADE_STONE_COST + " stones, +" + BARRICADE_STONE_HEALTH +
-                            " health)");
+        options.insert_last(get_barricade_option_text("system.crafting.barricade.option.reinforce_stones",
+                                                      BARRICADE_STONE_COST, BARRICADE_STONE_HEALTH));
         action_types.insert_last(3);
     }
 
@@ -34,7 +42,7 @@ void run_barricade_menu() {
         speak_with_history("No materials to reinforce the barricade.", true);
         return;
     }
-    speak_with_history("Barricade. " + options[selection], true);
+    speak_menu_prompt("system.crafting.barricade.prompt", options[selection]);
 
     while (true) {
         wait(5);
@@ -171,7 +179,7 @@ void reinforce_barricade_max_with_sticks() {
     }
 
     if (get_personal_count(ITEM_STICKS) < BARRICADE_STICK_COST) {
-        speak_with_history("Missing: " + BARRICADE_STICK_COST + " sticks", true);
+        speak_crafting_missing(BARRICADE_STICK_COST + " sticks");
         return;
     }
 
@@ -200,7 +208,7 @@ void reinforce_barricade_max_with_vines() {
     }
 
     if (get_personal_count(ITEM_VINES) < BARRICADE_VINE_COST) {
-        speak_with_history("Missing: " + BARRICADE_VINE_COST + " vines", true);
+        speak_crafting_missing(BARRICADE_VINE_COST + " vines");
         return;
     }
 
@@ -229,7 +237,7 @@ void reinforce_barricade_max_with_log() {
     }
 
     if (get_personal_count(ITEM_LOGS) < BARRICADE_LOG_COST) {
-        speak_with_history("Missing: " + BARRICADE_LOG_COST + " log", true);
+        speak_crafting_missing(BARRICADE_LOG_COST + " log");
         return;
     }
 
@@ -257,7 +265,7 @@ void reinforce_barricade_max_with_stones() {
     }
 
     if (get_personal_count(ITEM_STONES) < BARRICADE_STONE_COST) {
-        speak_with_history("Missing: " + BARRICADE_STONE_COST + " stones", true);
+        speak_crafting_missing(BARRICADE_STONE_COST + " stones");
         return;
     }
 

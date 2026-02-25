@@ -260,6 +260,7 @@ void run_action_menu(int x) {
         options.insert_last("Check fishing pole");
         action_types.insert_last(7);
     }
+    i18n_translate_string_array_in_place(options);
     string filter_text = "";
     int[] filtered_indices;
     string[] filtered_options;

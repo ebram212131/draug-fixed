@@ -53,6 +53,7 @@ void run_base_info_menu() {
     } else {
         options.insert_last("Stable not built");
     }
+    i18n_translate_string_array_in_place(options);
     string filter_text = "";
     int[] filtered_indices;
     string[] filtered_options;

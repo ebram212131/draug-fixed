@@ -88,7 +88,7 @@ void append_adventure_completion_rewards(int adventureId, string[] @rewards) {
 
     string stageName = fylgjaStageNames[stageIndex];
     string targetName = adventureStageTargets[adventureIndex];
-    rewards.insert_last("You have a " + stageName + " connection with the " + targetName + ".");
+    rewards.insert_last(i18n_text("You have a " + stageName + " connection with the " + targetName + "."));
 
     int fylgjaIndex = get_fylgja_index_for_adventure(adventureId);
     if (fylgjaIndex == -1)
@@ -96,9 +96,9 @@ void append_adventure_completion_rewards(int adventureId, string[] @rewards) {
 
     if (completionCount >= FYLGJA_STAGE_COUNT) {
         if (completionCount == FYLGJA_STAGE_COUNT) {
-            rewards.insert_last("You have unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja!");
+            rewards.insert_last(i18n_text("You have unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja!"));
         } else {
-            rewards.insert_last("You have already unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja.");
+            rewards.insert_last(i18n_text("You have already unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja."));
         }
     }
 }
@@ -129,6 +129,7 @@ void run_fylgja_menu() {
             fylgjaIndices.insert_last(int(i));
         }
     }
+    i18n_translate_string_array_in_place(options);
 
     if (options.length() == 0)
         return;

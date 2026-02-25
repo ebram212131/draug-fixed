@@ -281,20 +281,20 @@ int get_smoked_fish_yield(int weight) {
 // Item metadata lookups
 string get_item_label(int item_type) {
     if (item_type < 0 || item_type >= ITEM_COUNT)
-        return "items";
-    return item_registry[item_type].name;
+        return i18n_lookup_key_with_fallback("system.item.label.items", "items");
+    return i18n_translate_speech_message(item_registry[item_type].name);
 }
 
 string get_item_label_singular(int item_type) {
     if (item_type < 0 || item_type >= ITEM_COUNT)
-        return "item";
-    return item_registry[item_type].singular;
+        return i18n_lookup_key_with_fallback("system.item.label.item", "item");
+    return i18n_translate_speech_message(item_registry[item_type].singular);
 }
 
 string get_item_display_name(int item_type) {
     if (item_type < 0 || item_type >= ITEM_COUNT)
-        return "Unknown";
-    return item_registry[item_type].display_name;
+        return i18n_lookup_key_with_fallback("system.item.label.unknown", "Unknown");
+    return i18n_translate_speech_message(item_registry[item_type].display_name);
 }
 
 double get_item_favor_value(int item_type) {
@@ -309,6 +309,28 @@ string get_item_label_for_count(int item_type, int count) {
         return get_item_label_singular(item_type);
     }
     return get_item_label(item_type);
+}
+
+string format_cant_carry_any_more_label(const string& in item_label) {
+    dictionary args;
+    args.set("item", item_label);
+    return trf("system.inventory.cant_carry_any_more_item", args);
+}
+
+void speak_cant_carry_any_more_label(const string& in item_label) {
+    speak_with_history(format_cant_carry_any_more_label(item_label), true);
+}
+
+void speak_cant_carry_any_more_item(int item_type) {
+    speak_cant_carry_any_more_label(get_item_label(item_type));
+}
+
+string get_need_quiver_for_arrows_message() {
+    return tr("system.inventory.need_quiver_for_arrows");
+}
+
+void speak_need_quiver_for_arrows() {
+    speak_with_history(get_need_quiver_for_arrows_message(), true);
 }
 
 // Encode runed item info into a negative item type

@@ -310,7 +310,7 @@ void update_reeling() {
 
 void catch_fish() {
     if (get_personal_count(ITEM_FISH) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more fish.", true);
+        speak_cant_carry_any_more_item(ITEM_FISH);
         reset_fishing_session();
         return;
     }

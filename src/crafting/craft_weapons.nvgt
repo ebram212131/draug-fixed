@@ -1,9 +1,9 @@
 // Crafting weapons
 void run_weapons_menu() {
     int selection = 0;
-    string[] options = {"Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]", "Sling (1 Skin, 2 Vines)",
-                        "Bow (1 Stick, 1 Bowstring)"};
-    speak_with_history("Weapons. " + options[selection], true);
+    string[] options = {tr("system.crafting.weapons.option.spear"), tr("system.crafting.weapons.option.sling"),
+                        tr("system.crafting.weapons.option.bow")};
+    speak_menu_prompt("system.crafting.weapons.prompt", options[selection]);
 
     while (true) {
         wait(5);
@@ -68,7 +68,7 @@ void craft_spear() {
 
     if (missing == "") {
         if (get_personal_count(ITEM_SPEARS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more spears.", true);
+            speak_cant_carry_any_more_item(ITEM_SPEARS);
             return;
         }
         simulate_crafting(3);
@@ -78,17 +78,17 @@ void craft_spear() {
         add_personal_count(ITEM_SPEARS, 1);
         speak_with_history("Crafted a Spear.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_spear_max() {
     if (get_personal_count(ITEM_KNIVES) < 1) {
-        speak_with_history("Missing: Stone Knife", true);
+        speak_crafting_missing("Stone Knife");
         return;
     }
     if (get_personal_count(ITEM_SPEARS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more spears.", true);
+        speak_cant_carry_any_more_item(ITEM_SPEARS);
         return;
     }
 
@@ -113,7 +113,7 @@ void craft_spear_max() {
             missing += "1 vine ";
         if (get_personal_count(ITEM_STONES) < 1)
             missing += "1 stone ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -136,7 +136,7 @@ void craft_sling() {
 
     if (missing == "") {
         if (get_personal_count(ITEM_SLINGS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more slings.", true);
+            speak_cant_carry_any_more_item(ITEM_SLINGS);
             return;
         }
         simulate_crafting(3);
@@ -145,13 +145,13 @@ void craft_sling() {
         add_personal_count(ITEM_SLINGS, 1);
         speak_with_history("Crafted a Sling.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_sling_max() {
     if (get_personal_count(ITEM_SLINGS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more slings.", true);
+        speak_cant_carry_any_more_item(ITEM_SLINGS);
         return;
     }
 
@@ -171,7 +171,7 @@ void craft_sling_max() {
             missing += "1 skin ";
         if (get_personal_count(ITEM_VINES) < 2)
             missing += "2 vines ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -193,7 +193,7 @@ void craft_bow() {
 
     if (missing == "") {
         if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more bows.", true);
+            speak_cant_carry_any_more_item(ITEM_BOWS);
             return;
         }
         simulate_crafting(3);
@@ -202,13 +202,13 @@ void craft_bow() {
         add_personal_count(ITEM_BOWS, 1);
         speak_with_history("Crafted a Bow.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_bow_max() {
     if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more bows.", true);
+        speak_cant_carry_any_more_item(ITEM_BOWS);
         return;
     }
 
@@ -228,7 +228,7 @@ void craft_bow_max() {
             missing += "1 stick ";
         if (get_personal_count(ITEM_BOWSTRINGS) < 1)
             missing += "1 bowstring ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -254,7 +254,7 @@ void craft_axe() {
 
     if (missing == "") {
         if (get_personal_count(ITEM_AXES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more stone axes.", true);
+            speak_cant_carry_any_more_item(ITEM_AXES);
             return;
         }
         simulate_crafting(4);
@@ -264,17 +264,17 @@ void craft_axe() {
         add_personal_count(ITEM_AXES, 1);
         speak_with_history("Crafted a Stone Axe.", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_axe_max() {
     if (get_personal_count(ITEM_KNIVES) < 1) {
-        speak_with_history("Missing: Stone Knife", true);
+        speak_crafting_missing("Stone Knife");
         return;
     }
     if (get_personal_count(ITEM_AXES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more stone axes.", true);
+        speak_cant_carry_any_more_item(ITEM_AXES);
         return;
     }
 
@@ -299,7 +299,7 @@ void craft_axe_max() {
             missing += "1 vine ";
         if (get_personal_count(ITEM_STONES) < 2)
             missing += "2 stones ";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 

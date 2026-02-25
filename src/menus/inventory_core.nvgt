@@ -1,6 +1,18 @@
 // Personal inventory menu system
 // Functions for displaying and managing personal inventory
 
+void speak_inventory_menu_prompt(const string& in option_label) {
+    dictionary args;
+    args.set("option", option_label);
+    speak_with_history(trf("system.inventory.menu.prompt", args), true);
+}
+
+void speak_menu_no_matches(const string& in filter_text) {
+    dictionary args;
+    args.set("arg1", filter_text);
+    speak_with_history(trf("system.menu.no_matches", args), true);
+}
+
 void build_personal_inventory_options(string[] @options, int[] @item_types) {
     options.resize(0);
     item_types.resize(0);
@@ -78,10 +90,9 @@ void show_inventory() {
 }
 
 void run_inventory_root_menu() {
-    speak_with_history("Inventory menu.", true);
-
     int selection = 0;
-    string[] options = {"Personal inventory", "Base storage"};
+    string[] options = {tr("system.inventory.option.personal"), tr("system.inventory.option.base_storage")};
+    speak_inventory_menu_prompt(options[selection]);
 
     while (true) {
         wait(5);
@@ -89,7 +100,7 @@ void run_inventory_root_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -121,8 +132,6 @@ void run_inventory_root_menu() {
 }
 
 void run_inventory_menu(bool allow_deposit) {
-    speak_with_history("Inventory menu.", true);
-
     int selection = 0;
     string[] options;
     int[] item_types;
@@ -131,6 +140,11 @@ void run_inventory_menu(bool allow_deposit) {
     int[] filtered_indices;
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+    if (filtered_options.length() == 0) {
+        speak_with_history(tr("system.inventory.menu.no_options"), true);
+    } else {
+        speak_inventory_menu_prompt(filtered_options[selection]);
+    }
 
     while (true) {
         wait(5);
@@ -138,7 +152,7 @@ void run_inventory_menu(bool allow_deposit) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -147,9 +161,9 @@ void run_inventory_menu(bool allow_deposit) {
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    speak_menu_no_matches(filter_text);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);
@@ -182,7 +196,10 @@ void run_inventory_menu(bool allow_deposit) {
             if (slot_index >= 0 && slot_index < int(item_count_slots.length())) {
                 item_count_slots[slot_index] = item_type;
                 string name = get_item_count_binding_name(item_type);
-                speak_with_history(name + " count set to slot " + slot_index + ".", true);
+                dictionary args;
+                args.set("name", name);
+                args.set("slot", slot_index);
+                speak_with_history(trf("system.inventory.count_set_to_slot", args), true);
             }
         }
 
@@ -197,7 +214,7 @@ void run_inventory_menu(bool allow_deposit) {
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    speak_menu_no_matches(filter_text);
                 }
             }
         }
@@ -213,7 +230,7 @@ void run_inventory_menu(bool allow_deposit) {
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    speak_menu_no_matches(filter_text);
                 }
             }
         }

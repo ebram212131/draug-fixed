@@ -45,13 +45,14 @@ int run_skeletal_bard() {
     instructions.insert_last("Listen to the melody and count the notes.");
     instructions.insert_last("");
     instructions.insert_last("How to play:");
-    instructions.insert_last("  - After the tune, choose the number of notes");
-    instructions.insert_last("  - Use Up/Down to change the number");
-    instructions.insert_last("  - Press Enter to confirm");
-    instructions.insert_last("  - There are 5 rounds, up to 4 points each");
+    instructions.insert_last("- After the tune, choose the number of notes");
+    instructions.insert_last("- Use Up/Down to change the number");
+    instructions.insert_last("- Press Enter to confirm");
+    instructions.insert_last("- There are 5 rounds, up to 4 points each");
     instructions.insert_last("");
     instructions.insert_last("Close this screen to begin.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     wait(500);
 

@@ -91,12 +91,14 @@ void clear_world_drops() {
 
 bool try_pickup_small_game(string game_type) {
     if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more small game.", true);
+        speak_cant_carry_any_more_item(ITEM_SMALL_GAME);
         return false;
     }
     add_personal_count(ITEM_SMALL_GAME, 1);
     personal_small_game_types.insert_last(game_type);
-    speak_with_history("Picked up " + game_type + ".", true);
+    dictionary args;
+    args.set("item", i18n_translate_speech_message(game_type));
+    speak_with_history(trf("system.pickup.item", args), true);
     return true;
 }
 
@@ -107,26 +109,32 @@ bool try_pickup_world_drop(WorldDrop @drop) {
     if (drop.type == "arrow") {
         int max_arrows = get_arrow_limit();
         if (max_arrows <= 0) {
-            speak_with_history("You need a quiver to carry arrows.", true);
+            speak_need_quiver_for_arrows();
             return false;
         }
         if (get_personal_count(ITEM_ARROWS) >= max_arrows) {
-            speak_with_history("You can't carry any more arrows.", true);
+            speak_cant_carry_any_more_item(ITEM_ARROWS);
             return false;
         }
         add_personal_count(ITEM_ARROWS, 1);
-        speak_with_history("Picked up arrow.", true);
+        dictionary args;
+        args.set("item", get_item_label_singular(ITEM_ARROWS));
+        speak_with_history(trf("system.pickup.item", args), true);
         return true;
     }
     if (drop.type == "boar carcass") {
         if (get_personal_count(ITEM_BOAR_CARCASSES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more boar carcasses.", true);
+            speak_cant_carry_any_more_item(ITEM_BOAR_CARCASSES);
             return false;
         }
         add_personal_count(ITEM_BOAR_CARCASSES, 1);
-        speak_with_history("Picked up boar carcass.", true);
+        dictionary args;
+        args.set("item", get_item_label_singular(ITEM_BOAR_CARCASSES));
+        speak_with_history(trf("system.pickup.item", args), true);
         return true;
     }
-    speak_with_history("Picked up " + drop.type + ".", true);
+    dictionary args;
+    args.set("item", i18n_translate_speech_message(drop.type));
+    speak_with_history(trf("system.pickup.item", args), true);
     return true;
 }

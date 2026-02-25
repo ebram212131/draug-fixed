@@ -1,4 +1,8 @@
 // Save system
+#include "libstorm-nvgt/crash_logger.nvgt"
+#include "libstorm-nvgt/dict_utils.nvgt"
+#include "libstorm-nvgt/name_sanitize.nvgt"
+#include "libstorm-nvgt/save_utils.nvgt"
 
 const string SAVE_EXTENSION = ".dat";
 const string SAVE_ENCRYPTION_KEY = "draugnorak_save_v1";
@@ -145,7 +149,7 @@ string[] get_save_files() {
 }
 
 bool sort_string_case_insensitive(const string& in a, const string& in b) {
-    return a.lower() < b.lower();
+    return save_utils_sort_string_case_insensitive(a, b);
 }
 
 bool has_save_game() {
@@ -153,244 +157,67 @@ bool has_save_game() {
 }
 
 string encrypt_save_data(const string& in rawData) {
-    return string_aes_encrypt(rawData, SAVE_ENCRYPTION_KEY);
+    return encrypt_string_aes(rawData, SAVE_ENCRYPTION_KEY);
 }
 
 string decrypt_save_data(const string& in encryptedData) {
-    return string_aes_decrypt(encryptedData, SAVE_ENCRYPTION_KEY);
+    return decrypt_string_aes(encryptedData, SAVE_ENCRYPTION_KEY);
 }
 
 bool save_data(const string& in filename, const string& in data) {
-    if (data.length() == 0) {
-        return false;
-    }
-    string resolvedPath = resolve_save_path(filename);
-    file tmp;
-    if (!tmp.open(resolvedPath, "wb")) {
-        return false;
-    }
-
-    if (tmp.write(data) < data.length()) {
-        tmp.close();
-        return false;
-    }
-
-    tmp.close();
-    return true;
+    return save_string_file(resolve_save_path(filename), data);
 }
 
 bool read_file_string(const string& in filename, string& out data) {
-    string resolvedPath = resolve_save_path(filename);
-    file tmp;
-    if (!tmp.open(resolvedPath, "rb")) {
-        return false;
-    }
-    data = tmp.read();
-    tmp.close();
-    return data.length() > 0;
+    return read_string_file(resolve_save_path(filename), data, false);
 }
 
 double get_number(dictionary @data, const string& in key, double defaultValue) {
-    double value;
-    if (@data == null)
-        return defaultValue;
-    if (data.get(key, value))
-        return value;
-    int value_int;
-    if (data.get(key, value_int))
-        return value_int;
-    string value_str;
-    if (data.get(key, value_str)) {
-        return parse_int(value_str);
-    }
-    return defaultValue;
+    return dict_get_number(data, key, defaultValue);
 }
 
 bool get_bool(dictionary @data, const string& in key, bool defaultValue) {
-    bool value;
-    if (@data == null)
-        return defaultValue;
-    if (data.get(key, value))
-        return value;
-    int value_int;
-    if (data.get(key, value_int))
-        return value_int != 0;
-    string value_str;
-    if (data.get(key, value_str))
-        return value_str == "1" || value_str == "true";
-    return defaultValue;
+    return dict_get_bool(data, key, defaultValue);
 }
 
 bool dictionary_has_keys(dictionary @data) {
-    if (@data == null)
-        return false;
-    string[] @keys = data.get_keys();
-    return keys.length() > 0;
+    return dict_has_keys(data);
 }
 
 bool has_number_key(dictionary @data, const string& in key) {
-    double value;
-    if (@data == null)
-        return false;
-    if (data.get(key, value))
-        return true;
-    int value_int;
-    if (data.get(key, value_int))
-        return true;
-    string value_str;
-    if (data.get(key, value_str))
-        return value_str.length() > 0;
-    return false;
+    return dict_has_number_key(data, key);
 }
 
 string[] get_string_list(dictionary @data, const string& in key) {
-    string[] result;
-    if (@data == null)
-        return result;
-    if (!data.get(key, result))
-        return result;
-    return result;
+    return dict_get_string_list(data, key);
 }
 
 string flatten_exception_text(const string& in text) {
-    string result = "";
-    bool lastWasSpace = false;
-    for (uint i = 0; i < text.length(); i++) {
-        string ch = text.substr(i, 1);
-        if (ch == "\r" || ch == "\n") {
-            if (!lastWasSpace) {
-                result += " | ";
-                lastWasSpace = true;
-            }
-            continue;
-        }
-        result += ch;
-        lastWasSpace = false;
-    }
-    return result;
+    return log_flatten_multiline(text);
 }
 
 string format_log_timestamp() {
-    datetime dt;
-    string stamp = dt.format(DATE_TIME_FORMAT_RFC1123);
-    return "[" + stamp + "]";
+    return log_format_timestamp();
 }
 
 void log_unhandled_exception(const string& in context) {
-    string info = get_exception_info();
-    string filePath = get_exception_file();
-    int line = get_exception_line();
-    string func = get_exception_function();
-    string stack = flatten_exception_text(last_exception_call_stack);
-
-    string message = "Unhandled exception";
-    if (context != "")
-        message += " (" + context + ")";
-    if (info != "")
-        message += ": " + info;
-    if (filePath != "")
-        message += " at " + filePath;
-    if (line > 0)
-        message += ":" + line;
-    if (func != "")
-        message += " in " + func;
-    if (stack != "")
-        message += " | stack: " + stack;
-    message += " " + format_log_timestamp();
-
-    file logFile;
-    if (logFile.open(get_crash_log_path(), "ab")) {
-        logFile.write(message + "\r\n");
-        logFile.close();
-    }
+    log_unhandled_exception_to_file(get_crash_log_path(), context);
 }
 
 string normalize_player_name(string name) {
-    string result = "";
-    bool lastWasSpace = true;
-    for (uint i = 0; i < name.length(); i++) {
-        string ch = name.substr(i, 1);
-        bool isSpace = (ch == " " || ch == "\t" || ch == "\r" || ch == "\n");
-        if (isSpace) {
-            if (!lastWasSpace) {
-                result += " ";
-                lastWasSpace = true;
-            }
-            continue;
-        }
-        result += ch;
-        lastWasSpace = false;
-    }
-    if (result.length() > 0 && result.substr(result.length() - 1) == " ") {
-        result = result.substr(0, result.length() - 1);
-    }
-    return result;
+    return normalize_name_whitespace(name);
 }
 
 bool is_windows_reserved_name(const string& in upperName) {
-    if (upperName == "CON" || upperName == "PRN" || upperName == "AUX" || upperName == "NUL")
-        return true;
-    if (upperName.length() == 4 && upperName.substr(0, 3) == "COM") {
-        int num = parse_int(upperName.substr(3));
-        if (num >= 1 && num <= 9)
-            return true;
-    }
-    if (upperName.length() == 4 && upperName.substr(0, 3) == "LPT") {
-        int num = parse_int(upperName.substr(3));
-        if (num >= 1 && num <= 9)
-            return true;
-    }
-    return false;
+    return is_windows_reserved_filename(upperName);
 }
 
 string sanitize_save_filename_base(string name) {
-    string normalized = normalize_player_name(name);
-    string result = "";
-    bool lastSeparator = false;
-
-    for (uint i = 0; i < normalized.length(); i++) {
-        string ch = normalized.substr(i, 1);
-        bool isUpper = (ch >= "A" && ch <= "Z");
-        bool isLower = (ch >= "a" && ch <= "z");
-        bool isDigit = (ch >= "0" && ch <= "9");
-        if (isUpper || isLower || isDigit) {
-            result += ch;
-            lastSeparator = false;
-            continue;
-        }
-        if (ch == " " || ch == "_" || ch == "-") {
-            if (!lastSeparator && result.length() > 0) {
-                result += "_";
-                lastSeparator = true;
-            }
-        }
-    }
-
-    while (result.length() > 0 && result.substr(result.length() - 1) == "_") {
-        result = result.substr(0, result.length() - 1);
-    }
-    if (result.length() == 0) {
-        result = "character";
-    }
-    if (result.length() > 40) {
-        result = result.substr(0, 40);
-    }
-    while (result.length() > 0 && result.substr(result.length() - 1) == "_") {
-        result = result.substr(0, result.length() - 1);
-    }
-    string upperName = result.upper();
-    if (upperName == "." || upperName == "..") {
-        result = "character";
-        upperName = result.upper();
-    }
-    if (is_windows_reserved_name(upperName)) {
-        result = "save_" + result;
-    }
-    return result;
+    return sanitize_filename_base_with_reserved_prefix(name, 40, "character", "save_");
 }
 
 string get_save_filename_for_name(const string& in name) {
-    return sanitize_save_filename_base(name) + SAVE_EXTENSION;
+    return build_filename_from_name_ex(name, SAVE_EXTENSION, 40, "character", "save_");
 }
 
 string strip_save_extension(const string& in filename) {
@@ -504,10 +331,16 @@ string pick_random_name_for_sex(int sex, const string[] @usedNames) {
     return pick_random_name(male_name_pool, usedNames);
 }
 
+string get_localized_sex_label(int sexValue) {
+    if (sexValue == SEX_FEMALE)
+        return tr("system.sex.female");
+    return tr("system.sex.male");
+}
+
 bool select_player_sex(int& out sex) {
-    string[] options = {"Male", "Female"};
+    string[] options = {get_localized_sex_label(SEX_MALE), get_localized_sex_label(SEX_FEMALE)};
     int selection = 0;
-    string prompt = "Choose your sex.";
+    string prompt = tr("system.new_character.choose_sex");
     speak_with_history(prompt + " " + options[selection], true);
 
     while (true) {
@@ -548,14 +381,16 @@ bool setup_new_character() {
 
     string[] existingNames = get_existing_character_names();
     while (true) {
-        string entered = ui_input_box("Draugnorak", "Enter your name or press Enter for random.", "");
+        string entered = ui_input_box(tr("system.ui.window_title"), tr("system.new_character.enter_name"), "");
         string normalized = normalize_player_name(entered);
         if (normalized.length() == 0) {
             normalized = pick_random_name_for_sex(selectedSex, existingNames);
         }
         string saveFile = get_save_filename_for_name(normalized);
         if (file_exists(resolve_save_path(saveFile))) {
-            int confirm = ui_question("", "Save found for " + normalized + ". Overwrite?");
+            dictionary overwriteArgs;
+            overwriteArgs.set("name", normalized);
+            int confirm = ui_question("", trf("system.new_character.save_exists_overwrite", overwriteArgs));
             if (confirm != 1) {
                 continue;
             }
@@ -588,8 +423,11 @@ bool select_save_file(string& out filename) {
                 displayName = strip_save_extension(files[i]);
                 options.insert_last(displayName);
             } else {
-                string sex_label = (sex == SEX_FEMALE) ? "female" : "male";
-                options.insert_last(displayName + ", " + sex_label + ", day " + day);
+                dictionary optionArgs;
+                optionArgs.set("name", displayName);
+                optionArgs.set("sex", get_localized_sex_label(sex));
+                optionArgs.set("day", day);
+                options.insert_last(trf("system.load_game.option_with_metadata", optionArgs));
             }
             displayNames.insert_last(displayName);
             sexValues.insert_last(sex);
@@ -624,12 +462,13 @@ bool select_save_file(string& out filename) {
                 return true;
             }
             if (key_pressed(KEY_DELETE)) {
-                string prompt = "Are you sure you want to delete the character " + displayNames[selection];
+                dictionary deleteArgs;
+                deleteArgs.set("name", displayNames[selection]);
+                string prompt = trf("system.load_game.delete_confirm_base", deleteArgs);
                 if (hasMetadata[selection]) {
-                    string sex_label = (sexValues[selection] == SEX_FEMALE) ? "female" : "male";
-                    prompt += " gender " + sex_label + " days " + dayValues[selection] + "?";
-                } else {
-                    prompt += "?";
+                    deleteArgs.set("sex", get_localized_sex_label(sexValues[selection]));
+                    deleteArgs.set("day", dayValues[selection]);
+                    prompt = trf("system.load_game.delete_confirm_with_metadata", deleteArgs);
                 }
                 int confirm = ui_question("", prompt);
                 if (confirm == 1) {
@@ -638,7 +477,8 @@ bool select_save_file(string& out filename) {
                         refreshList = true;
                         break;
                     } else {
-                        ui_info_box("Draugnorak", "Delete Save", "Unable to delete save.");
+                        ui_info_box(tr("system.ui.window_title"), tr("system.load_game.delete_save_heading"),
+                                    tr("system.load_game.delete_save_failed"));
                         speak_with_history(options[selection], true);
                     }
                 } else {

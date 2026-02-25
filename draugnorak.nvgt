@@ -7,6 +7,7 @@
 sound_pool p(300);
 
 #include "src/constants.nvgt"
+#include "src/i18n.nvgt"
 #include "src/player.nvgt"
 #include "src/creature_base.nvgt"
 #include "src/creature_death.nvgt"
@@ -69,13 +70,13 @@ int run_main_menu() {
     speak_with_history("Draugnorak. Main menu.", true);
 
     int selection = 0;
-    string load_label = has_save_game() ? "Load Game" : "Load Game (no saves found)";
+    string load_label = has_save_game() ? i18n_text("Load Game") : i18n_text("Load Game (no saves found)");
     string[] options;
     string[] entry_paths;
     int[] entry_types; // 0 = action, 1 = document
     int[] action_ids;
 
-    options.insert_last("New Game");
+    options.insert_last(i18n_text("New Game"));
     entry_paths.insert_last("");
     entry_types.insert_last(0);
     action_ids.insert_last(MAIN_MENU_NEW_GAME);
@@ -85,7 +86,7 @@ int run_main_menu() {
     entry_types.insert_last(0);
     action_ids.insert_last(MAIN_MENU_LOAD_GAME);
 
-    options.insert_last("Learn Sounds");
+    options.insert_last(i18n_text("Learn Sounds"));
     entry_paths.insert_last("");
     entry_types.insert_last(0);
     action_ids.insert_last(MAIN_MENU_LEARN_SOUNDS);
@@ -101,7 +102,7 @@ int run_main_menu() {
         action_ids.insert_last(-1);
     }
 
-    options.insert_last("Exit");
+    options.insert_last(i18n_text("Exit"));
     entry_paths.insert_last("");
     entry_types.insert_last(0);
     action_ids.insert_last(MAIN_MENU_EXIT);
@@ -109,7 +110,7 @@ int run_main_menu() {
 
     speak_with_history(options[selection], true);
 
-    while(true) {
+    while (true) {
         wait(5);
         mainMenuMusic.loop();
         handle_global_volume_keys();
@@ -117,14 +118,16 @@ int run_main_menu() {
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
@@ -150,15 +153,18 @@ int run_main_menu() {
     return exit_action;
 }
 
-void run_game()
-{
+void run_game() {
     // Configure sound pool for better spatial audio
-    p.volume_step = AUDIO_VOLUME_STEP / float(AUDIO_TILE_SCALE);  // Default falloff in audio units
-    p.pan_step = AUDIO_PAN_STEP;        // Panning strength for scaled tile distances
+    p.volume_step = AUDIO_VOLUME_STEP / float(AUDIO_TILE_SCALE); // Default falloff in audio units
+    p.pan_step = AUDIO_PAN_STEP;                                 // Panning strength for scaled tile distances
     init_master_volume();
 
     show_window("Draugnorak");
     ui_set_default_window_title("Draugnorak");
+    i18n_init();
+    string localizedWindowTitle = tr("system.ui.window_title");
+    show_window(localizedWindowTitle);
+    ui_set_default_window_title(localizedWindowTitle);
     init_flying_creature_configs();
     init_item_registry();
     init_pet_sounds();
@@ -190,7 +196,8 @@ void run_game()
                     game_started = true;
                 } else {
                     string message = last_save_error;
-                    if (message == "") message = "Unable to load save.";
+                    if (message == "")
+                        message = "Unable to load save.";
                     ui_info_box("Draugnorak", "Load Game", message);
                 }
             } else if (selection == MAIN_MENU_LEARN_SOUNDS) {
@@ -201,11 +208,11 @@ void run_game()
             }
         }
 
-    while (game_started) {
-        wait(5);
-        handle_global_volume_keys();
-    
-        if (return_to_main_menu_requested) {
+        while (game_started) {
+            wait(5);
+            handle_global_volume_keys();
+
+            if (return_to_main_menu_requested) {
                 game_paused = false;
                 menuBackgroundUpdatesEnabled = true;
                 p.resume_all();
@@ -213,10 +220,9 @@ void run_game()
                 return_to_main_menu_requested = false;
                 break;
             }
-    
+
             // Pause toggle
-            if(key_pressed(KEY_BACK))
-            {
+            if (key_pressed(KEY_BACK)) {
                 game_paused = !game_paused;
                 if (game_paused) {
                     p.pause_all();
@@ -229,7 +235,7 @@ void run_game()
                 }
                 continue;
             }
-    
+
             // Skip all game logic while paused
             if (game_paused) {
                 continue;
@@ -237,15 +243,14 @@ void run_game()
 
             check_pet_call_key();
 
-        if(key_pressed(KEY_ESCAPE))
-        {
-            int really_exit = ui_question("", "Really exit?");
-            if (really_exit == 1) {
-                return_to_main_menu_requested = true;
-                continue;
+            if (key_pressed(KEY_ESCAPE)) {
+                int really_exit = ui_question("", "Really exit?");
+                if (really_exit == 1) {
+                    return_to_main_menu_requested = true;
+                    continue;
+                }
             }
-        }
-            
+
             // Time & Environment updates
             update_time();
             update_crossfade();
@@ -263,27 +268,28 @@ void run_game()
             update_pets();
             update_blessings();
             update_notifications();
-    
+
             // Fire damage check (only if not jumping)
-            WorldFire@ fire_on_tile = get_fire_at(x);
+            WorldFire @fire_on_tile = get_fire_at(x);
             if (fire_on_tile != null && !jumping && fire_damage_timer.elapsed > 1000) {
                 player_health--;
                 fire_damage_timer.restart();
                 speak_with_history("Burning! " + player_health + " health remaining.", true);
             }
-    
+
             // Healing in base area
             if (x <= BASE_END && player_health < max_health) {
-                WorldHerbGarden@ herb_garden = get_herb_garden_at_base();
-                int heal_interval = (herb_garden != null) ? 30000 : 150000; // 30 seconds with garden, 2.5 minutes without
-    
+                WorldHerbGarden @herb_garden = get_herb_garden_at_base();
+                int heal_interval =
+                    (herb_garden != null) ? 30000 : 150000; // 30 seconds with garden, 2.5 minutes without
+
                 if (healing_timer.elapsed > heal_interval) {
                     player_health++;
                     healing_timer.restart();
                     speak_with_history(player_health + " health.", true);
                 }
             }
-    
+
             // Death check
             if (player_health <= 0) {
                 if (!try_consume_heal_scroll()) {
@@ -293,12 +299,12 @@ void run_game()
                     continue;
                 }
             }
-    
+
             if (fylgjaCharging) {
                 update_fylgja_charge();
                 continue;
             }
-    
+
             // Inventory & Actions
             check_inventory_keys(x);
             check_action_menu(x);
@@ -312,12 +318,12 @@ void run_game()
             check_time_input();
             check_notification_keys();
             check_speech_history_keys();
-    
+
             // Health Key
             if (key_pressed(KEY_H)) {
                 speak_with_history(get_health_report(), true);
             }
-    
+
             // Coordinates Key
             if (key_pressed(KEY_X)) {
                 string direction_label = (facing == 1) ? "east" : "west";
@@ -327,19 +333,19 @@ void run_game()
                 }
                 speak_with_history(direction_label + ", x " + x + ", y " + y + ", terrain " + terrain, true);
             }
-    
+
             // Base Info Key (base only)
             if (key_pressed(KEY_B)) {
                 run_base_info_menu();
             }
-            
+
             // Climbing and Falling Updates
             update_climbing();
             update_falling();
             update_rope_climbing();
             check_rope_climb_fall();
             update_mountains();
-    
+
             // Down arrow to climb down from tree or start rope climb down
             if (key_pressed(KEY_DOWN)) {
                 // Check for pending rope climb (going down)
@@ -352,16 +358,16 @@ void run_game()
                 }
                 // Tree climbing down
                 else {
-                    Tree@ tree = get_tree_at(x);
-                    if (tree != null && !tree.is_chopped && y > 0 && !jumping && !climbing && !falling && !rope_climbing) {
+                    Tree @tree = get_tree_at(x);
+                    if (tree != null && !tree.is_chopped && y > 0 && !jumping && !climbing && !falling &&
+                        !rope_climbing) {
                         climb_down_tree();
                     }
                 }
             }
-    
+
             // Jumping Logic
-            if(key_pressed(KEY_UP))
-            {
+            if (key_pressed(KEY_UP)) {
                 // Check for pending rope climb (going up)
                 if (pending_rope_climb_x != -1 && !rope_climbing && !climbing && !falling && !jumping) {
                     int elevation_change = pending_rope_climb_elevation - y;
@@ -369,14 +375,12 @@ void run_game()
                         start_rope_climb(true, pending_rope_climb_x, pending_rope_climb_elevation);
                         pending_rope_climb_x = -1;
                     }
-                }
-                else if(!jumping && !climbing && !falling && !rope_climbing)
-                {
+                } else if (!jumping && !climbing && !falling && !rope_climbing) {
                     // Get ground elevation at current position
                     int ground_elevation = get_mountain_elevation_at(x);
-    
+
                     // Check if on tree tile
-                    Tree@ tree = get_tree_at(x);
+                    Tree @tree = get_tree_at(x);
                     if (tree != null && !tree.is_chopped && y == ground_elevation) {
                         // Start climbing the tree
                         start_climbing_tree(x);
@@ -388,9 +392,8 @@ void run_game()
                     }
                 }
             }
-    
-            if(jumping && jumptimer.elapsed > 850)
-            {
+
+            if (jumping && jumptimer.elapsed > 850) {
                 jumping = false;
                 // Reset y to ground elevation after jump
                 y = get_mountain_elevation_at(x);
@@ -398,17 +401,17 @@ void run_game()
                 // Check for snare on landing?
                 check_snare_collision(x);
             }
-    
+
             // Set y to 3 above ground during jump
-            if(jumping && y == get_mountain_elevation_at(x)) {
+            if (jumping && y == get_mountain_elevation_at(x)) {
                 y = get_mountain_elevation_at(x) + 3;
             }
-            
+
             movetime = jumping ? jump_speed : walk_speed;
-    
+
             bool left_active = key_down(KEY_LEFT);
             bool right_active = key_down(KEY_RIGHT);
-    
+
             // Movement Logic
             if (key_pressed(KEY_LEFT) && facing != 0 && !climbing && !falling && !rope_climbing) {
                 facing = 0;
@@ -424,22 +427,21 @@ void run_game()
                 // Cancel pending rope climb when changing direction
                 pending_rope_climb_x = -1;
             }
-    
-            if(walktimer.elapsed > movetime)
-            {
+
+            if (walktimer.elapsed > movetime) {
                 int old_x = x;
-    
+
                 // Check if trying to move left/right while in a tree.
-                Tree@ current_tree = get_tree_at(x);
+                Tree @current_tree = get_tree_at(x);
                 int ground_elevation = get_mountain_elevation_at(x);
-                if((left_active || right_active) && y > ground_elevation && !jumping && !falling && !rope_climbing && current_tree !is null) {
+                if ((left_active || right_active) && y > ground_elevation && !jumping && !falling && !rope_climbing &&
+                    current_tree !is null) {
                     // Fall out of tree
                     climbing = false;
                     start_falling();
                 }
-    
-                if(left_active && x > 0 && !climbing && !falling && !rope_climbing)
-                {
+
+                if (left_active && x > 0 && !climbing && !falling && !rope_climbing) {
                     facing = 0;
                     int target_x = x - 1;
                     // Check mountain movement and deep water
@@ -451,14 +453,12 @@ void run_game()
                             y = new_elevation;
                         }
                         walktimer.restart();
-                        if(!jumping) {
+                        if (!jumping) {
                             play_footstep(x, BASE_END, GRASS_END);
                             check_snare_collision(x);
                         }
                     }
-                }
-                else if(right_active && x < MAP_SIZE - 1 && !climbing && !falling && !rope_climbing)
-                {
+                } else if (right_active && x < MAP_SIZE - 1 && !climbing && !falling && !rope_climbing) {
                     facing = 1;
                     int target_x = x + 1;
                     // Check mountain movement and deep water
@@ -470,22 +470,22 @@ void run_game()
                             y = new_elevation;
                         }
                         walktimer.restart();
-                        if(!jumping) {
+                        if (!jumping) {
                             play_footstep(x, BASE_END, GRASS_END);
                             check_snare_collision(x);
                         }
                     }
                 }
             }
-    
+
             // Reset search timer if shift is used with other keys
-            if((key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT))) {
-                if(key_pressed(KEY_COMMA) || key_pressed(KEY_PERIOD)) {
+            if ((key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT))) {
+                if (key_pressed(KEY_COMMA) || key_pressed(KEY_PERIOD)) {
                     searching = false;
                     search_delay_timer.restart();
                 }
             }
-    
+
             // Searching Logic
             bool shift_down = (key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT));
             bool search_key_down = shift_down || key_down(KEY_SLASH) || key_down(KEY_Z);
@@ -494,25 +494,23 @@ void run_game()
             }
             // Apply rune gathering bonus to search time
             int search_time = apply_rune_gather_bonus(2000);
-            if (search_key_down && search_timer.elapsed > search_time && !searching)
-            {
+            if (search_key_down && search_timer.elapsed > search_time && !searching) {
                 searching = true;
                 search_delay_timer.restart();
             }
-    
+
             // Complete search after delay
-            if(searching && search_delay_timer.elapsed >= 1000)
-            {
+            if (searching && search_delay_timer.elapsed >= 1000) {
                 searching = false;
                 search_timer.restart();
                 perform_search(x);
             }
-    
+
             update_fishing();
             update_bow_shot();
-            
+
             bool ctrl_down = (key_down(KEY_LCTRL) || key_down(KEY_RCTRL));
-    
+
             // Bow draw detection
             if (bow_equipped) {
                 if (ctrl_down && !bow_drawing) {
@@ -524,7 +522,7 @@ void run_game()
                         speak_ammo_blocked("No arrows.");
                     }
                 }
-    
+
                 if (bow_drawing && !ctrl_down) {
                     release_bow_attack(x);
                     bow_drawing = false;
@@ -533,7 +531,7 @@ void run_game()
             if (!bow_equipped && bow_drawing) {
                 bow_drawing = false;
             }
-    
+
             // Sling charge detection
             if (!bow_equipped && sling_equipped && ctrl_down && !sling_charging) {
                 if (get_personal_count(ITEM_STONES) > 0) {
@@ -545,12 +543,12 @@ void run_game()
                     speak_ammo_blocked("No stones.");
                 }
             }
-    
+
             // Update sling charge state while holding
             if (sling_charging && ctrl_down) {
                 update_sling_charge();
             }
-    
+
             // Sling release detection
             if (sling_charging && !ctrl_down) {
                 release_sling_attack(x);
@@ -560,31 +558,32 @@ void run_game()
                     sling_sound_handle = -1;
                 }
             }
-    
+
             // Non-sling weapon attacks (existing pattern)
             if (!bow_equipped && !bow_drawing && !sling_equipped && !sling_charging) {
                 int attack_cooldown = 1000;
-                if (spear_equipped) attack_cooldown = 800;
-                if (axe_equipped) attack_cooldown = 1600;
-    
+                if (spear_equipped)
+                    attack_cooldown = 800;
+                if (axe_equipped)
+                    attack_cooldown = 1600;
+
                 if (!fishing_pole_equipped && ctrl_down && attack_timer.elapsed > attack_cooldown) {
                     attack_timer.restart();
                     perform_attack(x);
                 }
             }
-            
+
             // Audio Listener Update
             p.update_listener_1d(x);
         }
     }
 }
 
-void main()
-{
+void main() {
     try {
         run_game();
     } catch {
         log_unhandled_exception("main");
-        ui_info_box("Draugnorak", "Unhandled exception", "A crash log was written to crash.log.");
+        ui_info_box("Draugnorak", "Unhandled exception", "A crash log was written to your save data folder.");
     }
 }

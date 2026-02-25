@@ -54,6 +54,12 @@ bool is_runed_item_equipped(int equip_type, int rune_type) {
     return get_equipped_rune_for_slot(equip_type) == rune_type;
 }
 
+string get_equipment_menu_equipped_suffix(bool equipped) {
+    if (!equipped)
+        return "";
+    return i18n_lookup_key_with_fallback("system.equipment.menu.equipped_suffix", " (equipped)");
+}
+
 void run_equipment_menu() {
     speak_with_history("Equipment menu.", true);
 
@@ -64,74 +70,74 @@ void run_equipment_menu() {
 
     // Add unruned items
     if (get_personal_count(ITEM_SPEARS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_SPEAR, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Spear" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_SPEAR, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_SPEAR, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_SPEAR);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SLINGS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_SLING, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Sling" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_SLING, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_SLING, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_SLING);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_AXES) > 0) {
-        string status = is_runed_item_equipped(EQUIP_AXE, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Stone Axe" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_AXE, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_AXE, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_AXE);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_BOWS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_BOW, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Bow" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_BOW, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_BOW, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_BOW);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_FISHING_POLES) > 0) {
-        string status = is_runed_item_equipped(EQUIP_FISHING_POLE, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Fishing Pole" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_FISHING_POLE, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_FISHING_POLE, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_FISHING_POLE);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SKIN_HATS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_HAT, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Skin Hat" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_HAT, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_HAT, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_HAT);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SKIN_GLOVES) > 0) {
-        string status = is_runed_item_equipped(EQUIP_GLOVES, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Skin Gloves" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_GLOVES, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_GLOVES, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_GLOVES);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SKIN_PANTS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_PANTS, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Skin Pants" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_PANTS, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_PANTS, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_PANTS);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SKIN_TUNICS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_TUNIC, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Skin Tunic" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_TUNIC, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_TUNIC, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_TUNIC);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_MOCCASINS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_MOCCASINS, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Moccasins" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_MOCCASINS, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_MOCCASINS, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_MOCCASINS);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SKIN_POUCHES) > 0) {
-        string status = is_runed_item_equipped(EQUIP_POUCH, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Skin Pouch" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_POUCH, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_POUCH, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_POUCH);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_BACKPACKS) > 0) {
-        string status = is_runed_item_equipped(EQUIP_BACKPACK, RUNE_NONE) ? " (equipped)" : "";
-        options.insert_last("Backpack" + status);
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_BACKPACK, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_BACKPACK, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_BACKPACK);
         rune_types.insert_last(RUNE_NONE);
     }
@@ -148,7 +154,7 @@ void run_equipment_menu() {
             if (count <= 0)
                 continue;
             string name = get_full_equipment_name(equip_type, rune_type);
-            string status = is_runed_item_equipped(equip_type, rune_type) ? " (equipped)" : "";
+            string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(equip_type, rune_type));
             options.insert_last(name + status);
             equipment_types.insert_last(equip_type);
             rune_types.insert_last(rune_type);

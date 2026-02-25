@@ -5,58 +5,58 @@
 // Get the base equipment name without any rune prefix
 string get_base_equipment_name(int equip_type) {
     if (equip_type == EQUIP_SPEAR)
-        return "Spear";
+        return i18n_lookup_key_with_fallback("system.equipment.name.spear", "Spear");
     if (equip_type == EQUIP_AXE)
-        return "Stone Axe";
+        return i18n_lookup_key_with_fallback("system.equipment.name.stone_axe", "Stone Axe");
     if (equip_type == EQUIP_SLING)
-        return "Sling";
+        return i18n_lookup_key_with_fallback("system.equipment.name.sling", "Sling");
     if (equip_type == EQUIP_BOW)
-        return "Bow";
+        return i18n_lookup_key_with_fallback("system.equipment.name.bow", "Bow");
     if (equip_type == EQUIP_HAT)
-        return "Skin Hat";
+        return i18n_lookup_key_with_fallback("system.equipment.name.skin_hat", "Skin Hat");
     if (equip_type == EQUIP_GLOVES)
-        return "Skin Gloves";
+        return i18n_lookup_key_with_fallback("system.equipment.name.skin_gloves", "Skin Gloves");
     if (equip_type == EQUIP_PANTS)
-        return "Skin Pants";
+        return i18n_lookup_key_with_fallback("system.equipment.name.skin_pants", "Skin Pants");
     if (equip_type == EQUIP_TUNIC)
-        return "Skin Tunic";
+        return i18n_lookup_key_with_fallback("system.equipment.name.skin_tunic", "Skin Tunic");
     if (equip_type == EQUIP_MOCCASINS)
-        return "Moccasins";
+        return i18n_lookup_key_with_fallback("system.equipment.name.moccasins", "Moccasins");
     if (equip_type == EQUIP_POUCH)
-        return "Skin Pouch";
+        return i18n_lookup_key_with_fallback("system.equipment.name.skin_pouch", "Skin Pouch");
     if (equip_type == EQUIP_BACKPACK)
-        return "Backpack";
+        return i18n_lookup_key_with_fallback("system.equipment.name.backpack", "Backpack");
     if (equip_type == EQUIP_FISHING_POLE)
-        return "Fishing Pole";
-    return "Unknown";
+        return i18n_lookup_key_with_fallback("system.equipment.name.fishing_pole", "Fishing Pole");
+    return i18n_lookup_key_with_fallback("system.equipment.name.unknown", "Unknown");
 }
 
 string get_base_equipment_name_plural(int equip_type) {
     if (equip_type == EQUIP_SPEAR)
-        return "Spears";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.spears", "Spears");
     if (equip_type == EQUIP_AXE)
-        return "Stone Axes";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.stone_axes", "Stone Axes");
     if (equip_type == EQUIP_SLING)
-        return "Slings";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.slings", "Slings");
     if (equip_type == EQUIP_BOW)
-        return "Bows";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.bows", "Bows");
     if (equip_type == EQUIP_HAT)
-        return "Skin Hats";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.skin_hats", "Skin Hats");
     if (equip_type == EQUIP_GLOVES)
-        return "Skin Gloves";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.skin_gloves", "Skin Gloves");
     if (equip_type == EQUIP_PANTS)
-        return "Skin Pants";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.skin_pants", "Skin Pants");
     if (equip_type == EQUIP_TUNIC)
-        return "Skin Tunics";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.skin_tunics", "Skin Tunics");
     if (equip_type == EQUIP_MOCCASINS)
-        return "Moccasins";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.moccasins", "Moccasins");
     if (equip_type == EQUIP_POUCH)
-        return "Skin Pouches";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.skin_pouches", "Skin Pouches");
     if (equip_type == EQUIP_BACKPACK)
-        return "Backpacks";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.backpacks", "Backpacks");
     if (equip_type == EQUIP_FISHING_POLE)
-        return "Fishing Poles";
-    return "Items";
+        return i18n_lookup_key_with_fallback("system.equipment.name_plural.fishing_poles", "Fishing Poles");
+    return i18n_lookup_key_with_fallback("system.equipment.name_plural.items", "Items");
 }
 
 // Get inventory count for an equipment type
@@ -213,7 +213,7 @@ void run_rune_equipment_menu(int rune_type) {
         int unruned_count = get_unruned_equipment_count(equip_type);
         if (unruned_count > 0) {
             string name = get_base_equipment_name(equip_type);
-            equipment_options.insert_last(name + " (" + unruned_count + " available)");
+            equipment_options.insert_last(i18n_text(name + " (" + unruned_count + " available)"));
             equipment_types.insert_last(equip_type);
         }
     }
@@ -302,7 +302,7 @@ void engrave_rune(int equip_type, int rune_type) {
         string runed_name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
         speak_with_history("Engraved " + runed_name + ".", true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
@@ -327,7 +327,7 @@ void engrave_rune_max(int equip_type, int rune_type) {
         max_craft = favor_count;
 
     if (missing != "") {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -338,7 +338,7 @@ void engrave_rune_max(int equip_type, int rune_type) {
             missing += "1 favor ";
         if (missing == "")
             missing = "resources";
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
         return;
     }
 

@@ -228,10 +228,19 @@ int get_pet_listener_pos() {
 }
 
 string get_health_report() {
-    string report = player_health + " health of " + max_health;
+    dictionary playerArgs;
+    playerArgs.set("health", player_health);
+    playerArgs.set("max", max_health);
+    string report = trf("system.character.report.player", playerArgs);
+
     if (petActive) {
-        report += ", " + get_pet_display_name() + ", " + petHealth + " health of " + PET_HEALTH_MAX;
-        report += ", loyalty " + petLoyalty + " of " + PET_LOYALTY_MAX;
+        dictionary petArgs;
+        petArgs.set("pet", get_pet_display_name());
+        petArgs.set("health", petHealth);
+        petArgs.set("max", PET_HEALTH_MAX);
+        petArgs.set("loyalty", petLoyalty);
+        petArgs.set("max_loyalty", PET_LOYALTY_MAX);
+        report += ", " + trf("system.character.report.pet", petArgs);
     }
     return report;
 }
@@ -891,6 +900,7 @@ bool run_pet_offer_menu(const string& in soundPath, const string& in reasonText)
     string[] options;
     options.insert_last("Yes");
     options.insert_last("No");
+    i18n_translate_string_array_in_place(options);
     int selection = 0;
 
     speak_with_history(prompt + " " + options[selection], true);

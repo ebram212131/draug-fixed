@@ -1,4 +1,123 @@
 // Crafting core menu and shared helpers
+void speak_menu_prompt(const string& in promptKey, const string& in option) {
+    dictionary args;
+    args.set("option", option);
+    speak_with_history(trf(promptKey, args), true);
+}
+
+bool crafting_is_numeric_token(const string& in token) {
+    if (token == "")
+        return false;
+    for (uint i = 0; i < token.length(); i++) {
+        string ch = token.substr(i, 1);
+        if (ch < "0" || ch > "9")
+            return false;
+    }
+    return true;
+}
+
+string crafting_translate_requirement_label(const string& in englishLabel) {
+    string trimmed = i18n_trim_whitespace(englishLabel);
+    if (trimmed == "")
+        return "";
+
+    string lower = trimmed.lower();
+    if (lower == "stone knife")
+        return tr("system.crafting.requirement.stone_knife");
+    if (lower == "game")
+        return tr("system.crafting.requirement.game");
+    if (lower == "favor")
+        return tr("system.crafting.requirement.favor");
+    if (lower == "resources")
+        return tr("system.crafting.requirement.resources");
+
+    string localized = i18n_translate_fragment_value(trimmed);
+    if (localized != trimmed)
+        return localized;
+
+    string localizedLower = i18n_translate_fragment_value(lower);
+    if (localizedLower != lower)
+        return localizedLower;
+
+    return trimmed;
+}
+
+void crafting_append_requirement_fragment(string &inout joined, const string& in fragment) {
+    string trimmed = i18n_trim_whitespace(fragment);
+    if (trimmed == "")
+        return;
+    if (joined != "")
+        joined += ", ";
+    joined += trimmed;
+}
+
+string crafting_localize_missing_requirements(const string& in missingEnglish) {
+    string trimmed = i18n_trim_whitespace(missingEnglish);
+    if (trimmed == "")
+        return "";
+
+    string[] tokens = trimmed.split(" ");
+    string localized = "";
+    uint i = 0;
+
+    while (i < tokens.length()) {
+        if (tokens[i] == "") {
+            i++;
+            continue;
+        }
+
+        if (crafting_is_numeric_token(tokens[i])) {
+            string countText = tokens[i];
+            i++;
+
+            string label = "";
+            while (i < tokens.length()) {
+                if (tokens[i] == "") {
+                    i++;
+                    continue;
+                }
+                if (crafting_is_numeric_token(tokens[i]))
+                    break;
+                if (label != "")
+                    label += " ";
+                label += tokens[i];
+                i++;
+            }
+
+            label = crafting_translate_requirement_label(label);
+            crafting_append_requirement_fragment(localized, countText + " " + label);
+            continue;
+        }
+
+        string label = "";
+        while (i < tokens.length()) {
+            if (tokens[i] == "") {
+                i++;
+                continue;
+            }
+            if (crafting_is_numeric_token(tokens[i]))
+                break;
+            if (label != "")
+                label += " ";
+            label += tokens[i];
+            i++;
+        }
+
+        label = crafting_translate_requirement_label(label);
+        crafting_append_requirement_fragment(localized, label);
+    }
+
+    if (localized == "")
+        localized = crafting_translate_requirement_label(trimmed);
+    return localized;
+}
+
+void speak_crafting_missing(const string& in missingEnglish) {
+    dictionary args;
+    args.set("requirements", crafting_localize_missing_requirements(missingEnglish));
+    speak_with_history(trf("system.crafting.missing", args), true);
+}
+
 void check_crafting_menu(int x, int base_end_tile) {
     if (x <= base_end_tile) {
         if (key_pressed(KEY_C)) {
@@ -13,27 +132,27 @@ void run_crafting_menu() {
     int[] category_types;
 
     // Build categories dynamically
-    categories.insert_last("Weapons");
+    categories.insert_last(tr("system.crafting.category.weapons"));
     category_types.insert_last(0);
-    categories.insert_last("Tools");
+    categories.insert_last(tr("system.crafting.category.tools"));
     category_types.insert_last(1);
-    categories.insert_last("Materials");
+    categories.insert_last(tr("system.crafting.category.materials"));
     category_types.insert_last(2);
-    categories.insert_last("Clothing");
+    categories.insert_last(tr("system.crafting.category.clothing"));
     category_types.insert_last(3);
     if (has_building_options()) {
-        categories.insert_last("Buildings");
+        categories.insert_last(tr("system.crafting.category.buildings"));
         category_types.insert_last(4);
     }
-    categories.insert_last("Barricade");
+    categories.insert_last(tr("system.crafting.category.barricade"));
     category_types.insert_last(5);
 
     // Add Runes category if any rune is unlocked
     if (any_rune_unlocked()) {
-        categories.insert_last("Runes");
+        categories.insert_last(tr("system.crafting.category.runes"));
         category_types.insert_last(6);
     }
-    speak_with_history("Crafting menu. " + categories[selection], true);
+    speak_menu_prompt("system.crafting.menu.prompt", categories[selection]);
 
     while (true) {
         wait(5);

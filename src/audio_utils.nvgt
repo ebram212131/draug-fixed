@@ -1,3 +1,5 @@
+#include "libstorm-nvgt/volume_controls.nvgt"
+
 bool audio_asset_exists(const string& in soundFile) {
     if (file_exists(soundFile)) {
         return true;
@@ -190,51 +192,29 @@ void play_player_damage_sound() {
 
 // Safe sound handle cleanup - checks if handle is valid and sound is active before destroying
 void safe_destroy_sound(int& inout handle) {
-    if (handle != -1) {
-        if (p.sound_is_active(handle)) {
-            p.destroy_sound(handle);
-        }
-        handle = -1;
-    }
+    safe_destroy_sound_in_pool(p, handle);
 }
 
 float master_volume_db = MASTER_VOLUME_MAX_DB;
 
+void apply_master_volume_from_controls(float volumeDb) {
+    master_volume_db = volumeDb;
+    sound_master_volume = volumeDb;
+}
+
 void init_master_volume() {
-    master_volume_db = MASTER_VOLUME_MAX_DB;
-    sound_master_volume = master_volume_db;
+    volume_controls_set_apply_callback(apply_master_volume_from_controls);
+    volume_controls_configure(MASTER_VOLUME_MIN_DB, MASTER_VOLUME_MAX_DB, MASTER_VOLUME_STEP_DB, MASTER_VOLUME_MAX_DB);
+    volume_controls_set_current_db(MASTER_VOLUME_MAX_DB, false);
+    master_volume_db = volume_controls_get_current_db();
 }
 
 void set_game_master_volume_db(float volume_db, bool announce = true) {
-    float clamped = volume_db;
-    if (clamped > MASTER_VOLUME_MAX_DB)
-        clamped = MASTER_VOLUME_MAX_DB;
-    if (clamped < MASTER_VOLUME_MIN_DB)
-        clamped = MASTER_VOLUME_MIN_DB;
-
-    if (clamped == master_volume_db)
-        return;
-
-    master_volume_db = clamped;
-    sound_master_volume = master_volume_db;
-
-    if (announce) {
-        float range = MASTER_VOLUME_MAX_DB - MASTER_VOLUME_MIN_DB;
-        float normalized = (master_volume_db - MASTER_VOLUME_MIN_DB) / range;
-        int volumePercent = int(normalized * 100.0f + 0.5f);
-        if (volumePercent < 0)
-            volumePercent = 0;
-        if (volumePercent > 100)
-            volumePercent = 100;
-        screen_reader_speak("Volume " + volumePercent + ".", true);
-    }
+    volume_controls_set_current_db(volume_db, announce);
+    master_volume_db = volume_controls_get_current_db();
 }
 
 void handle_global_volume_keys() {
-    if (key_pressed(KEY_PAGEDOWN)) {
-        set_game_master_volume_db(master_volume_db - MASTER_VOLUME_STEP_DB);
-    }
-    if (key_pressed(KEY_PAGEUP)) {
-        set_game_master_volume_db(master_volume_db + MASTER_VOLUME_STEP_DB);
-    }
+    volume_controls_handle_keys(KEY_PAGEDOWN, KEY_PAGEUP, true);
+    master_volume_db = volume_controls_get_current_db();
 }

@@ -218,19 +218,19 @@ void init_search_pools() {
     @search_pools[SEARCH_POOL_STREAM_BANK] = SearchPool();
     search_pools[SEARCH_POOL_STREAM_BANK].item_types = {ITEM_REEDS, ITEM_CLAY};
     search_pools[SEARCH_POOL_STREAM_BANK].weights = {30, 70};
-    search_pools[SEARCH_POOL_STREAM_BANK].found_messages = {"Found a reed.", "Found clay."};
+    search_pools[SEARCH_POOL_STREAM_BANK].found_messages = {"", ""};
     search_pools[SEARCH_POOL_STREAM_BANK].terrain_tags = {"stream_bank"};
 
     @search_pools[SEARCH_POOL_FOREST] = SearchPool();
     search_pools[SEARCH_POOL_FOREST].item_types = {ITEM_STICKS, ITEM_VINES};
     search_pools[SEARCH_POOL_FOREST].weights = {1, 1};
-    search_pools[SEARCH_POOL_FOREST].found_messages = {"Found a stick.", "Found a vine."};
+    search_pools[SEARCH_POOL_FOREST].found_messages = {"", ""};
     search_pools[SEARCH_POOL_FOREST].terrain_tags = {"forest", "deep_forest"};
 
     @search_pools[SEARCH_POOL_STONE_TERRAIN] = SearchPool();
     search_pools[SEARCH_POOL_STONE_TERRAIN].item_types = {ITEM_STONES};
     search_pools[SEARCH_POOL_STONE_TERRAIN].weights = {1};
-    search_pools[SEARCH_POOL_STONE_TERRAIN].found_messages = {"Found a stone."};
+    search_pools[SEARCH_POOL_STONE_TERRAIN].found_messages = {""};
     search_pools[SEARCH_POOL_STONE_TERRAIN].terrain_tags = {"gravel", "stone", "hard_stone"};
 
     // Mass nouns for auto "Found X." fallback (no article).
@@ -596,14 +596,19 @@ void damage_tree(int target_x, int damage) {
                 add_personal_count(ITEM_VINES, vines_added);
                 add_personal_count(ITEM_LOGS, logs_added);
 
-                string drop_message = "Tree fell!";
+                string drop_message = tr("system.environment.tree.fell");
                 if (sticks_added > 0 || vines_added > 0 || logs_added > 0) {
-                    string log_label = (logs_added == 1) ? " log" : " logs";
-                    drop_message += " Got " + sticks_added + " sticks, " + vines_added + " vines, and " + logs_added +
-                                    log_label + ".";
+                    dictionary loot_args;
+                    loot_args.set("sticks", sticks_added);
+                    loot_args.set("vines", vines_added);
+                    loot_args.set("logs", logs_added);
+                    loot_args.set("sticks_label", get_item_label_for_count(ITEM_STICKS, sticks_added));
+                    loot_args.set("vines_label", get_item_label_for_count(ITEM_VINES, vines_added));
+                    loot_args.set("logs_label", get_item_label_for_count(ITEM_LOGS, logs_added));
+                    drop_message = trf("system.environment.tree.fell_with_loot", loot_args);
                 }
                 if (sticks_added < sticks_dropped || vines_added < vines_dropped || logs_added < 1) {
-                    drop_message += " Inventory full.";
+                    drop_message += " " + tr("system.environment.tree.inventory_full");
                 }
 
                 play_item_collect_sound("stick");
@@ -616,7 +621,7 @@ void damage_tree(int target_x, int damage) {
 string build_item_list(int[] item_types) {
     string list_text = "";
     for (uint i = 0; i < item_types.length(); i++) {
-        string item_name = item_registry[item_types[i]].name;
+        string item_name = get_item_label(item_types[i]);
         if (i == 0) {
             list_text = item_name;
         } else if (i == item_types.length() - 1) {
@@ -642,17 +647,9 @@ bool is_mass_noun_item(int item_type) {
 }
 
 string get_auto_found_message(int item_type) {
-    string singular = item_registry[item_type].singular;
-    if (is_mass_noun_item(item_type)) {
-        return "Found " + singular + ".";
-    }
-
-    string first_letter = singular.substr(0, 1);
-    if (first_letter == "a" || first_letter == "e" || first_letter == "i" || first_letter == "o" ||
-        first_letter == "u") {
-        return "Found an " + singular + ".";
-    }
-    return "Found a " + singular + ".";
+    dictionary args;
+    args.set("item", get_item_label_singular(item_type));
+    return trf("system.search.found_item", args);
 }
 
 int get_search_weight(int[] weights, uint index) {
@@ -685,7 +682,7 @@ bool try_find_weighted_resource(int[] item_types, int[] weights, string[] found_
     }
 
     if (available_indices.length() == 0) {
-        speak_with_history("You can't carry any more " + build_item_list(item_types) + ".", true);
+        speak_cant_carry_any_more_label(build_item_list(item_types));
         return true;
     }
 
@@ -758,11 +755,11 @@ void perform_search(int current_x) {
         if (s != null) {
             if (s.has_catch) {
                 if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
-                    speak_with_history("You can't carry any more small game.", true);
+                    speak_cant_carry_any_more_item(ITEM_SMALL_GAME);
                     return;
                 }
                 if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
-                    speak_with_history("You can't carry any more snares.", true);
+                    speak_cant_carry_any_more_item(ITEM_SNARES);
                     return;
                 }
                 add_personal_count(ITEM_SMALL_GAME, 1);
@@ -771,7 +768,7 @@ void perform_search(int current_x) {
                 speak_with_history("Collected " + s.catch_type + " and snare.", true);
             } else {
                 if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
-                    speak_with_history("You can't carry any more snares.", true);
+                    speak_cant_carry_any_more_item(ITEM_SNARES);
                     return;
                 }
                 add_personal_count(ITEM_SNARES, 1); // Recover snare
@@ -785,7 +782,7 @@ void perform_search(int current_x) {
     }
 
     if (random(1, 100) <= 10) {
-        speak_with_history("Found nothing.", true);
+        speak_with_history(tr("system.search.found_nothing"), true);
         return;
     }
 
@@ -865,13 +862,13 @@ void perform_search(int current_x) {
                     nearest.sticks--;
                     add_personal_count(ITEM_STICKS, 1);
                     play_item_collect_sound("stick");
-                    speak_with_history("Found a stick.", true);
+                    speak_with_history(get_auto_found_message(ITEM_STICKS), true);
                     took_item = true;
                 } else if (nearest.vines > 0 && get_personal_count(ITEM_VINES) < get_personal_stack_limit()) {
                     nearest.vines--;
                     add_personal_count(ITEM_VINES, 1);
                     play_item_collect_sound("vine");
-                    speak_with_history("Found a vine.", true);
+                    speak_with_history(get_auto_found_message(ITEM_VINES), true);
                     took_item = true;
                 }
             } else {
@@ -879,24 +876,24 @@ void perform_search(int current_x) {
                     nearest.vines--;
                     add_personal_count(ITEM_VINES, 1);
                     play_item_collect_sound("vine");
-                    speak_with_history("Found a vine.", true);
+                    speak_with_history(get_auto_found_message(ITEM_VINES), true);
                     took_item = true;
                 } else if (nearest.sticks > 0 && get_personal_count(ITEM_STICKS) < get_personal_stack_limit()) {
                     nearest.sticks--;
                     add_personal_count(ITEM_STICKS, 1);
                     play_item_collect_sound("stick");
-                    speak_with_history("Found a stick.", true);
+                    speak_with_history(get_auto_found_message(ITEM_STICKS), true);
                     took_item = true;
                 }
             }
 
             if (!took_item) {
                 if (nearest.sticks > 0 && nearest.vines > 0) {
-                    speak_with_history("You can't carry any more sticks or vines.", true);
+                    speak_cant_carry_any_more_label(build_item_list({ITEM_STICKS, ITEM_VINES}));
                 } else if (nearest.sticks > 0) {
-                    speak_with_history("You can't carry any more sticks.", true);
+                    speak_cant_carry_any_more_item(ITEM_STICKS);
                 } else {
-                    speak_with_history("You can't carry any more vines.", true);
+                    speak_cant_carry_any_more_item(ITEM_VINES);
                 }
                 return;
             }
@@ -916,7 +913,7 @@ void perform_search(int current_x) {
         return;
     }
 
-    speak_with_history("Found nothing.", true);
+    speak_with_history(tr("system.search.found_nothing"), true);
 }
 
 // Climbing functions

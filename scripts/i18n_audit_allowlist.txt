@@ -1,0 +1,2 @@
+# One entry per line: <relative-path>:<line>:<context>
+# Use this only for intentional non-translated user-facing literals.

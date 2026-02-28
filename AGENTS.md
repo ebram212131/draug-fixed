@@ -1,54 +1,50 @@
 # Draugnorak Project Guidelines
 
-## Engine Reference
+## NVGT Workflow
 
-- If unsure about NVGT behavior or API details, consult the engine source in `nvgt-git/`.
+- Use the `nvgt-engine-dev` skill for NVGT API behavior, include/module decisions, and engine-source verification.
+- If API behavior is uncertain, verify against primary sources in `nvgt/` (engine source) and `docs/nvgt/` before coding.
+- Reuse shared helpers in `libstorm-nvgt/` before creating project-local replacements.
 
-## Asset Usage
+## libstorm-nvgt Workflow
 
-**CRITICAL**: The `bloodshed/` directory is for reference only. DO NOT use any assets from the bloodshed directory in this game. It exists solely to help with coding examples and understanding patterns, but none of its files should be included or referenced in the actual game code.
+- Treat `~/git/libstorm-nvgt` as the canonical repository for shared library changes.
+- Do not make canonical library changes directly inside this repo's `libstorm-nvgt/` copy first.
+- Hard stop: do not implement shared-library edits in this repo's `libstorm-nvgt/` submodule copy. Make the change in `~/git/libstorm-nvgt`, commit it there, then update the submodule pointer here.
+- When shared helper behavior must change:
+  - Implement and commit the change in `~/git/libstorm-nvgt`.
+  - Update this repo to the new `libstorm-nvgt` submodule commit.
+  - Verify Draugnorak still compiles with `./nvgt -c draugnorak.nvgt` after updating the pointer.
+
+## AGENTS.md Maintenance
+
+- Keep this file aligned with the real repository layout and active workflows.
+- Update `AGENTS.md` in the same PR/commit when any of the following change:
+  - Core directories/modules (for example new systems under `src/`, `scripts/`, or `docs/`).
+  - Required build/test/validation commands.
+  - Localization workflow expectations.
+  - Canonical engine/library source locations or skill usage expectations.
+- If a section is uncertain or outdated, replace it with a short verified statement instead of leaving stale instructions.
 
 ## Project Structure
 
-- `src/` - Game source code modules
-  - `constants.nvgt` - Game configuration and constants
-  - `player.nvgt` - Player state and global timers
-  - `world_state.nvgt` - World object orchestration (legacy coordinator, modules are in `src/world/` and `src/enemies/`)
-  - `item_registry.nvgt` - Item definitions and inventory arrays
-  - `inventory_items.nvgt` - Equipment, quick slots, stack limits
-  - `inventory_menus.nvgt` - Menu orchestrator for inventory/storage/equipment/actions
-  - `crafting.nvgt` - Crafting orchestrator
-  - `quest_system.nvgt` - Quest queue + mini-game menu
-  - `bosses/adventure_system.nvgt` - Adventure menu + boss routing
-  - `inventory.nvgt` - Inventory system orchestrator (item registry, menus, crafting, runes)
-  - `environment.nvgt` - Trees, climbing, falling damage, rope climbing, and environmental interactions
-  - `combat.nvgt` - Combat system (spear/axe/sling)
-  - `time_system.nvgt` - Time, day/night, invasions, expansions, blessings, weather ticks
-  - `weather.nvgt` - Wind/rain/thunder ambience system
-  - `save_system.nvgt` - Save/load (AES encrypted, versioned)
-  - `base_system.nvgt` - Base automation (residents, food, defense, collection)
-  - `ui.nvgt` - UI helpers, terrain lookup
-  - `audio_utils.nvgt` - Audio helper functions
-  - `creature_audio.nvgt` - Creature voice/footstep/attack audio helpers
-  - `notify.nvgt` - Notification system (queue + history)
-  - `speech_history.nvgt` - Screen reader message history (comma/period navigation)
-  - `text_reader.nvgt` - Accessible text reader window
-- `src/world/` - World objects
-  - `world_fires.nvgt`, `world_snares.nvgt`, `world_drops.nvgt`
-  - `world_buildings.nvgt` - Firepit, Herb Garden, Storage, Pasture, Stable, Altar
-  - `world_streams.nvgt` - Streams + water audio
-  - `mountains.nvgt` - Mountain ranges, elevation, streams
-  - `barricade.nvgt` - Base barricade health and reinforcement
-- `src/enemies/` - Enemies and creatures
-  - `undead.nvgt` (zombies), `bandit.nvgt` (invasions/wandering), `ground_game.nvgt` (boars), `flying_creatures.nvgt` (geese)
-- `src/crafting/` - Crafting categories and recipes
-  - `crafting_core.nvgt`, `craft_weapons.nvgt`, `craft_tools.nvgt`, `craft_materials.nvgt`, `craft_clothing.nvgt`, `craft_buildings.nvgt`, `craft_barricade.nvgt`, `craft_runes.nvgt`
-- `src/menus/` - Menu subsystems (inventory, storage, equipment, action, base info, altar, character info)
-- `src/runes/` - Rune data + effects
-- `src/quests/` - Quest mini-games
-- `src/bosses/` - Adventure/boss encounters
-- `sounds/` - Game audio assets
-- `draugnorak.nvgt` - Main game file
+Key paths (focused, not exhaustive):
+- `draugnorak.nvgt` - Main game entry point.
+- `src/` - Core gameplay systems.
+  - `constants.nvgt`, `player.nvgt`, `time_system.nvgt` - Global state and timing.
+  - `world_state.nvgt`, `src/world/` - World object orchestration and world systems.
+  - `src/enemies/`, `combat.nvgt`, `creature_*` - Enemy and combat behavior.
+  - `inventory.nvgt`, `inventory_items.nvgt`, `inventory_menus.nvgt`, `item_registry.nvgt` - Inventory/equipment/items.
+  - `crafting.nvgt`, `src/crafting/` - Crafting orchestration and recipe categories.
+  - `quest_system.nvgt`, `src/quests/`, `src/bosses/` - Quests, adventures, and boss content.
+  - `base_system.nvgt`, `environment.nvgt`, `weather.nvgt`, `fishing.nvgt`, `pet_system.nvgt`, `fylgja_system.nvgt` - Survival systems.
+  - `i18n.nvgt` - Translation loading and lookup wrappers.
+  - `save_system.nvgt` - Save/load behavior.
+- `lang/` - Localization catalogs (`en.ini`, `en.template.ini`, and per-language files such as `es.ini`).
+- `scripts/` - Build and i18n tooling (`generate_i18n_catalog.py`, `validate_i18n_catalog.py`, `audit_untranslated_strings.py`).
+- `docs/` - Implementation references (`patterns.md`, `rune_system.md`, `localization.md`).
+- `libstorm-nvgt/` - Shared NVGT helpers reused by this project.
+- `sounds/` - Game audio assets.
 
 ## Game Mechanics
 
@@ -207,6 +203,21 @@ Organized into categories:
 
 - Always run `./nvgt -c draugnorak.nvgt` after code changes
 - This compiles without opening the game window and prevents it from taking over the terminal
+- If user-facing text changed, also run:
+  - `python3 scripts/generate_i18n_catalog.py`
+  - `python3 scripts/validate_i18n_catalog.py`
+  - `python3 scripts/audit_untranslated_strings.py`
+
+## Localization Workflow
+
+- Any new or changed user-facing string must be localizable; avoid hardcoded UI/gameplay text in NVGT files.
+- Update the English catalogs in the same change as text changes by running `python3 scripts/generate_i18n_catalog.py`.
+- Keep `lang/en.ini` and `lang/en.template.ini` in sync with code changes.
+- Validate all translation catalogs with `python3 scripts/validate_i18n_catalog.py` and fix missing keys/placeholders before merging.
+- Run `python3 scripts/audit_untranslated_strings.py` after text-heavy changes; keep `scripts/i18n_audit_allowlist.txt` small and commented.
+- Preserve placeholders exactly as written (for example `{arg1}`, `{language}`) and keep escapes such as `\n` and `\t` intact.
+- For new translations, copy `lang/en.template.ini` to `lang/<code>.ini`, then update `[meta]` (`code`, `name`, `native_name`) to match the file.
+- Translator-facing instructions live in `translate.md`; developer-level localization details live in `docs/localization.md`.
 
 ## Code Standards
 

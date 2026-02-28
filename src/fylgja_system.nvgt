@@ -10,11 +10,11 @@ string[] fylgjaStageNames = {"tenuous", "faint", "stirring",  "budding", "kindle
                              "bound",   "sworn", "ascendant", "ultimate"};
 
 int[] adventureIds = {ADVENTURE_UNICORN};
-string[] adventureStageTargets = {"unicorn"};
+string[] adventureStageTargetKeys = {"unicorn"};
 int[] adventureCompletionCounts = {0};
 
 int[] fylgjaAdventureIds = {ADVENTURE_UNICORN};
-string[] fylgjaNames = {"Unicorn"};
+string[] fylgjaNameKeys = {"unicorn"};
 
 int lastFylgjaDay = -1;
 bool fylgjaCharging = false;
@@ -65,7 +65,7 @@ bool is_fylgja_unlocked(int fylgjaIndex) {
 
 int get_unlocked_fylgja_count() {
     int unlockedCount = 0;
-    for (uint i = 0; i < fylgjaNames.length(); i++) {
+    for (uint i = 0; i < fylgjaNameKeys.length(); i++) {
         if (is_fylgja_unlocked(int(i)))
             unlockedCount++;
     }
@@ -87,18 +87,25 @@ void append_adventure_completion_rewards(int adventureId, string[] @rewards) {
         stageIndex = int(fylgjaStageNames.length()) - 1;
 
     string stageName = fylgjaStageNames[stageIndex];
-    string targetName = adventureStageTargets[adventureIndex];
-    rewards.insert_last(i18n_text("You have a " + stageName + " connection with the " + targetName + "."));
+    string stageLabel = tr("system.fylgja.stage." + stageName);
+    string targetKey = adventureStageTargetKeys[adventureIndex];
+    string targetLabel = tr("system.fylgja.target." + targetKey);
+    dictionary connectionArgs;
+    connectionArgs.set("stage", stageLabel);
+    connectionArgs.set("target", targetLabel);
+    rewards.insert_last(trf("system.fylgja.connection_with_target", connectionArgs));
 
     int fylgjaIndex = get_fylgja_index_for_adventure(adventureId);
     if (fylgjaIndex == -1)
         return;
 
     if (completionCount >= FYLGJA_STAGE_COUNT) {
+        dictionary unlockedArgs;
+        unlockedArgs.set("name", tr("system.fylgja.name." + fylgjaNameKeys[fylgjaIndex]));
         if (completionCount == FYLGJA_STAGE_COUNT) {
-            rewards.insert_last(i18n_text("You have unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja!"));
+            rewards.insert_last(trf("system.fylgja.unlocked", unlockedArgs));
         } else {
-            rewards.insert_last(i18n_text("You have already unlocked the " + fylgjaNames[fylgjaIndex] + " Fylgja."));
+            rewards.insert_last(trf("system.fylgja.already_unlocked", unlockedArgs));
         }
     }
 }
@@ -112,7 +119,7 @@ void check_fylgja_menu() {
         return;
 
     if (lastFylgjaDay == current_day) {
-        speak_with_history("You have already used your Fylgja today.", true);
+        speak_with_history(tr("system.fylgja.already_used_today"), true);
         return;
     }
 
@@ -123,18 +130,19 @@ void run_fylgja_menu() {
     string[] options;
     int[] fylgjaIndices;
 
-    for (uint i = 0; i < fylgjaNames.length(); i++) {
+    for (uint i = 0; i < fylgjaNameKeys.length(); i++) {
         if (is_fylgja_unlocked(int(i))) {
-            options.insert_last(fylgjaNames[i] + " Fylgja");
+            dictionary optionArgs;
+            optionArgs.set("name", tr("system.fylgja.name." + fylgjaNameKeys[i]));
+            options.insert_last(trf("system.fylgja.option", optionArgs));
             fylgjaIndices.insert_last(int(i));
         }
     }
-    i18n_translate_string_array_in_place(options);
 
     if (options.length() == 0)
         return;
 
-    speak_with_history("Fylgja menu.", true);
+    speak_with_history(tr("system.fylgja.menu.prompt"), true);
 
     int selection = 0;
     speak_with_history(options[selection], true);
@@ -179,7 +187,7 @@ void run_fylgja_menu() {
 bool activate_fylgja(int fylgjaIndex) {
     if (fylgjaIndex == FYLGJA_UNICORN) {
         if (!can_start_unicorn_fylgja_charge()) {
-            speak_with_history("You need open ground in front of you to charge.", true);
+            speak_with_history(tr("system.fylgja.need_open_ground_to_charge"), true);
             return false;
         }
         start_unicorn_fylgja_charge();

@@ -10,7 +10,9 @@ void play_skeletal_bard_note() {
 
 int select_note_count(int minNotes, int maxNotes, int startValue) {
     int selection = startValue;
-    speak_with_history("Select number of notes. " + selection + ".", true);
+    dictionary selectArgs;
+    selectArgs.set("selection", selection);
+    speak_with_history(trf("system.quest.skeletal_bard.select_notes", selectArgs), true);
 
     while (true) {
         wait(5);
@@ -82,9 +84,11 @@ int run_skeletal_bard() {
             points = 0;
         score += points;
 
-        speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points +
-                               " points. Press Enter to continue.",
-                           true);
+        dictionary roundResultArgs;
+        roundResultArgs.set("guess", guess);
+        roundResultArgs.set("actual", length);
+        roundResultArgs.set("points", points);
+        speak_with_history(trf("system.quest.skeletal_bard.round_result", roundResultArgs), true);
         while (true) {
             wait(5);
             handle_global_volume_keys();
@@ -97,6 +101,8 @@ int run_skeletal_bard() {
         }
     }
 
-    speak_with_history("Skeletal Bard complete. Your score for all five tunes is " + score + ".", true);
+    dictionary bardSummaryArgs;
+    bardSummaryArgs.set("score", score);
+    speak_with_history(trf("system.quest.skeletal_bard.complete_score", bardSummaryArgs), true);
     return score;
 }

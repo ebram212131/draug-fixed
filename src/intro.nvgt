@@ -1,0 +1,84 @@
+#include "libstorm-nvgt/character_dialog.nvgt"
+
+bool story_dialog_configured = false;
+string[] story_voice_god_keys = {"system.story.god.odin",    "system.story.god.thor",   "system.story.god.freyja",
+                                 "system.story.god.loki",    "system.story.god.tyr",    "system.story.god.baldur",
+                                 "system.story.god.frigg",   "system.story.god.heimdall", "system.story.god.hel",
+                                 "system.story.god.fenrir",  "system.story.god.freyr"};
+
+void story_dialog_speak(const string& in message, bool interrupt) {
+    speak_with_history(message, interrupt);
+}
+
+string get_random_story_voice_god() {
+    if (story_voice_god_keys.length() == 0) {
+        return tr("system.story.god.fallback");
+    }
+
+    int index = random(0, story_voice_god_keys.length() - 1);
+    return tr(story_voice_god_keys[index]);
+}
+
+string format_story_voice_line(const string& in god_name, const string& in line) {
+    dictionary args;
+    args.set("speaker", god_name);
+    args.set("line", line);
+    return trf("system.story.voice.format", args);
+}
+
+void configure_story_dialog_if_needed() {
+    if (story_dialog_configured) {
+        return;
+    }
+
+    character_dialog_set_speak_callback(story_dialog_speak);
+    character_dialog_set_sound_path("sounds/dialog");
+    character_dialog_set_show_usage_instructions(true);
+    story_dialog_configured = true;
+}
+
+void run_story_dialog() {
+    configure_story_dialog_if_needed();
+    character_dialog_reset_usage_instructions();
+
+    string[] story_lines;
+    story_lines.insert_last(tr("system.story.line01"));
+    story_lines.insert_last(tr("system.story.line02"));
+    story_lines.insert_last(tr("system.story.line03"));
+    story_lines.insert_last(tr("system.story.line04"));
+    story_lines.insert_last(tr("system.story.line05"));
+    story_lines.insert_last(tr("system.story.line06"));
+    story_lines.insert_last(tr("system.story.line07"));
+    story_lines.insert_last(tr("system.story.line08"));
+    story_lines.insert_last(tr("system.story.line09"));
+    story_lines.insert_last(tr("system.story.line10"));
+    story_lines.insert_last(tr("system.story.line11"));
+    story_lines.insert_last(tr("system.story.line12"));
+    story_lines.insert_last(tr("system.story.line13"));
+    story_lines.insert_last(tr("system.story.line14"));
+    story_lines.insert_last(tr("system.story.line15"));
+    story_lines.insert_last(tr("system.story.line16"));
+    story_lines.insert_last(tr("system.story.line17"));
+    story_lines.insert_last(tr("system.story.line18"));
+    story_lines.insert_last(tr("system.story.line19"));
+    story_lines.insert_last(tr("system.story.line20"));
+    story_lines.insert_last(tr("system.story.line21"));
+    story_lines.insert_last(tr("system.story.line22"));
+    story_lines.insert_last(tr("system.story.line23"));
+    story_lines.insert_last(tr("system.story.line24"));
+    story_lines.insert_last(tr("system.story.line25"));
+    story_lines.insert_last(tr("system.story.line26"));
+    story_lines.insert_last(tr("system.story.line27"));
+    story_lines.insert_last(tr("system.story.line28"));
+    story_lines.insert_last(format_story_voice_line(get_random_story_voice_god(), tr("system.story.line29")));
+    story_lines.insert_last(format_story_voice_line(get_random_story_voice_god(), tr("system.story.line30")));
+    story_lines.insert_last(format_story_voice_line(tr("system.story.god.hel"), tr("system.story.line31")));
+    story_lines.insert_last(format_story_voice_line(get_random_story_voice_god(), tr("system.story.line32")));
+    story_lines.insert_last(format_story_voice_line(get_random_story_voice_god(), tr("system.story.line33")));
+    story_lines.insert_last(format_story_voice_line(get_random_story_voice_god(), tr("system.story.line34")));
+    story_lines.insert_last(format_story_voice_line(get_random_story_voice_god(), tr("system.story.line35")));
+    story_lines.insert_last(tr("system.story.line36"));
+    story_lines.insert_last(tr("system.story.line37"));
+
+    character_dialog_show_lines(story_lines, true);
+}

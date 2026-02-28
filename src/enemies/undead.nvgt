@@ -305,13 +305,15 @@ void try_attack_barricade_undead(Undead @undead) {
             int before_health = undead.health;
             damage_undead_at(undead.position, counterDamage);
             if (before_health - counterDamage <= 0 && x <= BASE_END) {
-                speak_with_history("Residents killed an attacking " + get_undead_label(undead.undead_type) + ".", true);
+                dictionary residentsKilledArgs;
+                residentsKilledArgs.set("enemy", i18n_translate_fragment_value(get_undead_label(undead.undead_type)));
+                speak_with_history(trf("system.enemies.residents_killed_attacker", residentsKilledArgs), true);
             }
         }
     }
 
     if (barricade_health == 0) {
-        notify("The barricade has fallen!");
+        notify(tr("system.base.barricade_fallen"));
     }
 }
 
@@ -384,7 +386,7 @@ void try_capture_resident_vampyr(Undead @undead) {
         if (residents_count < 0)
             residents_count = 0;
         undead_residents_pending++;
-        speak_with_history("A resident has been taken.", true);
+        speak_with_history(tr("system.enemies.resident_taken"), true);
         start_vampyr_retreat(undead);
     }
 }

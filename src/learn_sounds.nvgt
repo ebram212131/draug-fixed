@@ -1,6 +1,6 @@
 #include "libstorm-nvgt/learn_sounds.nvgt"
 #include "libstorm-nvgt/docs_browser.nvgt"
-#include "excluded_sounds.nvgt"
+#include "src/sound_settings.nvgt"
 
 bool learnSoundsConfigured = false;
 bool docsBrowserConfigured = false;

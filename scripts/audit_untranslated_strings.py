@@ -68,7 +68,7 @@ class Finding:
 def iter_nvgt_files() -> List[Path]:
     files: List[Path] = []
 
-    entrypoints = [ROOT / "draugnorak.nvgt", ROOT / "excluded_sounds.nvgt"]
+    entrypoints = [ROOT / "draugnorak.nvgt", ROOT / "src" / "sound_settings.nvgt"]
     for entry in entrypoints:
         if entry.exists():
             files.append(entry)

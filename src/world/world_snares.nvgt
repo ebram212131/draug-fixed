@@ -78,7 +78,10 @@ class WorldSnare {
                     int roll = random(1, 100);
                     if (roll <= escape_chance) {
                         // Animal escaped!
-                        notify("A " + catch_type + " escaped from your snare at x " + position + " y 0!");
+                        dictionary snareEscapeArgs;
+                        snareEscapeArgs.set("catch_type", i18n_translate_fragment_value(catch_type));
+                        snareEscapeArgs.set("position", position);
+                        notify(trf("system.snare.escape_at", snareEscapeArgs));
                         remove_snare_at(position);
                         return;
                     }
@@ -95,7 +98,10 @@ class WorldSnare {
                     catch_type = get_random_small_game();
                     escape_chance = 0;
                     hours_with_catch = 0;
-                    notify(catch_type + " caught in snare at x " + position + " y 0!");
+                    dictionary snareCaughtArgs;
+                    snareCaughtArgs.set("catch_type", i18n_translate_fragment_value(catch_type));
+                    snareCaughtArgs.set("position", position);
+                    notify(trf("system.snare.caught_at", snareCaughtArgs));
                 }
             }
         }
@@ -141,9 +147,11 @@ void check_snare_collision(int player_x) {
         p.play_stationary("sounds/actions/break_snare.ogg", false);
 
         if (s.has_catch) {
-            speak_with_history("You stepped on your snare! The " + s.catch_type + " escaped.", true);
+            dictionary snareSteppedArgs;
+            snareSteppedArgs.set("catch_type", i18n_translate_fragment_value(s.catch_type));
+            speak_with_history(trf("system.snare.stepped_on_with_escape", snareSteppedArgs), true);
         } else {
-            speak_with_history("You stepped on your snare and broke it!", true);
+            speak_with_history(tr("system.snare.stepped_on_broke"), true);
         }
 
         remove_snare_at(player_x);

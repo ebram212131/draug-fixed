@@ -18,7 +18,7 @@ int run_bat_invasion() {
     i18n_translate_string_array_in_place(instructions);
     text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
-    speak_with_history("Starting.", true);
+    speak_with_history(tr("system.quest.minigame.starting"), true);
     wait(500);
 
     int turns = 10;
@@ -101,6 +101,8 @@ int run_bat_invasion() {
         wait(400);
     }
 
-    speak_with_history("Bat invasion complete. Score " + score + ".", true);
+    dictionary batScoreArgs;
+    batScoreArgs.set("score", score);
+    speak_with_history(trf("system.quest.bat_invasion.complete_score", batScoreArgs), true);
     return score;
 }

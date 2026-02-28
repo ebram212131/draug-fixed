@@ -32,7 +32,9 @@ bool menu_background_tick() {
     if (fire_on_tile != null && !jumping && fire_damage_timer.elapsed > 1000) {
         player_health--;
         fire_damage_timer.restart();
-        speak_with_history("Burning! " + player_health + " health remaining.", true);
+        dictionary burningArgs;
+        burningArgs.set("health", player_health);
+        speak_with_history(trf("system.combat.burning", burningArgs), true);
     }
 
     // Healing in base area
@@ -43,14 +45,16 @@ bool menu_background_tick() {
         if (healing_timer.elapsed > heal_interval) {
             player_health++;
             healing_timer.restart();
-            speak_with_history(player_health + " health.", true);
+            dictionary healthArgs;
+            healthArgs.set("health", player_health);
+            speak_with_history(trf("system.combat.health_status", healthArgs), true);
         }
     }
 
     // Death check
     if (player_health <= 0) {
         if (!try_consume_heal_scroll()) {
-            speak_with_history("You have died.", true);
+            speak_with_history(tr("system.combat.you_died"), true);
             wait(2000);
             return_to_main_menu_requested = true;
             return true;

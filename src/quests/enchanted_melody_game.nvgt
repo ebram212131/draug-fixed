@@ -39,7 +39,7 @@ void run_practice_mode() {
     text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     // Practice mode announcement
-    speak_with_history("Practice mode. Press Enter to begin, Escape to cancel.", true);
+    speak_with_history(tr("system.quest.enchanted_melody.practice_prompt"), true);
 
     while (true) {
         wait(5);
@@ -72,7 +72,7 @@ int run_enchanted_melody() {
         return 0;
     }
 
-    speak_with_history("Starting. Repeat the pattern.", true);
+    speak_with_history(tr("system.quest.enchanted_melody.starting_prompt"), true);
     wait(500);
 
     int[] pattern;
@@ -96,7 +96,10 @@ int run_enchanted_melody() {
             play_note(note);
             if (note != pattern[index]) {
                 int score = rounds * 2;
-                speak_with_history("You matched " + rounds + " notes. Score " + score + ".", true);
+                dictionary melodyScoreArgs;
+                melodyScoreArgs.set("rounds", rounds);
+                melodyScoreArgs.set("score", score);
+                speak_with_history(trf("system.quest.enchanted_melody.score", melodyScoreArgs), true);
                 return score;
             }
             index++;

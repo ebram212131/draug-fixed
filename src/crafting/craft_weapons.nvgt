@@ -11,7 +11,7 @@ void run_weapons_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -76,7 +76,7 @@ void craft_spear() {
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_STONES, -1);
         add_personal_count(ITEM_SPEARS, 1);
-        speak_with_history("Crafted a Spear.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.spear"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -124,7 +124,9 @@ void craft_spear_max() {
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_STONES, -max_craft);
     add_personal_count(ITEM_SPEARS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Spears.", true);
+    dictionary spearArgs;
+    spearArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.spears", spearArgs), true);
 }
 
 void craft_sling() {
@@ -143,7 +145,7 @@ void craft_sling() {
         add_personal_count(ITEM_SKINS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_SLINGS, 1);
-        speak_with_history("Crafted a Sling.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.sling"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -181,7 +183,9 @@ void craft_sling_max() {
     add_personal_count(ITEM_SKINS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SLINGS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Slings.", true);
+    dictionary slingArgs;
+    slingArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.slings", slingArgs), true);
 }
 
 void craft_bow() {
@@ -200,7 +204,7 @@ void craft_bow() {
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_BOWSTRINGS, -1);
         add_personal_count(ITEM_BOWS, 1);
-        speak_with_history("Crafted a Bow.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.bow"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -238,7 +242,9 @@ void craft_bow_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_BOWSTRINGS, -max_craft);
     add_personal_count(ITEM_BOWS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Bows.", true);
+    dictionary bowArgs;
+    bowArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.bows", bowArgs), true);
 }
 
 void craft_axe() {
@@ -262,7 +268,7 @@ void craft_axe() {
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_AXES, 1);
-        speak_with_history("Crafted a Stone Axe.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.stone_axe"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -309,5 +315,7 @@ void craft_axe_max() {
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_STONES, -(max_craft * 2));
     add_personal_count(ITEM_AXES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Stone Axes.", true);
+    dictionary axeArgs;
+    axeArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.stone_axes", axeArgs), true);
 }

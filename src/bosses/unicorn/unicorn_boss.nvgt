@@ -132,12 +132,12 @@ void run_unicorn_adventure() {
             adventurePaused = !adventurePaused;
             if (adventurePaused) {
                 p.pause_all();
-                speak_with_history("Paused. Press backspace to resume.", true);
+                speak_with_history(tr("system.game.paused_prompt"), true);
             } else {
                 p.resume_all();
                 restart_unicorn_adventure_timers();
                 restart_all_timers();
-                speak_with_history("Resumed.", true);
+                speak_with_history(tr("system.game.resumed"), true);
             }
             continue;
         }
@@ -151,7 +151,7 @@ void run_unicorn_adventure() {
         // Input Handling
         if (key_pressed(KEY_ESCAPE)) {
             cleanup_unicorn_adventure();
-            speak_with_history("You flee the encounter.", true);
+            speak_with_history(tr("system.adventure.unicorn.flee"), true);
             return;
         }
 
@@ -168,11 +168,15 @@ void run_unicorn_adventure() {
 
         // Coordinates
         if (key_pressed(KEY_X)) {
-            string facing_dir = (unicorn.facing == 1) ? "east" : "west";
-            string terrain = (player_arena_x >= BRIDGE_START && player_arena_x <= BRIDGE_END && !bridge_collapsed)
-                                 ? "wood"
-                                 : "grass";
-            speak_with_history("x " + player_arena_x + ", terrain " + terrain + ". Unicorn facing " + facing_dir, true);
+            string facing_dir = (unicorn.facing == 1) ? tr("system.direction.east") : tr("system.direction.west");
+            string terrain = (player_arena_x >= BRIDGE_START && player_arena_x <= BRIDGE_END && !bridge_collapsed) ?
+                                 i18n_translate_fragment_value("wood") :
+                                 i18n_translate_fragment_value("grass");
+            dictionary reportArgs;
+            reportArgs.set("x", player_arena_x);
+            reportArgs.set("terrain", terrain);
+            reportArgs.set("direction", facing_dir);
+            speak_with_history(trf("system.adventure.unicorn.position_report", reportArgs), true);
         }
 
         handle_player_movement();
@@ -208,7 +212,7 @@ void run_unicorn_adventure() {
 
         if (player_health <= 0) {
             cleanup_unicorn_adventure();
-            speak_with_history("The Unicorn trampled you.", true);
+            speak_with_history(tr("system.adventure.unicorn.player_trampled"), true);
             // Player death will be handled by main game loop checking player_health <= 0
             return;
         }
@@ -223,12 +227,12 @@ void handle_player_movement() {
     // Direction change announces
     if (key_pressed(KEY_LEFT) && player_arena_facing != 0) {
         player_arena_facing = 0;
-        speak_with_history("west", true);
+        speak_with_history(tr("system.direction.west"), true);
         arena_walk_timer.restart();
     }
     if (key_pressed(KEY_RIGHT) && player_arena_facing != 1) {
         player_arena_facing = 1;
-        speak_with_history("east", true);
+        speak_with_history(tr("system.direction.east"), true);
         arena_walk_timer.restart();
     }
 
@@ -679,7 +683,7 @@ void play_unicorn_death_sequence() {
 }
 
 void give_unicorn_rewards() {
-    speak_with_history("Victory!", true);
+    speak_with_history(tr("system.adventure.victory"), true);
 
     // Calculate rewards
     double favor_reward = double(random(7, 10)) / 10.0; // 0.7-1.0 favor
@@ -694,37 +698,40 @@ void give_unicorn_rewards() {
 
     // Build rewards display
     string[] rewards;
-    rewards.insert_last("=== Victory Rewards ===");
+    rewards.insert_last(tr("system.adventure.rewards.title"));
     rewards.insert_last("");
-    rewards.insert_last("The gods are pleased with your victory! " + format_favor(favor_reward) + " favor awarded.");
-    rewards.insert_last("Heal Scrolls: +" + scrolls_added + ".");
+    dictionary favorArgs;
+    favorArgs.set("favor", format_favor(favor_reward));
+    rewards.insert_last(trf("system.adventure.unicorn.reward.favor_awarded", favorArgs));
+    dictionary scrollArgs;
+    scrollArgs.set("count", scrolls_added);
+    rewards.insert_last(trf("system.adventure.unicorn.reward.heal_scrolls", scrollArgs));
     rewards.insert_last("");
     if (new_rune) {
-        rewards.insert_last("Learned Rune of Swiftness!");
-        rewards.insert_last("You can now engrave equipment with this rune at the crafting menu.");
+        rewards.insert_last(tr("system.adventure.unicorn.reward.learned_rune_swiftness"));
+        rewards.insert_last(tr("system.adventure.unicorn.reward.engrave_unlocked"));
     } else {
-        rewards.insert_last("You have already mastered the Rune of Swiftness.");
+        rewards.insert_last(tr("system.adventure.unicorn.reward.mastered_rune_swiftness"));
     }
 
     rewards.insert_last("");
     if (world_stables.length() == 0 || world_storages.length() == 0) {
-        rewards.insert_last("Stable or storage not built. No horses were captured.");
+        rewards.insert_last(tr("system.adventure.unicorn.horses.no_stable_or_storage"));
     } else if (horses_count >= MAX_HORSES) {
-        rewards.insert_last("Stable is full. No horses were captured.");
+        rewards.insert_last(tr("system.adventure.unicorn.horses.stable_full"));
     } else {
         int horseRoll = random(1, 100);
         if (horseRoll <= HORSE_ADVENTURE_CHANCE) {
             horses_count++;
-            rewards.insert_last("A horse joins your stable.");
+            rewards.insert_last(tr("system.adventure.unicorn.horses.joined_stable"));
         } else {
-            rewards.insert_last("No horses were captured.");
+            rewards.insert_last(tr("system.adventure.unicorn.horses.none_captured"));
         }
     }
 
     append_adventure_completion_rewards(ADVENTURE_UNICORN, rewards);
 
     // Display rewards in text reader
-    i18n_translate_string_array_in_place(rewards);
-    text_reader_lines(rewards, i18n_text("Unicorn Victory"), true);
+    text_reader_lines(rewards, tr("system.adventure.unicorn.victory_title"), true);
     attempt_pet_offer_from_adventure();
 }

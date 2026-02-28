@@ -144,7 +144,7 @@ void consume_food_for_residents() {
         set_storage_count(ITEM_SMOKED_FISH, 0);
         set_storage_count(ITEM_BASKET_FOOD, 0);
         if (x <= BASE_END) {
-            notify("No food, residents are hungry.");
+            notify(tr("system.base.no_food_residents_hungry"));
         }
     }
 }
@@ -189,17 +189,23 @@ void attempt_resident_fishing() {
     if (poles_broken > 0) {
         add_storage_count(ITEM_FISHING_POLES, -poles_broken);
         if (x <= BASE_END) {
-            string msg =
-                (poles_broken == 1) ? "A resident's fishing pole broke." : poles_broken + " fishing poles broke.";
+            string msg = tr("system.base.resident_fishing_pole_broke_one");
+            if (poles_broken > 1) {
+                dictionary polesBrokenArgs;
+                polesBrokenArgs.set("count", poles_broken);
+                msg = trf("system.base.resident_fishing_pole_broke_many", polesBrokenArgs);
+            }
             speak_with_history(msg, true);
         }
     }
 
     if (caught > 0 && x <= BASE_END) {
         if (caught == 1) {
-            speak_with_history("Resident caught a fish and added it to storage.", true);
+            speak_with_history(tr("system.base.resident_caught_fish_one"), true);
         } else {
-            speak_with_history("Residents caught " + caught + " fish and added them to storage.", true);
+            dictionary caughtFishArgs;
+            caughtFishArgs.set("count", caught);
+            speak_with_history(trf("system.base.resident_caught_fish_many", caughtFishArgs), true);
         }
     }
 }
@@ -237,7 +243,9 @@ void attempt_resident_fish_smoking() {
         add_storage_count(ITEM_SMOKED_FISH, yield);
 
         if (x <= BASE_END) {
-            speak_with_history("Resident smoked a fish into " + yield + " smoked fish.", true);
+            dictionary smokedFishArgs;
+            smokedFishArgs.set("yield", yield);
+            speak_with_history(trf("system.base.resident_smoked_fish", smokedFishArgs), true);
         }
     }
 }
@@ -282,27 +290,11 @@ void attempt_livestock_production() {
     }
 
     if ((meat_produced > 0 || skins_produced > 0 || feathers_produced > 0) && x <= BASE_END) {
-        string msg = "Livestock produced ";
-        string[] outputs;
-        if (meat_produced > 0)
-            outputs.insert_last(meat_produced + " meat");
-        if (skins_produced > 0)
-            outputs.insert_last(skins_produced + " skins");
-        if (feathers_produced > 0)
-            outputs.insert_last(feathers_produced + " feathers");
-
-        for (uint i = 0; i < outputs.length(); i++) {
-            if (i > 0) {
-                if (i == outputs.length() - 1) {
-                    msg += " and ";
-                } else {
-                    msg += ", ";
-                }
-            }
-            msg += outputs[i];
-        }
-        msg += " and added to storage.";
-        speak_with_history(msg, true);
+        dictionary livestockArgs;
+        livestockArgs.set("meat", meat_produced);
+        livestockArgs.set("skins", skins_produced);
+        livestockArgs.set("feathers", feathers_produced);
+        speak_with_history(trf("system.base.livestock_produced", livestockArgs), true);
     }
 }
 
@@ -643,8 +635,12 @@ void process_daily_weapon_breakage() {
         for (int i = 0; i < spearsBroken; i++) {
             remove_random_stored_weapon(EQUIP_SPEAR, ITEM_SPEARS);
         }
-        string msg =
-            (spearsBroken == 1) ? "A resident's spear broke from wear." : spearsBroken + " spears broke from wear.";
+        string msg = tr("system.base.resident_spear_broke_one");
+        if (spearsBroken > 1) {
+            dictionary spearsBrokenArgs;
+            spearsBrokenArgs.set("count", spearsBroken);
+            msg = trf("system.base.resident_spear_broke_many", spearsBrokenArgs);
+        }
         notify(msg);
     }
 
@@ -652,8 +648,12 @@ void process_daily_weapon_breakage() {
         for (int i = 0; i < slingsBroken; i++) {
             remove_random_stored_weapon(EQUIP_SLING, ITEM_SLINGS);
         }
-        string msg =
-            (slingsBroken == 1) ? "A resident's sling broke from wear." : slingsBroken + " slings broke from wear.";
+        string msg = tr("system.base.resident_sling_broke_one");
+        if (slingsBroken > 1) {
+            dictionary slingsBrokenArgs;
+            slingsBrokenArgs.set("count", slingsBroken);
+            msg = trf("system.base.resident_sling_broke_many", slingsBrokenArgs);
+        }
         notify(msg);
     }
 
@@ -661,7 +661,12 @@ void process_daily_weapon_breakage() {
         for (int i = 0; i < bowsBroken; i++) {
             remove_random_stored_weapon(EQUIP_BOW, ITEM_BOWS);
         }
-        string msg = (bowsBroken == 1) ? "A resident's bow broke from wear." : bowsBroken + " bows broke from wear.";
+        string msg = tr("system.base.resident_bow_broke_one");
+        if (bowsBroken > 1) {
+            dictionary bowsBrokenArgs;
+            bowsBrokenArgs.set("count", bowsBroken);
+            msg = trf("system.base.resident_bow_broke_many", bowsBrokenArgs);
+        }
         notify(msg);
     }
 }
@@ -718,30 +723,13 @@ void attempt_resident_clothing_repairs() {
     }
 
     if (repairs_done > 0 && x <= BASE_END) {
-        string msg = (repairs_done == 1) ? "A resident is mending clothing." : "Residents are mending clothing.";
-        string[] materials;
-        if (vines_used > 0)
-            materials.insert_last(vines_used + " vines");
-        if (skins_used > 0)
-            materials.insert_last(skins_used + " skins");
-        if (down_used > 0)
-            materials.insert_last(down_used + " down");
-
-        if (materials.length() > 0) {
-            msg += " Used ";
-            for (uint i = 0; i < materials.length(); i++) {
-                if (i > 0) {
-                    if (i == materials.length() - 1) {
-                        msg += " and ";
-                    } else {
-                        msg += ", ";
-                    }
-                }
-                msg += materials[i];
-            }
-            msg += ".";
-        }
-
+        dictionary repairArgs;
+        repairArgs.set("vines", vines_used);
+        repairArgs.set("skins", skins_used);
+        repairArgs.set("down", down_used);
+        string msg = trf("system.base.resident_clothing_repair_many", repairArgs);
+        if (repairs_done == 1)
+            msg = trf("system.base.resident_clothing_repair_one", repairArgs);
         speak_with_history(msg, true);
     }
 }
@@ -777,8 +765,10 @@ void attempt_resident_snare_retrieval() {
 
         // Small chance the game escapes during retrieval (like normal)
         if (random(1, 100) <= escape_chance) {
-            notify("A " + snare.catch_type + " escaped while a resident checked the snare at x " + snare.position +
-                   ".");
+            dictionary escapedArgs;
+            escapedArgs.set("catch_type", i18n_translate_fragment_value(snare.catch_type));
+            escapedArgs.set("position", snare.position);
+            notify(trf("system.base.snare_escape_during_check", escapedArgs));
             remove_snare_at(snare.position);
             continue;
         }
@@ -803,7 +793,10 @@ void attempt_resident_snare_retrieval() {
         snare.hours_with_catch = 0;
         snare.hour_timer.restart();
 
-        notify("Resident retrieved " + game_type + " from snare at x " + pos + " y 0 and reset it.");
+        dictionary snareRetrievedArgs;
+        snareRetrievedArgs.set("game_type", i18n_translate_fragment_value(game_type));
+        snareRetrievedArgs.set("position", pos);
+        notify(trf("system.base.resident_retrieved_from_snare", snareRetrievedArgs));
     }
 }
 
@@ -899,7 +892,7 @@ void attempt_resident_butchering() {
         // Check for knife breakage
         if (random(1, 100) <= break_chance) {
             add_storage_count(ITEM_KNIVES, -1);
-            notify("A resident's knife broke while butchering.");
+            notify(tr("system.base.resident_knife_broke_butchering"));
         }
 
         // Add outputs to storage
@@ -914,33 +907,14 @@ void attempt_resident_butchering() {
         if (sinew_yield > 0)
             add_storage_count(ITEM_SINEW, sinew_yield);
 
-        // Build notification message
-        string result = "Resident butchered " + game_type + ". Added ";
-        string[] outputs;
-        if (meat_yield > 0)
-            outputs.insert_last(meat_yield + " meat");
-        if (skins_yield > 0)
-            outputs.insert_last(skins_yield + " skins");
-        if (feathers_yield > 0)
-            outputs.insert_last(feathers_yield + " feathers");
-        if (down_yield > 0)
-            outputs.insert_last(down_yield + " down");
-        if (sinew_yield > 0)
-            outputs.insert_last(sinew_yield + " sinew");
-
-        for (uint i = 0; i < outputs.length(); i++) {
-            if (i > 0) {
-                if (i == outputs.length() - 1) {
-                    result += " and ";
-                } else {
-                    result += ", ";
-                }
-            }
-            result += outputs[i];
-        }
-        result += " to storage.";
-
-        notify(result);
+        dictionary butcherArgs;
+        butcherArgs.set("game_type", i18n_translate_fragment_value(game_type));
+        butcherArgs.set("meat", meat_yield);
+        butcherArgs.set("skins", skins_yield);
+        butcherArgs.set("feathers", feathers_yield);
+        butcherArgs.set("down", down_yield);
+        butcherArgs.set("sinew", sinew_yield);
+        notify(trf("system.base.resident_butchered_result", butcherArgs));
     }
 }
 
@@ -1003,7 +977,9 @@ void attempt_resident_collection() {
 
         // Announce only if player is in base
         if (x <= BASE_END) {
-            speak_with_history("Resident added " + item_name + " to storage.", true);
+            dictionary addedArgs;
+            addedArgs.set("item", i18n_translate_fragment_value(item_name));
+            speak_with_history(trf("system.base.resident_added_to_storage", addedArgs), true);
         }
     }
 
@@ -1011,7 +987,12 @@ void attempt_resident_collection() {
     if (baskets_broken > 0) {
         add_storage_count(ITEM_REED_BASKETS, -baskets_broken);
         if (x <= BASE_END) {
-            string msg = (baskets_broken == 1) ? "A resident's basket broke." : baskets_broken + " baskets broke.";
+            string msg = tr("system.base.resident_basket_broke_one");
+            if (baskets_broken > 1) {
+                dictionary basketBrokenArgs;
+                basketBrokenArgs.set("count", baskets_broken);
+                msg = trf("system.base.resident_basket_broke_many", basketBrokenArgs);
+            }
             speak_with_history(msg, true);
         }
     }
@@ -1070,8 +1051,12 @@ void attempt_resident_foraging() {
     if (baskets_broken > 0) {
         add_storage_count(ITEM_REED_BASKETS, -baskets_broken);
         if (x <= BASE_END) {
-            string msg = (baskets_broken == 1) ? "A resident's basket broke while foraging."
-                                               : baskets_broken + " baskets broke while foraging.";
+            string msg = tr("system.base.resident_basket_broke_foraging_one");
+            if (baskets_broken > 1) {
+                dictionary basketForagingArgs;
+                basketForagingArgs.set("count", baskets_broken);
+                msg = trf("system.base.resident_basket_broke_foraging_many", basketForagingArgs);
+            }
             speak_with_history(msg, true);
         }
     }
@@ -1079,9 +1064,11 @@ void attempt_resident_foraging() {
     // Notify of production
     if (baskets_produced > 0 && x <= BASE_END) {
         if (baskets_produced == 1) {
-            speak_with_history("Resident gathered a basket of fruits and nuts.", true);
+            speak_with_history(tr("system.base.resident_gathered_basket_food_one"), true);
         } else {
-            speak_with_history("Residents gathered " + baskets_produced + " baskets of fruits and nuts.", true);
+            dictionary basketFoodArgs;
+            basketFoodArgs.set("count", baskets_produced);
+            speak_with_history(trf("system.base.resident_gathered_basket_food_many", basketFoodArgs), true);
         }
     }
 }

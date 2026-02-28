@@ -319,12 +319,12 @@ void run_bandit_hideout_adventure() {
             adventurePaused = !adventurePaused;
             if (adventurePaused) {
                 p.pause_all();
-                speak_with_history("Paused. Press backspace to resume.", true);
+                speak_with_history(tr("system.game.paused_prompt"), true);
             } else {
                 p.resume_all();
                 restart_hideout_adventure_timers();
                 restart_all_timers();
-                speak_with_history("Resumed.", true);
+                speak_with_history(tr("system.game.resumed"), true);
             }
             continue;
         }
@@ -337,7 +337,7 @@ void run_bandit_hideout_adventure() {
 
         if (key_pressed(KEY_ESCAPE)) {
             cleanup_bandit_hideout_adventure();
-            speak_with_history("You flee the hideout.", true);
+            speak_with_history(tr("system.adventure.bandit_hideout.flee"), true);
             return;
         }
 
@@ -355,11 +355,15 @@ void run_bandit_hideout_adventure() {
             int distanceToBase = hideoutBaseX - hideoutPlayerX;
             if (distanceToBase < 0)
                 distanceToBase = 0;
-            string terrain = get_hideout_terrain_at(hideoutPlayerX);
-            speak_with_history("x " + hideoutPlayerX + ", terrain " + terrain + ". Base " + distanceToBase +
-                                   " tiles east. Barricade " + hideoutBarricadeHealth + " of " + hideoutBarricadeMax +
-                                   ".",
-                               true);
+            string terrain = i18n_translate_fragment_value(get_hideout_terrain_at(hideoutPlayerX));
+            dictionary reportArgs;
+            reportArgs.set("x", hideoutPlayerX);
+            reportArgs.set("terrain", terrain);
+            reportArgs.set("distance", distanceToBase);
+            reportArgs.set("direction", tr("system.direction.east"));
+            reportArgs.set("health", hideoutBarricadeHealth);
+            reportArgs.set("max", hideoutBarricadeMax);
+            speak_with_history(trf("system.adventure.bandit_hideout.position_report", reportArgs), true);
         }
 
         handle_hideout_player_movement();
@@ -381,7 +385,7 @@ void run_bandit_hideout_adventure() {
 
         if (player_health <= 0) {
             cleanup_bandit_hideout_adventure();
-            speak_with_history("The bandits cut you down.", true);
+            speak_with_history(tr("system.adventure.bandit_hideout.player_defeated"), true);
             return;
         }
 
@@ -392,12 +396,12 @@ void run_bandit_hideout_adventure() {
 void handle_hideout_player_movement() {
     if (key_pressed(KEY_LEFT) && hideoutPlayerFacing != 0) {
         hideoutPlayerFacing = 0;
-        speak_with_history("west", true);
+        speak_with_history(tr("system.direction.west"), true);
         hideoutWalkTimer.restart();
     }
     if (key_pressed(KEY_RIGHT) && hideoutPlayerFacing != 1) {
         hideoutPlayerFacing = 1;
-        speak_with_history("east", true);
+        speak_with_history(tr("system.direction.east"), true);
         hideoutWalkTimer.restart();
     }
 
@@ -777,7 +781,7 @@ int add_hideout_storage_item(int itemType, int amount) {
 }
 
 void give_bandit_hideout_rewards() {
-    speak_with_history("Victory!", true);
+    speak_with_history(tr("system.adventure.victory"), true);
 
     string[] rewards;
     rewards.insert_last("=== Victory Rewards ===");

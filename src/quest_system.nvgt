@@ -17,35 +17,35 @@ bool quest_roll_done_today = false;
 
 string get_quest_name(int quest_type) {
     if (quest_type == QUEST_BAT_INVASION)
-        return "Bat Invasion";
+        return tr("system.quest.name.bat_invasion");
     if (quest_type == QUEST_CATCH_BOOMERANG)
-        return "Catch the Boomerang";
+        return tr("system.quest.name.catch_boomerang");
     if (quest_type == QUEST_ENCHANTED_MELODY)
-        return "Enchanted Melody";
+        return tr("system.quest.name.enchanted_melody");
     if (quest_type == QUEST_ESCAPE_FROM_HEL)
-        return "Escape from Hel";
+        return tr("system.quest.name.escape_from_hel");
     if (quest_type == QUEST_SKELETAL_BARD)
-        return "Skeletal Bard";
-    return "Unknown Quest";
+        return tr("system.quest.name.skeletal_bard");
+    return tr("system.quest.name.unknown");
 }
 
 string get_quest_description(int quest_type) {
     if (quest_type == QUEST_BAT_INVASION) {
-        return "Bat Invasion. Giant killer bats are attacking. Press space to throw when the bat is centered.";
+        return tr("system.quest.description.bat_invasion");
     }
     if (quest_type == QUEST_CATCH_BOOMERANG) {
-        return "Catch the Boomerang. Throw and catch the boomerang as it returns for up to 4 points.";
+        return tr("system.quest.description.catch_boomerang");
     }
     if (quest_type == QUEST_ENCHANTED_MELODY) {
-        return "Enchanted Melody. Repeat the pattern using E R D F or U I J K. Lowest to highest pitch.";
+        return tr("system.quest.description.enchanted_melody");
     }
     if (quest_type == QUEST_ESCAPE_FROM_HEL) {
-        return "Escape from Hel. Press space to jump over open graves. The pace quickens.";
+        return tr("system.quest.description.escape_from_hel");
     }
     if (quest_type == QUEST_SKELETAL_BARD) {
-        return "Skeletal Bard. A skeleton named Billy Bones is practicing to become a bard. Count the notes.";
+        return tr("system.quest.description.skeletal_bard");
     }
-    return "Unknown quest.";
+    return tr("system.quest.description.unknown");
 }
 
 int get_quest_chance_from_favor() {
@@ -69,7 +69,9 @@ void add_quest(int quest_type) {
     if (quest_queue.length() >= QUEST_MAX_ACTIVE)
         return;
     quest_queue.insert_last(quest_type);
-    notify("A new quest is available: " + get_quest_name(quest_type) + ".");
+    dictionary newQuestArgs;
+    newQuestArgs.set("quest", get_quest_name(quest_type));
+    notify(trf("system.quest.new_available", newQuestArgs));
 }
 
 void attempt_daily_quest() {
@@ -95,11 +97,11 @@ void attempt_daily_quest() {
 void check_quest_menu() {
     if (key_pressed(KEY_Q)) {
         if (x > BASE_END) {
-            speak_with_history("You are not in the base.", true);
+            speak_with_history(tr("system.base_info.not_in_base"), true);
             return;
         }
         if (quest_queue.length() == 0) {
-            speak_with_history("No quests available.", true);
+            speak_with_history(tr("system.quest.none_available"), true);
             return;
         }
         run_quest_menu();
@@ -108,15 +110,15 @@ void check_quest_menu() {
 
 string get_quest_favor_phrase(int score) {
     if (score <= 2)
-        return "The gods are displeased with your performance.";
+        return tr("system.quest.favor_phrase.displeased");
     if (score < QUEST_STONE_SCORE)
-        return "The gods are pleased with your performance.";
+        return tr("system.quest.favor_phrase.pleased");
     int extreme_threshold = QUEST_LOG_SCORE - 2;
     if (score < extreme_threshold)
-        return "The gods are very pleased with your performance.";
+        return tr("system.quest.favor_phrase.very_pleased");
     if (score < QUEST_LOG_SCORE)
-        return "The gods are extremely pleased with your performance.";
-    return "The gods are ultimately pleased with your performance.";
+        return tr("system.quest.favor_phrase.extremely_pleased");
+    return tr("system.quest.favor_phrase.ultimately_pleased");
 }
 
 void apply_quest_reward(int score) {
@@ -162,20 +164,29 @@ void apply_quest_reward(int score) {
         }
     }
 
-    string message = "Quest Complete!\n\nRewards:\n";
+    string message = tr("system.quest.rewards.complete_heading") + "\n\n" + tr("system.quest.rewards.heading") + "\n";
     message += get_quest_favor_phrase(score) + "\n";
-    message += "Favor: +" + format_favor(favor_gain) + "\n";
+    dictionary favorArgs;
+    favorArgs.set("favor", format_favor(favor_gain));
+    message += trf("system.quest.rewards.favor_line", favorArgs) + "\n";
 
     if (added_amount > 0) {
-        message += get_item_display_name(reward_item) + ": +" + added_amount + "\n";
+        dictionary itemLineArgs;
+        itemLineArgs.set("item", get_item_display_name(reward_item));
+        itemLineArgs.set("amount", added_amount);
+        message += trf("system.quest.rewards.item_line", itemLineArgs) + "\n";
     } else if (quantity > 0) {
-        message += "Inventory full, could not receive " + get_item_display_name(reward_item) + ".\n";
+        dictionary inventoryFullArgs;
+        inventoryFullArgs.set("item", get_item_display_name(reward_item));
+        message += trf("system.quest.rewards.inventory_full_line", inventoryFullArgs) + "\n";
     } else {
-        message += "No items awarded.\n";
+        message += tr("system.quest.rewards.no_items_awarded") + "\n";
     }
 
-    message += "\nScore: " + score;
-    text_reader(message, i18n_text("Quest Rewards"), true);
+    dictionary scoreArgs;
+    scoreArgs.set("score", score);
+    message += "\n" + trf("system.quest.rewards.score_line", scoreArgs);
+    text_reader(message, tr("system.quest.rewards.title"), true);
     attempt_pet_offer_from_quest(score);
 }
 
@@ -201,7 +212,7 @@ void run_quest(int quest_type) {
 }
 
 void run_quest_menu() {
-    speak_with_history("Quest menu.", true);
+    speak_with_history(tr("system.quest.menu.prompt"), true);
 
     int selection = 0;
     string[] options;
@@ -215,18 +226,22 @@ void run_quest_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
-        string count_str = " " + (selection + 1) + " of " + options.length();
+        dictionary countArgs;
+        countArgs.set("index", selection + 1);
+        countArgs.set("total", options.length());
+        string count_str = " " + trf("system.quest.menu.count", countArgs);
 
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
             if (selection >= options.length())
                 selection = 0;
-            count_str = " " + (selection + 1) + " of " + options.length();
+            countArgs.set("index", selection + 1);
+            count_str = " " + trf("system.quest.menu.count", countArgs);
             speak_with_history(options[selection] + count_str, true);
         }
 
@@ -235,7 +250,8 @@ void run_quest_menu() {
             selection--;
             if (selection < 0)
                 selection = options.length() - 1;
-            count_str = " " + (selection + 1) + " of " + options.length();
+            countArgs.set("index", selection + 1);
+            count_str = " " + trf("system.quest.menu.count", countArgs);
             speak_with_history(options[selection] + count_str, true);
         }
 

@@ -116,7 +116,9 @@ int run_escape_from_hel() {
                     pit_handle = -1;
                 }
                 p.play_2d("sounds/quests/fall.ogg", listener_x, listener_y, listener_x, listener_y, false);
-                speak_with_history("You fell in. Score " + score + ".", true);
+                dictionary fellInArgs;
+                fellInArgs.set("score", score);
+                speak_with_history(trf("system.quest.escape_from_hel.fell_in_score", fellInArgs), true);
                 return score;
             }
 

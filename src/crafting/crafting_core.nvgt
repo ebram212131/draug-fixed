@@ -160,7 +160,7 @@ void run_crafting_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -203,7 +203,7 @@ void run_crafting_menu() {
 }
 
 void simulate_crafting(int item_count) {
-    speak_with_history("Crafting...", true);
+    speak_with_history(tr("system.crafting.in_progress"), true);
     // Nothing should take less than 4.
     if (item_count < 4) {
         item_count = 4;

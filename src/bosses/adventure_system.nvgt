@@ -13,12 +13,12 @@ void check_adventure_menu(int player_x) {
 
 void run_adventure_menu(int player_x) {
     if (player_x <= BASE_END) {
-        speak_with_history("No adventures available in the base.", true);
+        speak_with_history(tr("system.adventure.none_in_base"), true);
         return;
     }
 
     if (last_adventure_day == current_day) {
-        speak_with_history("You have already attempted an adventure today.", true);
+        speak_with_history(tr("system.adventure.already_attempted_today"), true);
         return;
     }
 
@@ -31,24 +31,22 @@ void run_adventure_menu(int player_x) {
 
     if (mountain !is null) {
         // Mountain terrain
-        options.insert_last("Unicorn Hunt (Mountain Boss)");
+        options.insert_last(tr("system.adventure.option.unicorn_hunt"));
         adventure_ids.insert_last(1);
     }
 
     if (mountain is null && (terrain == "forest" || terrain == "deep_forest")) {
-        options.insert_last("Bandit's Hideout");
+        options.insert_last(tr("system.adventure.option.bandit_hideout"));
         adventure_ids.insert_last(ADVENTURE_BANDIT_HIDEOUT);
     }
 
-    i18n_translate_string_array_in_place(options);
-
     if (options.length() == 0) {
-        speak_with_history("No adventures found in this area.", true);
+        speak_with_history(tr("system.adventure.none_in_area"), true);
         return;
     }
 
     // Show Menu
-    speak_with_history("Adventure Menu.", true);
+    speak_with_history(tr("system.adventure.menu.prompt"), true);
     int selection = 0;
     speak_with_history(options[selection], true);
 
@@ -57,7 +55,7 @@ void run_adventure_menu(int player_x) {
         handle_global_volume_keys();
 
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             return;
         }
 

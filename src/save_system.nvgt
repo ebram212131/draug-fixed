@@ -436,7 +436,7 @@ bool select_save_file(string& out filename) {
         }
 
         int selection = 0;
-        speak_with_history("Load game. Select character. Press delete to remove a save.", true);
+        speak_with_history(tr("system.load_game.select_prompt"), true);
         speak_with_history(options[selection], true);
 
         bool refreshList = false;
@@ -473,7 +473,7 @@ bool select_save_file(string& out filename) {
                 int confirm = ui_question("", prompt);
                 if (confirm == 1) {
                     if (file_delete(resolve_save_path(files[selection]))) {
-                        speak_with_history("Save deleted.", true);
+                        speak_with_history(tr("system.load_game.save_deleted"), true);
                         refreshList = true;
                         break;
                     } else {

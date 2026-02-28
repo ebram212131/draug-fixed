@@ -466,10 +466,18 @@ string i18n_translate_fragment_value(const string& in value) {
         return value;
 
     string key = "";
-    if (!i18n_catalog_get_string(i18nExactEnglishToKey, value, key))
-        return value;
+    string fallbackValue = value;
+    if (!i18n_catalog_get_string(i18nExactEnglishToKey, value, key)) {
+        if (value.find_first("_") < 0)
+            return value;
+        string normalized = value;
+        normalized.replace("_", " ");
+        fallbackValue = normalized;
+        if (!i18n_catalog_get_string(i18nExactEnglishToKey, normalized, key))
+            return value;
+    }
 
-    return i18n_lookup_key_with_fallback(key, value);
+    return i18n_lookup_key_with_fallback(key, fallbackValue);
 }
 
 string i18n_translate_speech_message(const string& in message) {

@@ -143,7 +143,7 @@ void decrement_unruned_equipment(int equip_type) {
 void run_runes_menu() {
     // Check if in base area
     if (x > BASE_END) {
-        speak_with_history("Rune engraving can only be done in the base area.", true);
+        speak_with_history(tr("system.crafting.runes.base_only"), true);
         return;
     }
 
@@ -154,18 +154,20 @@ void run_runes_menu() {
     get_unlocked_rune_types(unlocked_runes);
     for (uint i = 0; i < unlocked_runes.length(); i++) {
         int rune_type = unlocked_runes[i];
-        string label = get_rune_name(rune_type) + " (1 Clay, 1 Favor) [Requires Knife]";
+        dictionary runeOptionArgs;
+        runeOptionArgs.set("rune", get_rune_name(rune_type));
+        string label = trf("system.crafting.runes.option", runeOptionArgs);
         rune_options.insert_last(label);
         rune_types.insert_last(rune_type);
     }
 
     if (rune_options.length() == 0) {
-        speak_with_history("No runes unlocked yet.", true);
+        speak_with_history(tr("system.crafting.runes.none_unlocked"), true);
         return;
     }
 
     int selection = 0;
-    speak_with_history("Runes. " + rune_options[selection], true);
+    speak_menu_prompt("system.crafting.runes.prompt", rune_options[selection]);
 
     while (true) {
         wait(5);
@@ -173,7 +175,7 @@ void run_runes_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -213,19 +215,24 @@ void run_rune_equipment_menu(int rune_type) {
         int unruned_count = get_unruned_equipment_count(equip_type);
         if (unruned_count > 0) {
             string name = get_base_equipment_name(equip_type);
-            equipment_options.insert_last(i18n_text(name + " (" + unruned_count + " available)"));
+            dictionary equipmentOptionArgs;
+            equipmentOptionArgs.set("name", name);
+            equipmentOptionArgs.set("count", unruned_count);
+            equipment_options.insert_last(trf("system.crafting.runes.equipment_option", equipmentOptionArgs));
             equipment_types.insert_last(equip_type);
         }
     }
 
     if (equipment_options.length() == 0) {
-        speak_with_history("No equipment available to engrave.", true);
+        speak_with_history(tr("system.crafting.runes.no_equipment_available"), true);
         return;
     }
 
     int selection = 0;
-    speak_with_history(
-        "Select equipment to engrave with " + get_rune_name(rune_type) + ". " + equipment_options[selection], true);
+    dictionary equipmentPromptArgs;
+    equipmentPromptArgs.set("rune", get_rune_name(rune_type));
+    equipmentPromptArgs.set("option", equipment_options[selection]);
+    speak_with_history(trf("system.crafting.runes.select_equipment_prompt", equipmentPromptArgs), true);
 
     while (true) {
         wait(5);
@@ -233,7 +240,7 @@ void run_rune_equipment_menu(int rune_type) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -281,7 +288,9 @@ void engrave_rune(int equip_type, int rune_type) {
 
     // Check equipment is still available
     if (get_unruned_equipment_count(equip_type) < 1) {
-        speak_with_history("No " + get_base_equipment_name(equip_type) + " available.", true);
+        dictionary noItemArgs;
+        noItemArgs.set("item", get_base_equipment_name(equip_type));
+        speak_with_history(trf("system.crafting.runes.no_item_available", noItemArgs), true);
         return;
     }
 
@@ -299,8 +308,14 @@ void engrave_rune(int equip_type, int rune_type) {
         // Play crafting animation
         simulate_crafting(6);
 
-        string runed_name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
-        speak_with_history("Engraved " + runed_name + ".", true);
+        dictionary runedNameArgs;
+        runedNameArgs.set("equipment", get_base_equipment_name(equip_type));
+        runedNameArgs.set("rune", get_rune_effect_name(rune_type));
+        string runed_name = trf("system.crafting.runes.runed_name", runedNameArgs);
+
+        dictionary engravedArgs;
+        engravedArgs.set("item", runed_name);
+        speak_with_history(trf("system.crafting.runes.engraved", engravedArgs), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -314,7 +329,9 @@ void engrave_rune_max(int equip_type, int rune_type) {
 
     int unruned_count = get_unruned_equipment_count(equip_type);
     if (unruned_count < 1) {
-        speak_with_history("No " + get_base_equipment_name(equip_type) + " available.", true);
+        dictionary noItemArgs;
+        noItemArgs.set("item", get_base_equipment_name(equip_type));
+        speak_with_history(trf("system.crafting.runes.no_item_available", noItemArgs), true);
         return;
     }
 
@@ -355,5 +372,9 @@ void engrave_rune_max(int equip_type, int rune_type) {
 
     string item_name =
         (max_craft == 1) ? get_base_equipment_name(equip_type) : get_base_equipment_name_plural(equip_type);
-    speak_with_history("Engraved " + max_craft + " " + item_name + " with " + get_rune_name(rune_type) + ".", true);
+    dictionary engravedMaxArgs;
+    engravedMaxArgs.set("count", max_craft);
+    engravedMaxArgs.set("item", item_name);
+    engravedMaxArgs.set("rune", get_rune_name(rune_type));
+    speak_with_history(trf("system.crafting.runes.engraved_max", engravedMaxArgs), true);
 }

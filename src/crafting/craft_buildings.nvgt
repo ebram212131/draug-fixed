@@ -97,7 +97,7 @@ void run_buildings_menu() {
     }
 
     if (options.length() == 0) {
-        speak_with_history("No buildings available.", true);
+        speak_with_history(tr("system.crafting.buildings.none_available"), true);
         return;
     }
     speak_menu_prompt("system.crafting.buildings.prompt", options[selection]);
@@ -108,7 +108,7 @@ void run_buildings_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -155,7 +155,7 @@ void craft_firepit() {
     if (x <= BASE_END) {
         for (uint i = 0; i < world_firepits.length(); i++) {
             if (world_firepits[i].position <= BASE_END) {
-                speak_with_history("There is already a firepit in the base.", true);
+                speak_with_history(tr("system.crafting.buildings.firepit.already_in_base"), true);
                 return;
             }
         }
@@ -163,7 +163,7 @@ void craft_firepit() {
 
     // Check if there's already a firepit here
     if (get_firepit_at(x) != null) {
-        speak_with_history("There is already a firepit here.", true);
+        speak_with_history(tr("system.crafting.buildings.firepit.already_here"), true);
         return;
     }
 
@@ -175,7 +175,7 @@ void craft_firepit() {
         simulate_crafting(9);
         add_personal_count(ITEM_STONES, -9);
         add_world_firepit(x);
-        speak_with_history("Firepit built here.", true);
+        speak_with_history(tr("system.crafting.buildings.firepit.built"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -185,7 +185,7 @@ void craft_campfire() {
     // Check if there's a firepit within 2 tiles
     WorldFirepit @firepit = get_firepit_near(x, 2);
     if (firepit == null) {
-        speak_with_history("You need a firepit within 2 tiles to build a fire.", true);
+        speak_with_history(tr("system.crafting.buildings.fire.requires_firepit_nearby"), true);
         return;
     }
 
@@ -193,7 +193,7 @@ void craft_campfire() {
     if (firepit.position <= BASE_END) {
         for (uint i = 0; i < world_fires.length(); i++) {
             if (world_fires[i].position <= BASE_END) {
-                speak_with_history("There is already a fire in the base.", true);
+                speak_with_history(tr("system.crafting.buildings.fire.already_in_base"), true);
                 return;
             }
         }
@@ -211,7 +211,7 @@ void craft_campfire() {
         add_personal_count(ITEM_STICKS, -2);
         // Build the fire at the firepit location, not player location
         add_world_fire(firepit.position);
-        speak_with_history("Fire built at firepit.", true);
+        speak_with_history(tr("system.crafting.buildings.fire.built"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -220,13 +220,13 @@ void craft_campfire() {
 void craft_herb_garden() {
     // Can only build in base area
     if (x > BASE_END) {
-        speak_with_history("Herb garden can only be built in the base area.", true);
+        speak_with_history(tr("system.crafting.buildings.herb_garden.base_only"), true);
         return;
     }
 
     // Check if there's already an herb garden in the base
     if (get_herb_garden_at_base() != null) {
-        speak_with_history("There is already an herb garden in the base.", true);
+        speak_with_history(tr("system.crafting.buildings.herb_garden.already_in_base"), true);
         return;
     }
 
@@ -244,7 +244,7 @@ void craft_herb_garden() {
         add_personal_count(ITEM_VINES, -3);
         add_personal_count(ITEM_LOGS, -2);
         add_world_herb_garden(x);
-        speak_with_history("Herb garden built. The base now heals faster.", true);
+        speak_with_history(tr("system.crafting.buildings.herb_garden.built"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -252,11 +252,11 @@ void craft_herb_garden() {
 
 void craft_storage() {
     if (x > BASE_END) {
-        speak_with_history("Storage must be built in the base.", true);
+        speak_with_history(tr("system.crafting.buildings.storage.base_only"), true);
         return;
     }
     if (storage_level >= STORAGE_LEVEL_UPGRADE_2) {
-        speak_with_history("Storage is fully upgraded.", true);
+        speak_with_history(tr("system.crafting.buildings.storage.fully_upgraded"), true);
         return;
     }
     string missing = "";
@@ -290,7 +290,9 @@ void craft_storage() {
             add_world_storage(x);
         }
         storage_level = targetLevel;
-        speak_with_history("Storage upgraded. Capacity is now " + newCapacity + " per item.", true);
+        dictionary storageArgs;
+        storageArgs.set("capacity", newCapacity);
+        speak_with_history(trf("system.crafting.buildings.storage.upgraded", storageArgs), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -298,15 +300,15 @@ void craft_storage() {
 
 void craft_pasture() {
     if (x > BASE_END) {
-        speak_with_history("Pasture must be built in the base.", true);
+        speak_with_history(tr("system.crafting.buildings.pasture.base_only"), true);
         return;
     }
     if (storage_level < STORAGE_LEVEL_UPGRADE_1) {
-        speak_with_history("Storage must be upgraded before a pasture.", true);
+        speak_with_history(tr("system.crafting.buildings.pasture.requires_storage_upgrade"), true);
         return;
     }
     if (world_pastures.length() > 0) {
-        speak_with_history("Pasture already built.", true);
+        speak_with_history(tr("system.crafting.buildings.pasture.already_built"), true);
         return;
     }
     string missing = "";
@@ -320,7 +322,7 @@ void craft_pasture() {
         add_personal_count(ITEM_LOGS, -PASTURE_LOG_COST);
         add_personal_count(ITEM_ROPES, -PASTURE_ROPE_COST);
         add_world_pasture(x);
-        speak_with_history("Pasture built.", true);
+        speak_with_history(tr("system.crafting.buildings.pasture.built"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -328,15 +330,15 @@ void craft_pasture() {
 
 void craft_stable() {
     if (x > BASE_END) {
-        speak_with_history("Stable must be built in the base.", true);
+        speak_with_history(tr("system.crafting.buildings.stable.base_only"), true);
         return;
     }
     if (storage_level < STORAGE_LEVEL_UPGRADE_1) {
-        speak_with_history("Storage must be upgraded before a stable.", true);
+        speak_with_history(tr("system.crafting.buildings.stable.requires_storage_upgrade"), true);
         return;
     }
     if (world_stables.length() > 0) {
-        speak_with_history("Stable already built.", true);
+        speak_with_history(tr("system.crafting.buildings.stable.already_built"), true);
         return;
     }
     string missing = "";
@@ -353,7 +355,7 @@ void craft_stable() {
         add_personal_count(ITEM_STONES, -STABLE_STONE_COST);
         add_personal_count(ITEM_VINES, -STABLE_VINE_COST);
         add_world_stable(x);
-        speak_with_history("Stable built.", true);
+        speak_with_history(tr("system.crafting.buildings.stable.built"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -361,11 +363,11 @@ void craft_stable() {
 
 void craft_altar() {
     if (x > BASE_END) {
-        speak_with_history("Altar must be built in the base.", true);
+        speak_with_history(tr("system.crafting.buildings.altar.base_only"), true);
         return;
     }
     if (world_altars.length() > 0) {
-        speak_with_history("Altar already built.", true);
+        speak_with_history(tr("system.crafting.buildings.altar.already_built"), true);
         return;
     }
     string missing = "";
@@ -379,7 +381,7 @@ void craft_altar() {
         add_personal_count(ITEM_STONES, -ALTAR_STONE_COST);
         add_personal_count(ITEM_STICKS, -ALTAR_STICK_COST);
         add_world_altar(x);
-        speak_with_history("Altar built.", true);
+        speak_with_history(tr("system.crafting.buildings.altar.built"), true);
     } else {
         speak_crafting_missing(missing);
     }

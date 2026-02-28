@@ -386,13 +386,15 @@ void try_attack_barricade_bandit(Bandit @bandit) {
             int before_health = bandit.health;
             damage_bandit_at(bandit.position, counterDamage);
             if (before_health - counterDamage <= 0 && x <= BASE_END) {
-                speak_with_history("Residents killed an attacking bandit.", true);
+                dictionary residentsKilledArgs;
+                residentsKilledArgs.set("enemy", i18n_translate_fragment_value("bandit"));
+                speak_with_history(trf("system.enemies.residents_killed_attacker", residentsKilledArgs), true);
             }
         }
     }
 
     if (barricade_health == 0) {
-        notify("The barricade has fallen!");
+        notify(tr("system.base.barricade_fallen"));
     }
 }
 

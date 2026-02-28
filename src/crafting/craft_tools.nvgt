@@ -18,7 +18,7 @@ void run_tools_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -99,7 +99,7 @@ void craft_knife() {
         simulate_crafting(2);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_KNIVES, 1);
-        speak_with_history("Crafted a Stone Knife.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.stone_knife"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -126,7 +126,9 @@ void craft_knife_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_STONES, -(max_possible * 2));
     add_personal_count(ITEM_KNIVES, max_possible);
-    speak_with_history("Crafted " + max_possible + " Stone Knives.", true);
+    dictionary knifeArgs;
+    knifeArgs.set("count", max_possible);
+    speak_with_history(trf("system.crafting.tools.crafted_max.stone_knives", knifeArgs), true);
 }
 
 void craft_snare() {
@@ -145,7 +147,7 @@ void craft_snare() {
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_SNARES, 1);
-        speak_with_history("Crafted a Snare.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.snare"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -183,7 +185,9 @@ void craft_snare_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SNARES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Snares.", true);
+    dictionary snareArgs;
+    snareArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.snares", snareArgs), true);
 }
 
 void craft_fishing_pole() {
@@ -202,7 +206,7 @@ void craft_fishing_pole() {
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_FISHING_POLES, 1);
-        speak_with_history("Crafted a Fishing Pole.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.fishing_pole"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -240,7 +244,9 @@ void craft_fishing_pole_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_FISHING_POLES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Fishing Poles.", true);
+    dictionary fishingPoleArgs;
+    fishingPoleArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.fishing_poles", fishingPoleArgs), true);
 }
 
 void craft_rope() {
@@ -256,7 +262,7 @@ void craft_rope() {
         simulate_crafting(3);
         add_personal_count(ITEM_VINES, -3);
         add_personal_count(ITEM_ROPES, 1);
-        speak_with_history("Crafted rope.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.rope"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -284,7 +290,9 @@ void craft_rope_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_VINES, -(max_craft * 3));
     add_personal_count(ITEM_ROPES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Rope.", true);
+    dictionary ropeArgs;
+    ropeArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.ropes", ropeArgs), true);
 }
 
 void craft_quiver() {
@@ -303,7 +311,7 @@ void craft_quiver() {
         add_personal_count(ITEM_SKINS, -2);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_QUIVERS, 1);
-        speak_with_history("Crafted a Quiver.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.quiver"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -341,7 +349,9 @@ void craft_quiver_max() {
     add_personal_count(ITEM_SKINS, -(maxCraft * 2));
     add_personal_count(ITEM_VINES, -(maxCraft * 2));
     add_personal_count(ITEM_QUIVERS, maxCraft);
-    speak_with_history("Crafted " + maxCraft + " Quivers.", true);
+    dictionary quiverArgs;
+    quiverArgs.set("count", maxCraft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.quivers", quiverArgs), true);
 }
 
 void craft_canoe() {
@@ -372,7 +382,7 @@ void craft_canoe() {
         add_personal_count(ITEM_ROPES, -2);
         add_personal_count(ITEM_REEDS, -6);
         add_personal_count(ITEM_CANOES, 1);
-        speak_with_history("Crafted a Canoe.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.canoe"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -434,7 +444,9 @@ void craft_canoe_max() {
     add_personal_count(ITEM_ROPES, -(maxCraft * 2));
     add_personal_count(ITEM_REEDS, -(maxCraft * 6));
     add_personal_count(ITEM_CANOES, maxCraft);
-    speak_with_history("Crafted " + maxCraft + " Canoes.", true);
+    dictionary canoeArgs;
+    canoeArgs.set("count", maxCraft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.canoes", canoeArgs), true);
 }
 
 void craft_reed_basket() {
@@ -450,7 +462,7 @@ void craft_reed_basket() {
         simulate_crafting(3);
         add_personal_count(ITEM_REEDS, -3);
         add_personal_count(ITEM_REED_BASKETS, 1);
-        speak_with_history("Crafted a reed basket.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.reed_basket"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -478,7 +490,9 @@ void craft_reed_basket_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_REEDS, -(max_craft * 3));
     add_personal_count(ITEM_REED_BASKETS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Reed Baskets.", true);
+    dictionary reedBasketArgs;
+    reedBasketArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.reed_baskets", reedBasketArgs), true);
 }
 
 void craft_clay_pot() {
@@ -501,7 +515,7 @@ void craft_clay_pot() {
         simulate_crafting(3);
         add_personal_count(ITEM_CLAY, -3);
         add_personal_count(ITEM_CLAY_POTS, 1);
-        speak_with_history("Crafted a clay pot.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.clay_pot"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -536,5 +550,7 @@ void craft_clay_pot_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_CLAY, -(max_craft * 3));
     add_personal_count(ITEM_CLAY_POTS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Clay Pots.", true);
+    dictionary clayPotArgs;
+    clayPotArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.clay_pots", clayPotArgs), true);
 }

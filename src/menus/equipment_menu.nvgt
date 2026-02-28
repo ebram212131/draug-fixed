@@ -31,7 +31,7 @@ bool has_any_equipment() {
 void check_equipment_menu() {
     if (key_pressed(KEY_E)) {
         if (!has_any_equipment()) {
-            speak_with_history("Nothing to equip.", true);
+            speak_with_history(tr("system.equipment.menu.nothing_to_equip"), true);
         } else {
             run_equipment_menu();
         }
@@ -61,8 +61,6 @@ string get_equipment_menu_equipped_suffix(bool equipped) {
 }
 
 void run_equipment_menu() {
-    speak_with_history("Equipment menu.", true);
-
     int selection = 0;
     string[] options;
     int[] equipment_types;
@@ -164,6 +162,13 @@ void run_equipment_menu() {
     int[] filtered_indices;
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+    if (filtered_options.length() == 0) {
+        speak_with_history(tr("system.menu.no_options"), true);
+    } else {
+        dictionary promptArgs;
+        promptArgs.set("option", filtered_options[selection]);
+        speak_with_history(trf("system.equipment.menu.prompt", promptArgs), true);
+    }
 
     while (true) {
         wait(5);
@@ -171,7 +176,7 @@ void run_equipment_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -180,9 +185,11 @@ void run_equipment_menu() {
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);
@@ -218,7 +225,10 @@ void run_equipment_menu() {
                 quick_slot_runes[slot_index] = rune_type;
             }
             string name = get_full_equipment_name(equip_type, rune_type);
-            speak_with_history(name + " set to slot " + slot_index + ".", true);
+            dictionary args;
+            args.set("name", name);
+            args.set("slot", slot_index);
+            speak_with_history(trf("system.equipment.set_to_slot", args), true);
         }
 
         if (key_pressed(KEY_RETURN)) {
@@ -234,12 +244,16 @@ void run_equipment_menu() {
                 // Unequip
                 unequip_equipment_type(equip_type);
                 clear_equipped_rune_for_slot(equip_type);
-                speak_with_history(name + " unequipped.", true);
+                dictionary unequip_args;
+                unequip_args.set("name", name);
+                speak_with_history(trf("system.equipment.unequipped", unequip_args), true);
             } else {
                 // Equip
                 equip_equipment_type(equip_type);
                 set_equipped_rune_for_slot(equip_type, rune_type);
-                speak_with_history(name + " equipped.", true);
+                dictionary equip_args;
+                equip_args.set("name", name);
+                speak_with_history(trf("system.equipment.equipped", equip_args), true);
             }
             update_max_health_from_equipment();
             break;

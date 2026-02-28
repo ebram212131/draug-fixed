@@ -96,7 +96,9 @@ void clamp_arrows_to_quiver_limit() {
     if (maxArrows == 0) {
         speak_need_quiver_for_arrows();
     } else {
-        speak_with_history("You can only carry " + maxArrows + " arrows with your current quivers.", true);
+        dictionary arrowArgs;
+        arrowArgs.set("max", maxArrows);
+        speak_with_history(trf("system.inventory.max_arrows_with_quivers", arrowArgs), true);
     }
 }
 
@@ -467,35 +469,41 @@ void activate_quick_slot(int slot_index) {
     if (equipment_is_equipped(equip_type)) {
         if (get_equipped_rune_for_slot(equip_type) != rune_type) {
             if (rune_type != RUNE_NONE && get_runed_item_count(equip_type, rune_type) <= 0) {
-                speak_with_history("Item not available.", true);
+                speak_with_history(tr("system.inventory.item_not_available"), true);
                 return;
             }
             set_equipped_rune_for_slot(equip_type, rune_type);
             update_max_health_from_equipment();
-            speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " equipped.", true);
+            dictionary equip_args;
+            equip_args.set("name", get_equipment_display_name_with_rune(equip_type, rune_type));
+            speak_with_history(trf("system.equipment.equipped", equip_args), true);
             return;
         }
         unequip_equipment_type(equip_type);
         clear_equipped_rune_for_slot(equip_type);
         update_max_health_from_equipment();
-        speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " unequipped.", true);
+        dictionary unequip_args;
+        unequip_args.set("name", get_equipment_display_name_with_rune(equip_type, rune_type));
+        speak_with_history(trf("system.equipment.unequipped", unequip_args), true);
         return;
     }
 
     if (rune_type != RUNE_NONE) {
         if (get_runed_item_count(equip_type, rune_type) <= 0) {
-            speak_with_history("Item not available.", true);
+            speak_with_history(tr("system.inventory.item_not_available"), true);
             return;
         }
     } else if (!equipment_available(equip_type)) {
-        speak_with_history("Item not available.", true);
+        speak_with_history(tr("system.inventory.item_not_available"), true);
         return;
     }
 
     equip_equipment_type(equip_type);
     set_equipped_rune_for_slot(equip_type, rune_type);
     update_max_health_from_equipment();
-    speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " equipped.", true);
+    dictionary equip_args;
+    equip_args.set("name", get_equipment_display_name_with_rune(equip_type, rune_type));
+    speak_with_history(trf("system.equipment.equipped", equip_args), true);
 }
 
 void check_quick_slot_keys() {

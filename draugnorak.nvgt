@@ -45,6 +45,7 @@ sound_pool p(300);
 #include "src/text_reader_aliases.nvgt"
 #include "src/notify_compat.nvgt"
 #include "src/learn_sounds.nvgt"
+#include "src/intro.nvgt"
 #include "src/bosses/adventure_system.nvgt"
 
 const string MAIN_MENU_MUSIC_TRACK = "sounds/menu/Draugnorak.ogg; loop; f=1";
@@ -54,8 +55,9 @@ music_manager mainMenuMusic;
 
 const int MAIN_MENU_NEW_GAME = 0;
 const int MAIN_MENU_LOAD_GAME = 1;
-const int MAIN_MENU_LEARN_SOUNDS = 2;
-const int MAIN_MENU_EXIT = 3;
+const int MAIN_MENU_STORY = 2;
+const int MAIN_MENU_LEARN_SOUNDS = 3;
+const int MAIN_MENU_EXIT = 4;
 
 void start_main_menu_music() {
     menu_music_resume_or_play(mainMenuMusic, MAIN_MENU_MUSIC_TRACK, MAIN_MENU_MUSIC_FADE_IN_MS);
@@ -67,7 +69,7 @@ void stop_main_menu_music() {
 
 int run_main_menu() {
     start_main_menu_music();
-    speak_with_history("Draugnorak. Main menu.", true);
+    speak_with_history(tr("system.main_menu.prompt"), true);
 
     int selection = 0;
     string load_label = has_save_game() ? i18n_text("Load Game") : i18n_text("Load Game (no saves found)");
@@ -85,6 +87,11 @@ int run_main_menu() {
     entry_paths.insert_last("");
     entry_types.insert_last(0);
     action_ids.insert_last(MAIN_MENU_LOAD_GAME);
+
+    options.insert_last(tr("system.menu.main.story"));
+    entry_paths.insert_last("");
+    entry_types.insert_last(0);
+    action_ids.insert_last(MAIN_MENU_STORY);
 
     options.insert_last(i18n_text("Learn Sounds"));
     entry_paths.insert_last("");
@@ -180,11 +187,11 @@ void run_game() {
                     continue;
                 }
                 start_new_game();
-                speak_with_history("New game started.", true);
+                speak_with_history(tr("system.game.new_game_started"), true);
                 game_started = true;
             } else if (selection == MAIN_MENU_LOAD_GAME) {
                 if (!has_save_game()) {
-                    ui_info_box("Draugnorak", "Load Game", "No saves found.");
+                    ui_info_box(tr("system.ui.window_title"), i18n_text("Load Game"), tr("system.load_game.no_saves_found"));
                     continue;
                 }
                 string selectedFile;
@@ -192,14 +199,17 @@ void run_game() {
                     continue;
                 }
                 if (load_game_state_from_file(selectedFile)) {
-                    speak_with_history("Game loaded.", true);
+                    speak_with_history(tr("system.game.loaded"), true);
                     game_started = true;
                 } else {
                     string message = last_save_error;
                     if (message == "")
-                        message = "Unable to load save.";
-                    ui_info_box("Draugnorak", "Load Game", message);
+                        message = tr("system.load_game.unable_to_load");
+                    ui_info_box(tr("system.ui.window_title"), i18n_text("Load Game"), message);
                 }
+            } else if (selection == MAIN_MENU_STORY) {
+                run_story_dialog();
+                continue;
             } else if (selection == MAIN_MENU_LEARN_SOUNDS) {
                 run_learn_sounds_menu();
                 continue;
@@ -226,12 +236,12 @@ void run_game() {
                 game_paused = !game_paused;
                 if (game_paused) {
                     p.pause_all();
-                    speak_with_history("Paused. Press backspace to resume.", true);
+                    speak_with_history(tr("system.game.paused_prompt"), true);
                 } else {
                     p.resume_all();
                     // Restart all timers to prevent time from accumulating while paused
                     restart_all_timers();
-                    speak_with_history("Resumed.", true);
+                    speak_with_history(tr("system.game.resumed"), true);
                 }
                 continue;
             }
@@ -244,7 +254,7 @@ void run_game() {
             check_pet_call_key();
 
             if (key_pressed(KEY_ESCAPE)) {
-                int really_exit = ui_question("", "Really exit?");
+                int really_exit = ui_question("", tr("system.exit.confirm"));
                 if (really_exit == 1) {
                     return_to_main_menu_requested = true;
                     continue;
@@ -274,7 +284,9 @@ void run_game() {
             if (fire_on_tile != null && !jumping && fire_damage_timer.elapsed > 1000) {
                 player_health--;
                 fire_damage_timer.restart();
-                speak_with_history("Burning! " + player_health + " health remaining.", true);
+                dictionary burningArgs;
+                burningArgs.set("health", player_health);
+                speak_with_history(trf("system.combat.burning", burningArgs), true);
             }
 
             // Healing in base area
@@ -286,14 +298,16 @@ void run_game() {
                 if (healing_timer.elapsed > heal_interval) {
                     player_health++;
                     healing_timer.restart();
-                    speak_with_history(player_health + " health.", true);
+                    dictionary healthArgs;
+                    healthArgs.set("health", player_health);
+                    speak_with_history(trf("system.combat.health_status", healthArgs), true);
                 }
             }
 
             // Death check
             if (player_health <= 0) {
                 if (!try_consume_heal_scroll()) {
-                    speak_with_history("You have died.", true);
+                    speak_with_history(tr("system.combat.you_died"), true);
                     wait(2000);
                     return_to_main_menu_requested = true;
                     continue;
@@ -326,12 +340,19 @@ void run_game() {
 
             // Coordinates Key
             if (key_pressed(KEY_X)) {
-                string direction_label = (facing == 1) ? "east" : "west";
-                string terrain = get_terrain_at_position(x);
+                string direction_label = (facing == 1) ? tr("system.direction.east") : tr("system.direction.west");
+                string terrain = i18n_translate_fragment_value(get_terrain_at_position(x));
                 if (get_mountain_at(x) !is null) {
-                    terrain += ". Mountains";
+                    dictionary terrainArgs;
+                    terrainArgs.set("terrain", terrain);
+                    terrain = trf("system.character.report.terrain_mountains", terrainArgs);
                 }
-                speak_with_history(direction_label + ", x " + x + ", y " + y + ", terrain " + terrain, true);
+                dictionary positionArgs;
+                positionArgs.set("direction", direction_label);
+                positionArgs.set("x", x);
+                positionArgs.set("y", y);
+                positionArgs.set("terrain", terrain);
+                speak_with_history(trf("system.character.report.position", positionArgs), true);
             }
 
             // Base Info Key (base only)
@@ -415,14 +436,14 @@ void run_game() {
             // Movement Logic
             if (key_pressed(KEY_LEFT) && facing != 0 && !climbing && !falling && !rope_climbing) {
                 facing = 0;
-                speak_with_history("west", true);
+                speak_with_history(tr("system.direction.west"), true);
                 walktimer.restart();
                 // Cancel pending rope climb when changing direction
                 pending_rope_climb_x = -1;
             }
             if (key_pressed(KEY_RIGHT) && facing != 1 && !climbing && !falling && !rope_climbing) {
                 facing = 1;
-                speak_with_history("east", true);
+                speak_with_history(tr("system.direction.east"), true);
                 walktimer.restart();
                 // Cancel pending rope climb when changing direction
                 pending_rope_climb_x = -1;

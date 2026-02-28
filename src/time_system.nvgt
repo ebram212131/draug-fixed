@@ -279,7 +279,7 @@ string expand_regular_area() {
     }
 
     area_expanded_today = true;
-    notify("The area has expanded! New territory discovered to the east.");
+    notify(tr("system.time.event.area_expanded"));
     return terrain_type;
 }
 
@@ -334,7 +334,7 @@ void expand_mountain() {
     }
 
     area_expanded_today = true;
-    notify("A mountain range has been discovered to the east!");
+    notify(tr("system.time.event.mountain_discovered"));
 }
 
 void start_invasion() {
@@ -343,9 +343,14 @@ void start_invasion() {
     invasion_start_hour = current_hour;
     invasion_enemy_type = get_invasion_enemy_type_for_terrain(expansion_terrain);
     invasion_started_once = true;
-    string source = (expansion_terrain == "mountain") ? "the mountains" : "the new area";
+    string source =
+        (expansion_terrain == "mountain") ? tr("system.time.event.invasion_source_mountains")
+                                          : tr("system.time.event.invasion_source_new_area");
     string enemy_plural = get_invasion_enemy_plural(invasion_enemy_type);
-    notify(enemy_plural + " are invading from " + source + "!");
+    dictionary args;
+    args.set("enemy_plural", enemy_plural);
+    args.set("source", source);
+    notify(trf("system.time.event.invasion_start", args));
 }
 
 void update_invasion_chance_for_new_day() {
@@ -466,7 +471,7 @@ void start_zombie_swarm() {
     zombie_swarm_active = true;
     zombie_swarm_start_hour = current_hour;
     zombie_swarm_duration_hours = get_zombie_swarm_duration_hours();
-    speak_with_history("A swarm of zombies has been spotted.", true);
+    speak_with_history(tr("system.time.event.zombie_swarm_spotted"), true);
 }
 
 void end_zombie_swarm() {
@@ -642,12 +647,19 @@ void attempt_resident_recruitment() {
         return;
 
     residents_count += added;
-    string join_message = (added == 1) ? "A survivor joins your base." : "" + added + " survivors join your base.";
+    string join_message = "";
+    if (added == 1) {
+        join_message = tr("system.time.event.survivor_joins_one");
+    } else {
+        dictionary joinArgs;
+        joinArgs.set("count", added);
+        join_message = trf("system.time.event.survivor_joins_many", joinArgs);
+    }
     notify(join_message);
 
     // Notify if base is now full
     if (residents_count >= MAX_RESIDENTS) {
-        notify("Your base is at maximum capacity.");
+        notify(tr("system.time.event.base_max_capacity"));
     }
 }
 
@@ -655,7 +667,9 @@ void end_invasion() {
     invasion_active = false;
     invasion_start_hour = -1;
     transition_bandits_to_wandering();
-    notify("The " + get_invasion_enemy_label(invasion_enemy_type) + " invasion has ended.");
+    dictionary args;
+    args.set("enemy", get_invasion_enemy_label(invasion_enemy_type));
+    notify(trf("system.time.event.invasion_ended", args));
     attempt_resident_recruitment();
 }
 
@@ -709,15 +723,15 @@ void update_blessings() {
     if (blessing_speed_active && blessing_speed_timer.elapsed >= BLESSING_SPEED_DURATION) {
         blessing_speed_active = false;
         update_max_health_from_equipment();
-        speak_with_history("The speed blessing fades.", true);
+        speak_with_history(tr("system.time.event.blessing_speed_fades"), true);
     }
     if (blessing_resident_active && blessing_resident_timer.elapsed >= BLESSING_RESIDENT_DURATION) {
         blessing_resident_active = false;
-        speak_with_history("The residents' purpose fades.", true);
+        speak_with_history(tr("system.time.event.blessing_resident_fades"), true);
     }
     if (blessing_search_active && blessing_search_timer.elapsed >= BLESSING_SEARCH_DURATION) {
         blessing_search_active = false;
-        speak_with_history("The eagle's sight fades.", true);
+        speak_with_history(tr("system.time.event.blessing_search_fades"), true);
     }
 }
 
@@ -827,13 +841,13 @@ void update_time() {
         handle_pet_hourly_update(current_hour);
 
         if (current_hour == 18 && !sun_setting_warned) {
-            notify("The sun is setting.");
+            notify(tr("system.time.event.sun_setting"));
             sun_setting_warned = true;
         } else if (current_hour == 19) {
             sun_setting_warned = false;
         }
         if (current_hour == 5 && !sunrise_warned) {
-            notify("The sky begins to brighten.");
+            notify(tr("system.time.event.sky_brightening"));
             sunrise_warned = true;
         } else if (current_hour == 6) {
             sunrise_warned = false;
@@ -866,7 +880,9 @@ void update_time() {
                     if (has_any_storage_food()) {
                         int gained = add_barricade_health(residents_count * get_resident_effect_multiplier());
                         if (gained > 0 && x <= BASE_END) {
-                            speak_with_history("Residents repaired the barricade. +" + gained + " health.", true);
+                            dictionary args;
+                            args.set("health", gained);
+                            speak_with_history(trf("system.time.event.residents_repaired_barricade", args), true);
                         }
                     }
                 }
@@ -929,7 +945,7 @@ void update_incense_burning() {
     if (incense_hours_remaining <= 0) {
         incense_hours_remaining = 0;
         incense_burning = false;
-        notify("The incense has burned out.");
+        notify(tr("system.time.event.incense_burned_out"));
     }
 }
 
@@ -941,46 +957,57 @@ void check_time_input() {
 
 string get_time_string() {
     int display_hour = current_hour;
-    string period = "am";
+    string periodKey = "system.time.period.am";
 
     if (display_hour == 0) {
         display_hour = 12;
     } else if (display_hour == 12) {
-        period = "pm";
+        periodKey = "system.time.period.pm";
     } else if (display_hour > 12) {
         display_hour -= 12;
-        period = "pm";
+        periodKey = "system.time.period.pm";
     }
 
-    string result = display_hour + " oclock " + period + " day " + current_day;
+    dictionary timeArgs;
+    timeArgs.set("hour", display_hour);
+    timeArgs.set("period", tr(periodKey));
+    timeArgs.set("day", current_day);
+    string result = trf("system.time.report", timeArgs);
+
     string[] conditions;
     if (is_daytime) {
         if (weather_state == WEATHER_CLEAR) {
-            conditions.insert_last("Sunny");
+            conditions.insert_last(tr("system.time.condition.sunny"));
         } else {
-            conditions.insert_last("Daylight");
+            conditions.insert_last(tr("system.time.condition.daylight"));
         }
     } else {
-        conditions.insert_last("Dark");
+        conditions.insert_last(tr("system.time.condition.dark"));
     }
     if (weather_state == WEATHER_WINDY) {
-        conditions.insert_last("Windy");
+        conditions.insert_last(tr("system.time.condition.windy"));
     } else if (weather_state == WEATHER_RAINY) {
-        conditions.insert_last("Raining");
+        conditions.insert_last(tr("system.time.condition.raining"));
     } else if (weather_state == WEATHER_STORMY) {
-        conditions.insert_last("Storming");
+        conditions.insert_last(tr("system.time.condition.storming"));
     }
-    bool can_see_night_sky = (weather_state == WEATHER_CLEAR || weather_state == WEATHER_WINDY);
-    if (!is_daytime && can_see_night_sky) {
-        conditions.insert_last("Moon and stars");
+    bool canSeeNightSky = (weather_state == WEATHER_CLEAR || weather_state == WEATHER_WINDY);
+    if (!is_daytime && canSeeNightSky) {
+        conditions.insert_last(tr("system.time.condition.moon_and_stars"));
     }
+
     if (conditions.length() > 0) {
-        string condition_text = conditions[0];
+        string conditionText = conditions[0];
         for (uint i = 1; i < conditions.length(); i++) {
-            condition_text += ", " + conditions[i];
+            conditionText += ", " + conditions[i];
         }
-        result += ". " + condition_text;
+
+        dictionary conditionArgs;
+        conditionArgs.set("time", result);
+        conditionArgs.set("conditions", conditionText);
+        result = trf("system.time.report_with_conditions", conditionArgs);
     }
+
     return result;
 }
 

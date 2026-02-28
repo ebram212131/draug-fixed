@@ -26,8 +26,11 @@ void apply_falling_damage(int fall_height) {
     }
 
     // Feedback
-    speak_with_history(
-        "Fell " + fall_height + " feet! Took " + damage + " damage. " + player_health + " health remaining.", true);
+    dictionary fallArgs;
+    fallArgs.set("height", fall_height);
+    fallArgs.set("damage", damage);
+    fallArgs.set("health", player_health);
+    speak_with_history(trf("system.environment.fall.damage_report", fallArgs), true);
 }
 // Tree Object
 class Tree {
@@ -765,14 +768,16 @@ void perform_search(int current_x) {
                 add_personal_count(ITEM_SMALL_GAME, 1);
                 personal_small_game_types.insert_last(s.catch_type);
                 add_personal_count(ITEM_SNARES, 1); // Recover snare
-                speak_with_history("Collected " + s.catch_type + " and snare.", true);
+                dictionary collectedSnareArgs;
+                collectedSnareArgs.set("catch_type", i18n_translate_fragment_value(s.catch_type));
+                speak_with_history(trf("system.environment.snare.collected_with_catch", collectedSnareArgs), true);
             } else {
                 if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
                     speak_cant_carry_any_more_item(ITEM_SNARES);
                     return;
                 }
                 add_personal_count(ITEM_SNARES, 1); // Recover snare
-                speak_with_history("Collected snare.", true);
+                speak_with_history(tr("system.environment.snare.collected_empty"), true);
             }
             string collectSoundItem = s.has_catch ? s.catch_type : "snare";
             play_item_collect_sound(collectSoundItem);
@@ -844,12 +849,12 @@ void perform_search(int current_x) {
 
     if (@nearest != null) {
         if (nearest.is_chopped) {
-            speak_with_history("This tree has been cut down.", true);
+            speak_with_history(tr("system.environment.tree.cut_down"), true);
             return;
         }
 
         if (nearest.depleted) {
-            speak_with_history("This tree is empty.", true);
+            speak_with_history(tr("system.environment.tree.empty"), true);
             return;
         }
 
@@ -904,7 +909,7 @@ void perform_search(int current_x) {
                 nearest.minutes_since_depletion = 0;
             }
         } else {
-            speak_with_history("This area has nothing left.", true);
+            speak_with_history(tr("system.environment.area.nothing_left"), true);
         }
         return;
     }
@@ -927,7 +932,9 @@ void start_climbing_tree(int target_x) {
     climbing = true;
     climb_target_y = ground_elevation + tree.height;
     climb_timer.restart();
-    speak_with_history("Started climbing tree. Height is " + tree.height + " feet.", true);
+    dictionary climbTreeArgs;
+    climbTreeArgs.set("height", tree.height);
+    speak_with_history(trf("system.environment.tree.climb_started", climbTreeArgs), true);
 }
 
 void update_climbing() {
@@ -951,7 +958,9 @@ void update_climbing() {
                 climbing = false;
                 int ground_elevation = get_mountain_elevation_at(x);
                 int height_above_ground = y - ground_elevation;
-                speak_with_history("Reached the top at " + height_above_ground + " feet.", true);
+                dictionary reachedTopArgs;
+                reachedTopArgs.set("height", height_above_ground);
+                speak_with_history(trf("system.environment.tree.climb_reached_top", reachedTopArgs), true);
                 attempt_pet_offer_from_tree();
             }
         }
@@ -963,7 +972,7 @@ void update_climbing() {
             if (y <= climb_target_y) {
                 climbing = false;
                 y = climb_target_y;
-                speak_with_history("Safely reached the ground.", true);
+                speak_with_history(tr("system.environment.tree.climb_reached_ground"), true);
             }
         }
     }
@@ -977,7 +986,7 @@ void climb_down_tree() {
     climbing = true;
     climb_target_y = ground_elevation;
     climb_timer.restart();
-    speak_with_history("Climbing down.", true);
+    speak_with_history(tr("system.environment.tree.climb_down"), true);
 }
 
 void start_falling() {
@@ -1065,16 +1074,16 @@ bool can_move_mountain(int from_x, int to_x) {
     if (mountain.is_steep_section(from_x, to_x)) {
         // Need rope
         if (get_personal_count(ITEM_ROPES) < 1) {
-            speak_movement_blocked("You'll need a rope to climb there.");
+            speak_movement_blocked(tr("system.environment.movement.need_rope"));
             return false;
         }
 
         // Prompt for rope climb
         int elevation_change = mountain.get_elevation_change(from_x, to_x);
         if (elevation_change > 0) {
-            speak_movement_blocked("Press up to climb up.");
+            speak_movement_blocked(tr("system.environment.movement.press_up_climb"));
         } else {
-            speak_movement_blocked("Press down to climb down.");
+            speak_movement_blocked(tr("system.environment.movement.press_down_climb"));
         }
 
         // Store pending rope climb info
@@ -1091,7 +1100,7 @@ bool can_enter_stream_tile(int pos) {
         return true;
     if (get_personal_count(ITEM_CANOES) > 0)
         return true;
-    speak_movement_blocked("You need a canoe to cross deep water.");
+    speak_movement_blocked(tr("system.environment.movement.need_canoe"));
     return false;
 }
 
@@ -1132,8 +1141,12 @@ void start_rope_climb(bool climbing_up, int target_x, int target_elevation) {
     // Calculate distance to climb (use actual distance from current position)
     int distance = abs(elevation_diff);
 
-    string direction = rope_climb_up ? "up" : "down";
-    speak_with_history("Climbing " + direction + ". " + distance + " feet.", true);
+    string direction = rope_climb_up ? tr("system.environment.rope_climb.direction.up")
+                                     : tr("system.environment.rope_climb.direction.down");
+    dictionary ropeClimbArgs;
+    ropeClimbArgs.set("direction", direction);
+    ropeClimbArgs.set("distance", distance);
+    speak_with_history(trf("system.environment.rope_climb.progress", ropeClimbArgs), true);
 
     rope_climb_sound_handle = -1;
 }
@@ -1188,7 +1201,9 @@ void complete_rope_climb() {
     // Play footstep for new terrain
     play_footstep(x, BASE_END, GRASS_END);
 
-    speak_with_history("Reached elevation " + y + ".", true);
+    dictionary elevationArgs;
+    elevationArgs.set("elevation", y);
+    speak_with_history(trf("system.environment.rope_climb.reached_elevation", elevationArgs), true);
 }
 
 void check_rope_climb_fall() {

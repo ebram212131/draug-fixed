@@ -3,7 +3,7 @@
 
 void run_base_info_menu() {
     if (x > BASE_END) {
-        speak_with_history("You are not in the base.", true);
+        speak_with_history(tr("system.base_info.not_in_base"), true);
         return;
     }
 
@@ -59,9 +59,11 @@ void run_base_info_menu() {
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
     if (filtered_options.length() == 0) {
-        speak_with_history("Base info. No options.", true);
+        speak_with_history(tr("system.base_info.menu.no_options"), true);
     } else {
-        speak_with_history("Base info. " + filtered_options[selection], true);
+        dictionary promptArgs;
+        promptArgs.set("option", filtered_options[selection]);
+        speak_with_history(trf("system.base_info.menu.prompt", promptArgs), true);
     }
 
     while (true) {
@@ -70,7 +72,7 @@ void run_base_info_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -79,9 +81,11 @@ void run_base_info_menu() {
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);

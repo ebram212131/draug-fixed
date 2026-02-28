@@ -14,7 +14,7 @@ void run_materials_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -68,14 +68,14 @@ void run_materials_menu() {
 
 void craft_arrows() {
     if (get_personal_count(ITEM_QUIVERS) <= 0) {
-        speak_with_history("You need a quiver to craft arrows.", true);
+        speak_with_history(tr("system.inventory.need_quiver_for_arrows"), true);
         return;
     }
 
     int currentArrows = get_personal_count(ITEM_ARROWS);
     int capacity = get_arrow_limit() - currentArrows;
     if (capacity < ARROWS_PER_CRAFT) {
-        speak_with_history("Not enough quiver capacity for arrows.", true);
+        speak_with_history(tr("system.crafting.materials.not_enough_quiver_capacity_for_arrows"), true);
         return;
     }
 
@@ -93,7 +93,9 @@ void craft_arrows() {
         add_personal_count(ITEM_FEATHERS, -4);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT);
-        speak_with_history("Crafted " + ARROWS_PER_CRAFT + " arrows.", true);
+        dictionary arrowArgs;
+        arrowArgs.set("count", ARROWS_PER_CRAFT);
+        speak_with_history(trf("system.crafting.materials.crafted.arrows", arrowArgs), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -101,7 +103,7 @@ void craft_arrows() {
 
 void craft_arrows_max() {
     if (get_personal_count(ITEM_QUIVERS) <= 0) {
-        speak_with_history("You need a quiver to craft arrows.", true);
+        speak_with_history(tr("system.inventory.need_quiver_for_arrows"), true);
         return;
     }
 
@@ -109,7 +111,7 @@ void craft_arrows_max() {
     int capacity = get_arrow_limit() - currentArrows;
     int maxByCapacity = capacity / ARROWS_PER_CRAFT;
     if (maxByCapacity <= 0) {
-        speak_with_history("Not enough quiver capacity for arrows.", true);
+        speak_with_history(tr("system.crafting.materials.not_enough_quiver_capacity_for_arrows"), true);
         return;
     }
 
@@ -143,7 +145,9 @@ void craft_arrows_max() {
     add_personal_count(ITEM_FEATHERS, -(maxCraft * 4));
     add_personal_count(ITEM_STONES, -(maxCraft * 2));
     add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT * maxCraft);
-    speak_with_history("Crafted " + (ARROWS_PER_CRAFT * maxCraft) + " arrows.", true);
+    dictionary arrowsMaxArgs;
+    arrowsMaxArgs.set("count", ARROWS_PER_CRAFT * maxCraft);
+    speak_with_history(trf("system.crafting.materials.crafted.arrows", arrowsMaxArgs), true);
 }
 
 void craft_bowstring() {
@@ -165,7 +169,7 @@ void craft_bowstring() {
         simulate_crafting(3);
         add_personal_count(ITEM_SINEW, -3);
         add_personal_count(ITEM_BOWSTRINGS, 1);
-        speak_with_history("Crafted a bowstring.", true);
+        speak_with_history(tr("system.crafting.materials.crafted.bowstring"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -200,7 +204,9 @@ void craft_bowstring_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_SINEW, -(max_craft * 3));
     add_personal_count(ITEM_BOWSTRINGS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Bowstrings.", true);
+    dictionary bowstringArgs;
+    bowstringArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.materials.crafted_max.bowstrings", bowstringArgs), true);
 }
 
 void craft_incense() {
@@ -227,7 +233,7 @@ void craft_incense() {
         add_personal_count(ITEM_VINES, -INCENSE_VINE_COST);
         add_personal_count(ITEM_REEDS, -INCENSE_REED_COST);
         add_personal_count(ITEM_INCENSE, 1);
-        speak_with_history("Crafted incense.", true);
+        speak_with_history(tr("system.crafting.materials.crafted.incense"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -276,7 +282,9 @@ void craft_incense_max() {
     add_personal_count(ITEM_VINES, -(max_craft * INCENSE_VINE_COST));
     add_personal_count(ITEM_REEDS, -(max_craft * INCENSE_REED_COST));
     add_personal_count(ITEM_INCENSE, max_craft);
-    speak_with_history("Crafted " + max_craft + " Incense.", true);
+    dictionary incenseArgs;
+    incenseArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.materials.crafted_max.incense", incenseArgs), true);
 }
 
 void craft_smoke_fish() {
@@ -305,7 +313,9 @@ void craft_smoke_fish() {
         add_personal_count(ITEM_FISH, -1);
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_SMOKED_FISH, yield);
-        speak_with_history("Smoked a fish into " + yield + " smoked fish.", true);
+        dictionary smokeFishArgs;
+        smokeFishArgs.set("yield", yield);
+        speak_with_history(trf("system.crafting.materials.smoke_fish.crafted", smokeFishArgs), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -365,7 +375,10 @@ void craft_smoke_fish_max() {
     add_personal_count(ITEM_FISH, -fish_to_smoke);
     add_personal_count(ITEM_STICKS, -fish_to_smoke);
     add_personal_count(ITEM_SMOKED_FISH, total_yield);
-    speak_with_history("Smoked " + fish_to_smoke + " fish into " + total_yield + " smoked fish.", true);
+    dictionary smokeFishMaxArgs;
+    smokeFishMaxArgs.set("count", fish_to_smoke);
+    smokeFishMaxArgs.set("yield", total_yield);
+    speak_with_history(trf("system.crafting.materials.smoke_fish.crafted_max", smokeFishMaxArgs), true);
 }
 
 void butcher_small_game() {
@@ -411,20 +424,22 @@ void butcher_small_game() {
             add_personal_count(ITEM_MEAT, 1);
             add_personal_count(ITEM_FEATHERS, random(3, 6));
             add_personal_count(ITEM_DOWN, random(1, 3));
-            speak_with_history("Butchered goose. Got 1 meat, feathers, and down.", true);
+            speak_with_history(tr("system.crafting.materials.butcher.goose"), true);
         } else if (game_type == "turkey") {
             add_personal_count(ITEM_MEAT, 1);
             add_personal_count(ITEM_FEATHERS, random(1, 4));
-            speak_with_history("Butchered turkey. Got 1 meat and feathers.", true);
+            speak_with_history(tr("system.crafting.materials.butcher.turkey"), true);
         } else if (game_type == "boar carcass") {
             add_personal_count(ITEM_MEAT, random(2, 3));
             add_personal_count(ITEM_SKINS, 3);
             add_personal_count(ITEM_SINEW, 2);
-            speak_with_history("Butchered boar. Got meat, 3 skins, and 2 sinew.", true);
+            speak_with_history(tr("system.crafting.materials.butcher.boar"), true);
         } else {
             add_personal_count(ITEM_MEAT, 1);
             add_personal_count(ITEM_SKINS, 1);
-            speak_with_history("Butchered " + game_type + ". Got 1 meat and 1 skin.", true);
+            dictionary butcherDefaultArgs;
+            butcherDefaultArgs.set("game", i18n_translate_fragment_value(game_type));
+            speak_with_history(trf("system.crafting.materials.butcher.default", butcherDefaultArgs), true);
         }
 
         // Play sound
@@ -480,7 +495,7 @@ void butcher_small_game_max() {
         max_craft = skins_space;
 
     if (max_craft <= 0) {
-        speak_with_history("No space for outputs.", true);
+        speak_with_history(tr("system.crafting.materials.butcher.no_space_outputs"), true);
         return;
     }
 
@@ -539,18 +554,13 @@ void butcher_small_game_max() {
     add_personal_count(ITEM_DOWN, total_down);
     add_personal_count(ITEM_SINEW, total_sinew);
 
-    // Build result message
-    string result = "Butchered " + max_craft + " game. Got " + total_meat + " meat";
-    if (total_skins > 0)
-        result += ", " + total_skins + " skins";
-    if (total_feathers > 0)
-        result += ", feathers";
-    if (total_down > 0)
-        result += ", and down";
-    if (total_sinew > 0)
-        result += ", and " + total_sinew + " sinew";
-    result += ".";
-
-    speak_with_history(result, true);
+    dictionary butcherMaxArgs;
+    butcherMaxArgs.set("count", max_craft);
+    butcherMaxArgs.set("meat", total_meat);
+    butcherMaxArgs.set("skins", total_skins);
+    butcherMaxArgs.set("feathers", total_feathers);
+    butcherMaxArgs.set("down", total_down);
+    butcherMaxArgs.set("sinew", total_sinew);
+    speak_with_history(trf("system.crafting.materials.butcher.max_result", butcherMaxArgs), true);
     p.play_stationary("sounds/items/miscellaneous.ogg", false);
 }

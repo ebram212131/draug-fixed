@@ -59,7 +59,7 @@ void run_clothing_menu() {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
@@ -135,7 +135,7 @@ void craft_skin_hat() {
         add_personal_count(ITEM_SKINS, -1);
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_SKIN_HATS, 1);
-        speak_with_history("Crafted a Skin Hat.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.skin_hat"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -173,7 +173,9 @@ void craft_skin_hat_max() {
     add_personal_count(ITEM_SKINS, -max_craft);
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_SKIN_HATS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Skin Hats.", true);
+    dictionary skinHatArgs;
+    skinHatArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.skin_hats", skinHatArgs), true);
 }
 
 void craft_skin_gloves() {
@@ -192,7 +194,7 @@ void craft_skin_gloves() {
         add_personal_count(ITEM_SKINS, -1);
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_SKIN_GLOVES, 1);
-        speak_with_history("Crafted Skin Gloves.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.skin_gloves"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -230,7 +232,9 @@ void craft_skin_gloves_max() {
     add_personal_count(ITEM_SKINS, -max_craft);
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_SKIN_GLOVES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Skin Gloves.", true);
+    dictionary skinGlovesArgs;
+    skinGlovesArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.skin_gloves", skinGlovesArgs), true);
 }
 
 void craft_skin_pants() {
@@ -249,7 +253,7 @@ void craft_skin_pants() {
         add_personal_count(ITEM_SKINS, -6);
         add_personal_count(ITEM_VINES, -3);
         add_personal_count(ITEM_SKIN_PANTS, 1);
-        speak_with_history("Crafted Skin Pants.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.skin_pants"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -286,7 +290,9 @@ void craft_skin_pants_max() {
     add_personal_count(ITEM_SKINS, -(max_craft * 6));
     add_personal_count(ITEM_VINES, -(max_craft * 3));
     add_personal_count(ITEM_SKIN_PANTS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Skin Pants.", true);
+    dictionary skinPantsArgs;
+    skinPantsArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.skin_pants", skinPantsArgs), true);
 }
 
 void craft_skin_tunic() {
@@ -305,7 +311,7 @@ void craft_skin_tunic() {
         add_personal_count(ITEM_SKINS, -4);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_SKIN_TUNICS, 1);
-        speak_with_history("Crafted a Skin Tunic.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.skin_tunic"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -342,7 +348,9 @@ void craft_skin_tunic_max() {
     add_personal_count(ITEM_SKINS, -(max_craft * 4));
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SKIN_TUNICS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Skin Tunics.", true);
+    dictionary skinTunicArgs;
+    skinTunicArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.skin_tunics", skinTunicArgs), true);
 }
 
 void craft_moccasins() {
@@ -361,7 +369,7 @@ void craft_moccasins() {
         add_personal_count(ITEM_SKINS, -2);
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_MOCCASINS, 1);
-        speak_with_history("Crafted moccasins.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.moccasins"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -399,7 +407,9 @@ void craft_moccasins_max() {
     add_personal_count(ITEM_SKINS, -(max_craft * 2));
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_MOCCASINS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Moccasins.", true);
+    dictionary moccasinArgs;
+    moccasinArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.moccasins", moccasinArgs), true);
 }
 
 void craft_skin_pouch() {
@@ -418,7 +428,7 @@ void craft_skin_pouch() {
         add_personal_count(ITEM_SKINS, -2);
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_SKIN_POUCHES, 1);
-        speak_with_history("Crafted a Skin Pouch.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.skin_pouch"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -456,7 +466,9 @@ void craft_skin_pouch_max() {
     add_personal_count(ITEM_SKINS, -(max_craft * 2));
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_SKIN_POUCHES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Skin Pouches.", true);
+    dictionary skinPouchArgs;
+    skinPouchArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.skin_pouches", skinPouchArgs), true);
 }
 
 void craft_backpack() {
@@ -478,7 +490,7 @@ void craft_backpack() {
         add_personal_count(ITEM_VINES, -5);
         consume_pouches(4);
         add_personal_count(ITEM_BACKPACKS, 1);
-        speak_with_history("Crafted a Backpack.", true);
+        speak_with_history(tr("system.crafting.clothing.crafted.backpack"), true);
     } else {
         speak_crafting_missing(missing);
     }
@@ -521,5 +533,7 @@ void craft_backpack_max() {
     add_personal_count(ITEM_VINES, -(max_craft * 5));
     consume_pouches(max_craft * 4);
     add_personal_count(ITEM_BACKPACKS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Backpacks.", true);
+    dictionary backpackArgs;
+    backpackArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.clothing.crafted_max.backpacks", backpackArgs), true);
 }

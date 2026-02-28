@@ -35,13 +35,19 @@ class WorldFire {
             // Warn when fuel is low (30 seconds remaining)
             if (!low_fuel_warned && fuel_remaining <= 30000 && fuel_remaining > 0) {
                 low_fuel_warned = true;
-                notify("Fire at x " + position + " y " + y + " is getting low!");
+                dictionary fireLowArgs;
+                fireLowArgs.set("position", position);
+                fireLowArgs.set("y", y);
+                notify(trf("system.fire.low_fuel_at", fireLowArgs));
             }
 
             // Fire went out
             if (fuel_remaining <= 0) {
                 fuel_remaining = 0;
-                notify("Fire at x " + position + " y " + y + " has gone out.");
+                dictionary fireOutArgs;
+                fireOutArgs.set("position", position);
+                fireOutArgs.set("y", y);
+                notify(trf("system.fire.went_out_at", fireOutArgs));
                 if (sound_handle != -1) {
                     p.destroy_sound(sound_handle);
                     sound_handle = -1;

@@ -15,4 +15,6 @@ include/
 __pycache__/
 *.pyc
 .aider*
+AGENTS.md
 README.html
+package.sh

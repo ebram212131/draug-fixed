@@ -12,5 +12,7 @@ include/
 *.bak
 *.wav
 *.opus
+__pycache__/
+*.pyc
 .aider*
 README.html

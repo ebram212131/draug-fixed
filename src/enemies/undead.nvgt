@@ -3,12 +3,8 @@
 
 string[] undead_zombie_sounds = {"sounds/enemies/zombie1.ogg"};
 string[] undead_wight_sounds = {"sounds/enemies/wight1.ogg"};
-string[] undead_vampyr_sounds = {
-    "sounds/enemies/vampyr1.ogg",
-    "sounds/enemies/vampyr2.ogg",
-    "sounds/enemies/vampyr3.ogg",
-    "sounds/enemies/vampyr4.ogg"
-};
+string[] undead_vampyr_sounds = {"sounds/enemies/vampyr1.ogg", "sounds/enemies/vampyr2.ogg",
+                                 "sounds/enemies/vampyr3.ogg", "sounds/enemies/vampyr4.ogg"};
 string[] undead_resident_sounds = {"sounds/enemies/undead_resident1.ogg"};
 
 int wight_spawn_chance = WIGHT_SPAWN_CHANCE_START;
@@ -16,28 +12,37 @@ int wight_spawned_this_night_count = 0;
 int vampyr_spawn_chance = VAMPYR_SPAWN_CHANCE_START;
 int vampyr_spawned_this_night_count = 0;
 
-int get_undead_base_health(const string &in undead_type) {
-    if (undead_type == "wight") return WIGHT_HEALTH;
-    if (undead_type == "vampyr") return VAMPYR_HEALTH;
-    if (undead_type == "undead_resident") return UNDEAD_RESIDENT_HEALTH;
+int get_undead_base_health(const string& in undead_type) {
+    if (undead_type == "wight")
+        return WIGHT_HEALTH;
+    if (undead_type == "vampyr")
+        return VAMPYR_HEALTH;
+    if (undead_type == "undead_resident")
+        return UNDEAD_RESIDENT_HEALTH;
     return ZOMBIE_HEALTH;
 }
 
-int get_undead_damage_min(const string &in undead_type) {
-    if (undead_type == "wight") return WIGHT_DAMAGE_MIN;
-    if (undead_type == "vampyr") return WIGHT_DAMAGE_MIN;
-    if (undead_type == "undead_resident") return UNDEAD_RESIDENT_DAMAGE_MIN;
+int get_undead_damage_min(const string& in undead_type) {
+    if (undead_type == "wight")
+        return WIGHT_DAMAGE_MIN;
+    if (undead_type == "vampyr")
+        return WIGHT_DAMAGE_MIN;
+    if (undead_type == "undead_resident")
+        return UNDEAD_RESIDENT_DAMAGE_MIN;
     return ZOMBIE_DAMAGE_MIN;
 }
 
-int get_undead_damage_max(const string &in undead_type) {
-    if (undead_type == "wight") return WIGHT_DAMAGE_MAX;
-    if (undead_type == "vampyr") return WIGHT_DAMAGE_MAX;
-    if (undead_type == "undead_resident") return UNDEAD_RESIDENT_DAMAGE_MAX;
+int get_undead_damage_max(const string& in undead_type) {
+    if (undead_type == "wight")
+        return WIGHT_DAMAGE_MAX;
+    if (undead_type == "vampyr")
+        return WIGHT_DAMAGE_MAX;
+    if (undead_type == "undead_resident")
+        return UNDEAD_RESIDENT_DAMAGE_MAX;
     return ZOMBIE_DAMAGE_MAX;
 }
 
-string pick_undead_voice_sound(const string &in undead_type) {
+string pick_undead_voice_sound(const string& in undead_type) {
     if (undead_type == "wight") {
         int sound_index = random(0, undead_wight_sounds.length() - 1);
         return undead_wight_sounds[sound_index];
@@ -54,10 +59,13 @@ string pick_undead_voice_sound(const string &in undead_type) {
     return undead_zombie_sounds[sound_index];
 }
 
-string get_undead_label(const string &in undead_type) {
-    if (undead_type == "wight") return "wight";
-    if (undead_type == "vampyr") return "vampyr";
-    if (undead_type == "undead_resident") return "undead resident";
+string get_undead_label(const string& in undead_type) {
+    if (undead_type == "wight")
+        return "wight";
+    if (undead_type == "vampyr")
+        return "vampyr";
+    if (undead_type == "undead_resident")
+        return "undead resident";
     return "zombie";
 }
 
@@ -87,8 +95,7 @@ class Undead {
         move_timer.restart();
         attack_timer.restart();
     }
-}
-Undead@[] undeads;
+} Undead @[] undeads;
 
 int count_wights() {
     int count = 0;
@@ -119,7 +126,8 @@ bool has_vampyr() {
 }
 
 int get_night_special_undead_spawn_limit(int day) {
-    if (day < 1) day = 1;
+    if (day < 1)
+        day = 1;
     return 1 + (day / SPECIAL_UNDEAD_SPAWN_DAYS_PER_EXTRA);
 }
 
@@ -131,12 +139,14 @@ void update_undead_weapon_range_audio() {
 bool undead_range_audio_registered = false;
 
 void ensure_undead_range_audio_registration() {
-    if (undead_range_audio_registered) return;
+    if (undead_range_audio_registered)
+        return;
     undead_range_audio_registered = register_weapon_range_audio_callback(@update_undead_weapon_range_audio);
 }
 
 void clear_undeads() {
-    if (undeads.length() == 0) return;
+    if (undeads.length() == 0)
+        return;
 
     for (uint i = 0; i < undeads.length(); i++) {
         force_weapon_range_exit(undeads[i].position, undeads[i].in_weapon_range);
@@ -148,7 +158,7 @@ void clear_undeads() {
     undeads.resize(0);
 }
 
-Undead@ get_undead_at(int pos) {
+Undead @get_undead_at(int pos) {
     for (uint i = 0; i < undeads.length(); i++) {
         if (undeads[i].position == pos) {
             return @undeads[i];
@@ -168,14 +178,18 @@ int pick_undead_spawn_position(int range_start, int range_end) {
 
     for (int attempts = 0; attempts < 20; attempts++) {
         int candidate = random(start, end);
-        if (candidate == x) continue;
-        if (get_undead_at(candidate) != null) continue;
+        if (candidate == x)
+            continue;
+        if (get_undead_at(candidate) != null)
+            continue;
         return candidate;
     }
 
     for (int candidate = start; candidate <= end; candidate++) {
-        if (candidate == x) continue;
-        if (get_undead_at(candidate) != null) continue;
+        if (candidate == x)
+            continue;
+        if (get_undead_at(candidate) != null)
+            continue;
         return candidate;
     }
 
@@ -185,7 +199,8 @@ int pick_undead_spawn_position(int range_start, int range_end) {
 int pick_undead_spawn_near_player(int min_distance, int max_distance) {
     int min_dist = min_distance;
     int max_dist = max_distance;
-    if (min_dist < 0) min_dist = 0;
+    if (min_dist < 0)
+        min_dist = 0;
     if (max_dist < min_dist) {
         int temp = min_dist;
         min_dist = max_dist;
@@ -196,9 +211,12 @@ int pick_undead_spawn_near_player(int min_distance, int max_distance) {
         int distance = random(min_dist, max_dist);
         int direction = (random(0, 1) == 0) ? -1 : 1;
         int candidate = x + (distance * direction);
-        if (candidate <= BASE_END || candidate < 0 || candidate >= MAP_SIZE) continue;
-        if (candidate == x) continue;
-        if (get_undead_at(candidate) != null) continue;
+        if (candidate <= BASE_END || candidate < 0 || candidate >= MAP_SIZE)
+            continue;
+        if (candidate == x)
+            continue;
+        if (get_undead_at(candidate) != null)
+            continue;
         return candidate;
     }
 
@@ -207,22 +225,30 @@ int pick_undead_spawn_near_player(int min_distance, int max_distance) {
     int right_start = x + min_dist;
     int right_end = x + max_dist;
 
-    if (left_start < BASE_END + 1) left_start = BASE_END + 1;
-    if (left_end < BASE_END + 1) left_end = BASE_END;
-    if (right_start < BASE_END + 1) right_start = BASE_END + 1;
+    if (left_start < BASE_END + 1)
+        left_start = BASE_END + 1;
+    if (left_end < BASE_END + 1)
+        left_end = BASE_END;
+    if (right_start < BASE_END + 1)
+        right_start = BASE_END + 1;
 
-    if (left_end >= MAP_SIZE) left_end = MAP_SIZE - 1;
-    if (right_start >= MAP_SIZE) right_start = MAP_SIZE;
-    if (right_end >= MAP_SIZE) right_end = MAP_SIZE - 1;
+    if (left_end >= MAP_SIZE)
+        left_end = MAP_SIZE - 1;
+    if (right_start >= MAP_SIZE)
+        right_start = MAP_SIZE;
+    if (right_end >= MAP_SIZE)
+        right_end = MAP_SIZE - 1;
 
     int candidate = -1;
     if (random(0, 1) == 0) {
-        if (left_start <= left_end) candidate = pick_undead_spawn_position(left_start, left_end);
+        if (left_start <= left_end)
+            candidate = pick_undead_spawn_position(left_start, left_end);
         if (candidate == -1 && right_start <= right_end) {
             candidate = pick_undead_spawn_position(right_start, right_end);
         }
     } else {
-        if (right_start <= right_end) candidate = pick_undead_spawn_position(right_start, right_end);
+        if (right_start <= right_end)
+            candidate = pick_undead_spawn_position(right_start, right_end);
         if (candidate == -1 && left_start <= left_end) {
             candidate = pick_undead_spawn_position(left_start, left_end);
         }
@@ -231,7 +257,7 @@ int pick_undead_spawn_near_player(int min_distance, int max_distance) {
     return candidate;
 }
 
-void spawn_undead(const string &in undead_type = "zombie") {
+void spawn_undead(const string& in undead_type = "zombie") {
     int spawn_x = -1;
     if (undead_type == "zombie" || undead_type == "undead_resident") {
         spawn_x = pick_undead_spawn_near_player(ZOMBIE_SPAWN_MIN_DISTANCE, ZOMBIE_SPAWN_MAX_DISTANCE);
@@ -239,9 +265,10 @@ void spawn_undead(const string &in undead_type = "zombie") {
     if (spawn_x == -1) {
         spawn_x = pick_undead_spawn_position(BASE_END + 1, MAP_SIZE - 1);
     }
-    if (spawn_x == -1) return;
+    if (spawn_x == -1)
+        return;
 
-    Undead@ undead = Undead(spawn_x, undead_type);
+    Undead @undead = Undead(spawn_x, undead_type);
     undeads.insert_last(undead);
     // Play looping sound that follows the undead
     int[] areaStarts;
@@ -252,18 +279,22 @@ void spawn_undead(const string &in undead_type = "zombie") {
         if (undead_type == "vampyr") {
             undead.voice_sound = pick_undead_voice_sound(undead_type);
         }
-        undead.sound_handle = play_1d_with_volume_step(undead.voice_sound, x, spawn_x, loop_voice, ZOMBIE_SOUND_VOLUME_STEP);
+        undead.sound_handle =
+            play_1d_with_volume_step(undead.voice_sound, x, spawn_x, loop_voice, ZOMBIE_SOUND_VOLUME_STEP);
     }
 }
 
-void try_attack_barricade_undead(Undead@ undead) {
-    if (barricade_health <= 0) return;
-    if (undead.attack_timer.elapsed < ZOMBIE_ATTACK_INTERVAL) return;
+void try_attack_barricade_undead(Undead @undead) {
+    if (barricade_health <= 0)
+        return;
+    if (undead.attack_timer.elapsed < ZOMBIE_ATTACK_INTERVAL)
+        return;
 
     undead.attack_timer.restart();
     int damage = random(get_undead_damage_min(undead.undead_type), get_undead_damage_max(undead.undead_type));
     barricade_health -= damage;
-    if (barricade_health < 0) barricade_health = 0;
+    if (barricade_health < 0)
+        barricade_health = 0;
 
     play_creature_attack_sound("sounds/weapons/axe_hit.ogg", x, undead.position, ZOMBIE_SOUND_VOLUME_STEP);
 
@@ -274,17 +305,19 @@ void try_attack_barricade_undead(Undead@ undead) {
             int before_health = undead.health;
             damage_undead_at(undead.position, counterDamage);
             if (before_health - counterDamage <= 0 && x <= BASE_END) {
-                speak_with_history("Residents killed an attacking " + get_undead_label(undead.undead_type) + ".", true);
+                dictionary residentsKilledArgs;
+                residentsKilledArgs.set("enemy", i18n_translate_fragment_value(get_undead_label(undead.undead_type)));
+                speak_with_history(trf("system.enemies.residents_killed_attacker", residentsKilledArgs), true);
             }
         }
     }
 
     if (barricade_health == 0) {
-        notify("The barricade has fallen!");
+        notify(tr("system.base.barricade_fallen"));
     }
 }
 
-bool can_undead_attack_player(Undead@ undead) {
+bool can_undead_attack_player(Undead @undead) {
     if (player_health <= 0) {
         return false;
     }
@@ -308,7 +341,7 @@ bool can_undead_attack_player(Undead@ undead) {
     return y <= ZOMBIE_ATTACK_MAX_HEIGHT;
 }
 
-bool try_attack_player_undead(Undead@ undead) {
+bool try_attack_player_undead(Undead @undead) {
     if (!can_undead_attack_player(undead)) {
         return false;
     }
@@ -327,7 +360,7 @@ bool try_attack_player_undead(Undead@ undead) {
     return true;
 }
 
-void start_vampyr_retreat(Undead@ undead) {
+void start_vampyr_retreat(Undead @undead) {
     undead.retreating = true;
     undead.suppress_voice = true;
     if (undead.sound_handle != -1) {
@@ -337,7 +370,7 @@ void start_vampyr_retreat(Undead@ undead) {
     undead.move_timer.restart();
 }
 
-void try_capture_resident_vampyr(Undead@ undead) {
+void try_capture_resident_vampyr(Undead @undead) {
     if (undead.attack_timer.elapsed < VAMPYR_CAPTURE_INTERVAL) {
         return;
     }
@@ -350,14 +383,15 @@ void try_capture_resident_vampyr(Undead@ undead) {
 
     if (random(1, 100) <= VAMPYR_CAPTURE_CHANCE) {
         residents_count--;
-        if (residents_count < 0) residents_count = 0;
+        if (residents_count < 0)
+            residents_count = 0;
         undead_residents_pending++;
-        speak_with_history("A resident has been taken.", true);
+        speak_with_history(tr("system.enemies.resident_taken"), true);
         start_vampyr_retreat(undead);
     }
 }
 
-void update_undead(Undead@ undead, bool audio_active) {
+void update_undead(Undead @undead, bool audio_active) {
     bool is_vampyr = (undead.undead_type == "vampyr");
     bool loop_voice = !is_vampyr;
 
@@ -377,19 +411,22 @@ void update_undead(Undead@ undead, bool audio_active) {
         if (is_vampyr) {
             undead.voice_sound = pick_undead_voice_sound(undead.undead_type);
         }
-        undead.sound_handle = play_1d_with_volume_step(undead.voice_sound, x, undead.position, loop_voice, ZOMBIE_SOUND_VOLUME_STEP);
+        undead.sound_handle =
+            play_1d_with_volume_step(undead.voice_sound, x, undead.position, loop_voice, ZOMBIE_SOUND_VOLUME_STEP);
     }
 
     if (try_attack_player_undead(undead)) {
         return;
     }
 
-    if (undead.undead_type == "vampyr" && !undead.retreating && barricade_health > 0 && undead.position == BASE_END + 1) {
+    if (undead.undead_type == "vampyr" && !undead.retreating && barricade_health > 0 &&
+        undead.position == BASE_END + 1) {
         try_capture_resident_vampyr(undead);
         return;
     }
 
-    if (undead.move_timer.elapsed < ZOMBIE_MOVE_INTERVAL) return;
+    if (undead.move_timer.elapsed < ZOMBIE_MOVE_INTERVAL)
+        return;
     undead.move_timer.restart();
 
     if (undead.undead_type != "vampyr" && barricade_health > 0 && undead.position == BASE_END + 1) {
@@ -433,12 +470,14 @@ void update_undead(Undead@ undead, bool audio_active) {
             }
         } else {
             direction = random(-1, 1);
-            if (direction == 0) return;
+            if (direction == 0)
+                return;
         }
     }
 
     int target_x = undead.position + direction;
-    if (target_x < 0 || target_x >= MAP_SIZE) return;
+    if (target_x < 0 || target_x >= MAP_SIZE)
+        return;
 
     if (undead.undead_type != "vampyr" && target_x <= BASE_END && barricade_health > 0) {
         try_attack_barricade_undead(undead);
@@ -447,7 +486,8 @@ void update_undead(Undead@ undead, bool audio_active) {
 
     undead.position = target_x;
     if (audio_active) {
-        play_creature_footstep(x, undead.position, BASE_END, GRASS_END, ZOMBIE_FOOTSTEP_MAX_DISTANCE, ZOMBIE_SOUND_VOLUME_STEP);
+        play_creature_footstep(x, undead.position, BASE_END, GRASS_END, ZOMBIE_FOOTSTEP_MAX_DISTANCE,
+                               ZOMBIE_SOUND_VOLUME_STEP);
     }
 }
 
@@ -478,7 +518,8 @@ void update_undeads() {
     if (zombie_swarm_active) {
         maxCount += ZOMBIE_SWARM_ZOMBIE_MAX_BONUS;
     }
-    if (maxCount > ZOMBIE_MAX_COUNT_CAP) maxCount = ZOMBIE_MAX_COUNT_CAP;
+    if (maxCount > ZOMBIE_MAX_COUNT_CAP)
+        maxCount = ZOMBIE_MAX_COUNT_CAP;
 
     int zombie_count = 0;
     int undead_resident_count = 0;
@@ -508,7 +549,8 @@ void update_undeads() {
     bool limit_audio = (areaStarts.length() > 0);
 
     for (uint i = 0; i < undeads.length(); i++) {
-        bool audio_active = !limit_audio || range_overlaps_active_areas(undeads[i].position, undeads[i].position, areaStarts, areaEnds);
+        bool audio_active =
+            !limit_audio || range_overlaps_active_areas(undeads[i].position, undeads[i].position, areaStarts, areaEnds);
         update_undead(undeads[i], audio_active);
     }
 
@@ -555,7 +597,8 @@ void attempt_hourly_wight_spawn() {
     }
 
     wight_spawn_chance += WIGHT_SPAWN_CHANCE_STEP;
-    if (wight_spawn_chance > 100) wight_spawn_chance = 100;
+    if (wight_spawn_chance > 100)
+        wight_spawn_chance = 100;
 }
 
 void attempt_hourly_vampyr_spawn() {
@@ -594,7 +637,8 @@ void attempt_hourly_vampyr_spawn() {
     }
 
     vampyr_spawn_chance += VAMPYR_SPAWN_CHANCE_STEP;
-    if (vampyr_spawn_chance > 100) vampyr_spawn_chance = 100;
+    if (vampyr_spawn_chance > 100)
+        vampyr_spawn_chance = 100;
 }
 
 bool damage_undead_at(int pos, int damage) {
@@ -607,13 +651,15 @@ bool damage_undead_at(int pos, int damage) {
                 }
                 if (undeads[i].undead_type == "undead_resident") {
                     undead_residents_count--;
-                    if (undead_residents_count < 0) undead_residents_count = 0;
+                    if (undead_residents_count < 0)
+                        undead_residents_count = 0;
                 }
                 if (undeads[i].sound_handle != -1) {
                     p.destroy_sound(undeads[i].sound_handle);
                     undeads[i].sound_handle = -1;
                 }
-                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", undeads[i].voice_sound, x, pos, ZOMBIE_SOUND_VOLUME_STEP);
+                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", undeads[i].voice_sound, x, pos,
+                                           ZOMBIE_SOUND_VOLUME_STEP);
                 undeads.remove_at(i);
             }
             return true;
@@ -623,9 +669,19 @@ bool damage_undead_at(int pos, int damage) {
 }
 
 // Backward compatibility aliases (to be removed after full refactoring)
-Undead@[]@ zombies = @undeads; // Array alias for backward compatibility
-Undead@ get_zombie_at(int pos) { return get_undead_at(pos); }
-bool damage_zombie_at(int pos, int damage) { return damage_undead_at(pos, damage); }
-void update_zombies() { update_undeads(); }
-void clear_zombies() { clear_undeads(); }
-void spawn_zombie() { spawn_undead("zombie"); }
+Undead @[] @zombies = @undeads; // Array alias for backward compatibility
+Undead @get_zombie_at(int pos) {
+    return get_undead_at(pos);
+}
+bool damage_zombie_at(int pos, int damage) {
+    return damage_undead_at(pos, damage);
+}
+void update_zombies() {
+    update_undeads();
+}
+void clear_zombies() {
+    clear_undeads();
+}
+void spawn_zombie() {
+    spawn_undead("zombie");
+}

@@ -1,9 +1,28 @@
 // Base storage menu system
 // Functions for interacting with base storage (deposit/withdraw items)
 
+void speak_storage_menu_prompt(const string& in option_label) {
+    dictionary args;
+    args.set("option", option_label);
+    speak_with_history(trf("system.storage.menu.prompt", args), true);
+}
+
+void speak_storage_menu_no_matches(const string& in filter_text) {
+    dictionary args;
+    args.set("arg1", filter_text);
+    speak_with_history(trf("system.menu.no_matches", args), true);
+}
+
+string get_storage_runed_item_name(int equip_type, int rune_type) {
+    dictionary args;
+    args.set("equipment", get_base_equipment_name(equip_type));
+    args.set("rune", get_rune_effect_name(rune_type));
+    return trf("system.storage.runed_item_name", args);
+}
+
 void move_small_game_to_storage(int amount) {
     for (int i = 0; i < amount; i++) {
-        string game_type = "small game";
+        string game_type = get_item_label_singular(ITEM_SMALL_GAME);
         if (personal_small_game_types.length() > 0) {
             game_type = personal_small_game_types[0];
             personal_small_game_types.remove_at(0);
@@ -14,7 +33,7 @@ void move_small_game_to_storage(int amount) {
 
 void move_small_game_to_personal(int amount) {
     for (int i = 0; i < amount; i++) {
-        string game_type = "small game";
+        string game_type = get_item_label_singular(ITEM_SMALL_GAME);
         if (storage_small_game_types.length() > 0) {
             game_type = storage_small_game_types[0];
             storage_small_game_types.remove_at(0);
@@ -31,11 +50,16 @@ void move_fish_to_personal(int amount) {
     move_fish_weights_to_personal(amount);
 }
 
-int prompt_transfer_amount(const string prompt, int max_amount) {
-    string input = ui_input_box("Inventory", prompt + " (max " + max_amount + ")", "");
+int prompt_transfer_amount(const string prompt_label, int max_amount) {
+    dictionary args;
+    args.set("prompt", prompt_label);
+    args.set("max", max_amount);
+    string input = ui_input_box(tr("system.storage.window_title"), trf("system.storage.transfer_prompt", args), "");
     int amount = parse_int(input);
-    if (amount <= 0) return 0;
-    if (amount > max_amount) amount = max_amount;
+    if (amount <= 0)
+        return 0;
+    if (amount > max_amount)
+        amount = max_amount;
     return amount;
 }
 
@@ -45,32 +69,35 @@ void deposit_item(int item_type) {
         int equip_type, rune_type;
         decode_runed_item_type(item_type, equip_type, rune_type);
         if (deposit_runed_item(equip_type, rune_type)) {
-            string name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+            string name = get_storage_runed_item_name(equip_type, rune_type);
             cleanup_equipment_after_inventory_change();
-            speak_with_history("Deposited " + name + ".", true);
+            dictionary args;
+            args.set("name", name);
+            speak_with_history(trf("system.storage.deposited_one", args), true);
         } else {
-            speak_with_history("Nothing to deposit.", true);
+            speak_with_history(tr("system.storage.nothing_to_deposit"), true);
         }
         return;
     }
     // Handle legacy -2 marker (shouldn't happen anymore but keep for safety)
     if (item_type == -2) {
-        speak_with_history("Runed items cannot be deposited into storage.", true);
+        speak_with_history(tr("system.storage.runed_cannot_deposit"), true);
         return;
     }
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        speak_with_history("Nothing to deposit.", true);
+        speak_with_history(tr("system.storage.nothing_to_deposit"), true);
         return;
     }
     int capacity = get_storage_stack_limit() - get_storage_count(item_type);
     if (capacity <= 0) {
-        speak_with_history("Storage for that item is full.", true);
+        speak_with_history(tr("system.storage.item_full"), true);
         return;
     }
     int max_transfer = (available < capacity) ? available : capacity;
-    int amount = prompt_transfer_amount("Deposit how many?", max_transfer);
-    if (amount <= 0) return;
+    int amount = prompt_transfer_amount(tr("system.storage.deposit_how_many"), max_transfer);
+    if (amount <= 0)
+        return;
 
     // Transfer the items
     add_personal_count(item_type, -amount);
@@ -85,7 +112,10 @@ void deposit_item(int item_type) {
     }
 
     cleanup_equipment_after_inventory_change();
-    speak_with_history("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
+    dictionary args;
+    args.set("amount", amount);
+    args.set("item", get_item_label(item_type));
+    speak_with_history(trf("system.storage.deposited_many", args), true);
 }
 
 void deposit_item_max(int item_type) {
@@ -95,7 +125,7 @@ void deposit_item_max(int item_type) {
         decode_runed_item_type(item_type, equip_type, rune_type);
         int personal = get_runed_item_count(equip_type, rune_type);
         if (personal <= 0) {
-            speak_with_history("Nothing to deposit.", true);
+            speak_with_history(tr("system.storage.nothing_to_deposit"), true);
             return;
         }
         int count = 0;
@@ -103,25 +133,28 @@ void deposit_item_max(int item_type) {
             deposit_runed_item(equip_type, rune_type);
             count++;
         }
-        string name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
+        string name = get_storage_runed_item_name(equip_type, rune_type);
         cleanup_equipment_after_inventory_change();
-        speak_with_history("Deposited " + count + " " + name + ".", true);
+        dictionary args;
+        args.set("amount", count);
+        args.set("item", name);
+        speak_with_history(trf("system.storage.deposited_many", args), true);
         return;
     }
     // Handle legacy -2 marker
     if (item_type == -2) {
-        speak_with_history("Runed items cannot be deposited into storage.", true);
+        speak_with_history(tr("system.storage.runed_cannot_deposit"), true);
         return;
     }
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        speak_with_history("Nothing to deposit.", true);
+        speak_with_history(tr("system.storage.nothing_to_deposit"), true);
         return;
     }
 
     int capacity = get_storage_stack_limit() - get_storage_count(item_type);
     if (capacity <= 0) {
-        speak_with_history("Storage for that item is full.", true);
+        speak_with_history(tr("system.storage.item_full"), true);
         return;
     }
 
@@ -140,7 +173,10 @@ void deposit_item_max(int item_type) {
     }
 
     cleanup_equipment_after_inventory_change();
-    speak_with_history("Deposited " + amount + " " + get_item_label(item_type) + ".", true);
+    dictionary args;
+    args.set("amount", amount);
+    args.set("item", get_item_label(item_type));
+    speak_with_history(trf("system.storage.deposited_many", args), true);
 }
 
 void withdraw_item(int item_type) {
@@ -149,35 +185,38 @@ void withdraw_item(int item_type) {
         int equip_type, rune_type;
         decode_runed_item_type(item_type, equip_type, rune_type);
         if (withdraw_runed_item(equip_type, rune_type)) {
-            string name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
-            speak_with_history("Withdrew " + name + ".", true);
+            string name = get_storage_runed_item_name(equip_type, rune_type);
+            dictionary args;
+            args.set("name", name);
+            speak_with_history(trf("system.storage.withdrew_one", args), true);
         } else {
-            speak_with_history("Nothing to withdraw.", true);
+            speak_with_history(tr("system.storage.nothing_to_withdraw"), true);
         }
         return;
     }
     int available = get_storage_count(item_type);
     if (available <= 0) {
-        speak_with_history("Nothing to withdraw.", true);
+        speak_with_history(tr("system.storage.nothing_to_withdraw"), true);
         return;
     }
     int capacity = 0;
     if (item_type == ITEM_ARROWS) {
         capacity = get_arrow_limit() - get_personal_count(ITEM_ARROWS);
         if (capacity <= 0) {
-            speak_with_history("You can't carry any more arrows.", true);
+            speak_cant_carry_any_more_item(ITEM_ARROWS);
             return;
         }
     } else {
         capacity = get_personal_stack_limit() - get_personal_count(item_type);
     }
     if (capacity <= 0) {
-        speak_with_history("You can't carry any more " + get_item_label(item_type) + ".", true);
+        speak_cant_carry_any_more_item(item_type);
         return;
     }
     int max_transfer = (available < capacity) ? available : capacity;
-    int amount = prompt_transfer_amount("Withdraw how many?", max_transfer);
-    if (amount <= 0) return;
+    int amount = prompt_transfer_amount(tr("system.storage.withdraw_how_many"), max_transfer);
+    if (amount <= 0)
+        return;
 
     // Transfer the items
     add_storage_count(item_type, -amount);
@@ -191,7 +230,10 @@ void withdraw_item(int item_type) {
         move_fish_to_personal(amount);
     }
 
-    speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
+    dictionary args;
+    args.set("amount", amount);
+    args.set("item", get_item_label(item_type));
+    speak_with_history(trf("system.storage.withdrew_many", args), true);
 }
 
 void withdraw_item_max(int item_type) {
@@ -201,7 +243,7 @@ void withdraw_item_max(int item_type) {
         decode_runed_item_type(item_type, equip_type, rune_type);
         int stored = get_stored_runed_item_count(equip_type, rune_type);
         if (stored <= 0) {
-            speak_with_history("Nothing to withdraw.", true);
+            speak_with_history(tr("system.storage.nothing_to_withdraw"), true);
             return;
         }
         int count = 0;
@@ -209,13 +251,16 @@ void withdraw_item_max(int item_type) {
             withdraw_runed_item(equip_type, rune_type);
             count++;
         }
-        string name = "Runed " + get_base_equipment_name(equip_type) + " of " + get_rune_effect_name(rune_type);
-        speak_with_history("Withdrew " + count + " " + name + ".", true);
+        string name = get_storage_runed_item_name(equip_type, rune_type);
+        dictionary args;
+        args.set("amount", count);
+        args.set("item", name);
+        speak_with_history(trf("system.storage.withdrew_many", args), true);
         return;
     }
     int available = get_storage_count(item_type);
     if (available <= 0) {
-        speak_with_history("Nothing to withdraw.", true);
+        speak_with_history(tr("system.storage.nothing_to_withdraw"), true);
         return;
     }
 
@@ -225,7 +270,7 @@ void withdraw_item_max(int item_type) {
         personalLimit = get_arrow_limit();
         currentPersonal = get_personal_count(ITEM_ARROWS);
         if (personalLimit <= 0) {
-            speak_with_history("You need a quiver to carry arrows.", true);
+            speak_need_quiver_for_arrows();
             return;
         }
     } else {
@@ -235,7 +280,7 @@ void withdraw_item_max(int item_type) {
     int space = personalLimit - currentPersonal;
 
     if (space <= 0) {
-        speak_with_history("Can't carry any more.", true);
+        speak_cant_carry_any_more_item(item_type);
         return;
     }
 
@@ -253,10 +298,13 @@ void withdraw_item_max(int item_type) {
         move_fish_to_personal(amount);
     }
 
-    speak_with_history("Withdrew " + amount + " " + get_item_label(item_type) + ".", true);
+    dictionary args;
+    args.set("amount", amount);
+    args.set("item", get_item_label(item_type));
+    speak_with_history(trf("system.storage.withdrew_many", args), true);
 }
 
-void build_storage_inventory_options(string[]@ options, int[]@ item_types) {
+void build_storage_inventory_options(string[] @options, int[] @item_types) {
     options.resize(0);
     item_types.resize(0);
 
@@ -278,7 +326,8 @@ void build_storage_inventory_options(string[]@ options, int[]@ item_types) {
         for (uint j = 0; j < rune_types.length(); j++) {
             int rune_type = rune_types[j];
             int count = get_stored_runed_item_count(equip_type, rune_type);
-            if (count <= 0) continue;
+            if (count <= 0)
+                continue;
             string name = get_runed_item_display_name(equip_type, rune_type);
             options.insert_last(name + ": " + count);
             item_types.insert_last(encode_runed_item_type(equip_type, rune_type));
@@ -288,11 +337,9 @@ void build_storage_inventory_options(string[]@ options, int[]@ item_types) {
 
 void run_storage_menu() {
     if (world_storages.length() == 0) {
-        speak_with_history("No storage built.", true);
+        speak_with_history(tr("system.storage.no_storage_built"), true);
         return;
     }
-
-    speak_with_history("Base storage.", true);
 
     int selection = 0;
     string[] options;
@@ -302,24 +349,30 @@ void run_storage_menu() {
     int[] filtered_indices;
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+    if (filtered_options.length() == 0) {
+        speak_with_history(tr("system.storage.menu.no_options"), true);
+    } else {
+        speak_storage_menu_prompt(filtered_options[selection]);
+    }
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    speak_storage_menu_no_matches(filter_text);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);
@@ -330,7 +383,8 @@ void run_storage_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -339,7 +393,8 @@ void run_storage_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -350,11 +405,12 @@ void run_storage_menu() {
                 withdraw_item(item_types[filtered_indices[selection]]);
                 build_storage_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    speak_storage_menu_no_matches(filter_text);
                 }
             }
         }
@@ -365,11 +421,12 @@ void run_storage_menu() {
                 withdraw_item_max(item_types[filtered_indices[selection]]);
                 build_storage_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    speak_storage_menu_no_matches(filter_text);
                 }
             }
         }

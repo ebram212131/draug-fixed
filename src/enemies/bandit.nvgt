@@ -3,7 +3,7 @@
 
 string[] bandit_sounds = {"sounds/enemies/bandit1.ogg", "sounds/enemies/bandit2.ogg"};
 
-string[] get_invader_sound_list(const string&in invader_type) {
+string[] get_invader_sound_list(const string& in invader_type) {
     string[] sounds;
     if (invader_type == "") {
         return sounds;
@@ -11,7 +11,7 @@ string[] get_invader_sound_list(const string&in invader_type) {
 
     for (int i = 1; i <= INVADER_SOUND_VARIANTS_MAX; i++) {
         string sound_file = "sounds/enemies/" + invader_type + i + ".ogg";
-        if (file_exists(sound_file)) {
+        if (audio_asset_exists(sound_file)) {
             sounds.insert_last(sound_file);
         }
     }
@@ -19,7 +19,7 @@ string[] get_invader_sound_list(const string&in invader_type) {
     return sounds;
 }
 
-string pick_invader_alert_sound(const string&in invader_type) {
+string pick_invader_alert_sound(const string& in invader_type) {
     string[] sounds = get_invader_sound_list(invader_type);
     if (sounds.length() == 0) {
         sounds = bandit_sounds;
@@ -49,7 +49,7 @@ class Bandit {
 
     // Wandering behavior properties
     string behavior_state; // "aggressive" or "wandering"
-    int wander_direction; // -1, 0, or 1
+    int wander_direction;  // -1, 0, or 1
     timer wander_direction_timer;
     int wander_direction_change_interval;
 
@@ -89,12 +89,12 @@ class Bandit {
         // Initialize wandering behavior (start aggressive during invasion)
         behavior_state = "aggressive";
         wander_direction = 0;
-        wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
+        wander_direction_change_interval =
+            random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
         wander_direction_timer.restart();
         in_weapon_range = false;
     }
-}
-Bandit@[] bandits;
+} Bandit @[] bandits;
 
 void update_bandit_weapon_range_audio() {
     for (uint i = 0; i < bandits.length(); i++) {
@@ -104,12 +104,14 @@ void update_bandit_weapon_range_audio() {
 bool bandit_range_audio_registered = false;
 
 void ensure_bandit_range_audio_registration() {
-    if (bandit_range_audio_registered) return;
+    if (bandit_range_audio_registered)
+        return;
     bandit_range_audio_registered = register_weapon_range_audio_callback(@update_bandit_weapon_range_audio);
 }
 
 void clear_bandits() {
-    if (bandits.length() == 0) return;
+    if (bandits.length() == 0)
+        return;
 
     for (uint i = 0; i < bandits.length(); i++) {
         force_weapon_range_exit(bandits[i].position, bandits[i].in_weapon_range);
@@ -121,7 +123,7 @@ void clear_bandits() {
     bandits.resize(0);
 }
 
-Bandit@ get_bandit_at(int pos) {
+Bandit @get_bandit_at(int pos) {
     for (uint i = 0; i < bandits.length(); i++) {
         if (bandits[i].position == pos) {
             return @bandits[i];
@@ -141,14 +143,18 @@ int pick_bandit_spawn_position(int range_start, int range_end) {
 
     for (int attempts = 0; attempts < 20; attempts++) {
         int candidate = random(start, end);
-        if (candidate == x) continue;
-        if (get_bandit_at(candidate) != null) continue;
+        if (candidate == x)
+            continue;
+        if (get_bandit_at(candidate) != null)
+            continue;
         return candidate;
     }
 
     for (int candidate = start; candidate <= end; candidate++) {
-        if (candidate == x) continue;
-        if (get_bandit_at(candidate) != null) continue;
+        if (candidate == x)
+            continue;
+        if (get_bandit_at(candidate) != null)
+            continue;
         return candidate;
     }
 
@@ -158,7 +164,8 @@ int pick_bandit_spawn_position(int range_start, int range_end) {
 int pick_bandit_spawn_east_of_player(int min_distance, int max_distance, int range_start, int range_end) {
     int min_dist = min_distance;
     int max_dist = max_distance;
-    if (min_dist < 0) min_dist = 0;
+    if (min_dist < 0)
+        min_dist = 0;
     if (max_dist < min_dist) {
         int temp = min_dist;
         min_dist = max_dist;
@@ -176,10 +183,13 @@ int pick_bandit_spawn_east_of_player(int min_distance, int max_distance, int ran
         range_end_norm = temp;
     }
 
-    if (start < range_start_norm) start = range_start_norm;
-    if (end > range_end_norm) end = range_end_norm;
+    if (start < range_start_norm)
+        start = range_start_norm;
+    if (end > range_end_norm)
+        end = range_end_norm;
 
-    if (start > end) return -1;
+    if (start > end)
+        return -1;
 
     return pick_bandit_spawn_position(start, end);
 }
@@ -187,7 +197,8 @@ int pick_bandit_spawn_east_of_player(int min_distance, int max_distance, int ran
 int pick_bandit_spawn_west_of_player(int min_distance, int max_distance, int range_start, int range_end) {
     int min_dist = min_distance;
     int max_dist = max_distance;
-    if (min_dist < 0) min_dist = 0;
+    if (min_dist < 0)
+        min_dist = 0;
     if (max_dist < min_dist) {
         int temp = min_dist;
         min_dist = max_dist;
@@ -205,29 +216,38 @@ int pick_bandit_spawn_west_of_player(int min_distance, int max_distance, int ran
         range_end_norm = temp;
     }
 
-    if (start < range_start_norm) start = range_start_norm;
-    if (end > range_end_norm) end = range_end_norm;
+    if (start < range_start_norm)
+        start = range_start_norm;
+    if (end > range_end_norm)
+        end = range_end_norm;
 
-    if (start > end) return -1;
+    if (start > end)
+        return -1;
 
     return pick_bandit_spawn_position(start, end);
 }
 
 int pick_bandit_spawn_near_player(int range_start, int range_end) {
     // Preferred: 30-50 tiles east of player.
-    int spawn_x = pick_bandit_spawn_east_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
-    if (spawn_x != -1) return spawn_x;
+    int spawn_x =
+        pick_bandit_spawn_east_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
+    if (spawn_x != -1)
+        return spawn_x;
 
     // Fallback: 30-50 tiles west when east side is not available.
-    spawn_x = pick_bandit_spawn_west_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
-    if (spawn_x != -1) return spawn_x;
+    spawn_x =
+        pick_bandit_spawn_west_of_player(BANDIT_SPAWN_MIN_DISTANCE, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
+    if (spawn_x != -1)
+        return spawn_x;
 
     // If map bounds are tight, relax minimum distance but keep around player.
     spawn_x = pick_bandit_spawn_east_of_player(1, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
-    if (spawn_x != -1) return spawn_x;
+    if (spawn_x != -1)
+        return spawn_x;
 
     spawn_x = pick_bandit_spawn_west_of_player(1, BANDIT_SPAWN_MAX_DISTANCE, range_start, range_end);
-    if (spawn_x != -1) return spawn_x;
+    if (spawn_x != -1)
+        return spawn_x;
 
     return -1;
 }
@@ -250,7 +270,7 @@ int count_bandits_in_range(int range_start, int range_end) {
     return count;
 }
 
-void spawn_bandit(int expansion_start, int expansion_end, const string&in invader_type = "bandit") {
+void spawn_bandit(int expansion_start, int expansion_end, const string& in invader_type = "bandit") {
     int spawn_x = -1;
     if (invasion_active) {
         spawn_x = pick_bandit_spawn_near_player(expansion_start, expansion_end);
@@ -258,7 +278,8 @@ void spawn_bandit(int expansion_start, int expansion_end, const string&in invade
     if (spawn_x == -1) {
         spawn_x = pick_bandit_spawn_position(expansion_start, expansion_end);
     }
-    if (spawn_x == -1) return;
+    if (spawn_x == -1)
+        return;
 
     int home_start = expansion_start;
     int home_end = expansion_end;
@@ -271,7 +292,7 @@ void spawn_bandit(int expansion_start, int expansion_end, const string&in invade
         }
     }
 
-    Bandit@ b = Bandit(spawn_x, home_start, home_end, invader_type);
+    Bandit @b = Bandit(spawn_x, home_start, home_end, invader_type);
     if (!invasion_active) {
         b.behavior_state = "wandering";
     }
@@ -285,7 +306,7 @@ void spawn_bandit(int expansion_start, int expansion_end, const string&in invade
     }
 }
 
-bool can_bandit_attack_player(Bandit@ bandit) {
+bool can_bandit_attack_player(Bandit @bandit) {
     if (player_health <= 0) {
         return false;
     }
@@ -302,7 +323,7 @@ bool can_bandit_attack_player(Bandit@ bandit) {
     return y <= BANDIT_ATTACK_MAX_HEIGHT;
 }
 
-bool try_attack_player_bandit(Bandit@ bandit) {
+bool try_attack_player_bandit(Bandit @bandit) {
     if (!can_bandit_attack_player(bandit)) {
         return false;
     }
@@ -336,16 +357,19 @@ bool try_attack_player_bandit(Bandit@ bandit) {
     return true;
 }
 
-void try_attack_barricade_bandit(Bandit@ bandit) {
-    if (barricade_health <= 0) return;
-    if (bandit.attack_timer.elapsed < BANDIT_ATTACK_INTERVAL) return;
+void try_attack_barricade_bandit(Bandit @bandit) {
+    if (barricade_health <= 0)
+        return;
+    if (bandit.attack_timer.elapsed < BANDIT_ATTACK_INTERVAL)
+        return;
 
     bandit.attack_timer.restart();
 
     // Bandits do 1-2 damage to barricade
     int damage = random(BANDIT_DAMAGE_MIN, BANDIT_DAMAGE_MAX);
     barricade_health -= damage;
-    if (barricade_health < 0) barricade_health = 0;
+    if (barricade_health < 0)
+        barricade_health = 0;
 
     // Play weapon swing sound (barricade hits share a common impact sound)
     if (bandit.weapon_type == "spear") {
@@ -362,17 +386,19 @@ void try_attack_barricade_bandit(Bandit@ bandit) {
             int before_health = bandit.health;
             damage_bandit_at(bandit.position, counterDamage);
             if (before_health - counterDamage <= 0 && x <= BASE_END) {
-                speak_with_history("Residents killed an attacking bandit.", true);
+                dictionary residentsKilledArgs;
+                residentsKilledArgs.set("enemy", i18n_translate_fragment_value("bandit"));
+                speak_with_history(trf("system.enemies.residents_killed_attacker", residentsKilledArgs), true);
             }
         }
     }
 
     if (barricade_health == 0) {
-        notify("The barricade has fallen!");
+        notify(tr("system.base.barricade_fallen"));
     }
 }
 
-void update_bandit(Bandit@ bandit, bool audio_active) {
+void update_bandit(Bandit @bandit, bool audio_active) {
     bool enforce_home = (!invasion_active && bandit.home_start <= bandit.home_end);
     if (enforce_home) {
         if (bandit.position < bandit.home_start) {
@@ -395,14 +421,16 @@ void update_bandit(Bandit@ bandit, bool audio_active) {
         if (bandit.sound_handle != -1) {
             p.destroy_sound(bandit.sound_handle);
         }
-        bandit.sound_handle = play_1d_with_volume_step(bandit.alert_sound, x, bandit.position, true, BANDIT_SOUND_VOLUME_STEP);
+        bandit.sound_handle =
+            play_1d_with_volume_step(bandit.alert_sound, x, bandit.position, true, BANDIT_SOUND_VOLUME_STEP);
     }
 
     if (try_attack_player_bandit(bandit)) {
         return;
     }
 
-    if (bandit.move_timer.elapsed < bandit.move_interval) return;
+    if (bandit.move_timer.elapsed < bandit.move_interval)
+        return;
     bandit.move_timer.restart();
 
     // If barricade is up and bandit is at the edge of base, attack barricade
@@ -423,7 +451,8 @@ void update_bandit(Bandit@ bandit, bool audio_active) {
             if (bandit.wander_direction_timer.elapsed > bandit.wander_direction_change_interval) {
                 // Time to change direction
                 bandit.wander_direction = random(-1, 1);
-                bandit.wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
+                bandit.wander_direction_change_interval =
+                    random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
                 bandit.wander_direction_timer.restart();
             }
 
@@ -444,7 +473,8 @@ void update_bandit(Bandit@ bandit, bool audio_active) {
                     } else {
                         bandit.position = target_x;
                         if (audio_active) {
-                            play_creature_footstep(x, bandit.position, BASE_END, GRASS_END, BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
+                            play_creature_footstep(x, bandit.position, BASE_END, GRASS_END,
+                                                   BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
                         }
                     }
                 } else {
@@ -479,7 +509,8 @@ void update_bandit(Bandit@ bandit, bool audio_active) {
         }
 
         int target_x = bandit.position + direction;
-        if (target_x < 0 || target_x >= MAP_SIZE) return;
+        if (target_x < 0 || target_x >= MAP_SIZE)
+            return;
 
         if (enforce_home && (target_x < bandit.home_start || target_x > bandit.home_end)) {
             return;
@@ -493,7 +524,8 @@ void update_bandit(Bandit@ bandit, bool audio_active) {
 
         bandit.position = target_x;
         if (audio_active) {
-            play_creature_footstep(x, bandit.position, BASE_END, GRASS_END, BANDIT_FOOTSTEP_MAX_DISTANCE, BANDIT_SOUND_VOLUME_STEP);
+            play_creature_footstep(x, bandit.position, BASE_END, GRASS_END, BANDIT_FOOTSTEP_MAX_DISTANCE,
+                                   BANDIT_SOUND_VOLUME_STEP);
         }
     }
 }
@@ -506,7 +538,8 @@ void update_bandits() {
     bool limit_audio = (areaStarts.length() > 0);
 
     for (uint i = 0; i < bandits.length(); i++) {
-        bool audio_active = !limit_audio || range_overlaps_active_areas(bandits[i].position, bandits[i].position, areaStarts, areaEnds);
+        bool audio_active =
+            !limit_audio || range_overlaps_active_areas(bandits[i].position, bandits[i].position, areaStarts, areaEnds);
         update_bandit(bandits[i], audio_active);
     }
 }
@@ -520,7 +553,8 @@ bool damage_bandit_at(int pos, int damage) {
                     p.destroy_sound(bandits[i].sound_handle);
                     bandits[i].sound_handle = -1;
                 }
-                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", bandits[i].alert_sound, x, pos, BANDIT_SOUND_VOLUME_STEP);
+                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", bandits[i].alert_sound, x, pos,
+                                           BANDIT_SOUND_VOLUME_STEP);
                 bandits.remove_at(i);
             }
             return true;

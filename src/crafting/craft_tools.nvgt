@@ -1,68 +1,86 @@
 // Crafting tools
 void run_tools_menu() {
     int selection = 0;
-    string[] options = {
-        "Stone Knife (2 Stones)",
-        "Snare (1 Stick, 2 Vines)",
-        "Stone Axe (1 Stick, 1 Vine, 2 Stones) [Requires Knife]",
-        "Fishing Pole (1 Stick, 2 Vines)",
-        "Rope (3 Vines)",
-        "Quiver (2 Skins, 2 Vines)",
-        "Canoe (4 Logs, 11 Sticks, 11 Vines, 6 Skins, 2 Rope, 6 Reeds)",
-        "Reed Basket (3 Reeds)",
-        "Clay Pot (3 Clay)"
-    };
-    speak_with_history("Tools. " + options[selection], true);
+    string[] options = {tr("system.crafting.tools.option.stone_knife"),
+                        tr("system.crafting.tools.option.snare"),
+                        tr("system.crafting.tools.option.stone_axe"),
+                        tr("system.crafting.tools.option.fishing_pole"),
+                        tr("system.crafting.tools.option.rope"),
+                        tr("system.crafting.tools.option.quiver"),
+                        tr("system.crafting.tools.option.canoe"),
+                        tr("system.crafting.tools.option.reed_basket"),
+                        tr("system.crafting.tools.option.clay_pot")};
+    speak_menu_prompt("system.crafting.tools.prompt", options[selection]);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
-            if (selection == 0) craft_knife();
-            else if (selection == 1) craft_snare();
-            else if (selection == 2) craft_axe();
-            else if (selection == 3) craft_fishing_pole();
-            else if (selection == 4) craft_rope();
-            else if (selection == 5) craft_quiver();
-            else if (selection == 6) craft_canoe();
-            else if (selection == 7) craft_reed_basket();
-            else if (selection == 8) craft_clay_pot();
+            if (selection == 0)
+                craft_knife();
+            else if (selection == 1)
+                craft_snare();
+            else if (selection == 2)
+                craft_axe();
+            else if (selection == 3)
+                craft_fishing_pole();
+            else if (selection == 4)
+                craft_rope();
+            else if (selection == 5)
+                craft_quiver();
+            else if (selection == 6)
+                craft_canoe();
+            else if (selection == 7)
+                craft_reed_basket();
+            else if (selection == 8)
+                craft_clay_pot();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             play_menu_select_sound();
-            if (selection == 0) craft_knife_max();
-            else if (selection == 1) craft_snare_max();
-            else if (selection == 2) craft_axe_max();
-            else if (selection == 3) craft_fishing_pole_max();
-            else if (selection == 4) craft_rope_max();
-            else if (selection == 5) craft_quiver_max();
-            else if (selection == 6) craft_canoe_max();
-            else if (selection == 7) craft_reed_basket_max();
-            else if (selection == 8) craft_clay_pot_max();
+            if (selection == 0)
+                craft_knife_max();
+            else if (selection == 1)
+                craft_snare_max();
+            else if (selection == 2)
+                craft_axe_max();
+            else if (selection == 3)
+                craft_fishing_pole_max();
+            else if (selection == 4)
+                craft_rope_max();
+            else if (selection == 5)
+                craft_quiver_max();
+            else if (selection == 6)
+                craft_canoe_max();
+            else if (selection == 7)
+                craft_reed_basket_max();
+            else if (selection == 8)
+                craft_clay_pot_max();
             break;
         }
     }
@@ -70,34 +88,36 @@ void run_tools_menu() {
 
 void craft_knife() {
     string missing = "";
-    if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+    if (get_personal_count(ITEM_STONES) < 2)
+        missing += "2 stones ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_KNIVES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more stone knives.", true);
+            speak_cant_carry_any_more_item(ITEM_KNIVES);
             return;
         }
         simulate_crafting(2);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_KNIVES, 1);
-        speak_with_history("Crafted a Stone Knife.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.stone_knife"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_knife_max() {
     if (get_personal_count(ITEM_KNIVES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more stone knives.", true);
+        speak_cant_carry_any_more_item(ITEM_KNIVES);
         return;
     }
 
     int max_possible = get_personal_count(ITEM_STONES) / 2;
     int space = get_personal_stack_limit() - get_personal_count(ITEM_KNIVES);
-    if (max_possible > space) max_possible = space;
+    if (max_possible > space)
+        max_possible = space;
 
     if (max_possible <= 0) {
-        speak_with_history("Missing: 2 stones", true);
+        speak_crafting_missing("2 stones");
         return;
     }
 
@@ -106,48 +126,56 @@ void craft_knife_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_STONES, -(max_possible * 2));
     add_personal_count(ITEM_KNIVES, max_possible);
-    speak_with_history("Crafted " + max_possible + " Stone Knives.", true);
+    dictionary knifeArgs;
+    knifeArgs.set("count", max_possible);
+    speak_with_history(trf("system.crafting.tools.crafted_max.stone_knives", knifeArgs), true);
 }
 
 void craft_snare() {
     string missing = "";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_VINES) < 2)
+        missing += "2 vines ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more snares.", true);
+            speak_cant_carry_any_more_item(ITEM_SNARES);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_SNARES, 1);
-        speak_with_history("Crafted a Snare.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.snare"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_snare_max() {
     if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more snares.", true);
+        speak_cant_carry_any_more_item(ITEM_SNARES);
         return;
     }
 
     int max_by_sticks = get_personal_count(ITEM_STICKS);
     int max_by_vines = get_personal_count(ITEM_VINES) / 2;
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_SNARES);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_VINES) < 2)
+            missing += "2 vines ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -157,48 +185,56 @@ void craft_snare_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SNARES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Snares.", true);
+    dictionary snareArgs;
+    snareArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.snares", snareArgs), true);
 }
 
 void craft_fishing_pole() {
     string missing = "";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_VINES) < 2)
+        missing += "2 vines ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_FISHING_POLES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more fishing poles.", true);
+            speak_cant_carry_any_more_item(ITEM_FISHING_POLES);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_FISHING_POLES, 1);
-        speak_with_history("Crafted a Fishing Pole.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.fishing_pole"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_fishing_pole_max() {
     if (get_personal_count(ITEM_FISHING_POLES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more fishing poles.", true);
+        speak_cant_carry_any_more_item(ITEM_FISHING_POLES);
         return;
     }
 
     int max_by_sticks = get_personal_count(ITEM_STICKS);
     int max_by_vines = get_personal_count(ITEM_VINES) / 2;
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_FISHING_POLES);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_VINES) < 2)
+            missing += "2 vines ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -208,40 +244,44 @@ void craft_fishing_pole_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_FISHING_POLES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Fishing Poles.", true);
+    dictionary fishingPoleArgs;
+    fishingPoleArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.fishing_poles", fishingPoleArgs), true);
 }
 
 void craft_rope() {
     string missing = "";
-    if (get_personal_count(ITEM_VINES) < 3) missing += "3 vines ";
+    if (get_personal_count(ITEM_VINES) < 3)
+        missing += "3 vines ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_ROPES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more rope.", true);
+            speak_cant_carry_any_more_item(ITEM_ROPES);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_VINES, -3);
         add_personal_count(ITEM_ROPES, 1);
-        speak_with_history("Crafted rope.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.rope"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_rope_max() {
     if (get_personal_count(ITEM_ROPES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more rope.", true);
+        speak_cant_carry_any_more_item(ITEM_ROPES);
         return;
     }
 
     int max_craft = get_personal_count(ITEM_VINES) / 3;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_ROPES);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
-        speak_with_history("Missing: 3 vines", true);
+        speak_crafting_missing("3 vines");
         return;
     }
 
@@ -250,48 +290,56 @@ void craft_rope_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_VINES, -(max_craft * 3));
     add_personal_count(ITEM_ROPES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Rope.", true);
+    dictionary ropeArgs;
+    ropeArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.ropes", ropeArgs), true);
 }
 
 void craft_quiver() {
     string missing = "";
-    if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
-    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+    if (get_personal_count(ITEM_SKINS) < 2)
+        missing += "2 skins ";
+    if (get_personal_count(ITEM_VINES) < 2)
+        missing += "2 vines ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_QUIVERS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more quivers.", true);
+            speak_cant_carry_any_more_item(ITEM_QUIVERS);
             return;
         }
         simulate_crafting(4);
         add_personal_count(ITEM_SKINS, -2);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_QUIVERS, 1);
-        speak_with_history("Crafted a Quiver.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.quiver"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_quiver_max() {
     if (get_personal_count(ITEM_QUIVERS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more quivers.", true);
+        speak_cant_carry_any_more_item(ITEM_QUIVERS);
         return;
     }
 
     int maxBySkins = get_personal_count(ITEM_SKINS) / 2;
     int maxByVines = get_personal_count(ITEM_VINES) / 2;
     int maxCraft = maxBySkins;
-    if (maxByVines < maxCraft) maxCraft = maxByVines;
+    if (maxByVines < maxCraft)
+        maxCraft = maxByVines;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_QUIVERS);
-    if (maxCraft > space) maxCraft = space;
+    if (maxCraft > space)
+        maxCraft = space;
 
     if (maxCraft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_SKINS) < 2) missing += "2 skins ";
-        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_SKINS) < 2)
+            missing += "2 skins ";
+        if (get_personal_count(ITEM_VINES) < 2)
+            missing += "2 vines ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -301,21 +349,29 @@ void craft_quiver_max() {
     add_personal_count(ITEM_SKINS, -(maxCraft * 2));
     add_personal_count(ITEM_VINES, -(maxCraft * 2));
     add_personal_count(ITEM_QUIVERS, maxCraft);
-    speak_with_history("Crafted " + maxCraft + " Quivers.", true);
+    dictionary quiverArgs;
+    quiverArgs.set("count", maxCraft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.quivers", quiverArgs), true);
 }
 
 void craft_canoe() {
     string missing = "";
-    if (get_personal_count(ITEM_LOGS) < 4) missing += "4 logs ";
-    if (get_personal_count(ITEM_STICKS) < 11) missing += "11 sticks ";
-    if (get_personal_count(ITEM_VINES) < 11) missing += "11 vines ";
-    if (get_personal_count(ITEM_SKINS) < 6) missing += "6 skins ";
-    if (get_personal_count(ITEM_ROPES) < 2) missing += "2 rope ";
-    if (get_personal_count(ITEM_REEDS) < 6) missing += "6 reeds ";
+    if (get_personal_count(ITEM_LOGS) < 4)
+        missing += "4 logs ";
+    if (get_personal_count(ITEM_STICKS) < 11)
+        missing += "11 sticks ";
+    if (get_personal_count(ITEM_VINES) < 11)
+        missing += "11 vines ";
+    if (get_personal_count(ITEM_SKINS) < 6)
+        missing += "6 skins ";
+    if (get_personal_count(ITEM_ROPES) < 2)
+        missing += "2 rope ";
+    if (get_personal_count(ITEM_REEDS) < 6)
+        missing += "6 reeds ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_CANOES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more canoes.", true);
+            speak_cant_carry_any_more_item(ITEM_CANOES);
             return;
         }
         simulate_crafting(40);
@@ -326,15 +382,15 @@ void craft_canoe() {
         add_personal_count(ITEM_ROPES, -2);
         add_personal_count(ITEM_REEDS, -6);
         add_personal_count(ITEM_CANOES, 1);
-        speak_with_history("Crafted a Canoe.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.canoe"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_canoe_max() {
     if (get_personal_count(ITEM_CANOES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more canoes.", true);
+        speak_cant_carry_any_more_item(ITEM_CANOES);
         return;
     }
 
@@ -345,24 +401,36 @@ void craft_canoe_max() {
     int maxByRopes = get_personal_count(ITEM_ROPES) / 2;
     int maxByReeds = get_personal_count(ITEM_REEDS) / 6;
     int maxCraft = maxByLogs;
-    if (maxBySticks < maxCraft) maxCraft = maxBySticks;
-    if (maxByVines < maxCraft) maxCraft = maxByVines;
-    if (maxBySkins < maxCraft) maxCraft = maxBySkins;
-    if (maxByRopes < maxCraft) maxCraft = maxByRopes;
-    if (maxByReeds < maxCraft) maxCraft = maxByReeds;
+    if (maxBySticks < maxCraft)
+        maxCraft = maxBySticks;
+    if (maxByVines < maxCraft)
+        maxCraft = maxByVines;
+    if (maxBySkins < maxCraft)
+        maxCraft = maxBySkins;
+    if (maxByRopes < maxCraft)
+        maxCraft = maxByRopes;
+    if (maxByReeds < maxCraft)
+        maxCraft = maxByReeds;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_CANOES);
-    if (maxCraft > space) maxCraft = space;
+    if (maxCraft > space)
+        maxCraft = space;
 
     if (maxCraft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_LOGS) < 4) missing += "4 logs ";
-        if (get_personal_count(ITEM_STICKS) < 11) missing += "11 sticks ";
-        if (get_personal_count(ITEM_VINES) < 11) missing += "11 vines ";
-        if (get_personal_count(ITEM_SKINS) < 6) missing += "6 skins ";
-        if (get_personal_count(ITEM_ROPES) < 2) missing += "2 rope ";
-        if (get_personal_count(ITEM_REEDS) < 6) missing += "6 reeds ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_LOGS) < 4)
+            missing += "4 logs ";
+        if (get_personal_count(ITEM_STICKS) < 11)
+            missing += "11 sticks ";
+        if (get_personal_count(ITEM_VINES) < 11)
+            missing += "11 vines ";
+        if (get_personal_count(ITEM_SKINS) < 6)
+            missing += "6 skins ";
+        if (get_personal_count(ITEM_ROPES) < 2)
+            missing += "2 rope ";
+        if (get_personal_count(ITEM_REEDS) < 6)
+            missing += "6 reeds ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -376,40 +444,44 @@ void craft_canoe_max() {
     add_personal_count(ITEM_ROPES, -(maxCraft * 2));
     add_personal_count(ITEM_REEDS, -(maxCraft * 6));
     add_personal_count(ITEM_CANOES, maxCraft);
-    speak_with_history("Crafted " + maxCraft + " Canoes.", true);
+    dictionary canoeArgs;
+    canoeArgs.set("count", maxCraft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.canoes", canoeArgs), true);
 }
 
 void craft_reed_basket() {
     string missing = "";
-    if (get_personal_count(ITEM_REEDS) < 3) missing += "3 reeds ";
+    if (get_personal_count(ITEM_REEDS) < 3)
+        missing += "3 reeds ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_REED_BASKETS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more reed baskets.", true);
+            speak_cant_carry_any_more_item(ITEM_REED_BASKETS);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_REEDS, -3);
         add_personal_count(ITEM_REED_BASKETS, 1);
-        speak_with_history("Crafted a reed basket.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.reed_basket"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_reed_basket_max() {
     if (get_personal_count(ITEM_REED_BASKETS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more reed baskets.", true);
+        speak_cant_carry_any_more_item(ITEM_REED_BASKETS);
         return;
     }
 
     int max_craft = get_personal_count(ITEM_REEDS) / 3;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_REED_BASKETS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
-        speak_with_history("Missing: 3 reeds", true);
+        speak_crafting_missing("3 reeds");
         return;
     }
 
@@ -418,54 +490,58 @@ void craft_reed_basket_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_REEDS, -(max_craft * 3));
     add_personal_count(ITEM_REED_BASKETS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Reed Baskets.", true);
+    dictionary reedBasketArgs;
+    reedBasketArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.reed_baskets", reedBasketArgs), true);
 }
 
 void craft_clay_pot() {
     string missing = "";
-    if (get_personal_count(ITEM_CLAY) < 3) missing += "3 clay ";
+    if (get_personal_count(ITEM_CLAY) < 3)
+        missing += "3 clay ";
 
     // Check for fire within 3 tiles (can hear it)
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to craft a clay pot.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_clay_pot"), true);
         return;
     }
 
     if (missing == "") {
         if (get_personal_count(ITEM_CLAY_POTS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more clay pots.", true);
+            speak_cant_carry_any_more_item(ITEM_CLAY_POTS);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_CLAY, -3);
         add_personal_count(ITEM_CLAY_POTS, 1);
-        speak_with_history("Crafted a clay pot.", true);
+        speak_with_history(tr("system.crafting.tools.crafted.clay_pot"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_clay_pot_max() {
     // Check for fire within 3 tiles (can hear it)
-    WorldFire@ fire = get_fire_within_range(x, 3);
+    WorldFire @fire = get_fire_within_range(x, 3);
     if (fire == null) {
-        speak_with_history("You need a fire within 3 tiles to craft clay pots.", true);
+        speak_with_history(tr("system.crafting.require.fire_within_three_clay_pots"), true);
         return;
     }
 
     if (get_personal_count(ITEM_CLAY_POTS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more clay pots.", true);
+        speak_cant_carry_any_more_item(ITEM_CLAY_POTS);
         return;
     }
 
     int max_craft = get_personal_count(ITEM_CLAY) / 3;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_CLAY_POTS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
-        speak_with_history("Missing: 3 clay", true);
+        speak_crafting_missing("3 clay");
         return;
     }
 
@@ -474,5 +550,7 @@ void craft_clay_pot_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_CLAY, -(max_craft * 3));
     add_personal_count(ITEM_CLAY_POTS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Clay Pots.", true);
+    dictionary clayPotArgs;
+    clayPotArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.tools.crafted_max.clay_pots", clayPotArgs), true);
 }

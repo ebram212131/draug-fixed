@@ -10,11 +10,11 @@ class UnicornBoss {
     timer move_timer;
     int sound_handle;
     bool on_bridge;
-    
+
     UnicornBoss() {
         reset();
     }
-    
+
     void reset() {
         health = 450;
         speed = UNICORN_SPEED;
@@ -32,7 +32,7 @@ const int BRIDGE_START = 45;
 const int BRIDGE_END = 54;
 const int BRIDGE_SUPPORT_MAX_HEALTH = 100;
 const float UNICORN_SOUND_VOLUME_STEP = 2.5; // Lower = audible from further away
-const int UNICORN_SPEED = 80; // ms per tile, 100 tiles * 80ms = 8 seconds per charge
+const int UNICORN_SPEED = 80;                // ms per tile, 100 tiles * 80ms = 8 seconds per charge
 const bool UNICORN_BOW_CAN_DAMAGE_SUPPORTS = false;
 const bool UNICORN_SLING_CAN_DAMAGE_SUPPORTS = false;
 
@@ -44,7 +44,7 @@ bool player_arena_jumping = false;
 timer arena_jump_timer;
 timer arena_walk_timer;
 timer arena_attack_timer;
-int player_arena_facing = 1; // 0 = west, 1 = east
+int player_arena_facing = 1;  // 0 = west, 1 = east
 int[] bridge_supports_health; // 2 supports: Left (start) and Right (end)
 bool bridge_collapsed = false;
 string current_unicorn_sound = "";
@@ -110,14 +110,15 @@ void run_unicorn_adventure() {
     intro.insert_last("that can be destroyed with an axe.");
     intro.insert_last("");
     intro.insert_last("Strategy:");
-    intro.insert_last("  - Use your axe to destroy a bridge support");
-    intro.insert_last("  - Lure the Unicorn onto the bridge");
-    intro.insert_last("  - Or fight the Unicorn directly (it has massive health)");
-    intro.insert_last("  - Jump (UP arrow) to avoid being trampled");
-    intro.insert_last("  - When the bridge collapses with the Unicorn on it, you win!");
+    intro.insert_last("- Use your axe to destroy a bridge support");
+    intro.insert_last("- Lure the Unicorn onto the bridge");
+    intro.insert_last("- Or fight the Unicorn directly (it has massive health)");
+    intro.insert_last("- Jump (UP arrow) to avoid being trampled");
+    intro.insert_last("- When the bridge collapses with the Unicorn on it, you win!");
     intro.insert_last("");
     intro.insert_last("Controls: LEFT/RIGHT to move, UP to jump, CTRL to attack, ESC to flee");
-    text_reader_lines(intro, "Adventure", true);
+    i18n_translate_string_array_in_place(intro);
+    text_reader_lines(intro, i18n_text("Adventure"), true);
 
     begin_pet_adventure(@pet_find_unicorn_target, @pet_damage_unicorn_target, player_arena_x);
 
@@ -131,12 +132,12 @@ void run_unicorn_adventure() {
             adventurePaused = !adventurePaused;
             if (adventurePaused) {
                 p.pause_all();
-                speak_with_history("Paused. Press backspace to resume.", true);
+                speak_with_history(tr("system.game.paused_prompt"), true);
             } else {
                 p.resume_all();
                 restart_unicorn_adventure_timers();
                 restart_all_timers();
-                speak_with_history("Resumed.", true);
+                speak_with_history(tr("system.game.resumed"), true);
             }
             continue;
         }
@@ -150,7 +151,7 @@ void run_unicorn_adventure() {
         // Input Handling
         if (key_pressed(KEY_ESCAPE)) {
             cleanup_unicorn_adventure();
-            speak_with_history("You flee the encounter.", true);
+            speak_with_history(tr("system.adventure.unicorn.flee"), true);
             return;
         }
 
@@ -167,14 +168,20 @@ void run_unicorn_adventure() {
 
         // Coordinates
         if (key_pressed(KEY_X)) {
-            string facing_dir = (unicorn.facing == 1) ? "east" : "west";
-            string terrain = (player_arena_x >= BRIDGE_START && player_arena_x <= BRIDGE_END && !bridge_collapsed) ? "wood" : "grass";
-            speak_with_history("x " + player_arena_x + ", terrain " + terrain + ". Unicorn facing " + facing_dir, true);
+            string facing_dir = (unicorn.facing == 1) ? tr("system.direction.east") : tr("system.direction.west");
+            string terrain = (player_arena_x >= BRIDGE_START && player_arena_x <= BRIDGE_END && !bridge_collapsed) ?
+                                 i18n_translate_fragment_value("wood") :
+                                 i18n_translate_fragment_value("grass");
+            dictionary reportArgs;
+            reportArgs.set("x", player_arena_x);
+            reportArgs.set("terrain", terrain);
+            reportArgs.set("direction", facing_dir);
+            speak_with_history(trf("system.adventure.unicorn.position_report", reportArgs), true);
         }
 
         handle_player_movement();
         handle_player_actions();
-        
+
         // Updates
         update_player_jump();
         update_unicorn();
@@ -182,7 +189,7 @@ void run_unicorn_adventure() {
         update_unicorn_weapon_range_audio();
         update_pet_adventure_position(player_arena_x);
         update_pets();
-        
+
         // Check Conditions - unicorn falls when on collapsed bridge
         if (!unicorn_defeated && bridge_collapsed && unicorn.x >= BRIDGE_START && unicorn.x <= BRIDGE_END) {
             mark_unicorn_defeated(true);
@@ -202,14 +209,14 @@ void run_unicorn_adventure() {
             give_unicorn_rewards();
             return;
         }
-        
+
         if (player_health <= 0) {
             cleanup_unicorn_adventure();
-            speak_with_history("The Unicorn trampled you.", true);
+            speak_with_history(tr("system.adventure.unicorn.player_trampled"), true);
             // Player death will be handled by main game loop checking player_health <= 0
-            return; 
+            return;
         }
-        
+
         // Audio
         p.update_listener_1d(player_arena_x);
         update_unicorn_audio();
@@ -220,12 +227,12 @@ void handle_player_movement() {
     // Direction change announces
     if (key_pressed(KEY_LEFT) && player_arena_facing != 0) {
         player_arena_facing = 0;
-        speak_with_history("west", true);
+        speak_with_history(tr("system.direction.west"), true);
         arena_walk_timer.restart();
     }
     if (key_pressed(KEY_RIGHT) && player_arena_facing != 1) {
         player_arena_facing = 1;
-        speak_with_history("east", true);
+        speak_with_history(tr("system.direction.east"), true);
         arena_walk_timer.restart();
     }
 
@@ -236,13 +243,15 @@ void handle_player_movement() {
             player_arena_x--;
             arena_walk_timer.restart();
             check_player_chasm_fall();
-            if (player_health > 0) play_footstep_sound();
+            if (player_health > 0)
+                play_footstep_sound();
         } else if (key_down(KEY_RIGHT) && player_arena_x < UNICORN_ARENA_SIZE - 1) {
             player_arena_facing = 1;
             player_arena_x++;
             arena_walk_timer.restart();
             check_player_chasm_fall();
-            if (player_health > 0) play_footstep_sound();
+            if (player_health > 0)
+                play_footstep_sound();
         }
     }
 
@@ -283,8 +292,10 @@ void check_player_chasm_fall() {
 
                 float height_remaining = float(total_fall - feet_fallen);
                 float pitch_percent = 50.0 + (50.0 * (height_remaining / float(total_fall)));
-                if (pitch_percent < 50.0) pitch_percent = 50.0;
-                if (pitch_percent > 100.0) pitch_percent = 100.0;
+                if (pitch_percent < 50.0)
+                    pitch_percent = 50.0;
+                if (pitch_percent > 100.0)
+                    pitch_percent = 100.0;
 
                 fall_handle = p.play_stationary_extended("sounds/actions/falling.ogg", true, 0, 0, 0, pitch_percent);
             }
@@ -309,7 +320,8 @@ void update_player_jump() {
 
 void handle_player_actions() {
     // Can't attack while jumping
-    if (player_arena_jumping) return;
+    if (player_arena_jumping)
+        return;
 
     bool ctrl_down = (key_down(KEY_LCTRL) || key_down(KEY_RCTRL));
 
@@ -360,14 +372,18 @@ void handle_player_actions() {
 
     // Non-sling weapon attacks (existing pattern)
     if (!bow_equipped && !bow_drawing && !sling_equipped && !sling_charging) {
-        if (fishing_pole_equipped) return;
+        if (fishing_pole_equipped)
+            return;
 
         int weapon_type = get_unicorn_melee_weapon_type();
-        if (weapon_type == -1) return;
+        if (weapon_type == -1)
+            return;
 
         int attack_cooldown = 1000;
-        if (weapon_type == ADVENTURE_WEAPON_SPEAR) attack_cooldown = 800;
-        if (weapon_type == ADVENTURE_WEAPON_AXE) attack_cooldown = 1600;
+        if (weapon_type == ADVENTURE_WEAPON_SPEAR)
+            attack_cooldown = 800;
+        if (weapon_type == ADVENTURE_WEAPON_AXE)
+            attack_cooldown = 1600;
 
         if (ctrl_down && arena_attack_timer.elapsed > attack_cooldown) {
             arena_attack_timer.restart();
@@ -380,8 +396,10 @@ void handle_player_actions() {
 }
 
 int get_unicorn_melee_weapon_type() {
-    if (spear_equipped) return ADVENTURE_WEAPON_SPEAR;
-    if (axe_equipped) return ADVENTURE_WEAPON_AXE;
+    if (spear_equipped)
+        return ADVENTURE_WEAPON_SPEAR;
+    if (axe_equipped)
+        return ADVENTURE_WEAPON_AXE;
     return -1;
 }
 
@@ -438,7 +456,8 @@ int find_unicorn_ranged_target(int player_x, int direction, int range) {
 
     for (int dist = 1; dist <= range; dist++) {
         int check_x = player_x + (dist * direction);
-        if (check_x < 0 || check_x >= UNICORN_ARENA_SIZE) break;
+        if (check_x < 0 || check_x >= UNICORN_ARENA_SIZE)
+            break;
 
         if (bridge_supports_health[0] > 0 && check_x == BRIDGE_START) {
             return check_x;
@@ -454,7 +473,8 @@ int find_unicorn_ranged_target(int player_x, int direction, int range) {
 
 int unicorn_ranged_attack(int player_x, int direction, int range, int weapon_type, int damage) {
     int target_x = find_unicorn_ranged_target(player_x, direction, range);
-    if (target_x == -1) return -1;
+    if (target_x == -1)
+        return -1;
 
     if (target_x == unicorn.x) {
         apply_unicorn_damage(damage);
@@ -482,7 +502,8 @@ int unicorn_ranged_attack(int player_x, int direction, int range, int weapon_typ
 }
 
 void mark_unicorn_defeated(bool by_fall) {
-    if (unicorn_defeated) return;
+    if (unicorn_defeated)
+        return;
     unicorn_defeated = true;
     unicorn_defeated_by_fall = by_fall;
     if (by_fall) {
@@ -491,8 +512,10 @@ void mark_unicorn_defeated(bool by_fall) {
 }
 
 void apply_unicorn_damage(int damage) {
-    if (damage <= 0) return;
-    if (unicorn.health <= 0) return;
+    if (damage <= 0)
+        return;
+    if (unicorn.health <= 0)
+        return;
 
     unicorn.health -= damage;
     if (unicorn.health <= 0) {
@@ -501,12 +524,15 @@ void apply_unicorn_damage(int damage) {
     }
 }
 
-bool pet_find_unicorn_target(int originPos, int referencePos, int &out targetPos, string &out targetLabel, int &out targetKind) {
+bool pet_find_unicorn_target(int originPos, int referencePos, int& out targetPos, string& out targetLabel,
+                             int& out targetKind) {
     targetPos = -1;
     targetLabel = "";
     targetKind = -1;
-    if (unicorn.health <= 0) return false;
-    if (abs(unicorn.x - originPos) > PET_RANGE) return false;
+    if (unicorn.health <= 0)
+        return false;
+    if (abs(unicorn.x - originPos) > PET_RANGE)
+        return false;
     targetPos = unicorn.x;
     targetLabel = "unicorn";
     targetKind = 0;
@@ -514,7 +540,8 @@ bool pet_find_unicorn_target(int originPos, int referencePos, int &out targetPos
 }
 
 bool pet_damage_unicorn_target(int targetKind, int targetPos, int damage) {
-    if (targetKind != 0) return false;
+    if (targetKind != 0)
+        return false;
     apply_unicorn_damage(damage);
     return true;
 }
@@ -548,7 +575,7 @@ void check_bridge_collapse() {
 void update_unicorn() {
     if (unicorn.move_timer.elapsed >= unicorn.speed) {
         unicorn.move_timer.restart();
-        
+
         // Move
         if (unicorn.facing == 1) {
             unicorn.x++;
@@ -563,14 +590,14 @@ void update_unicorn() {
                 unicorn.x = 0;
             }
         }
-        
+
         // Bridge Logic
         if (unicorn.x >= BRIDGE_START && unicorn.x <= BRIDGE_END && !bridge_collapsed) {
             unicorn.on_bridge = true;
         } else {
             unicorn.on_bridge = false;
         }
-        
+
         // Collision with Player
         if (unicorn.x == player_arena_x && player_arena_y == 0) {
             player_health -= 10;
@@ -588,7 +615,8 @@ void update_unicorn_audio() {
     }
 
     // Check if we need to switch sounds (different file or no active sound)
-    bool need_new_sound = (unicorn.sound_handle == -1 || !p.sound_is_active(unicorn.sound_handle) || current_unicorn_sound != sound_file);
+    bool need_new_sound =
+        (unicorn.sound_handle == -1 || !p.sound_is_active(unicorn.sound_handle) || current_unicorn_sound != sound_file);
 
     if (need_new_sound) {
         // Stop old sound if playing
@@ -596,7 +624,8 @@ void update_unicorn_audio() {
             p.destroy_sound(unicorn.sound_handle);
         }
         // Start new positioned sound using shared helper
-        unicorn.sound_handle = play_1d_with_volume_step(sound_file, player_arena_x, unicorn.x, true, UNICORN_SOUND_VOLUME_STEP);
+        unicorn.sound_handle =
+            play_1d_with_volume_step(sound_file, player_arena_x, unicorn.x, true, UNICORN_SOUND_VOLUME_STEP);
         current_unicorn_sound = sound_file;
     } else {
         // Update position of existing sound
@@ -630,10 +659,13 @@ void play_unicorn_death_sequence() {
             // Pitch ranges from 100 (start) to 50 (end) like normal falling
             float height_remaining = float(total_fall - feet_fallen);
             float pitch_percent = 50.0 + (50.0 * (height_remaining / float(total_fall)));
-            if (pitch_percent < 50.0) pitch_percent = 50.0;
-            if (pitch_percent > 100.0) pitch_percent = 100.0;
+            if (pitch_percent < 50.0)
+                pitch_percent = 50.0;
+            if (pitch_percent > 100.0)
+                pitch_percent = 100.0;
 
-            fall_handle = p.play_extended_1d("sounds/actions/falling.ogg", player_arena_x, unicorn.x, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
+            fall_handle = p.play_extended_1d("sounds/actions/falling.ogg", player_arena_x, unicorn.x, 0, 0, true, 0,
+                                             0.0, 0.0, pitch_percent);
             if (fall_handle != -1) {
                 p.update_sound_positioning_values(fall_handle, -1.0, UNICORN_SOUND_VOLUME_STEP, true);
             }
@@ -645,12 +677,13 @@ void play_unicorn_death_sequence() {
     if (fall_handle != -1) {
         p.destroy_sound(fall_handle);
     }
-    play_1d_with_volume_step("sounds/bosses/unicorn/unicorn_falls.ogg", player_arena_x, unicorn.x, false, UNICORN_SOUND_VOLUME_STEP);
+    play_1d_with_volume_step("sounds/bosses/unicorn/unicorn_falls.ogg", player_arena_x, unicorn.x, false,
+                             UNICORN_SOUND_VOLUME_STEP);
     wait(1500); // Let the impact sound play before cleanup
 }
 
 void give_unicorn_rewards() {
-    speak_with_history("Victory!", true);
+    speak_with_history(tr("system.adventure.victory"), true);
 
     // Calculate rewards
     double favor_reward = double(random(7, 10)) / 10.0; // 0.7-1.0 favor
@@ -665,36 +698,40 @@ void give_unicorn_rewards() {
 
     // Build rewards display
     string[] rewards;
-    rewards.insert_last("=== Victory Rewards ===");
+    rewards.insert_last(tr("system.adventure.rewards.title"));
     rewards.insert_last("");
-    rewards.insert_last("The gods are pleased with your victory! " + format_favor(favor_reward) + " favor awarded.");
-    rewards.insert_last("Heal Scrolls: +" + scrolls_added + ".");
+    dictionary favorArgs;
+    favorArgs.set("favor", format_favor(favor_reward));
+    rewards.insert_last(trf("system.adventure.unicorn.reward.favor_awarded", favorArgs));
+    dictionary scrollArgs;
+    scrollArgs.set("count", scrolls_added);
+    rewards.insert_last(trf("system.adventure.unicorn.reward.heal_scrolls", scrollArgs));
     rewards.insert_last("");
     if (new_rune) {
-        rewards.insert_last("Learned Rune of Swiftness!");
-        rewards.insert_last("You can now engrave equipment with this rune at the crafting menu.");
+        rewards.insert_last(tr("system.adventure.unicorn.reward.learned_rune_swiftness"));
+        rewards.insert_last(tr("system.adventure.unicorn.reward.engrave_unlocked"));
     } else {
-        rewards.insert_last("You have already mastered the Rune of Swiftness.");
+        rewards.insert_last(tr("system.adventure.unicorn.reward.mastered_rune_swiftness"));
     }
 
     rewards.insert_last("");
     if (world_stables.length() == 0 || world_storages.length() == 0) {
-        rewards.insert_last("Stable or storage not built. No horses were captured.");
+        rewards.insert_last(tr("system.adventure.unicorn.horses.no_stable_or_storage"));
     } else if (horses_count >= MAX_HORSES) {
-        rewards.insert_last("Stable is full. No horses were captured.");
+        rewards.insert_last(tr("system.adventure.unicorn.horses.stable_full"));
     } else {
         int horseRoll = random(1, 100);
         if (horseRoll <= HORSE_ADVENTURE_CHANCE) {
             horses_count++;
-            rewards.insert_last("A horse joins your stable.");
+            rewards.insert_last(tr("system.adventure.unicorn.horses.joined_stable"));
         } else {
-            rewards.insert_last("No horses were captured.");
+            rewards.insert_last(tr("system.adventure.unicorn.horses.none_captured"));
         }
     }
 
     append_adventure_completion_rewards(ADVENTURE_UNICORN, rewards);
 
     // Display rewards in text reader
-    text_reader_lines(rewards, "Unicorn Victory", true);
+    text_reader_lines(rewards, tr("system.adventure.unicorn.victory_title"), true);
     attempt_pet_offer_from_adventure();
 }

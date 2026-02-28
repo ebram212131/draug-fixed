@@ -51,7 +51,7 @@ void reset_fishing_session() {
     fishing_checks_done = 0;
 }
 
-bool get_nearby_stream(int pos, int range, int &out stream_start, int &out stream_end) {
+bool get_nearby_stream(int pos, int range, int& out stream_start, int& out stream_end) {
     int best_distance = range + 1;
 
     // Check regular world streams
@@ -89,14 +89,18 @@ bool get_nearby_stream(int pos, int range, int &out stream_start, int &out strea
 }
 
 int get_cast_target_position(int origin_x, int stream_start, int stream_end) {
-    if (origin_x < stream_start) return stream_start;
-    if (origin_x > stream_end) return stream_end;
+    if (origin_x < stream_start)
+        return stream_start;
+    if (origin_x > stream_end)
+        return stream_end;
     return (facing == 1) ? stream_end : stream_start;
 }
 
 int get_random_stream_tile() {
-    if (target_stream_start < 0 || target_stream_end < 0) return x;
-    if (target_stream_end < target_stream_start) return target_stream_start;
+    if (target_stream_start < 0 || target_stream_end < 0)
+        return x;
+    if (target_stream_end < target_stream_start)
+        return target_stream_start;
     return random(target_stream_start, target_stream_end);
 }
 
@@ -105,10 +109,14 @@ string get_random_fish_type() {
 
     if (is_night) {
         int roll = random(0, 99);
-        if (roll < 40) return "catfish";
-        else if (roll < 60) return "trout";
-        else if (roll < 80) return "bass";
-        else return "salmon";
+        if (roll < 40)
+            return "catfish";
+        else if (roll < 60)
+            return "trout";
+        else if (roll < 80)
+            return "bass";
+        else
+            return "salmon";
     }
 
     return fish_types[random(0, 3)];
@@ -116,10 +124,13 @@ string get_random_fish_type() {
 
 string get_fish_size_label(int weight) {
     int clamped = clamp_fish_weight(weight);
-    if (clamped <= 7) return "small";
-    if (clamped <= 17) return "medium sized";
-    if (clamped <= 27) return "large";
-    return "monster";
+    if (clamped <= 7)
+        return tr("system.fishing.size.small");
+    if (clamped <= 17)
+        return tr("system.fishing.size.medium");
+    if (clamped <= 27)
+        return tr("system.fishing.size.large");
+    return tr("system.fishing.size.monster");
 }
 
 void break_fishing_pole(string message) {
@@ -131,7 +142,7 @@ void break_fishing_pole(string message) {
     reset_fishing_session();
 
     if (message == "") {
-        message = "Your fishing pole broke.";
+        message = tr("system.fishing.pole_broke.default");
     }
     speak_with_history(message, true);
 }
@@ -144,16 +155,17 @@ void lose_fish(string message) {
 }
 
 void start_casting() {
-    if (is_casting || line_in_water || fish_on_line || is_reeling) return;
+    if (is_casting || line_in_water || fish_on_line || is_reeling)
+        return;
     if (!fishing_pole_equipped) {
-        speak_with_history("You need a fishing pole equipped.", true);
+        speak_with_history(tr("system.fishing.require_pole_equipped"), true);
         return;
     }
 
     int stream_start = -1;
     int stream_end = -1;
     if (!get_nearby_stream(x, FISHING_NEAR_STREAM_RANGE, stream_start, stream_end)) {
-        speak_with_history("You need to be within 2 tiles of a stream.", true);
+        speak_with_history(tr("system.fishing.require_near_stream"), true);
         return;
     }
 
@@ -170,11 +182,14 @@ void start_casting() {
 }
 
 void update_casting() {
-    if (!is_casting) return;
-    if (cast_move_timer.elapsed < FISHING_CAST_MOVE_MS) return;
+    if (!is_casting)
+        return;
+    if (cast_move_timer.elapsed < FISHING_CAST_MOVE_MS)
+        return;
 
     cast_move_timer.restart();
-    if (cast_direction == 0) cast_direction = (facing == 1) ? 1 : -1;
+    if (cast_direction == 0)
+        cast_direction = (facing == 1) ? 1 : -1;
     cast_position += cast_direction;
 
     int offset = cast_position - cast_origin_x;
@@ -194,11 +209,13 @@ void update_casting() {
         cast_direction = -1;
     }
 
-    play_1d_with_volume_step("sounds/actions/cast_strength.ogg", x, cast_position, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+    play_1d_with_volume_step("sounds/actions/cast_strength.ogg", x, cast_position, false,
+                             PLAYER_WEAPON_SOUND_VOLUME_STEP);
 }
 
 void release_cast() {
-    if (!is_casting) return;
+    if (!is_casting)
+        return;
 
     is_casting = false;
     stop_fishing_sound();
@@ -214,7 +231,7 @@ void release_cast() {
         p.play_stationary("sounds/actions/bad_cast.ogg", false);
         line_position = -1;
         if (random(1, 100) <= FISHING_BAD_CAST_BREAK_CHANCE) {
-            break_fishing_pole("Your fishing pole broke.");
+            break_fishing_pole(tr("system.fishing.pole_broke.default"));
             return;
         }
     }
@@ -225,7 +242,8 @@ void release_cast() {
 }
 
 void update_waiting_for_fish() {
-    if (!line_in_water) return;
+    if (!line_in_water)
+        return;
 
     const int check_interval = 1000;
     int checks_ready = fishing_timer.elapsed / check_interval;
@@ -233,7 +251,8 @@ void update_waiting_for_fish() {
     while (fishing_checks_done < checks_ready) {
         fishing_checks_done++;
         catch_chance = FISHING_CATCH_CHANCE_START + (fishing_checks_done - 1) * FISHING_CATCH_CHANCE_STEP;
-        if (catch_chance > FISHING_CATCH_CHANCE_MAX) catch_chance = FISHING_CATCH_CHANCE_MAX;
+        if (catch_chance > FISHING_CATCH_CHANCE_MAX)
+            catch_chance = FISHING_CATCH_CHANCE_MAX;
 
         if (catch_chance > 0 && random(1, 100) <= catch_chance) {
             line_in_water = false;
@@ -241,14 +260,15 @@ void update_waiting_for_fish() {
             reel_position = (line_position >= 0) ? line_position : get_random_stream_tile();
             reel_direction = 0;
             hooked_fish_type = get_random_fish_type();
-            speak_with_history("A fish is on the line!", true);
+            speak_with_history(tr("system.fishing.fish_on_line"), true);
             break;
         }
     }
 }
 
 void start_reeling() {
-    if (!fish_on_line || is_reeling) return;
+    if (!fish_on_line || is_reeling)
+        return;
     if (reel_position < 0) {
         reel_position = (line_position >= 0) ? line_position : get_random_stream_tile();
     }
@@ -257,12 +277,15 @@ void start_reeling() {
     reel_direction = reel_start_direction;
     cast_move_timer.restart();
     stop_fishing_sound();
-    play_1d_with_volume_step("sounds/actions/cast_strength.ogg", x, reel_position, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+    play_1d_with_volume_step("sounds/actions/cast_strength.ogg", x, reel_position, false,
+                             PLAYER_WEAPON_SOUND_VOLUME_STEP);
 }
 
 void update_reeling() {
-    if (!is_reeling) return;
-    if (cast_move_timer.elapsed < FISHING_CAST_MOVE_MS) return;
+    if (!is_reeling)
+        return;
+    if (cast_move_timer.elapsed < FISHING_CAST_MOVE_MS)
+        return;
 
     cast_move_timer.restart();
     reel_position += reel_direction;
@@ -276,15 +299,18 @@ void update_reeling() {
         reel_direction = 1;
     }
 
-    if (reel_position < 0) reel_position = 0;
-    if (reel_position > MAP_SIZE - 1) reel_position = MAP_SIZE - 1;
+    if (reel_position < 0)
+        reel_position = 0;
+    if (reel_position > MAP_SIZE - 1)
+        reel_position = MAP_SIZE - 1;
 
-    play_1d_with_volume_step("sounds/actions/cast_strength.ogg", x, reel_position, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+    play_1d_with_volume_step("sounds/actions/cast_strength.ogg", x, reel_position, false,
+                             PLAYER_WEAPON_SOUND_VOLUME_STEP);
 }
 
 void catch_fish() {
     if (get_personal_count(ITEM_FISH) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more fish.", true);
+        speak_cant_carry_any_more_item(ITEM_FISH);
         reset_fishing_session();
         return;
     }
@@ -300,19 +326,27 @@ void catch_fish() {
     play_item_collect_sound(collectSoundItem);
 
     string fish_name = hooked_fish_type;
-    if (fish_name == "") fish_name = "fish";
-    speak_with_history("Caught a " + size_label + " " + fish_name + ".", true);
+    if (fish_name == "")
+        fish_name = i18n_translate_fragment_value("fish");
+    else
+        fish_name = i18n_translate_fragment_value(fish_name);
+    dictionary catchArgs;
+    catchArgs.set("size", size_label);
+    catchArgs.set("fish", fish_name);
+    speak_with_history(trf("system.fishing.caught", catchArgs), true);
 
     reset_fishing_session();
 }
 
 void release_reel() {
-    if (!is_reeling) return;
+    if (!is_reeling)
+        return;
 
     stop_fishing_sound();
     is_reeling = false;
 
-    if (!fish_on_line) return;
+    if (!fish_on_line)
+        return;
     if (reel_position == x) {
         catch_fish();
         return;
@@ -320,9 +354,9 @@ void release_reel() {
 
     if (is_any_water_at(reel_position)) {
         if (random(1, 100) <= FISHING_EARLY_ESCAPE_CHANCE) {
-            lose_fish("The fish slipped off in the water.");
+            lose_fish(tr("system.fishing.fish_slipped_off_water"));
         } else {
-            speak_with_history("The fish is still on the line.", true);
+            speak_with_history(tr("system.fishing.fish_still_on_line"), true);
         }
         return;
     }
@@ -331,15 +365,15 @@ void release_reel() {
         reel_start_direction = (reel_position < x) ? 1 : -1;
     }
 
-    bool before_player = (reel_start_direction == 1 && reel_position < x) ||
-        (reel_start_direction == -1 && reel_position > x);
-    bool past_player = (reel_start_direction == 1 && reel_position > x) ||
-        (reel_start_direction == -1 && reel_position < x);
+    bool before_player =
+        (reel_start_direction == 1 && reel_position < x) || (reel_start_direction == -1 && reel_position > x);
+    bool past_player =
+        (reel_start_direction == 1 && reel_position > x) || (reel_start_direction == -1 && reel_position < x);
 
     if (past_player) {
         p.play_stationary("sounds/actions/bad_cast.ogg", false);
         if (random(1, 100) <= FISHING_LATE_ESCAPE_CHANCE) {
-            lose_fish("The fish got away.");
+            lose_fish(tr("system.fishing.fish_got_away"));
         } else {
             catch_fish();
         }
@@ -348,27 +382,28 @@ void release_reel() {
 
     if (before_player) {
         if (random(1, 100) <= FISHING_EARLY_ESCAPE_CHANCE) {
-            lose_fish("The fish got away.");
+            lose_fish(tr("system.fishing.fish_got_away"));
         } else {
-            speak_with_history("The fish is still on the line.", true);
+            speak_with_history(tr("system.fishing.fish_still_on_line"), true);
         }
         return;
     }
 }
 
 bool handle_fishing_breaks() {
-    if (!line_in_water && !fish_on_line && !is_reeling) return false;
+    if (!line_in_water && !fish_on_line && !is_reeling)
+        return false;
 
     if (!fishing_pole_equipped) {
-        break_fishing_pole("You switched weapons and your fishing pole broke.");
+        break_fishing_pole(tr("system.fishing.pole_broke.switched_weapons"));
         return true;
     }
 
     if (key_down(KEY_LEFT) || key_down(KEY_RIGHT) || key_pressed(KEY_UP) || jumping) {
         if (fish_on_line || is_reeling) {
-            break_fishing_pole("You moved and the fish got away. Your fishing pole broke.");
+            break_fishing_pole(tr("system.fishing.pole_broke.moved_fish_got_away"));
         } else {
-            break_fishing_pole("You moved and your fishing pole broke.");
+            break_fishing_pole(tr("system.fishing.pole_broke.moved"));
         }
         return true;
     }
@@ -380,7 +415,8 @@ void update_fishing() {
     bool ctrl_down = is_ctrl_down();
     bool ctrl_pressed = is_ctrl_pressed();
 
-    if (handle_fishing_breaks()) return;
+    if (handle_fishing_breaks())
+        return;
 
     if (fishing_pole_equipped && ctrl_pressed && !is_casting && !line_in_water && !fish_on_line && !is_reeling) {
         start_casting();
@@ -400,7 +436,7 @@ void update_fishing() {
             catch_chance = 0;
             fishing_checks_done = 0;
             fishing_timer.restart();
-            speak_with_history("You stop fishing.", true);
+            speak_with_history(tr("system.fishing.stopped"), true);
         } else {
             update_waiting_for_fish();
         }

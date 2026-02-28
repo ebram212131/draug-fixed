@@ -63,8 +63,7 @@ class WorldStream {
         }
         sound_position = -1;
     }
-}
-WorldStream@[] world_streams;
+} WorldStream @[] world_streams;
 
 string get_expanded_area_type(int index) {
     string terrain = expanded_terrain_types[index];
@@ -74,7 +73,7 @@ string get_expanded_area_type(int index) {
     return terrain;
 }
 
-bool get_audio_area_bounds_for_position(int pos, int &out areaStart, int &out areaEnd) {
+bool get_audio_area_bounds_for_position(int pos, int& out areaStart, int& out areaEnd) {
     if (pos <= BASE_END) {
         areaStart = 0;
         areaEnd = BASE_END;
@@ -97,18 +96,21 @@ bool get_audio_area_bounds_for_position(int pos, int &out areaStart, int &out ar
 
     int index = pos - expanded_area_start;
     int total = int(expanded_terrain_types.length());
-    if (index < 0 || index >= total) return false;
+    if (index < 0 || index >= total)
+        return false;
 
     string areaType = get_expanded_area_type(index);
     int left = index;
     while (left > 0) {
-        if (get_expanded_area_type(left - 1) != areaType) break;
+        if (get_expanded_area_type(left - 1) != areaType)
+            break;
         left--;
     }
 
     int right = index;
     while (right + 1 < total) {
-        if (get_expanded_area_type(right + 1) != areaType) break;
+        if (get_expanded_area_type(right + 1) != areaType)
+            break;
         right++;
     }
 
@@ -117,13 +119,14 @@ bool get_audio_area_bounds_for_position(int pos, int &out areaStart, int &out ar
     return true;
 }
 
-void get_active_audio_areas(int[]@ areaStarts, int[]@ areaEnds) {
+void get_active_audio_areas(int[] @areaStarts, int[] @areaEnds) {
     areaStarts.resize(0);
     areaEnds.resize(0);
 
     int currentStart = 0;
     int currentEnd = 0;
-    if (!get_audio_area_bounds_for_position(x, currentStart, currentEnd)) return;
+    if (!get_audio_area_bounds_for_position(x, currentStart, currentEnd))
+        return;
 
     areaStarts.insert_last(currentStart);
     areaEnds.insert_last(currentEnd);
@@ -151,7 +154,7 @@ void get_active_audio_areas(int[]@ areaStarts, int[]@ areaEnds) {
     }
 }
 
-bool range_overlaps_active_areas(int rangeStart, int rangeEnd, int[]@ areaStarts, int[]@ areaEnds) {
+bool range_overlaps_active_areas(int rangeStart, int rangeEnd, int[] @areaStarts, int[] @areaEnds) {
     for (uint i = 0; i < areaStarts.length(); i++) {
         if (rangeEnd >= areaStarts[i] && rangeStart <= areaEnds[i]) {
             return true;
@@ -161,7 +164,7 @@ bool range_overlaps_active_areas(int rangeStart, int rangeEnd, int[]@ areaStarts
 }
 
 void add_world_stream(int start_pos, int width) {
-    WorldStream@ s = WorldStream(start_pos, width);
+    WorldStream @s = WorldStream(start_pos, width);
     world_streams.insert_last(s);
 }
 
@@ -172,7 +175,8 @@ void update_streams() {
     bool limit_audio = areaStarts.length() > 0;
 
     for (uint i = 0; i < world_streams.length(); i++) {
-        if (limit_audio && !range_overlaps_active_areas(world_streams[i].start_position, world_streams[i].end_position, areaStarts, areaEnds)) {
+        if (limit_audio && !range_overlaps_active_areas(world_streams[i].start_position, world_streams[i].end_position,
+                                                        areaStarts, areaEnds)) {
             world_streams[i].destroy();
             continue;
         }
@@ -182,7 +186,7 @@ void update_streams() {
     update_mountains_with_audio_areas(areaStarts, areaEnds);
 }
 
-WorldStream@ get_stream_at(int pos) {
+WorldStream @get_stream_at(int pos) {
     for (uint i = 0; i < world_streams.length(); i++) {
         if (world_streams[i].contains_position(pos)) {
             return @world_streams[i];
@@ -196,7 +200,8 @@ bool is_position_in_water(int pos) {
 }
 
 bool is_deep_stream_at(int pos) {
-    WorldStream@ stream = get_stream_at(pos);
-    if (stream == null) return false;
+    WorldStream @stream = get_stream_at(pos);
+    if (stream == null)
+        return false;
     return stream.get_width() > 3;
 }

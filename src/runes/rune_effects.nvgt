@@ -8,13 +8,20 @@ int get_total_rune_walk_speed_bonus() {
     int bonus = 0;
 
     // Check each equipment slot for swiftness runes
-    if (equipped_head_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
-    if (equipped_torso_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
-    if (equipped_arms_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
-    if (equipped_hands_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
-    if (equipped_legs_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
-    if (equipped_feet_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
-    if (equipped_weapon_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_head_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_torso_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_arms_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_hands_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_legs_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_feet_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
+    if (equipped_weapon_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_SPEED_BONUS;
 
     return bonus;
 }
@@ -25,13 +32,20 @@ int get_total_rune_gather_bonus() {
     int bonus = 0;
 
     // Check each equipment slot for swiftness runes
-    if (equipped_head_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
-    if (equipped_torso_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
-    if (equipped_arms_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
-    if (equipped_hands_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
-    if (equipped_legs_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
-    if (equipped_feet_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
-    if (equipped_weapon_rune == RUNE_SWIFTNESS) bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_head_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_torso_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_arms_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_hands_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_legs_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_feet_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
+    if (equipped_weapon_rune == RUNE_SWIFTNESS)
+        bonus += RUNE_SWIFTNESS_GATHER_BONUS;
 
     return bonus;
 }
@@ -43,10 +57,12 @@ int apply_rune_gather_bonus(int base_time) {
     if (blessing_search_active) {
         bonus_percent += BLESSING_SEARCH_GATHER_BONUS;
     }
-    if (bonus_percent <= 0) return base_time;
+    if (bonus_percent <= 0)
+        return base_time;
 
     // Keep gathering from becoming instant.
-    if (bonus_percent > GATHER_TIME_REDUCTION_CAP) bonus_percent = GATHER_TIME_REDUCTION_CAP;
+    if (bonus_percent > GATHER_TIME_REDUCTION_CAP)
+        bonus_percent = GATHER_TIME_REDUCTION_CAP;
 
     int reduction = (base_time * bonus_percent) / 100;
     return base_time - reduction;
@@ -55,13 +71,20 @@ int apply_rune_gather_bonus(int base_time) {
 // Count total equipped swiftness runes
 int count_equipped_swiftness_runes() {
     int count = 0;
-    if (equipped_head_rune == RUNE_SWIFTNESS) count++;
-    if (equipped_torso_rune == RUNE_SWIFTNESS) count++;
-    if (equipped_arms_rune == RUNE_SWIFTNESS) count++;
-    if (equipped_hands_rune == RUNE_SWIFTNESS) count++;
-    if (equipped_legs_rune == RUNE_SWIFTNESS) count++;
-    if (equipped_feet_rune == RUNE_SWIFTNESS) count++;
-    if (equipped_weapon_rune == RUNE_SWIFTNESS) count++;
+    if (equipped_head_rune == RUNE_SWIFTNESS)
+        count++;
+    if (equipped_torso_rune == RUNE_SWIFTNESS)
+        count++;
+    if (equipped_arms_rune == RUNE_SWIFTNESS)
+        count++;
+    if (equipped_hands_rune == RUNE_SWIFTNESS)
+        count++;
+    if (equipped_legs_rune == RUNE_SWIFTNESS)
+        count++;
+    if (equipped_feet_rune == RUNE_SWIFTNESS)
+        count++;
+    if (equipped_weapon_rune == RUNE_SWIFTNESS)
+        count++;
     return count;
 }
 
@@ -79,14 +102,16 @@ string get_rune_speed_description() {
         desc += walk_bonus + "ms faster walking";
     }
     if (gather_bonus > 0) {
-        if (desc.length() > 0) desc += ", ";
+        if (desc.length() > 0)
+            desc += ", ";
         desc += gather_bonus + "% faster gathering";
     }
     return desc;
 }
 
 int apply_weapon_rune_damage(int baseDamage) {
-    if (baseDamage <= 0) return baseDamage;
+    if (baseDamage <= 0)
+        return baseDamage;
     if (equipped_weapon_rune == RUNE_DESTRUCTION) {
         return baseDamage * RUNE_DESTRUCTION_DAMAGE_MULTIPLIER;
     }

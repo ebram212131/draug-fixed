@@ -26,8 +26,7 @@ class FlyingCreatureConfig {
     int max_count;
     int sight_range;
     bool flee_on_sight;
-}
-FlyingCreatureConfig@[] flying_creature_configs;
+} FlyingCreatureConfig @[] flying_creature_configs;
 
 class FlyingCreature {
     int position;
@@ -48,7 +47,7 @@ class FlyingCreature {
     timer fade_timer;
     bool in_weapon_range;
 
-    FlyingCreature(string type, int pos, int home_start, int home_end, FlyingCreatureConfig@ cfg) {
+    FlyingCreature(string type, int pos, int home_start, int home_end, FlyingCreatureConfig @cfg) {
         position = pos;
         health = cfg.health;
         height = random(cfg.min_height, cfg.max_height);
@@ -70,8 +69,7 @@ class FlyingCreature {
         ready_to_remove = false;
         in_weapon_range = false;
     }
-}
-FlyingCreature@[] flying_creatures;
+} FlyingCreature @[] flying_creatures;
 
 void update_flying_creature_weapon_range_audio() {
     for (uint i = 0; i < flying_creatures.length(); i++) {
@@ -87,14 +85,16 @@ void update_flying_creature_weapon_range_audio() {
 bool flying_creature_range_audio_registered = false;
 
 void ensure_flying_creature_range_audio_registration() {
-    if (flying_creature_range_audio_registered) return;
-    flying_creature_range_audio_registered = register_weapon_range_audio_callback(@update_flying_creature_weapon_range_audio);
+    if (flying_creature_range_audio_registered)
+        return;
+    flying_creature_range_audio_registered =
+        register_weapon_range_audio_callback(@update_flying_creature_weapon_range_audio);
 }
 
 void init_flying_creature_configs() {
     flying_creature_configs.resize(0);
 
-    FlyingCreatureConfig@ goose_cfg = FlyingCreatureConfig();
+    FlyingCreatureConfig @goose_cfg = FlyingCreatureConfig();
     goose_cfg.id = "goose";
     goose_cfg.drop_type = "goose";
     goose_cfg.spawn_mode = "water";
@@ -118,7 +118,7 @@ void init_flying_creature_configs() {
     goose_cfg.flee_on_sight = false;
     flying_creature_configs.insert_last(goose_cfg);
 
-    FlyingCreatureConfig@ turkey_cfg = FlyingCreatureConfig();
+    FlyingCreatureConfig @turkey_cfg = FlyingCreatureConfig();
     turkey_cfg.id = "turkey";
     turkey_cfg.drop_type = "turkey";
     turkey_cfg.spawn_mode = "forest";
@@ -143,7 +143,7 @@ void init_flying_creature_configs() {
     flying_creature_configs.insert_last(turkey_cfg);
 }
 
-FlyingCreatureConfig@ get_flying_creature_config(string creature_type) {
+FlyingCreatureConfig @get_flying_creature_config(string creature_type) {
     for (uint i = 0; i < flying_creature_configs.length(); i++) {
         if (flying_creature_configs[i].id == creature_type) {
             return @flying_creature_configs[i];
@@ -152,7 +152,7 @@ FlyingCreatureConfig@ get_flying_creature_config(string creature_type) {
     return null;
 }
 
-FlyingCreatureConfig@ get_flying_creature_config_by_drop_type(string drop_type) {
+FlyingCreatureConfig @get_flying_creature_config_by_drop_type(string drop_type) {
     for (uint i = 0; i < flying_creature_configs.length(); i++) {
         if (flying_creature_configs[i].drop_type == drop_type) {
             return @flying_creature_configs[i];
@@ -176,7 +176,7 @@ void clear_flying_creatures() {
     flying_creatures.resize(0);
 }
 
-FlyingCreature@ get_flying_creature_at(int pos) {
+FlyingCreature @get_flying_creature_at(int pos) {
     for (uint i = 0; i < flying_creatures.length(); i++) {
         if (flying_creatures[i].position == pos) {
             return @flying_creatures[i];
@@ -195,9 +195,10 @@ int get_flying_creature_count(string creature_type) {
     return count;
 }
 
-bool get_random_flying_creature_area(FlyingCreatureConfig@ cfg, int &out area_start, int &out area_end) {
+bool get_random_flying_creature_area(FlyingCreatureConfig @cfg, int& out area_start, int& out area_end) {
     if (cfg.spawn_mode == "forest") {
-        if (!get_random_forest_area(area_start, area_end)) return false;
+        if (!get_random_forest_area(area_start, area_end))
+            return false;
     } else {
         int stream_count = int(world_streams.length());
         int mountain_stream_count = 0;
@@ -206,7 +207,8 @@ bool get_random_flying_creature_area(FlyingCreatureConfig@ cfg, int &out area_st
         }
 
         int total_areas = stream_count + mountain_stream_count;
-        if (total_areas <= 0) return false;
+        if (total_areas <= 0)
+            return false;
 
         int pick = random(0, total_areas - 1);
         if (pick < stream_count) {
@@ -229,15 +231,19 @@ bool get_random_flying_creature_area(FlyingCreatureConfig@ cfg, int &out area_st
 
     area_start -= cfg.max_dist_from_water;
     area_end += cfg.max_dist_from_water;
-    if (area_start < 0) area_start = 0;
-    if (area_end >= MAP_SIZE) area_end = MAP_SIZE - 1;
+    if (area_start < 0)
+        area_start = 0;
+    if (area_end >= MAP_SIZE)
+        area_end = MAP_SIZE - 1;
     return true;
 }
 
-bool get_random_forest_area(int &out area_start, int &out area_end) {
-    if (expanded_area_start == -1) return false;
+bool get_random_forest_area(int& out area_start, int& out area_end) {
+    if (expanded_area_start == -1)
+        return false;
     int total = int(expanded_terrain_types.length());
-    if (total <= 0) return false;
+    if (total <= 0)
+        return false;
 
     int[] segment_starts;
     int[] segment_ends;
@@ -257,7 +263,8 @@ bool get_random_forest_area(int &out area_start, int &out area_end) {
                 if (nextTerrain.find("mountain:") == 0) {
                     nextTerrain = nextTerrain.substr(9);
                 }
-                if (nextTerrain != terrain) break;
+                if (nextTerrain != terrain)
+                    break;
                 index++;
             }
             int segment_end = index;
@@ -268,7 +275,8 @@ bool get_random_forest_area(int &out area_start, int &out area_end) {
         index++;
     }
 
-    if (total_tiles <= 0) return false;
+    if (total_tiles <= 0)
+        return false;
 
     int pick = random(0, total_tiles - 1);
     for (uint i = 0; i < segment_starts.length(); i++) {
@@ -284,8 +292,9 @@ bool get_random_forest_area(int &out area_start, int &out area_end) {
     return false;
 }
 
-bool find_flying_creature_spawn(FlyingCreatureConfig@ cfg, int &out spawn_x, int &out area_start, int &out area_end) {
-    if (!get_random_flying_creature_area(cfg, area_start, area_end)) return false;
+bool find_flying_creature_spawn(FlyingCreatureConfig @cfg, int& out spawn_x, int& out area_start, int& out area_end) {
+    if (!get_random_flying_creature_area(cfg, area_start, area_end))
+        return false;
 
     for (int attempts = 0; attempts < 20; attempts++) {
         int candidate = random(area_start, area_end);
@@ -297,7 +306,7 @@ bool find_flying_creature_spawn(FlyingCreatureConfig@ cfg, int &out spawn_x, int
     return false;
 }
 
-void fly_away_flying_creature(FlyingCreature@ creature, FlyingCreatureConfig@ cfg) {
+void fly_away_flying_creature(FlyingCreature @creature, FlyingCreatureConfig @cfg) {
     creature.state = "fading";
     creature.fading_out = true;
     creature.ready_to_remove = false;
@@ -314,8 +323,9 @@ void fly_away_flying_creature(FlyingCreature@ creature, FlyingCreatureConfig@ cf
 }
 
 bool spawn_flying_creature(string creature_type) {
-    FlyingCreatureConfig@ cfg = get_flying_creature_config(creature_type);
-    if (cfg is null) return false;
+    FlyingCreatureConfig @cfg = get_flying_creature_config(creature_type);
+    if (cfg is null)
+        return false;
 
     int spawn_x = -1;
     int area_start = 0;
@@ -325,7 +335,7 @@ bool spawn_flying_creature(string creature_type) {
         return false;
     }
 
-    FlyingCreature@ c = FlyingCreature(creature_type, spawn_x, area_start, area_end, cfg);
+    FlyingCreature @c = FlyingCreature(creature_type, spawn_x, area_start, area_end, cfg);
     flying_creatures.insert_last(c);
     // Play looping sound that follows the flying creature
     int[] areaStarts;
@@ -337,9 +347,10 @@ bool spawn_flying_creature(string creature_type) {
     return true;
 }
 
-void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
-    FlyingCreatureConfig@ cfg = get_flying_creature_config(creature.creature_type);
-    if (cfg is null) return;
+void update_flying_creature(FlyingCreature @creature, bool audio_active) {
+    FlyingCreatureConfig @cfg = get_flying_creature_config(creature.creature_type);
+    if (cfg is null)
+        return;
 
     if (creature.state == "fading") {
         if (!creature.fading_out) {
@@ -353,8 +364,10 @@ void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
             creature.ready_to_remove = true;
         } else if (creature.sound_handle != -1 && p.sound_is_active(creature.sound_handle)) {
             float progress = float(creature.fade_timer.elapsed) / float(FLYING_CREATURE_FADE_OUT_DURATION);
-            if (progress < 0.0) progress = 0.0;
-            if (progress > 1.0) progress = 1.0;
+            if (progress < 0.0)
+                progress = 0.0;
+            if (progress > 1.0)
+                progress = 1.0;
             float volume = 0.0 + (FLYING_CREATURE_FADE_OUT_MIN_VOLUME * progress);
             p.update_sound_start_values(creature.sound_handle, 0.0, volume, 1.0);
         }
@@ -388,7 +401,8 @@ void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
             if (creature.sound_handle != -1) {
                 p.destroy_sound(creature.sound_handle);
             }
-            creature.sound_handle = play_1d_with_volume_step(creature.voice_sound, x, creature.position, true, cfg.sound_volume_step);
+            creature.sound_handle =
+                play_1d_with_volume_step(creature.voice_sound, x, creature.position, true, cfg.sound_volume_step);
         }
 
         if (cfg.fly_away_chance > 0 && random(1, 1000) <= cfg.fly_away_chance) {
@@ -404,11 +418,14 @@ void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
             if (cfg.flee_on_sight && cfg.sight_range > 0) {
                 int distance_to_player = abs(x - creature.position);
                 if (distance_to_player <= cfg.sight_range) {
-                    if (x > creature.position) dir = -1;
-                    else if (x < creature.position) dir = 1;
+                    if (x > creature.position)
+                        dir = -1;
+                    else if (x < creature.position)
+                        dir = 1;
                 }
             }
-            if (dir == 0) dir = random(-1, 1);
+            if (dir == 0)
+                dir = random(-1, 1);
             if (dir != 0) {
                 int target_x = creature.position + dir;
                 if (target_x < creature.area_start || target_x > creature.area_end) {
@@ -434,11 +451,14 @@ void update_flying_creature(FlyingCreature@ creature, bool audio_active) {
             }
 
             float pitch_percent = 50.0 + (50.0 * (float(creature.height) / float(cfg.max_height)));
-            if (pitch_percent < 50.0) pitch_percent = 50.0;
-            if (pitch_percent > 100.0) pitch_percent = 100.0;
+            if (pitch_percent < 50.0)
+                pitch_percent = 50.0;
+            if (pitch_percent > 100.0)
+                pitch_percent = 100.0;
 
             if (audio_active) {
-                creature.fall_sound_handle = p.play_extended_1d(cfg.fall_sound, x, creature.position, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
+                creature.fall_sound_handle =
+                    p.play_extended_1d(cfg.fall_sound, x, creature.position, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
                 if (creature.fall_sound_handle != -1) {
                     p.update_sound_positioning_values(creature.fall_sound_handle, -1.0, cfg.sound_volume_step, true);
                 }
@@ -466,7 +486,9 @@ void update_flying_creatures() {
     bool limit_audio = (areaStarts.length() > 0);
 
     for (uint i = 0; i < flying_creatures.length(); i++) {
-        bool audio_active = !limit_audio || range_overlaps_active_areas(flying_creatures[i].position, flying_creatures[i].position, areaStarts, areaEnds);
+        bool audio_active =
+            !limit_audio || range_overlaps_active_areas(flying_creatures[i].position, flying_creatures[i].position,
+                                                        areaStarts, areaEnds);
         update_flying_creature(flying_creatures[i], audio_active);
 
         if (flying_creatures[i].health <= 0) {
@@ -486,8 +508,9 @@ void update_flying_creatures() {
 
 void attempt_hourly_flying_creature_spawn() {
     for (uint i = 0; i < flying_creature_configs.length(); i++) {
-        FlyingCreatureConfig@ cfg = flying_creature_configs[i];
-        if (get_flying_creature_count(cfg.id) >= cfg.max_count) continue;
+        FlyingCreatureConfig @cfg = flying_creature_configs[i];
+        if (get_flying_creature_count(cfg.id) >= cfg.max_count)
+            continue;
         if (random(1, 100) <= cfg.hourly_spawn_chance) {
             spawn_flying_creature(cfg.id);
         }
@@ -497,8 +520,9 @@ void attempt_hourly_flying_creature_spawn() {
 bool damage_flying_creature_at(int pos, int damage) {
     for (uint i = 0; i < flying_creatures.length(); i++) {
         if (flying_creatures[i].position == pos && flying_creatures[i].state == "flying") {
-            FlyingCreatureConfig@ cfg = get_flying_creature_config(flying_creatures[i].creature_type);
-            if (cfg is null) return false;
+            FlyingCreatureConfig @cfg = get_flying_creature_config(flying_creatures[i].creature_type);
+            if (cfg is null)
+                return false;
 
             flying_creatures[i].health -= damage;
             if (flying_creatures[i].health <= 0) {
@@ -511,9 +535,11 @@ bool damage_flying_creature_at(int pos, int damage) {
                 }
 
                 float pitch_percent = 50.0 + (50.0 * (float(flying_creatures[i].height) / float(cfg.max_height)));
-                flying_creatures[i].fall_sound_handle = p.play_extended_1d(cfg.fall_sound, x, pos, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
+                flying_creatures[i].fall_sound_handle =
+                    p.play_extended_1d(cfg.fall_sound, x, pos, 0, 0, true, 0, 0.0, 0.0, pitch_percent);
                 if (flying_creatures[i].fall_sound_handle != -1) {
-                    p.update_sound_positioning_values(flying_creatures[i].fall_sound_handle, -1.0, cfg.sound_volume_step, true);
+                    p.update_sound_positioning_values(flying_creatures[i].fall_sound_handle, -1.0,
+                                                      cfg.sound_volume_step, true);
                 }
             }
             return true;

@@ -13,24 +13,24 @@ class WorldDrop {
         // Start looping item sound at position
         sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
         if (sound_handle != -1) {
-             p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
+            p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
         }
     }
 
     void update() {
         if (sound_handle == -1 || !p.sound_is_active(sound_handle)) {
-             // Clean up invalid handle if it exists
-             if (sound_handle != -1) {
-                 p.destroy_sound(sound_handle);
-                 sound_handle = -1;
-             }
-             sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
-             if (sound_handle != -1) {
-                 p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
-             }
+            // Clean up invalid handle if it exists
+            if (sound_handle != -1) {
+                p.destroy_sound(sound_handle);
+                sound_handle = -1;
+            }
+            sound_handle = p.play_1d("sounds/items/item.ogg", x, position, true);
+            if (sound_handle != -1) {
+                p.update_sound_positioning_values(sound_handle, -1.0, 3.0, true);
+            }
         } else {
-             // Update source position for 1d sound
-             p.update_sound_1d(sound_handle, position);
+            // Update source position for 1d sound
+            p.update_sound_1d(sound_handle, position);
         }
     }
 
@@ -40,11 +40,10 @@ class WorldDrop {
             sound_handle = -1;
         }
     }
-}
-WorldDrop@[] world_drops;
+} WorldDrop @[] world_drops;
 
 void add_world_drop(int pos, string type) {
-    WorldDrop@ d = WorldDrop(pos, type);
+    WorldDrop @d = WorldDrop(pos, type);
     world_drops.insert_last(d);
 }
 
@@ -55,7 +54,8 @@ void update_world_drops() {
     bool limit_audio = (areaStarts.length() > 0);
 
     for (uint i = 0; i < world_drops.length(); i++) {
-        if (limit_audio && !range_overlaps_active_areas(world_drops[i].position, world_drops[i].position, areaStarts, areaEnds)) {
+        if (limit_audio &&
+            !range_overlaps_active_areas(world_drops[i].position, world_drops[i].position, areaStarts, areaEnds)) {
             world_drops[i].destroy();
             continue;
         }
@@ -63,7 +63,7 @@ void update_world_drops() {
     }
 }
 
-WorldDrop@ get_drop_at(int pos) {
+WorldDrop @get_drop_at(int pos) {
     for (uint i = 0; i < world_drops.length(); i++) {
         if (world_drops[i].position == pos) {
             return @world_drops[i];
@@ -91,42 +91,50 @@ void clear_world_drops() {
 
 bool try_pickup_small_game(string game_type) {
     if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more small game.", true);
+        speak_cant_carry_any_more_item(ITEM_SMALL_GAME);
         return false;
     }
     add_personal_count(ITEM_SMALL_GAME, 1);
     personal_small_game_types.insert_last(game_type);
-    speak_with_history("Picked up " + game_type + ".", true);
+    dictionary args;
+    args.set("item", i18n_translate_speech_message(game_type));
+    speak_with_history(trf("system.pickup.item", args), true);
     return true;
 }
 
-bool try_pickup_world_drop(WorldDrop@ drop) {
+bool try_pickup_world_drop(WorldDrop @drop) {
     if (get_flying_creature_config_by_drop_type(drop.type) !is null) {
         return try_pickup_small_game(drop.type);
     }
     if (drop.type == "arrow") {
         int max_arrows = get_arrow_limit();
         if (max_arrows <= 0) {
-            speak_with_history("You need a quiver to carry arrows.", true);
+            speak_need_quiver_for_arrows();
             return false;
         }
         if (get_personal_count(ITEM_ARROWS) >= max_arrows) {
-            speak_with_history("You can't carry any more arrows.", true);
+            speak_cant_carry_any_more_item(ITEM_ARROWS);
             return false;
         }
         add_personal_count(ITEM_ARROWS, 1);
-        speak_with_history("Picked up arrow.", true);
+        dictionary args;
+        args.set("item", get_item_label_singular(ITEM_ARROWS));
+        speak_with_history(trf("system.pickup.item", args), true);
         return true;
     }
     if (drop.type == "boar carcass") {
         if (get_personal_count(ITEM_BOAR_CARCASSES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more boar carcasses.", true);
+            speak_cant_carry_any_more_item(ITEM_BOAR_CARCASSES);
             return false;
         }
         add_personal_count(ITEM_BOAR_CARCASSES, 1);
-        speak_with_history("Picked up boar carcass.", true);
+        dictionary args;
+        args.set("item", get_item_label_singular(ITEM_BOAR_CARCASSES));
+        speak_with_history(trf("system.pickup.item", args), true);
         return true;
     }
-    speak_with_history("Picked up " + drop.type + ".", true);
+    dictionary args;
+    args.set("item", i18n_translate_speech_message(drop.type));
+    speak_with_history(trf("system.pickup.item", args), true);
     return true;
 }

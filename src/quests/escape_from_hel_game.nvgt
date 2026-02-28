@@ -8,14 +8,15 @@ int run_escape_from_hel() {
     instructions.insert_last("You have plundered the treasure, and the Draugr are displeased.!");
     instructions.insert_last("");
     instructions.insert_last("How to play:");
-    instructions.insert_last("  - You run automatically, speed increases over time");
-    instructions.insert_last("  - Listen for open graves approaching (growing louder)");
-    instructions.insert_last("  - Press SPACE to jump over graves");
-    instructions.insert_last("  - Each successful jump earns 2 points");
-    instructions.insert_last("  - The run ends when you fall into a grave");
+    instructions.insert_last("- You run automatically, speed increases over time");
+    instructions.insert_last("- Listen for open graves approaching (growing louder)");
+    instructions.insert_last("- Press SPACE to jump over graves");
+    instructions.insert_last("- Each successful jump earns 2 points");
+    instructions.insert_last("- The run ends when you fall into a grave");
     instructions.insert_last("");
     instructions.insert_last("Close this screen to begin.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     wait(500);
 
@@ -42,7 +43,8 @@ int run_escape_from_hel() {
     while (true) {
         // Speed increases indefinitely until player can't keep up
         int step_time = base_step_time - (total_steps * 8);
-        if (step_time < 50) step_time = 50; // Minimum to prevent audio/timing issues
+        if (step_time < 50)
+            step_time = 50; // Minimum to prevent audio/timing issues
 
         handle_global_volume_keys();
 
@@ -114,7 +116,9 @@ int run_escape_from_hel() {
                     pit_handle = -1;
                 }
                 p.play_2d("sounds/quests/fall.ogg", listener_x, listener_y, listener_x, listener_y, false);
-                speak_with_history("You fell in. Score " + score + ".", true);
+                dictionary fellInArgs;
+                fellInArgs.set("score", score);
+                speak_with_history(trf("system.quest.escape_from_hel.fell_in_score", fellInArgs), true);
                 return score;
             }
 

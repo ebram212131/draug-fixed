@@ -1,0 +1,778 @@
+// Localization and translation helpers.
+// Provides key-based lookups plus runtime template matching for existing English output.
+
+const string I18N_DEFAULT_LANGUAGE_CODE = "en";
+const string I18N_LANGUAGE_DIRECTORY = "lang";
+const string I18N_ENGLISH_CATALOG_PATH = "lang/en.ini";
+const string I18N_LANGUAGE_PREF_FILENAME = "draugnorak.dat";
+const string I18N_LANGUAGE_PREF_KEY = "language";
+const string I18N_PREF_COMPANY_NAME = "stormux";
+const string I18N_PREF_PRODUCT_NAME = "Draugnorak";
+const string I18N_PREF_SUBDIR = "config";
+
+string activeLanguageCode = I18N_DEFAULT_LANGUAGE_CODE;
+bool i18nInitialized = false;
+bool i18nCatalogLoaded = false;
+
+dictionary @i18nEnglishCatalog = dictionary();
+dictionary @i18nActiveCatalog = dictionary();
+dictionary @i18nExactEnglishToKey = dictionary();
+dictionary @i18nMissingKeyLog = dictionary();
+
+string[] i18nTemplateKeys;
+string[] i18nTemplateEnglish;
+
+string i18n_trim_whitespace(string text) {
+    if (text.length() == 0)
+        return text;
+
+    int start = 0;
+    int end = text.length() - 1;
+    while (start <= end) {
+        string ch = text.substr(start, 1);
+        if (ch != " " && ch != "\t" && ch != "\r" && ch != "\n")
+            break;
+        start++;
+    }
+
+    while (end >= start) {
+        string ch = text.substr(end, 1);
+        if (ch != " " && ch != "\t" && ch != "\r" && ch != "\n")
+            break;
+        end--;
+    }
+
+    if (end < start)
+        return "";
+    return text.substr(start, end - start + 1);
+}
+
+string i18n_trim_trailing_path_separator(string path) {
+    while (path.length() > 1) {
+        string last = path.substr(path.length() - 1, 1);
+        if (last != "/" && last != "\\")
+            break;
+        path = path.substr(0, path.length() - 1);
+    }
+    return path;
+}
+
+string i18n_get_path_basename(const string& in path) {
+    int lastSeparator = -1;
+    for (uint i = 0; i < path.length(); i++) {
+        string ch = path.substr(i, 1);
+        if (ch == "/" || ch == "\\") {
+            lastSeparator = int(i);
+        }
+    }
+
+    if (lastSeparator < 0)
+        return path;
+    int start = lastSeparator + 1;
+    if (start >= int(path.length()))
+        return "";
+    return path.substr(start);
+}
+
+string i18n_get_pref_directory_path() {
+    string path = join({DIRECTORY_APPDATA, I18N_PREF_COMPANY_NAME, I18N_PREF_PRODUCT_NAME, I18N_PREF_SUBDIR}, "/");
+    path = i18n_trim_trailing_path_separator(path);
+    if (path == "")
+        path = ".";
+
+    if (!directory_exists(path) && !directory_create(path)) {
+        return ".";
+    }
+
+    return path;
+}
+
+string i18n_get_pref_file_path() {
+    string prefDirectory = i18n_get_pref_directory_path();
+    if (prefDirectory == "." || prefDirectory == "") {
+        return I18N_LANGUAGE_PREF_FILENAME;
+    }
+    return prefDirectory + "/" + I18N_LANGUAGE_PREF_FILENAME;
+}
+
+bool i18n_read_file_text(const string& in filePath, string& out content) {
+    content = "";
+    file handle;
+    if (!handle.open(filePath, "rb"))
+        return false;
+    content = handle.read();
+    handle.close();
+    return true;
+}
+
+bool i18n_write_file_text(const string& in filePath, const string& in content) {
+    file handle;
+    if (!handle.open(filePath, "wb"))
+        return false;
+    int written = handle.write(content);
+    handle.close();
+    return written >= int(content.length());
+}
+
+string i18n_unescape_catalog_value(const string& in value) {
+    string result = "";
+    bool escaping = false;
+
+    for (uint i = 0; i < value.length(); i++) {
+        string ch = value.substr(i, 1);
+        if (!escaping) {
+            if (ch == "\\") {
+                escaping = true;
+                continue;
+            }
+            result += ch;
+            continue;
+        }
+
+        if (ch == "n") {
+            result += "\n";
+        } else if (ch == "r") {
+            result += "\r";
+        } else if (ch == "t") {
+            result += "\t";
+        } else {
+            result += ch;
+        }
+        escaping = false;
+    }
+
+    if (escaping)
+        result += "\\";
+
+    return result;
+}
+
+bool i18n_parse_catalog_line(const string& in lineText, string& out key, string& out value) {
+    key = "";
+    value = "";
+
+    string trimmed = i18n_trim_whitespace(lineText);
+    if (trimmed == "")
+        return false;
+    if (trimmed.substr(0, 1) == ";" || trimmed.substr(0, 1) == "#")
+        return false;
+
+    int separator = trimmed.find_first("=");
+    if (separator < 0)
+        return false;
+
+    string rawKey = i18n_trim_whitespace(trimmed.substr(0, separator));
+    string rawValue = "";
+    if (separator + 1 < int(trimmed.length())) {
+        rawValue = i18n_trim_whitespace(trimmed.substr(separator + 1));
+    }
+
+    if (rawKey == "")
+        return false;
+
+    key = rawKey;
+    value = i18n_unescape_catalog_value(rawValue);
+    return true;
+}
+
+bool i18n_load_catalog_file(const string& in filePath, dictionary @catalog) {
+    if (@catalog is null)
+        return false;
+
+    catalog.clear();
+    string data = "";
+    if (!i18n_read_file_text(filePath, data))
+        return false;
+
+    string[] lines = data.split("\n");
+    string currentSection = "";
+    for (uint i = 0; i < lines.length(); i++) {
+        string line = lines[i];
+        if (line.length() > 0 && line.substr(line.length() - 1) == "\r") {
+            line = line.substr(0, line.length() - 1);
+        }
+
+        string trimmed = i18n_trim_whitespace(line);
+        if (trimmed.length() >= 2 && trimmed.substr(0, 1) == "[" && trimmed.substr(trimmed.length() - 1) == "]") {
+            currentSection = i18n_trim_whitespace(trimmed.substr(1, trimmed.length() - 2));
+            continue;
+        }
+
+        string key = "";
+        string value = "";
+        if (!i18n_parse_catalog_line(trimmed, key, value))
+            continue;
+
+        if (currentSection != "") {
+            if (currentSection == "messages") {
+                // Keep message keys stable as msg.<id> so runtime template matching can resolve them directly.
+                if (key.find_first(".") < 0)
+                    key = currentSection + "." + key;
+            } else {
+                string sectionPrefix = currentSection + ".";
+                if (key.find_first(sectionPrefix) != 0)
+                    key = sectionPrefix + key;
+            }
+        }
+
+        catalog.set(key, value);
+    }
+
+    return catalog.get_size() > 0;
+}
+
+bool i18n_catalog_get_string(dictionary @catalog, const string& in key, string& out value) {
+    value = "";
+    if (@catalog is null)
+        return false;
+    if (catalog.get(key, value))
+        return true;
+
+    int valueInt = 0;
+    if (catalog.get(key, valueInt)) {
+        value = "" + valueInt;
+        return true;
+    }
+
+    double valueDouble = 0.0;
+    if (catalog.get(key, valueDouble)) {
+        value = "" + valueDouble;
+        return true;
+    }
+
+    bool valueBool = false;
+    if (catalog.get(key, valueBool)) {
+        value = valueBool ? "true" : "false";
+        return true;
+    }
+
+    return false;
+}
+
+bool i18n_has_placeholders(const string& in templateText) {
+    int open = templateText.find_first("{");
+    if (open < 0)
+        return false;
+    int close = templateText.find_first("}", open + 1);
+    return close > open;
+}
+
+int i18n_template_literal_length(const string& in templateText) {
+    int literalCount = 0;
+    bool inPlaceholder = false;
+
+    for (uint i = 0; i < templateText.length(); i++) {
+        string ch = templateText.substr(i, 1);
+        if (!inPlaceholder && ch == "{") {
+            inPlaceholder = true;
+            continue;
+        }
+        if (inPlaceholder && ch == "}") {
+            inPlaceholder = false;
+            continue;
+        }
+        if (!inPlaceholder) {
+            literalCount++;
+        }
+    }
+
+    return literalCount;
+}
+
+string i18n_lookup_key_with_fallback(const string& in key, const string& in defaultValue) {
+    string localized = "";
+    if (@i18nActiveCatalog !is null && i18n_catalog_get_string(i18nActiveCatalog, key, localized) && localized != "") {
+        return localized;
+    }
+
+    if (@i18nEnglishCatalog !is null && i18n_catalog_get_string(i18nEnglishCatalog, key, localized) && localized != "") {
+        return localized;
+    }
+
+    return defaultValue;
+}
+
+void i18n_rebuild_indexes() {
+    i18nExactEnglishToKey.clear();
+    i18nTemplateKeys.resize(0);
+    i18nTemplateEnglish.resize(0);
+
+    if (@i18nEnglishCatalog is null)
+        return;
+
+    string[] @keys = i18nEnglishCatalog.get_keys();
+    if (@keys is null)
+        return;
+
+    for (uint i = 0; i < keys.length(); i++) {
+        string key = keys[i];
+        if (key.find_first("meta.") == 0)
+            continue;
+
+        string english = "";
+        if (!i18n_catalog_get_string(i18nEnglishCatalog, key, english))
+            continue;
+        if (english == "")
+            continue;
+
+        if (i18n_has_placeholders(english)) {
+            if (i18n_template_literal_length(english) == 0)
+                continue;
+            i18nTemplateKeys.insert_last(key);
+            i18nTemplateEnglish.insert_last(english);
+        } else if (!i18nExactEnglishToKey.exists(english)) {
+            i18nExactEnglishToKey.set(english, key);
+        }
+    }
+}
+
+string tr(const string& in key) {
+    if (key == "")
+        return "";
+
+    string value = "";
+    if (@i18nActiveCatalog !is null && i18n_catalog_get_string(i18nActiveCatalog, key, value) && value != "")
+        return value;
+    if (@i18nEnglishCatalog !is null && i18n_catalog_get_string(i18nEnglishCatalog, key, value) && value != "")
+        return value;
+
+    if (!i18nMissingKeyLog.exists(key)) {
+        i18nMissingKeyLog.set(key, true);
+    }
+
+    return key;
+}
+
+string i18n_format_template(const string& in templateText, dictionary @args) {
+    string result = "";
+    uint cursor = 0;
+
+    while (cursor < templateText.length()) {
+        int open = templateText.find_first("{", cursor);
+        if (open < 0) {
+            result += templateText.substr(cursor);
+            break;
+        }
+
+        result += templateText.substr(cursor, open - cursor);
+        int close = templateText.find_first("}", open + 1);
+        if (close < 0) {
+            result += templateText.substr(open);
+            break;
+        }
+
+        string placeholder = templateText.substr(open + 1, close - open - 1);
+        string replacement = "";
+        if (!i18n_catalog_get_string(args, placeholder, replacement)) {
+            replacement = "{" + placeholder + "}";
+        }
+        result += replacement;
+        cursor = close + 1;
+    }
+
+    return result;
+}
+
+string trf(const string& in key, dictionary @args) {
+    string templateText = tr(key);
+    return i18n_format_template(templateText, args);
+}
+
+string trn(const string& in baseKey, int count, dictionary @args = null) {
+    string key = baseKey + ((count == 1) ? ".one" : ".other");
+
+    dictionary localArgs;
+    dictionary @argsHandle = @args;
+    if (@argsHandle is null) {
+        @argsHandle = @localArgs;
+    }
+    argsHandle.set("count", count);
+
+    return trf(key, argsHandle);
+}
+
+bool i18n_match_template(const string& in templateText, const string& in inputText, dictionary @captures) {
+    if (@captures is null)
+        return false;
+    captures.clear();
+
+    uint templateCursor = 0;
+    uint inputCursor = 0;
+
+    while (templateCursor < templateText.length()) {
+        int open = templateText.find_first("{", templateCursor);
+        if (open < 0) {
+            string tail = templateText.substr(templateCursor);
+            uint remaining = inputText.length() - inputCursor;
+            if (tail.length() != remaining)
+                return false;
+            if (tail.length() > 0 && inputText.substr(inputCursor, tail.length()) != tail)
+                return false;
+            inputCursor = inputText.length();
+            templateCursor = templateText.length();
+            break;
+        }
+
+        string literalBefore = templateText.substr(templateCursor, open - templateCursor);
+        if (literalBefore.length() > 0) {
+            if (inputCursor + literalBefore.length() > inputText.length())
+                return false;
+            if (inputText.substr(inputCursor, literalBefore.length()) != literalBefore)
+                return false;
+            inputCursor += literalBefore.length();
+        }
+
+        int close = templateText.find_first("}", open + 1);
+        if (close < 0)
+            return false;
+
+        string placeholder = templateText.substr(open + 1, close - open - 1);
+        if (placeholder == "")
+            return false;
+
+        int nextOpen = templateText.find_first("{", close + 1);
+        string nextLiteral = "";
+        if (nextOpen >= 0) {
+            nextLiteral = templateText.substr(close + 1, nextOpen - close - 1);
+        } else {
+            nextLiteral = templateText.substr(close + 1);
+        }
+
+        string captured = "";
+        if (nextLiteral == "") {
+            if (nextOpen >= 0)
+                return false;
+            if (inputCursor <= inputText.length()) {
+                captured = inputText.substr(inputCursor);
+            }
+            inputCursor = inputText.length();
+        } else {
+            int found = inputText.find_first(nextLiteral, inputCursor);
+            if (found < 0)
+                return false;
+            captured = inputText.substr(inputCursor, found - inputCursor);
+            inputCursor = found;
+        }
+
+        captures.set(placeholder, captured);
+        templateCursor = close + 1;
+    }
+
+    return inputCursor == inputText.length();
+}
+
+string i18n_translate_fragment_value(const string& in value) {
+    if (value == "" || activeLanguageCode == I18N_DEFAULT_LANGUAGE_CODE)
+        return value;
+
+    string key = "";
+    string fallbackValue = value;
+    if (!i18n_catalog_get_string(i18nExactEnglishToKey, value, key)) {
+        if (value.find_first("_") < 0)
+            return value;
+        string normalized = value;
+        normalized.replace("_", " ");
+        fallbackValue = normalized;
+        if (!i18n_catalog_get_string(i18nExactEnglishToKey, normalized, key))
+            return value;
+    }
+
+    return i18n_lookup_key_with_fallback(key, fallbackValue);
+}
+
+string i18n_translate_speech_message(const string& in message) {
+    if (message == "")
+        return message;
+    if (!i18nCatalogLoaded)
+        return message;
+    if (activeLanguageCode == I18N_DEFAULT_LANGUAGE_CODE)
+        return message;
+
+    string key = "";
+    if (i18n_catalog_get_string(i18nExactEnglishToKey, message, key)) {
+        return i18n_lookup_key_with_fallback(key, message);
+    }
+
+    for (uint i = 0; i < i18nTemplateEnglish.length(); i++) {
+        dictionary captures;
+        if (!i18n_match_template(i18nTemplateEnglish[i], message, captures))
+            continue;
+
+        string[] @captureKeys = captures.get_keys();
+        if (@captureKeys !is null) {
+            for (uint keyIndex = 0; keyIndex < captureKeys.length(); keyIndex++) {
+                string captureKey = captureKeys[keyIndex];
+                string captureValue = "";
+                if (!i18n_catalog_get_string(captures, captureKey, captureValue))
+                    continue;
+                captures.set(captureKey, i18n_translate_fragment_value(captureValue));
+            }
+        }
+
+        string localizedTemplate = i18n_lookup_key_with_fallback(i18nTemplateKeys[i], i18nTemplateEnglish[i]);
+        return i18n_format_template(localizedTemplate, captures);
+    }
+
+    return message;
+}
+
+string i18n_text(const string& in message) {
+    return i18n_translate_speech_message(message);
+}
+
+void i18n_translate_string_array_in_place(string[] &inout values) {
+    for (uint i = 0; i < values.length(); i++) {
+        values[i] = i18n_translate_speech_message(values[i]);
+    }
+}
+
+bool i18n_load_language(const string& in languageCode) {
+    if (@i18nActiveCatalog is null)
+        @i18nActiveCatalog = dictionary();
+
+    string normalized = i18n_trim_whitespace(languageCode);
+    if (normalized == "")
+        normalized = I18N_DEFAULT_LANGUAGE_CODE;
+
+    if (normalized == I18N_DEFAULT_LANGUAGE_CODE) {
+        i18nActiveCatalog.clear();
+        activeLanguageCode = I18N_DEFAULT_LANGUAGE_CODE;
+        i18nCatalogLoaded = true;
+        return true;
+    }
+
+    string catalogPath = I18N_LANGUAGE_DIRECTORY + "/" + normalized + ".ini";
+    dictionary loadedCatalog;
+    if (!i18n_load_catalog_file(catalogPath, loadedCatalog)) {
+        return false;
+    }
+
+    i18nActiveCatalog.clear();
+    string[] @loadedKeys = loadedCatalog.get_keys();
+    if (@loadedKeys !is null) {
+        for (uint i = 0; i < loadedKeys.length(); i++) {
+            string key = loadedKeys[i];
+            string value = "";
+            if (!i18n_catalog_get_string(loadedCatalog, key, value))
+                continue;
+            i18nActiveCatalog.set(key, value);
+        }
+    }
+
+    activeLanguageCode = normalized;
+    i18nCatalogLoaded = true;
+    return true;
+}
+
+void i18n_save_language_preference(const string& in languageCode) {
+    string code = i18n_trim_whitespace(languageCode);
+    if (code == "")
+        code = I18N_DEFAULT_LANGUAGE_CODE;
+
+    string content = I18N_LANGUAGE_PREF_KEY + "=" + code + "\n";
+    i18n_write_file_text(i18n_get_pref_file_path(), content);
+}
+
+string i18n_load_language_preference() {
+    string data = "";
+    if (!i18n_read_file_text(i18n_get_pref_file_path(), data))
+        return "";
+
+    string[] lines = data.split("\n");
+    for (uint i = 0; i < lines.length(); i++) {
+        string line = lines[i];
+        if (line.length() > 0 && line.substr(line.length() - 1) == "\r")
+            line = line.substr(0, line.length() - 1);
+
+        string key = "";
+        string value = "";
+        if (!i18n_parse_catalog_line(line, key, value))
+            continue;
+        if (key == I18N_LANGUAGE_PREF_KEY)
+            return i18n_trim_whitespace(value);
+    }
+
+    return "";
+}
+
+void i18n_get_available_languages(string[] &out languageCodes, string[] &out languageLabels) {
+    languageCodes.resize(0);
+    languageLabels.resize(0);
+
+    string[] @paths = glob(I18N_LANGUAGE_DIRECTORY + "/*.ini");
+    if (@paths is null)
+        return;
+
+    bool hasEnglish = false;
+
+    for (uint i = 0; i < paths.length(); i++) {
+        string fileName = i18n_get_path_basename(paths[i]);
+        string lowerFileName = fileName.lower();
+        if (lowerFileName.length() >= 13 && lowerFileName.substr(lowerFileName.length() - 13) == ".template.ini")
+            continue;
+        if (fileName.length() < 5)
+            continue;
+        if (fileName.substr(fileName.length() - 4).lower() != ".ini")
+            continue;
+
+        string code = fileName.substr(0, fileName.length() - 4);
+        if (code == "")
+            continue;
+
+        if (code.lower() == I18N_DEFAULT_LANGUAGE_CODE)
+            hasEnglish = true;
+
+        dictionary tempCatalog;
+        string label = code;
+        if (i18n_load_catalog_file(paths[i], tempCatalog)) {
+            string nativeName = "";
+            if (i18n_catalog_get_string(tempCatalog, "meta.native_name", nativeName) && nativeName != "") {
+                label = nativeName + " (" + code + ")";
+            } else if (i18n_catalog_get_string(tempCatalog, "meta.name", nativeName) && nativeName != "") {
+                label = nativeName + " (" + code + ")";
+            }
+        }
+
+        languageCodes.insert_last(code);
+        languageLabels.insert_last(label);
+    }
+
+    if (!hasEnglish) {
+        languageCodes.insert_last(I18N_DEFAULT_LANGUAGE_CODE);
+        languageLabels.insert_last(i18n_lookup_key_with_fallback("system.language.english_label", "English (en)"));
+    }
+}
+
+int i18n_find_language_index(const string[] @languageCodes, const string& in languageCode) {
+    if (@languageCodes is null || languageCodes.length() == 0)
+        return -1;
+
+    string target = i18n_trim_whitespace(languageCode).lower();
+    if (target == "")
+        return -1;
+
+    for (uint i = 0; i < languageCodes.length(); i++) {
+        if (languageCodes[i].lower() == target)
+            return i;
+    }
+    return -1;
+}
+
+int i18n_run_language_selection_menu(const string[] @languageCodes, const string[] @languageLabels,
+                                     int defaultIndex = 0) {
+    if (@languageCodes is null || @languageLabels is null)
+        return -1;
+    if (languageCodes.length() == 0 || languageLabels.length() == 0)
+        return -1;
+
+    int selection = defaultIndex;
+    if (selection < 0 || selection >= int(languageLabels.length()))
+        selection = 0;
+
+    string prompt = tr("system.language.select_prompt");
+    if (prompt.length() > 0 && prompt.substr(prompt.length() - 1) == ".") {
+        prompt = prompt.substr(0, prompt.length() - 1);
+    }
+    if (prompt != "") {
+        speak_with_history(prompt + " " + languageLabels[selection], true);
+    } else {
+        speak_with_history(languageLabels[selection], true);
+    }
+
+    while (true) {
+        wait(5);
+        handle_global_volume_keys();
+
+        if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
+            selection++;
+            if (selection >= int(languageLabels.length()))
+                selection = 0;
+            speak_with_history(languageLabels[selection], true);
+        }
+
+        if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
+            selection--;
+            if (selection < 0)
+                selection = languageLabels.length() - 1;
+            speak_with_history(languageLabels[selection], true);
+        }
+
+        if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
+            return selection;
+        }
+
+        if (key_pressed(KEY_ESCAPE)) {
+            exit();
+        }
+    }
+
+    return selection;
+}
+
+bool i18n_load_english_catalog() {
+    if (@i18nEnglishCatalog is null)
+        @i18nEnglishCatalog = dictionary();
+
+    if (!i18n_load_catalog_file(I18N_ENGLISH_CATALOG_PATH, i18nEnglishCatalog)) {
+        i18nEnglishCatalog.clear();
+        i18nEnglishCatalog.set("system.language.select_prompt", "Select your language.");
+        i18nEnglishCatalog.set("system.language.selected", "Language set to {language}.");
+        i18nEnglishCatalog.set("system.ui.window_title", "Draugnorak");
+    }
+
+    i18n_rebuild_indexes();
+    return i18nEnglishCatalog.get_size() > 0;
+}
+
+void i18n_init() {
+    if (i18nInitialized)
+        return;
+    i18nInitialized = true;
+
+    i18n_load_english_catalog();
+    speech_history_set_message_transform_callback(i18n_translate_speech_message);
+    ui_set_text_transform_callback(i18n_translate_speech_message);
+
+    string[] languageCodes;
+    string[] languageLabels;
+    i18n_get_available_languages(languageCodes, languageLabels);
+
+    string preferredLanguage = i18n_load_language_preference();
+    int preferredIndex = i18n_find_language_index(languageCodes, preferredLanguage);
+    bool promptedForLanguage = false;
+
+    if (preferredIndex < 0) {
+        promptedForLanguage = true;
+        int englishIndex = i18n_find_language_index(languageCodes, I18N_DEFAULT_LANGUAGE_CODE);
+        if (englishIndex < 0)
+            englishIndex = 0;
+        preferredIndex = i18n_run_language_selection_menu(languageCodes, languageLabels, englishIndex);
+    }
+
+    string chosenLanguage = I18N_DEFAULT_LANGUAGE_CODE;
+    if (preferredIndex >= 0 && preferredIndex < int(languageCodes.length())) {
+        chosenLanguage = languageCodes[preferredIndex];
+    }
+
+    if (!i18n_load_language(chosenLanguage)) {
+        i18n_load_language(I18N_DEFAULT_LANGUAGE_CODE);
+        chosenLanguage = I18N_DEFAULT_LANGUAGE_CODE;
+        promptedForLanguage = true;
+    }
+
+    i18n_save_language_preference(chosenLanguage);
+
+    if (promptedForLanguage) {
+        dictionary args;
+        string selectedLabel = chosenLanguage;
+        int selectedLanguageIndex = i18n_find_language_index(languageCodes, chosenLanguage);
+        if (selectedLanguageIndex >= 0 && selectedLanguageIndex < int(languageLabels.length())) {
+            selectedLabel = languageLabels[selectedLanguageIndex];
+        }
+        args.set("language", selectedLabel);
+        speak_with_history(trf("system.language.selected", args), true);
+    }
+}

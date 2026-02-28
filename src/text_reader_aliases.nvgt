@@ -1,13 +1,13 @@
 // Compatibility aliases that keep legacy text_reader* callsites unchanged.
 // file_viewer* is provided by libstorm-nvgt/docs_browser.nvgt.
 string text_reader(string content, string title = "Text Reader", bool readOnly = true) {
-    return file_viewer(content, title, readOnly);
+    return file_viewer(content, i18n_text(title), readOnly);
 }
 
 string text_reader_lines(string[] lines, string title = "Text Reader", bool readOnly = true) {
-    return file_viewer_lines(lines, title, readOnly);
+    return file_viewer_lines(lines, i18n_text(title), readOnly);
 }
 
 string text_reader_file(string filePath, string title = "", bool readOnly = true) {
-    return file_viewer_file(filePath, title, readOnly);
+    return file_viewer_file(filePath, i18n_text(title), readOnly);
 }

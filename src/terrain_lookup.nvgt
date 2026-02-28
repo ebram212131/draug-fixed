@@ -4,14 +4,17 @@ string get_terrain_at_position(int posX) {
         return "water";
     }
 
-    MountainRange@ mountain = get_mountain_at(posX);
+    MountainRange @mountain = get_mountain_at(posX);
     if (mountain !is null) {
         return mountain.get_terrain_at(posX);
     }
 
-    if (posX <= BASE_END) return "wood";
-    if (posX <= GRASS_END) return "grass";
-    if (posX <= GRAVEL_END) return "gravel";
+    if (posX <= BASE_END)
+        return "wood";
+    if (posX <= GRASS_END)
+        return "grass";
+    if (posX <= GRAVEL_END)
+        return "gravel";
 
     int index = posX - expanded_area_start;
     if (index >= 0 && index < int(expanded_terrain_types.length())) {

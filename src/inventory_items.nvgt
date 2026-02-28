@@ -70,8 +70,10 @@ int get_personal_stack_limit() {
 }
 
 int get_storage_stack_limit() {
-    if (storage_level <= STORAGE_LEVEL_BASE) return BASE_STORAGE_START_MAX;
-    if (storage_level == STORAGE_LEVEL_UPGRADE_1) return BASE_STORAGE_UPGRADE_1_MAX;
+    if (storage_level <= STORAGE_LEVEL_BASE)
+        return BASE_STORAGE_START_MAX;
+    if (storage_level == STORAGE_LEVEL_UPGRADE_1)
+        return BASE_STORAGE_UPGRADE_1_MAX;
     return BASE_STORAGE_UPGRADE_2_MAX;
 }
 
@@ -79,58 +81,63 @@ int get_arrow_limit() {
     // Quiver required to hold arrows
     // Each quiver holds 12 arrows
     int quivers = get_personal_count(ITEM_QUIVERS);
-    if (quivers == 0) return 0;
+    if (quivers == 0)
+        return 0;
     return quivers * ARROW_CAPACITY_PER_QUIVER;
 }
 
 void clamp_arrows_to_quiver_limit() {
     int maxArrows = get_arrow_limit();
     int currentArrows = get_personal_count(ITEM_ARROWS);
-    if (currentArrows <= maxArrows) return;
+    if (currentArrows <= maxArrows)
+        return;
 
     set_personal_count(ITEM_ARROWS, maxArrows);
     if (maxArrows == 0) {
-        speak_with_history("You need a quiver to carry arrows.", true);
+        speak_need_quiver_for_arrows();
     } else {
-        speak_with_history("You can only carry " + maxArrows + " arrows with your current quivers.", true);
+        dictionary arrowArgs;
+        arrowArgs.set("max", maxArrows);
+        speak_with_history(trf("system.inventory.max_arrows_with_quivers", arrowArgs), true);
     }
 }
 
 string get_equipment_name(int equip_type) {
-    if (equip_type == EQUIP_SPEAR) return "Spear";
-    if (equip_type == EQUIP_AXE) return "Stone Axe";
-    if (equip_type == EQUIP_SLING) return "Sling";
-    if (equip_type == EQUIP_BOW) return "Bow";
-    if (equip_type == EQUIP_HAT) return "Skin Hat";
-    if (equip_type == EQUIP_GLOVES) return "Skin Gloves";
-    if (equip_type == EQUIP_PANTS) return "Skin Pants";
-    if (equip_type == EQUIP_TUNIC) return "Skin Tunic";
-    if (equip_type == EQUIP_MOCCASINS) return "Moccasins";
-    if (equip_type == EQUIP_POUCH) return "Skin Pouch";
-    if (equip_type == EQUIP_BACKPACK) return "Backpack";
-    if (equip_type == EQUIP_FISHING_POLE) return "Fishing Pole";
-    return "Unknown";
+    return get_base_equipment_name(equip_type);
 }
 
 bool equipment_available(int equip_type) {
     // Check unruned items first, then runed versions
-    if (equip_type == EQUIP_SPEAR) return get_personal_count(ITEM_SPEARS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_AXE) return get_personal_count(ITEM_AXES) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_SLING) return get_personal_count(ITEM_SLINGS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_BOW) return get_personal_count(ITEM_BOWS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_HAT) return get_personal_count(ITEM_SKIN_HATS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_GLOVES) return get_personal_count(ITEM_SKIN_GLOVES) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_PANTS) return get_personal_count(ITEM_SKIN_PANTS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_TUNIC) return get_personal_count(ITEM_SKIN_TUNICS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_MOCCASINS) return get_personal_count(ITEM_MOCCASINS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_POUCH) return get_personal_count(ITEM_SKIN_POUCHES) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_BACKPACK) return get_personal_count(ITEM_BACKPACKS) > 0 || has_any_runed_version(equip_type);
-    if (equip_type == EQUIP_FISHING_POLE) return get_personal_count(ITEM_FISHING_POLES) > 0;
+    if (equip_type == EQUIP_SPEAR)
+        return get_personal_count(ITEM_SPEARS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_AXE)
+        return get_personal_count(ITEM_AXES) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_SLING)
+        return get_personal_count(ITEM_SLINGS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_BOW)
+        return get_personal_count(ITEM_BOWS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_HAT)
+        return get_personal_count(ITEM_SKIN_HATS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_GLOVES)
+        return get_personal_count(ITEM_SKIN_GLOVES) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_PANTS)
+        return get_personal_count(ITEM_SKIN_PANTS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_TUNIC)
+        return get_personal_count(ITEM_SKIN_TUNICS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_MOCCASINS)
+        return get_personal_count(ITEM_MOCCASINS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_POUCH)
+        return get_personal_count(ITEM_SKIN_POUCHES) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_BACKPACK)
+        return get_personal_count(ITEM_BACKPACKS) > 0 || has_any_runed_version(equip_type);
+    if (equip_type == EQUIP_FISHING_POLE)
+        return get_personal_count(ITEM_FISHING_POLES) > 0;
     return false;
 }
 
 void equip_equipment_type(int equip_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW || equip_type == EQUIP_FISHING_POLE) {
+    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW ||
+        equip_type == EQUIP_FISHING_POLE) {
         spear_equipped = (equip_type == EQUIP_SPEAR);
         axe_equipped = (equip_type == EQUIP_AXE);
         sling_equipped = (equip_type == EQUIP_SLING);
@@ -139,28 +146,47 @@ void equip_equipment_type(int equip_type) {
         return;
     }
 
-    if (equip_type == EQUIP_HAT) equipped_head = EQUIP_HAT;
-    else if (equip_type == EQUIP_TUNIC) equipped_torso = EQUIP_TUNIC;
-    else if (equip_type == EQUIP_GLOVES) equipped_hands = EQUIP_GLOVES;
-    else if (equip_type == EQUIP_PANTS) equipped_legs = EQUIP_PANTS;
-    else if (equip_type == EQUIP_MOCCASINS) equipped_feet = EQUIP_MOCCASINS;
-    else if (equip_type == EQUIP_POUCH) equipped_arms = EQUIP_POUCH;
-    else if (equip_type == EQUIP_BACKPACK) equipped_arms = EQUIP_BACKPACK;
+    if (equip_type == EQUIP_HAT)
+        equipped_head = EQUIP_HAT;
+    else if (equip_type == EQUIP_TUNIC)
+        equipped_torso = EQUIP_TUNIC;
+    else if (equip_type == EQUIP_GLOVES)
+        equipped_hands = EQUIP_GLOVES;
+    else if (equip_type == EQUIP_PANTS)
+        equipped_legs = EQUIP_PANTS;
+    else if (equip_type == EQUIP_MOCCASINS)
+        equipped_feet = EQUIP_MOCCASINS;
+    else if (equip_type == EQUIP_POUCH)
+        equipped_arms = EQUIP_POUCH;
+    else if (equip_type == EQUIP_BACKPACK)
+        equipped_arms = EQUIP_BACKPACK;
 }
 
 bool equipment_is_equipped(int equip_type) {
-    if (equip_type == EQUIP_SPEAR) return spear_equipped;
-    if (equip_type == EQUIP_AXE) return axe_equipped;
-    if (equip_type == EQUIP_SLING) return sling_equipped;
-    if (equip_type == EQUIP_BOW) return bow_equipped;
-    if (equip_type == EQUIP_FISHING_POLE) return fishing_pole_equipped;
-    if (equip_type == EQUIP_HAT) return equipped_head == EQUIP_HAT;
-    if (equip_type == EQUIP_TUNIC) return equipped_torso == EQUIP_TUNIC;
-    if (equip_type == EQUIP_GLOVES) return equipped_hands == EQUIP_GLOVES;
-    if (equip_type == EQUIP_PANTS) return equipped_legs == EQUIP_PANTS;
-    if (equip_type == EQUIP_MOCCASINS) return equipped_feet == EQUIP_MOCCASINS;
-    if (equip_type == EQUIP_POUCH) return equipped_arms == EQUIP_POUCH;
-    if (equip_type == EQUIP_BACKPACK) return equipped_arms == EQUIP_BACKPACK;
+    if (equip_type == EQUIP_SPEAR)
+        return spear_equipped;
+    if (equip_type == EQUIP_AXE)
+        return axe_equipped;
+    if (equip_type == EQUIP_SLING)
+        return sling_equipped;
+    if (equip_type == EQUIP_BOW)
+        return bow_equipped;
+    if (equip_type == EQUIP_FISHING_POLE)
+        return fishing_pole_equipped;
+    if (equip_type == EQUIP_HAT)
+        return equipped_head == EQUIP_HAT;
+    if (equip_type == EQUIP_TUNIC)
+        return equipped_torso == EQUIP_TUNIC;
+    if (equip_type == EQUIP_GLOVES)
+        return equipped_hands == EQUIP_GLOVES;
+    if (equip_type == EQUIP_PANTS)
+        return equipped_legs == EQUIP_PANTS;
+    if (equip_type == EQUIP_MOCCASINS)
+        return equipped_feet == EQUIP_MOCCASINS;
+    if (equip_type == EQUIP_POUCH)
+        return equipped_arms == EQUIP_POUCH;
+    if (equip_type == EQUIP_BACKPACK)
+        return equipped_arms == EQUIP_BACKPACK;
     return false;
 }
 
@@ -194,11 +220,16 @@ void unequip_equipment_type(int equip_type) {
 
 void update_max_health_from_equipment() {
     int bonus = 0;
-    if (equipped_head == EQUIP_HAT) bonus += HAT_MAX_HEALTH_BONUS;
-    if (equipped_hands == EQUIP_GLOVES) bonus += GLOVES_MAX_HEALTH_BONUS;
-    if (equipped_legs == EQUIP_PANTS) bonus += PANTS_MAX_HEALTH_BONUS;
-    if (equipped_torso == EQUIP_TUNIC) bonus += TUNIC_MAX_HEALTH_BONUS;
-    if (equipped_feet == EQUIP_MOCCASINS) bonus += MOCCASINS_MAX_HEALTH_BONUS;
+    if (equipped_head == EQUIP_HAT)
+        bonus += HAT_MAX_HEALTH_BONUS;
+    if (equipped_hands == EQUIP_GLOVES)
+        bonus += GLOVES_MAX_HEALTH_BONUS;
+    if (equipped_legs == EQUIP_PANTS)
+        bonus += PANTS_MAX_HEALTH_BONUS;
+    if (equipped_torso == EQUIP_TUNIC)
+        bonus += TUNIC_MAX_HEALTH_BONUS;
+    if (equipped_feet == EQUIP_MOCCASINS)
+        bonus += MOCCASINS_MAX_HEALTH_BONUS;
     max_health = base_max_health + bonus;
     if (player_health > max_health) {
         player_health = max_health;
@@ -214,25 +245,37 @@ void update_max_health_from_equipment() {
     // Apply blessing bonus on top of existing speed
     if (blessing_speed_active) {
         int blessing_bonus = BASE_WALK_SPEED - BLESSING_WALK_SPEED;
-        if (blessing_bonus < 0) blessing_bonus = 0;
+        if (blessing_bonus < 0)
+            blessing_bonus = 0;
         walk_speed -= blessing_bonus;
     }
 
     // Ensure minimum walk speed
-    if (walk_speed < 200) walk_speed = 200;
+    if (walk_speed < 200)
+        walk_speed = 200;
 }
 
 int get_quick_slot_key() {
-    if (key_pressed(KEY_1)) return 1;
-    if (key_pressed(KEY_2)) return 2;
-    if (key_pressed(KEY_3)) return 3;
-    if (key_pressed(KEY_4)) return 4;
-    if (key_pressed(KEY_5)) return 5;
-    if (key_pressed(KEY_6)) return 6;
-    if (key_pressed(KEY_7)) return 7;
-    if (key_pressed(KEY_8)) return 8;
-    if (key_pressed(KEY_9)) return 9;
-    if (key_pressed(KEY_0)) return 0;
+    if (key_pressed(KEY_1))
+        return 1;
+    if (key_pressed(KEY_2))
+        return 2;
+    if (key_pressed(KEY_3))
+        return 3;
+    if (key_pressed(KEY_4))
+        return 4;
+    if (key_pressed(KEY_5))
+        return 5;
+    if (key_pressed(KEY_6))
+        return 6;
+    if (key_pressed(KEY_7))
+        return 7;
+    if (key_pressed(KEY_8))
+        return 8;
+    if (key_pressed(KEY_9))
+        return 9;
+    if (key_pressed(KEY_0))
+        return 0;
     return -1;
 }
 
@@ -279,26 +322,46 @@ string get_equipment_display_name_with_rune(int equip_type, int rune_type) {
 }
 
 bool is_breakable_item_type(int itemType) {
-    if (is_runed_item_type(itemType)) return true;
-    if (itemType == ITEM_SPEARS) return true;
-    if (itemType == ITEM_SLINGS) return true;
-    if (itemType == ITEM_AXES) return true;
-    if (itemType == ITEM_SNARES) return true;
-    if (itemType == ITEM_KNIVES) return true;
-    if (itemType == ITEM_FISHING_POLES) return true;
-    if (itemType == ITEM_SKIN_HATS) return true;
-    if (itemType == ITEM_SKIN_GLOVES) return true;
-    if (itemType == ITEM_SKIN_PANTS) return true;
-    if (itemType == ITEM_SKIN_TUNICS) return true;
-    if (itemType == ITEM_MOCCASINS) return true;
-    if (itemType == ITEM_SKIN_POUCHES) return true;
-    if (itemType == ITEM_ROPES) return true;
-    if (itemType == ITEM_REED_BASKETS) return true;
-    if (itemType == ITEM_CLAY_POTS) return true;
-    if (itemType == ITEM_BOWS) return true;
-    if (itemType == ITEM_QUIVERS) return true;
-    if (itemType == ITEM_BACKPACKS) return true;
-    if (itemType == ITEM_CANOES) return true;
+    if (is_runed_item_type(itemType))
+        return true;
+    if (itemType == ITEM_SPEARS)
+        return true;
+    if (itemType == ITEM_SLINGS)
+        return true;
+    if (itemType == ITEM_AXES)
+        return true;
+    if (itemType == ITEM_SNARES)
+        return true;
+    if (itemType == ITEM_KNIVES)
+        return true;
+    if (itemType == ITEM_FISHING_POLES)
+        return true;
+    if (itemType == ITEM_SKIN_HATS)
+        return true;
+    if (itemType == ITEM_SKIN_GLOVES)
+        return true;
+    if (itemType == ITEM_SKIN_PANTS)
+        return true;
+    if (itemType == ITEM_SKIN_TUNICS)
+        return true;
+    if (itemType == ITEM_MOCCASINS)
+        return true;
+    if (itemType == ITEM_SKIN_POUCHES)
+        return true;
+    if (itemType == ITEM_ROPES)
+        return true;
+    if (itemType == ITEM_REED_BASKETS)
+        return true;
+    if (itemType == ITEM_CLAY_POTS)
+        return true;
+    if (itemType == ITEM_BOWS)
+        return true;
+    if (itemType == ITEM_QUIVERS)
+        return true;
+    if (itemType == ITEM_BACKPACKS)
+        return true;
+    if (itemType == ITEM_CANOES)
+        return true;
     return false;
 }
 
@@ -312,12 +375,15 @@ string get_breakable_item_name(int itemType) {
     return get_item_label_singular(itemType);
 }
 
-void get_breakable_personal_item_types(int[]@ items) {
-    if (@items == null) return;
+void get_breakable_personal_item_types(int[] @items) {
+    if (@items == null)
+        return;
     items.resize(0);
     for (int itemType = 0; itemType < ITEM_COUNT; itemType++) {
-        if (!is_breakable_item_type(itemType)) continue;
-        if (get_personal_count(itemType) <= 0) continue;
+        if (!is_breakable_item_type(itemType))
+            continue;
+        if (get_personal_count(itemType) <= 0)
+            continue;
         items.insert_last(itemType);
     }
 
@@ -329,7 +395,8 @@ void get_breakable_personal_item_types(int[]@ items) {
         for (uint j = 0; j < runeTypes.length(); j++) {
             int runeType = runeTypes[j];
             int runedCount = get_runed_item_count(equipType, runeType);
-            if (runedCount <= 0) continue;
+            if (runedCount <= 0)
+                continue;
             int encoded = encode_runed_item_type(equipType, runeType);
             items.insert_last(encoded);
         }
@@ -342,7 +409,8 @@ bool remove_breakable_personal_item(int itemType) {
         int runeType = 0;
         decode_runed_item_type(itemType, equipType, runeType);
         int current = get_runed_item_count(equipType, runeType);
-        if (current <= 0) return false;
+        if (current <= 0)
+            return false;
         remove_runed_item(equipType, runeType);
         if (get_runed_item_count(equipType, runeType) <= 0 && get_equipped_rune_for_slot(equipType) == runeType) {
             clear_equipped_rune_for_slot(equipType);
@@ -350,19 +418,24 @@ bool remove_breakable_personal_item(int itemType) {
         return true;
     }
 
-    if (!is_breakable_item_type(itemType)) return false;
-    if (get_personal_count(itemType) <= 0) return false;
+    if (!is_breakable_item_type(itemType))
+        return false;
+    if (get_personal_count(itemType) <= 0)
+        return false;
     add_personal_count(itemType, -1);
     return true;
 }
 
 bool try_consume_heal_scroll() {
-    if (player_health > 0) return false;
-    if (get_personal_count(ITEM_HEAL_SCROLL) <= 0) return false;
+    if (player_health > 0)
+        return false;
+    if (get_personal_count(ITEM_HEAL_SCROLL) <= 0)
+        return false;
 
     add_personal_count(ITEM_HEAL_SCROLL, -1);
     player_health = max_health / 2;
-    if (player_health < 1) player_health = 1;
+    if (player_health < 1)
+        player_health = 1;
     p.play_stationary("sounds/actions/heal_scroll.ogg", false);
     return true;
 }
@@ -386,7 +459,9 @@ void activate_quick_slot(int slot_index) {
             int count = get_item_count_for_type(item_type);
             speak_with_history(get_item_count_label(item_type, count) + ".", true);
         } else {
-            speak_with_history("No item bound to slot " + slot_index + ".", true);
+            dictionary args;
+            args.set("slot", slot_index);
+            speak_with_history(trf("system.quick_slot.no_item_bound", args), true);
         }
         return;
     }
@@ -394,35 +469,41 @@ void activate_quick_slot(int slot_index) {
     if (equipment_is_equipped(equip_type)) {
         if (get_equipped_rune_for_slot(equip_type) != rune_type) {
             if (rune_type != RUNE_NONE && get_runed_item_count(equip_type, rune_type) <= 0) {
-                speak_with_history("Item not available.", true);
+                speak_with_history(tr("system.inventory.item_not_available"), true);
                 return;
             }
             set_equipped_rune_for_slot(equip_type, rune_type);
             update_max_health_from_equipment();
-            speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " equipped.", true);
+            dictionary equip_args;
+            equip_args.set("name", get_equipment_display_name_with_rune(equip_type, rune_type));
+            speak_with_history(trf("system.equipment.equipped", equip_args), true);
             return;
         }
         unequip_equipment_type(equip_type);
         clear_equipped_rune_for_slot(equip_type);
         update_max_health_from_equipment();
-        speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " unequipped.", true);
+        dictionary unequip_args;
+        unequip_args.set("name", get_equipment_display_name_with_rune(equip_type, rune_type));
+        speak_with_history(trf("system.equipment.unequipped", unequip_args), true);
         return;
     }
 
     if (rune_type != RUNE_NONE) {
         if (get_runed_item_count(equip_type, rune_type) <= 0) {
-            speak_with_history("Item not available.", true);
+            speak_with_history(tr("system.inventory.item_not_available"), true);
             return;
         }
     } else if (!equipment_available(equip_type)) {
-        speak_with_history("Item not available.", true);
+        speak_with_history(tr("system.inventory.item_not_available"), true);
         return;
     }
 
     equip_equipment_type(equip_type);
     set_equipped_rune_for_slot(equip_type, rune_type);
     update_max_health_from_equipment();
-    speak_with_history(get_equipment_display_name_with_rune(equip_type, rune_type) + " equipped.", true);
+    dictionary equip_args;
+    equip_args.set("name", get_equipment_display_name_with_rune(equip_type, rune_type));
+    speak_with_history(trf("system.equipment.equipped", equip_args), true);
 }
 
 void check_quick_slot_keys() {
@@ -433,61 +514,81 @@ void check_quick_slot_keys() {
 }
 
 int add_to_stack(int current, int amount) {
-    if (amount <= 0) return 0;
+    if (amount <= 0)
+        return 0;
     int space = get_personal_stack_limit() - current;
-    if (space <= 0) return 0;
-    if (amount > space) return space;
+    if (space <= 0)
+        return 0;
+    if (amount > space)
+        return space;
     return amount;
 }
 
 string format_favor(double value) {
-    if (value < 0) value = 0;
+    if (value < 0)
+        value = 0;
     int scaled = int((value * 100.0) + 0.5);
     int wholePart = scaled / 100;
     int fractionalPart = scaled % 100;
 
-    if (fractionalPart <= 0) return "" + wholePart;
-    if (fractionalPart < 10) return wholePart + ".0" + fractionalPart;
-    if (fractionalPart % 10 == 0) return wholePart + "." + (fractionalPart / 10);
+    if (fractionalPart <= 0)
+        return "" + wholePart;
+    if (fractionalPart < 10)
+        return wholePart + ".0" + fractionalPart;
+    if (fractionalPart % 10 == 0)
+        return wholePart + "." + (fractionalPart / 10);
     return wholePart + "." + fractionalPart;
 }
 
 string get_equipped_weapon_name() {
-    if (spear_equipped) return "Spear";
-    if (axe_equipped) return "Stone Axe";
-    if (sling_equipped) return "Sling";
-    if (bow_equipped) return "Bow";
-    if (fishing_pole_equipped) return "Fishing Pole";
-    return "None";
+    if (spear_equipped)
+        return get_base_equipment_name(EQUIP_SPEAR);
+    if (axe_equipped)
+        return get_base_equipment_name(EQUIP_AXE);
+    if (sling_equipped)
+        return get_base_equipment_name(EQUIP_SLING);
+    if (bow_equipped)
+        return get_base_equipment_name(EQUIP_BOW);
+    if (fishing_pole_equipped)
+        return get_base_equipment_name(EQUIP_FISHING_POLE);
+    return i18n_lookup_key_with_fallback("system.equipment.name.none", "None");
 }
 
 string get_speed_status() {
-    string status = "";
     int rune_bonus = get_total_rune_walk_speed_bonus();
 
     if (blessing_speed_active) {
-        status = "blessed";
-    } else if (equipped_feet == EQUIP_MOCCASINS && rune_bonus > 0) {
-        status = "boosted by moccasins and runes";
-    } else if (equipped_feet == EQUIP_MOCCASINS) {
-        status = "boosted by moccasins";
-    } else if (rune_bonus > 0) {
-        status = "boosted by runes";
-    } else {
-        status = "normal";
+        return i18n_lookup_key_with_fallback("system.character.speed.blessed", "blessed");
     }
-    return status;
+    if (equipped_feet == EQUIP_MOCCASINS && rune_bonus > 0) {
+        return i18n_lookup_key_with_fallback(
+            "system.character.speed.boosted_moccasins_and_runes", "boosted by moccasins and runes");
+    }
+    if (equipped_feet == EQUIP_MOCCASINS) {
+        return i18n_lookup_key_with_fallback("system.character.speed.boosted_moccasins", "boosted by moccasins");
+    }
+    if (rune_bonus > 0) {
+        return i18n_lookup_key_with_fallback("system.character.speed.boosted_runes", "boosted by runes");
+    }
+    return i18n_lookup_key_with_fallback("system.character.speed.normal", "normal");
 }
 
 void cleanup_equipment_after_inventory_change() {
-    if (!equipment_available(EQUIP_SPEAR)) spear_equipped = false;
-    if (!equipment_available(EQUIP_AXE)) axe_equipped = false;
-    if (!equipment_available(EQUIP_SLING)) sling_equipped = false;
-    if (!equipment_available(EQUIP_BOW)) bow_equipped = false;
-    if (!equipment_available(EQUIP_FISHING_POLE)) fishing_pole_equipped = false;
+    if (!equipment_available(EQUIP_SPEAR))
+        spear_equipped = false;
+    if (!equipment_available(EQUIP_AXE))
+        axe_equipped = false;
+    if (!equipment_available(EQUIP_SLING))
+        sling_equipped = false;
+    if (!equipment_available(EQUIP_BOW))
+        bow_equipped = false;
+    if (!equipment_available(EQUIP_FISHING_POLE))
+        fishing_pole_equipped = false;
 
-    bool any_weapon_equipped = spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
-    if (!any_weapon_equipped) equipped_weapon_rune = RUNE_NONE;
+    bool any_weapon_equipped =
+        spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
+    if (!any_weapon_equipped)
+        equipped_weapon_rune = RUNE_NONE;
 
     if (!equipment_available(EQUIP_HAT)) {
         equipped_head = EQUIP_NONE;

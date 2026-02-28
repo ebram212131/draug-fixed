@@ -1,14 +1,7 @@
 // Skeletal Bard quest game
-string[] skeletalBardNotes = {
-    "sounds/quests/bone1.ogg",
-    "sounds/quests/bone2.ogg",
-    "sounds/quests/bone3.ogg",
-    "sounds/quests/bone4.ogg",
-    "sounds/quests/bone5.ogg",
-    "sounds/quests/bone6.ogg",
-    "sounds/quests/bone7.ogg",
-    "sounds/quests/bone8.ogg"
-};
+string[] skeletalBardNotes = {"sounds/quests/bone1.ogg", "sounds/quests/bone2.ogg", "sounds/quests/bone3.ogg",
+                              "sounds/quests/bone4.ogg", "sounds/quests/bone5.ogg", "sounds/quests/bone6.ogg",
+                              "sounds/quests/bone7.ogg", "sounds/quests/bone8.ogg"};
 
 void play_skeletal_bard_note() {
     int noteIndex = random(0, skeletalBardNotes.length() - 1);
@@ -17,7 +10,9 @@ void play_skeletal_bard_note() {
 
 int select_note_count(int minNotes, int maxNotes, int startValue) {
     int selection = startValue;
-    speak_with_history("Select number of notes. " + selection + ".", true);
+    dictionary selectArgs;
+    selectArgs.set("selection", selection);
+    speak_with_history(trf("system.quest.skeletal_bard.select_notes", selectArgs), true);
 
     while (true) {
         wait(5);
@@ -26,12 +21,14 @@ int select_note_count(int minNotes, int maxNotes, int startValue) {
         }
 
         if (key_pressed(KEY_UP)) {
-            if (selection < maxNotes) selection++;
+            if (selection < maxNotes)
+                selection++;
             speak_with_history("" + selection + ".", true);
         }
 
         if (key_pressed(KEY_DOWN)) {
-            if (selection > minNotes) selection--;
+            if (selection > minNotes)
+                selection--;
             speak_with_history("" + selection + ".", true);
         }
 
@@ -50,13 +47,14 @@ int run_skeletal_bard() {
     instructions.insert_last("Listen to the melody and count the notes.");
     instructions.insert_last("");
     instructions.insert_last("How to play:");
-    instructions.insert_last("  - After the tune, choose the number of notes");
-    instructions.insert_last("  - Use Up/Down to change the number");
-    instructions.insert_last("  - Press Enter to confirm");
-    instructions.insert_last("  - There are 5 rounds, up to 4 points each");
+    instructions.insert_last("- After the tune, choose the number of notes");
+    instructions.insert_last("- Use Up/Down to change the number");
+    instructions.insert_last("- Press Enter to confirm");
+    instructions.insert_last("- There are 5 rounds, up to 4 points each");
     instructions.insert_last("");
     instructions.insert_last("Close this screen to begin.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     wait(500);
 
@@ -78,13 +76,19 @@ int run_skeletal_bard() {
             return 0;
         }
         int diff = length - guess;
-        if (diff < 0) diff = -diff;
+        if (diff < 0)
+            diff = -diff;
 
         int points = 4 - diff;
-        if (points < 0) points = 0;
+        if (points < 0)
+            points = 0;
         score += points;
 
-        speak_with_history("You entered " + guess + " notes and the actual number was " + length + ". " + points + " points. Press Enter to continue.", true);
+        dictionary roundResultArgs;
+        roundResultArgs.set("guess", guess);
+        roundResultArgs.set("actual", length);
+        roundResultArgs.set("points", points);
+        speak_with_history(trf("system.quest.skeletal_bard.round_result", roundResultArgs), true);
         while (true) {
             wait(5);
             handle_global_volume_keys();
@@ -97,6 +101,8 @@ int run_skeletal_bard() {
         }
     }
 
-    speak_with_history("Skeletal Bard complete. Your score for all five tunes is " + score + ".", true);
+    dictionary bardSummaryArgs;
+    bardSummaryArgs.set("score", score);
+    speak_with_history(trf("system.quest.skeletal_bard.complete_score", bardSummaryArgs), true);
     return score;
 }

@@ -7,8 +7,8 @@ void check_action_menu(int x) {
     }
 }
 
-WorldSnare@ get_snare_within_range(int pos, int range) {
-    WorldSnare@ nearest = null;
+WorldSnare @get_snare_within_range(int pos, int range) {
+    WorldSnare @nearest = null;
     int nearest_distance = range + 1;
     for (uint i = 0; i < world_snares.length(); i++) {
         int dist = abs(world_snares[i].position - pos);
@@ -22,110 +22,121 @@ WorldSnare@ get_snare_within_range(int pos, int range) {
 
 string get_fire_intensity_label(int fuel_remaining) {
     int hours_remaining = fuel_remaining / 60000;
-    if (hours_remaining >= 8) return "Giant blaze";
-    if (hours_remaining >= 2) return "Small fire";
-    return "A few glowing coals";
+    if (hours_remaining >= 8)
+        return tr("system.action.fire.intensity.giant_blaze");
+    if (hours_remaining >= 2)
+        return tr("system.action.fire.intensity.small_fire");
+    return tr("system.action.fire.intensity.glowing_coals");
 }
 
 string get_fire_time_estimate(int fuel_remaining) {
     int approx_hours = (fuel_remaining + 30000) / 60000;
-    if (approx_hours <= 0) return "less than 1 hour";
-    if (approx_hours == 1) return "approximately 1 hour";
-    return "approximately " + approx_hours + " hours";
+    if (approx_hours <= 0)
+        return tr("system.action.fire.estimate.less_than_one_hour");
+    if (approx_hours == 1)
+        return tr("system.action.fire.estimate.approximately_one_hour");
+    dictionary args;
+    args.set("hours", approx_hours);
+    return trf("system.action.fire.estimate.approximately_hours", args);
 }
 
-void check_fire_status(WorldFire@ fire) {
+void check_fire_status(WorldFire @fire) {
     if (fire == null) {
-        speak_with_history("No fire nearby.", true);
+        speak_with_history(tr("system.action.no_fire_nearby"), true);
         return;
     }
     string label = get_fire_intensity_label(fire.fuel_remaining);
     string estimate = get_fire_time_estimate(fire.fuel_remaining);
-    speak_with_history(label + ". " + estimate + " remaining.", true);
+    dictionary args;
+    args.set("label", label);
+    args.set("estimate", estimate);
+    speak_with_history(trf("system.action.fire.status", args), true);
 }
 
-void check_snare_status(WorldSnare@ snare) {
+void check_snare_status(WorldSnare @snare) {
     if (snare == null) {
-        speak_with_history("No snare nearby.", true);
+        speak_with_history(tr("system.action.no_snare_nearby"), true);
         return;
     }
     if (snare.has_catch) {
-        speak_with_history("Snare holds a " + snare.catch_type + ".", true);
+        dictionary args;
+        args.set("catch_type", i18n_translate_speech_message(snare.catch_type));
+        speak_with_history(trf("system.action.snare_holds", args), true);
     } else if (!snare.active) {
-        speak_with_history("Snare is set but not active yet.", true);
+        speak_with_history(tr("system.action.snare_set_inactive"), true);
     } else {
-        speak_with_history("Snare is set and empty.", true);
+        speak_with_history(tr("system.action.snare_set_empty"), true);
     }
 }
 
 void check_fishing_status() {
     if (fish_on_line) {
-        speak_with_history("Fish on the line.", true);
+        speak_with_history(tr("system.action.fish_on_line"), true);
         return;
     }
-    speak_with_history("No fish on the line.", true);
+    speak_with_history(tr("system.action.no_fish_on_line"), true);
 }
 
 void try_place_snare(int x) {
     if (get_personal_count(ITEM_SNARES) > 0) {
         // Prevent placing in base area
         if (x <= BASE_END) {
-            speak_with_history("Cannot place snares in the base area.", true);
+            speak_with_history(tr("system.action.cannot_place_snares_in_base"), true);
             return;
         }
 
         // Prevent placing if one already exists here
         if (get_snare_at(x) != null) {
-            speak_with_history("There is already a snare here.", true);
+            speak_with_history(tr("system.action.snare_already_here"), true);
             return;
         }
 
         add_personal_count(ITEM_SNARES, -1);
         add_world_snare(x);
-        speak_with_history("Snare set.", true);
+        speak_with_history(tr("system.action.snare_set"), true);
     } else {
-        speak_with_history("No snares to place.", true);
+        speak_with_history(tr("system.action.no_snares_to_place"), true);
     }
 }
 
-void try_feed_fire_stick(WorldFire@ fire) {
+void try_feed_fire_stick(WorldFire @fire) {
     if (get_personal_count(ITEM_STICKS) > 0 && fire != null) {
         add_personal_count(ITEM_STICKS, -1);
         fire.add_fuel(300000); // 5 minutes
-        speak_with_history("You dump an arm load of sticks into the fire.", true);
+        speak_with_history(tr("system.action.feed_fire.stick"), true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
     }
 }
 
-void try_feed_fire_vine(WorldFire@ fire) {
+void try_feed_fire_vine(WorldFire @fire) {
     if (get_personal_count(ITEM_VINES) > 0 && fire != null) {
         add_personal_count(ITEM_VINES, -1);
         fire.add_fuel(60000); // 1 minute
-        speak_with_history("You toss a fiew vines and leaves into the fire.", true);
+        speak_with_history(tr("system.action.feed_fire.vine"), true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
     }
 }
 
-void try_feed_fire_log(WorldFire@ fire) {
+void try_feed_fire_log(WorldFire @fire) {
     if (get_personal_count(ITEM_LOGS) > 0 && fire != null) {
         add_personal_count(ITEM_LOGS, -1);
         fire.add_fuel(720000); // 12 minutes
-        speak_with_history("You heave a log into the fire.", true);
+        speak_with_history(tr("system.action.feed_fire.log"), true);
         p.play_stationary("sounds/actions/feed_fire.ogg", false);
     }
 }
 
 void try_burn_incense() {
     if (world_altars.length() == 0) {
-        speak_with_history("No altar built.", true);
+        speak_with_history(tr("system.action.no_altar_built"), true);
         return;
     }
     if (get_personal_count(ITEM_CLAY_POTS) <= 0) {
-        speak_with_history("You need a clay pot to burn incense.", true);
+        speak_with_history(tr("system.action.need_clay_pot_for_incense"), true);
         return;
     }
     if (get_personal_count(ITEM_INCENSE) <= 0) {
-        speak_with_history("No incense to burn.", true);
+        speak_with_history(tr("system.action.no_incense_to_burn"), true);
         return;
     }
 
@@ -133,12 +144,14 @@ void try_burn_incense() {
     add_personal_count(ITEM_CLAY_POTS, -1);
     incense_hours_remaining += INCENSE_HOURS_PER_STICK;
     incense_burning = true;
-    speak_with_history("Incense burning. " + incense_hours_remaining + " hours remaining.", true);
+    dictionary args;
+    args.set("hours", incense_hours_remaining);
+    speak_with_history(trf("system.action.incense_burning", args), true);
 }
 
-void try_feed_fire_stick_max(WorldFire@ fire) {
+void try_feed_fire_stick_max(WorldFire @fire) {
     if (get_personal_count(ITEM_STICKS) <= 0 || fire == null) {
-        speak_with_history("No sticks to feed fire.", true);
+        speak_with_history(tr("system.action.no_sticks_to_feed_fire"), true);
         return;
     }
 
@@ -148,12 +161,14 @@ void try_feed_fire_stick_max(WorldFire@ fire) {
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
-    speak_with_history("Dumped " + amount + " sticks into the fire.", true);
+    dictionary args;
+    args.set("amount", amount);
+    speak_with_history(trf("system.action.dumped_sticks", args), true);
 }
 
-void try_feed_fire_vine_max(WorldFire@ fire) {
+void try_feed_fire_vine_max(WorldFire @fire) {
     if (get_personal_count(ITEM_VINES) <= 0 || fire == null) {
-        speak_with_history("No vines to feed fire.", true);
+        speak_with_history(tr("system.action.no_vines_to_feed_fire"), true);
         return;
     }
 
@@ -163,12 +178,14 @@ void try_feed_fire_vine_max(WorldFire@ fire) {
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
-    speak_with_history("Dumped " + amount + " vines into the fire.", true);
+    dictionary args;
+    args.set("amount", amount);
+    speak_with_history(trf("system.action.dumped_vines", args), true);
 }
 
-void try_feed_fire_log_max(WorldFire@ fire) {
+void try_feed_fire_log_max(WorldFire @fire) {
     if (get_personal_count(ITEM_LOGS) <= 0 || fire == null) {
-        speak_with_history("No logs to feed fire.", true);
+        speak_with_history(tr("system.action.no_logs_to_feed_fire"), true);
         return;
     }
 
@@ -178,20 +195,22 @@ void try_feed_fire_log_max(WorldFire@ fire) {
 
     fire.add_fuel(fuel_added);
     p.play_stationary("sounds/actions/feed_fire.ogg", false);
-    speak_with_history("Dumped " + amount + " logs into the fire.", true);
+    dictionary args;
+    args.set("amount", amount);
+    speak_with_history(trf("system.action.dumped_logs", args), true);
 }
 
 void try_burn_incense_max() {
     if (world_altars.length() == 0) {
-        speak_with_history("No altar built.", true);
+        speak_with_history(tr("system.action.no_altar_built"), true);
         return;
     }
     if (get_personal_count(ITEM_CLAY_POTS) <= 0) {
-        speak_with_history("You need a clay pot to burn incense.", true);
+        speak_with_history(tr("system.action.need_clay_pot_for_incense"), true);
         return;
     }
     if (get_personal_count(ITEM_INCENSE) <= 0) {
-        speak_with_history("No incense to burn.", true);
+        speak_with_history(tr("system.action.no_incense_to_burn"), true);
         return;
     }
 
@@ -203,81 +222,92 @@ void try_burn_incense_max() {
     incense_hours_remaining += total_hours;
     incense_burning = true;
 
-    speak_with_history("Burned " + amount + " incense. +" + total_hours + " hours.", true);
+    dictionary args;
+    args.set("amount", amount);
+    args.set("hours", total_hours);
+    speak_with_history(trf("system.action.burned_incense", args), true);
 }
 
 void run_action_menu(int x) {
-    speak_with_history("Action menu.", true);
-
     int selection = 0;
     string[] options;
     int[] action_types; // Track what action each option corresponds to
     const int check_range = 2;
 
     // Check if fire is nearby
-    WorldFire@ nearby_fire = get_fire_near(x);
+    WorldFire @nearby_fire = get_fire_near(x);
     bool can_feed_fire = nearby_fire != null;
-    WorldFire@ check_fire = get_fire_within_range(x, check_range);
-    WorldSnare@ check_snare = get_snare_within_range(x, check_range);
+    WorldFire @check_fire = get_fire_within_range(x, check_range);
+    WorldSnare @check_snare = get_snare_within_range(x, check_range);
 
     // Build menu options dynamically
-    options.insert_last("Place Snare");
+    options.insert_last(tr("system.action.option.place_snare"));
     action_types.insert_last(0);
 
     if (can_feed_fire) {
         if (get_personal_count(ITEM_STICKS) > 0) {
-            options.insert_last("Feed fire with stick");
+            options.insert_last(tr("system.action.option.feed_fire_stick"));
             action_types.insert_last(1);
         }
         if (get_personal_count(ITEM_VINES) > 0) {
-            options.insert_last("Feed fire with vine");
+            options.insert_last(tr("system.action.option.feed_fire_vine"));
             action_types.insert_last(2);
         }
         if (get_personal_count(ITEM_LOGS) > 0) {
-            options.insert_last("Feed fire with log");
+            options.insert_last(tr("system.action.option.feed_fire_log"));
             action_types.insert_last(3);
         }
     }
 
     if (x <= BASE_END && world_altars.length() > 0 && get_personal_count(ITEM_INCENSE) > 0) {
-        options.insert_last("Burn incense");
+        options.insert_last(tr("system.action.option.burn_incense"));
         action_types.insert_last(4);
     }
 
     if (check_fire != null) {
-        options.insert_last("Check fire");
+        options.insert_last(tr("system.action.option.check_fire"));
         action_types.insert_last(5);
     }
     if (check_snare != null) {
-        options.insert_last("Check snare");
+        options.insert_last(tr("system.action.option.check_snare"));
         action_types.insert_last(6);
     }
     if (line_in_water || fish_on_line || is_reeling || is_casting) {
-        options.insert_last("Check fishing pole");
+        options.insert_last(tr("system.action.option.check_fishing_pole"));
         action_types.insert_last(7);
     }
     string filter_text = "";
     int[] filtered_indices;
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
+    if (filtered_options.length() == 0) {
+        speak_with_history(tr("system.menu.no_options"), true);
+    } else {
+        dictionary promptArgs;
+        promptArgs.set("option", filtered_options[selection]);
+        speak_with_history(trf("system.action.menu.prompt", promptArgs), true);
+    }
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);
@@ -288,7 +318,8 @@ void run_action_menu(int x) {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -297,7 +328,8 @@ void run_action_menu(int x) {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -335,7 +367,7 @@ void run_action_menu(int x) {
             play_menu_select_sound();
             int action = action_types[filtered_indices[selection]];
             if (action == 0) {
-                speak_with_history("Can't do that.", true);
+                speak_with_history(tr("system.action.cant_do_that"), true);
             } else if (action == 1) {
                 try_feed_fire_stick_max(nearby_fire);
             } else if (action == 2) {

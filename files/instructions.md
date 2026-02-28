@@ -11,6 +11,10 @@ Explore gather craft defend your base through the day and night cycle
 chmod +x draugnorak
 ```
 
+### Android Note
+- Android builds require an external keyboard (USB or Bluetooth)
+- Touch controls are not implemented because too many game controls to do this in a good way for playability
+
 ## Quick Start
 - Move with Left or Right
 - Jump with Up

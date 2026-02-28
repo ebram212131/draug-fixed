@@ -1,4 +1,14 @@
 // Catch the Boomerang quest game
+string get_boomerang_skill_text(int points) {
+    if (points <= 1)
+        return tr("system.quest.boomerang.skill.almost_dropped");
+    if (points == 2)
+        return tr("system.quest.boomerang.skill.managed_to_catch");
+    if (points == 3)
+        return tr("system.quest.boomerang.skill.caught");
+    return tr("system.quest.boomerang.skill.expertly_caught");
+}
+
 int run_catch_the_boomerang() {
     string[] instructions;
     instructions.insert_last("=== Catch the Boomerang ===");
@@ -6,13 +16,14 @@ int run_catch_the_boomerang() {
     instructions.insert_last("Throw a boomerang and catch it on the return.");
     instructions.insert_last("");
     instructions.insert_last("How to play:");
-    instructions.insert_last("  - Press Space to throw");
-    instructions.insert_last("  - Press Space again when it sounds close");
-    instructions.insert_last("  - There are 5 turns");
-    instructions.insert_last("  - Better timing earns more points (up to 4)");
+    instructions.insert_last("- Press Space to throw");
+    instructions.insert_last("- Press Space again when it sounds close");
+    instructions.insert_last("- There are 5 turns");
+    instructions.insert_last("- Better timing earns more points (up to 4)");
     instructions.insert_last("");
     instructions.insert_last("Close this screen to begin.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     wait(500);
 
@@ -20,13 +31,12 @@ int run_catch_the_boomerang() {
     const int turnsTotal = 5;
     int score = 0;
     int caughtCount = 0;
-    string[] skillLevel = {"", "almost dropped", "managed to catch", "caught", "expertly caught"};
 
     bool firstTurnPrompt = true;
 
     for (int turn = 0; turn < turnsTotal; turn++) {
         if (firstTurnPrompt) {
-            speak_with_history("Press Space to throw.", true);
+            speak_with_history(tr("system.quest.boomerang.press_space_to_throw"), true);
             firstTurnPrompt = false;
         }
 
@@ -60,15 +70,27 @@ int run_catch_the_boomerang() {
             if (key_pressed(KEY_SPACE)) {
                 if (returning && boomerangY > -5) {
                     int points = 5 + boomerangY;
-                    if (points < 1) points = 1;
-                    if (points > 4) points = 4;
+                    if (points < 1)
+                        points = 1;
+                    if (points > 4)
+                        points = 4;
                     score += points;
                     caughtCount++;
-                    string promptSuffix = (turn < turnsTotal - 1) ? " Press Space to throw." : "";
-                    speak_with_history("You " + skillLevel[points] + " the boomerang. " + points + " points." + promptSuffix, true);
+                    string promptSuffix = "";
+                    if (turn < turnsTotal - 1)
+                        promptSuffix = " " + tr("system.quest.boomerang.press_space_to_throw");
+                    dictionary skillArgs;
+                    skillArgs.set("skill", get_boomerang_skill_text(points));
+                    skillArgs.set("points", points);
+                    skillArgs.set("suffix", promptSuffix);
+                    speak_with_history(trf("system.quest.boomerang.caught_result", skillArgs), true);
                 } else {
-                    string promptSuffix = (turn < turnsTotal - 1) ? " Press Space to throw." : "";
-                    speak_with_history("You missed the boomerang." + promptSuffix, true);
+                    string promptSuffix = "";
+                    if (turn < turnsTotal - 1)
+                        promptSuffix = " " + tr("system.quest.boomerang.press_space_to_throw");
+                    dictionary missedArgs;
+                    missedArgs.set("suffix", promptSuffix);
+                    speak_with_history(trf("system.quest.boomerang.missed", missedArgs), true);
                 }
                 resolved = true;
             }
@@ -82,8 +104,12 @@ int run_catch_the_boomerang() {
 
                 // Give one centered pass (y == 0) as a final catch window.
                 if (boomerangY > 0) {
-                    string promptSuffix = (turn < turnsTotal - 1) ? " Press Space to throw." : "";
-                    speak_with_history("The boomerang hit you." + promptSuffix, true);
+                    string promptSuffix = "";
+                    if (turn < turnsTotal - 1)
+                        promptSuffix = " " + tr("system.quest.boomerang.press_space_to_throw");
+                    dictionary hitArgs;
+                    hitArgs.set("suffix", promptSuffix);
+                    speak_with_history(trf("system.quest.boomerang.hit_you", hitArgs), true);
                     quest_boomerang_hit_sound();
                     resolved = true;
                 }
@@ -93,6 +119,9 @@ int run_catch_the_boomerang() {
         wait(400);
     }
 
-    speak_with_history("You caught " + caughtCount + " boomerangs for a total of " + score + " points.", true);
+    dictionary boomerangSummaryArgs;
+    boomerangSummaryArgs.set("count", caughtCount);
+    boomerangSummaryArgs.set("score", score);
+    speak_with_history(trf("system.quest.boomerang.summary", boomerangSummaryArgs), true);
     return score;
 }

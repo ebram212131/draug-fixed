@@ -1,21 +1,22 @@
 // Enchanted Melody quest game
-string[] quest_notes = {
-    "sounds/quests/bone1.ogg",
-    "sounds/quests/bone2.ogg",
-    "sounds/quests/bone3.ogg",
-    "sounds/quests/bone4.ogg"
-};
+string[] quest_notes = {"sounds/quests/bone1.ogg", "sounds/quests/bone2.ogg", "sounds/quests/bone3.ogg",
+                        "sounds/quests/bone4.ogg"};
 
 void play_note(int note_index) {
-    if (note_index < 0 || note_index >= int(quest_notes.length())) return;
+    if (note_index < 0 || note_index >= int(quest_notes.length()))
+        return;
     p.play_stationary(quest_notes[note_index], false);
 }
 
 int get_note_from_key() {
-    if (key_pressed(KEY_F) || key_pressed(KEY_K)) return 0;
-    if (key_pressed(KEY_D) || key_pressed(KEY_J)) return 1;
-    if (key_pressed(KEY_R) || key_pressed(KEY_I)) return 2;
-    if (key_pressed(KEY_E) || key_pressed(KEY_U)) return 3;
+    if (key_pressed(KEY_F) || key_pressed(KEY_K))
+        return 0;
+    if (key_pressed(KEY_D) || key_pressed(KEY_J))
+        return 1;
+    if (key_pressed(KEY_R) || key_pressed(KEY_I))
+        return 2;
+    if (key_pressed(KEY_E) || key_pressed(KEY_U))
+        return 3;
     return -1;
 }
 
@@ -27,17 +28,18 @@ void run_practice_mode() {
     instructions.insert_last("Repeat the magical pattern to earn favor from the gods.");
     instructions.insert_last("");
     instructions.insert_last("Controls:");
-    instructions.insert_last("  F or K - First note (lowest pitch)");
-    instructions.insert_last("  D or J - Second note");
-    instructions.insert_last("  R or I - Third note");
-    instructions.insert_last("  E or U - Fourth note (highest pitch)");
+    instructions.insert_last("F or K - First note (lowest pitch)");
+    instructions.insert_last("D or J - Second note");
+    instructions.insert_last("R or I - Third note");
+    instructions.insert_last("E or U - Fourth note (highest pitch)");
     instructions.insert_last("");
     instructions.insert_last("After closing this screen, you can practice the notes.");
     instructions.insert_last("Press Enter when ready to begin, or Escape to cancel.");
-    text_reader_lines(instructions, "Quest Instructions", true);
+    i18n_translate_string_array_in_place(instructions);
+    text_reader_lines(instructions, i18n_text("Quest Instructions"), true);
 
     // Practice mode announcement
-    speak_with_history("Practice mode. Press Enter to begin, Escape to cancel.", true);
+    speak_with_history(tr("system.quest.enchanted_melody.practice_prompt"), true);
 
     while (true) {
         wait(5);
@@ -70,7 +72,7 @@ int run_enchanted_melody() {
         return 0;
     }
 
-    speak_with_history("Starting. Repeat the pattern.", true);
+    speak_with_history(tr("system.quest.enchanted_melody.starting_prompt"), true);
     wait(500);
 
     int[] pattern;
@@ -89,11 +91,15 @@ int run_enchanted_melody() {
             wait(5);
             handle_global_volume_keys();
             int note = get_note_from_key();
-            if (note == -1) continue;
+            if (note == -1)
+                continue;
             play_note(note);
             if (note != pattern[index]) {
                 int score = rounds * 2;
-                speak_with_history("You matched " + rounds + " notes. Score " + score + ".", true);
+                dictionary melodyScoreArgs;
+                melodyScoreArgs.set("rounds", rounds);
+                melodyScoreArgs.set("score", score);
+                speak_with_history(trf("system.quest.enchanted_melody.score", melodyScoreArgs), true);
                 return score;
             }
             index++;

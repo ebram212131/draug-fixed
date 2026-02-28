@@ -18,7 +18,7 @@ void reset_adventure_combat_state() {
     last_sling_stage = -1;
 }
 
-void update_weapon_range_audio_with_listener(int listener_x, int creature_pos, bool &inout was_in_range) {
+void update_weapon_range_audio_with_listener(int listener_x, int creature_pos, bool& inout was_in_range) {
     int range = get_current_weapon_range();
     bool in_range = (range >= 0) && (abs(creature_pos - listener_x) <= range);
     if (in_range && !was_in_range) {
@@ -37,24 +37,23 @@ void adventure_start_bow_shot_audio(int listener_x, int start_x, int end_x, int 
     bow_shot_end_x = end_x;
     bow_shot_hit_x = hit_x;
     bow_shot_duration_ms = duration_ms;
-    if (bow_shot_duration_ms < 1) bow_shot_duration_ms = 1;
+    if (bow_shot_duration_ms < 1)
+        bow_shot_duration_ms = 1;
 
-    bow_shot_sound_handle = play_1d_with_volume_step(
-        "sounds/weapons/arrow_flies.ogg",
-        listener_x,
-        bow_shot_start_x,
-        false,
-        PLAYER_WEAPON_SOUND_VOLUME_STEP
-    );
+    bow_shot_sound_handle = play_1d_with_volume_step("sounds/weapons/arrow_flies.ogg", listener_x, bow_shot_start_x,
+                                                     false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
 }
 
 void adventure_update_bow_shot(int listener_x) {
-    if (!bow_shot_active) return;
-    if (bow_shot_duration_ms < 1) bow_shot_duration_ms = 1;
+    if (!bow_shot_active)
+        return;
+    if (bow_shot_duration_ms < 1)
+        bow_shot_duration_ms = 1;
 
     int elapsed = bow_shot_timer.elapsed;
     float progress = float(elapsed) / float(bow_shot_duration_ms);
-    if (progress > 1.0f) progress = 1.0f;
+    if (progress > 1.0f)
+        progress = 1.0f;
 
     int travel = int(float(bow_shot_end_x - bow_shot_start_x) * progress);
     int current_pos = bow_shot_start_x + travel;
@@ -68,13 +67,8 @@ void adventure_update_bow_shot(int listener_x) {
         stop_bow_shot_audio();
         adventure_arrow_recover_pending = false;
         if (hit_x >= 0) {
-            play_1d_with_volume_step(
-                "sounds/weapons/arrow_hit.ogg",
-                listener_x,
-                hit_x,
-                false,
-                PLAYER_WEAPON_SOUND_VOLUME_STEP
-            );
+            play_1d_with_volume_step("sounds/weapons/arrow_hit.ogg", listener_x, hit_x, false,
+                                     PLAYER_WEAPON_SOUND_VOLUME_STEP);
         }
         if (recover_pending) {
             add_personal_count(ITEM_ARROWS, 1);
@@ -82,7 +76,7 @@ void adventure_update_bow_shot(int listener_x) {
     }
 }
 
-void adventure_release_bow_attack(int player_x, int player_facing, AdventureRangedReleaseCallback@ ranged_callback) {
+void adventure_release_bow_attack(int player_x, int player_facing, AdventureRangedReleaseCallback @ranged_callback) {
     if (get_personal_count(ITEM_ARROWS) <= 0) {
         speak_ammo_blocked("No arrows.");
         return;
@@ -99,23 +93,23 @@ void adventure_release_bow_attack(int player_x, int player_facing, AdventureRang
         target_x = ranged_callback(player_x, search_direction, BOW_RANGE, ADVENTURE_WEAPON_BOW, damage);
     }
 
-    int end_x = (target_x != -1)
-        ? target_x
-        : (player_x + (search_direction * (BOW_RANGE + BOW_MISS_EXTRA_TILES)));
+    int end_x = (target_x != -1) ? target_x : (player_x + (search_direction * (BOW_RANGE + BOW_MISS_EXTRA_TILES)));
 
     int duration_ms = ARROW_FLIES_DURATION_MS;
     if (target_x != -1) {
         int distance = abs(target_x - player_x);
-        if (distance < 1) distance = 1;
+        if (distance < 1)
+            distance = 1;
         duration_ms = int(float(ARROW_FLIES_DURATION_MS) * (float(distance) / float(BOW_RANGE)));
-        if (duration_ms < 1) duration_ms = 1;
+        if (duration_ms < 1)
+            duration_ms = 1;
     }
 
     adventure_arrow_recover_pending = (random(1, 100) <= 25);
     adventure_start_bow_shot_audio(player_x, player_x, end_x, target_x, duration_ms);
 }
 
-void adventure_release_sling_attack(int player_x, int player_facing, AdventureRangedReleaseCallback@ ranged_callback) {
+void adventure_release_sling_attack(int player_x, int player_facing, AdventureRangedReleaseCallback @ranged_callback) {
     add_personal_count(ITEM_STONES, -1);
 
     int elapsed = sling_charge_timer.elapsed;
@@ -124,7 +118,6 @@ void adventure_release_sling_attack(int player_x, int player_facing, AdventureRa
     int stage = time_in_cycle / 500; // 0=low, 1=in-range, 2=high
 
     if (stage != 1) {
-        speak_with_history("Stone missed.", true);
         return;
     }
 
@@ -138,9 +131,9 @@ void adventure_release_sling_attack(int player_x, int player_facing, AdventureRa
     }
 
     if (target_x == -1) {
-        speak_with_history("Stone missed.", true);
         return;
     }
 
-    play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false, PLAYER_WEAPON_SOUND_VOLUME_STEP);
+    play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
+                             PLAYER_WEAPON_SOUND_VOLUME_STEP);
 }

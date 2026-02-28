@@ -3,7 +3,7 @@
 
 void run_base_info_menu() {
     if (x > BASE_END) {
-        speak_with_history("You are not in the base.", true);
+        speak_with_history(tr("system.base_info.not_in_base"), true);
         return;
     }
 
@@ -23,18 +23,24 @@ void run_base_info_menu() {
         int smoked_fish_in_storage = get_storage_count(ITEM_SMOKED_FISH);
         int basket_food_in_storage = get_storage_count(ITEM_BASKET_FOOD);
         int total_food = meat_in_storage + smoked_fish_in_storage + basket_food_in_storage;
-        options.insert_last("Food in storage " + meat_in_storage + " meat, " + smoked_fish_in_storage + " smoked fish, " + basket_food_in_storage + " baskets of fruits and nuts. Total " + total_food + ". Daily use " + daily_food);
+        options.insert_last("Food in storage " + meat_in_storage + " meat, " + smoked_fish_in_storage +
+                            " smoked fish, " + basket_food_in_storage + " baskets of fruits and nuts. Total " +
+                            total_food + ". Daily use " + daily_food);
     } else {
         options.insert_last("Storage not built");
     }
 
     options.insert_last(get_base_fire_status());
 
-    if (world_altars.length() > 0) options.insert_last("Altar built");
-    else options.insert_last("Altar not built");
+    if (world_altars.length() > 0)
+        options.insert_last("Altar built");
+    else
+        options.insert_last("Altar not built");
 
-    if (get_herb_garden_at_base() != null) options.insert_last("Herb garden built");
-    else options.insert_last("Herb garden not built");
+    if (get_herb_garden_at_base() != null)
+        options.insert_last("Herb garden built");
+    else
+        options.insert_last("Herb garden not built");
 
     if (world_pastures.length() > 0) {
         options.insert_last("Pasture built. Livestock " + livestock_count + " of " + MAX_LIVESTOCK);
@@ -47,33 +53,39 @@ void run_base_info_menu() {
     } else {
         options.insert_last("Stable not built");
     }
+    i18n_translate_string_array_in_place(options);
     string filter_text = "";
     int[] filtered_indices;
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
     if (filtered_options.length() == 0) {
-        speak_with_history("Base info. No options.", true);
+        speak_with_history(tr("system.base_info.menu.no_options"), true);
     } else {
-        speak_with_history("Base info. " + filtered_options[selection], true);
+        dictionary promptArgs;
+        promptArgs.set("option", filtered_options[selection]);
+        speak_with_history(trf("system.base_info.menu.prompt", promptArgs), true);
     }
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);
@@ -84,7 +96,8 @@ void run_base_info_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -93,7 +106,8 @@ void run_base_info_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }

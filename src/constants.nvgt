@@ -1,14 +1,14 @@
 // Map configuration
 int MAP_SIZE = 35;
-const int BASE_END = 4; // 0-4
-const int GRASS_END = 19; // 5-19
+const int BASE_END = 4;      // 0-4
+const int GRASS_END = 19;    // 5-19
 const int GRAVEL_START = 20; // 20-34
-const int GRAVEL_END = 34; // 20-34
+const int GRAVEL_END = 34;   // 20-34
 
 // Expansion configuration
 const int EXPANSION_SIZE = 30;
 const int EXPANSION_CHANCE = 30; // 30% chance per hour before noon
-int expanded_area_start = -1; // -1 means not expanded yet
+int expanded_area_start = -1;    // -1 means not expanded yet
 int expanded_area_end = -1;
 
 // Movement configuration
@@ -32,7 +32,7 @@ const int BLESSING_RESIDENT_DURATION = 300000;
 const int BLESSING_SEARCH_DURATION = 300000;
 const int BLESSING_TRIGGER_CHANCE = 10;
 const int BLESSING_WALK_SPEED = 320;
-const int BLESSING_SEARCH_GATHER_BONUS = 30;
+const int BLESSING_SEARCH_GATHER_BONUS = 35;
 const int GATHER_TIME_REDUCTION_CAP = 75;
 const int FISH_WEIGHT_MIN = 1;
 const int FISH_WEIGHT_MAX = 30;
@@ -193,28 +193,28 @@ const float MASTER_VOLUME_MAX_DB = 0.0;
 const float MASTER_VOLUME_MIN_DB = -60.0;
 const float MASTER_VOLUME_STEP_DB = 3.0;
 const int SNARE_SOUND_RANGE = 2;
-const float SNARE_SOUND_VOLUME_STEP = 4.0;  // More audible for locating snares
-const float SNARE_SOUND_PAN_STEP = 4.0;     // Stronger pan for direction
+const float SNARE_SOUND_VOLUME_STEP = 4.0; // More audible for locating snares
+const float SNARE_SOUND_PAN_STEP = 4.0;    // Stronger pan for direction
 const int SNARE_COLLECT_RANGE = 1;
 
 const int FIRE_SOUND_RANGE = 3;
-const float FIRE_SOUND_VOLUME_STEP = 5.0;  // 15 dB over 3 tiles (FIRE_SOUND_RANGE)
+const float FIRE_SOUND_VOLUME_STEP = 5.0; // 15 dB over 3 tiles (FIRE_SOUND_RANGE)
 
 const int FIREPIT_SOUND_RANGE = 5;
-const float FIREPIT_SOUND_VOLUME_STEP = 6.0;  // 30 dB over 5 tiles
+const float FIREPIT_SOUND_VOLUME_STEP = 6.0; // 30 dB over 5 tiles
 
 const int STREAM_SOUND_RANGE = 7;
-const float STREAM_SOUND_VOLUME_STEP = 4.3;  // 30 dB over 7 tiles
+const float STREAM_SOUND_VOLUME_STEP = 4.3; // 30 dB over 7 tiles
 
-const float TREE_SOUND_VOLUME_STEP = 4.0;  // Similar to snares for good audibility
+const float TREE_SOUND_VOLUME_STEP = 4.0; // Similar to snares for good audibility
 const int TREE_SOUND_RANGE = 4;
 const int TREE_MIN_DISTANCE = 10;
 const int TREE_MAX_PER_AREA = 2;
 const int TREE_AVOID_STEEP_CLIMB_RANGE = 3;
 
-const float RESIDENT_DEFENSE_VOLUME_STEP = 3.0;  // Default volume for resident counter-attacks
+const float RESIDENT_DEFENSE_VOLUME_STEP = 3.0; // Default volume for resident counter-attacks
 const float PLAYER_WEAPON_SOUND_VOLUME_STEP = 3.0;
-const int FLYING_CREATURE_FADE_OUT_DURATION = 1500; // ms
+const int FLYING_CREATURE_FADE_OUT_DURATION = 1500;      // ms
 const float FLYING_CREATURE_FADE_OUT_MIN_VOLUME = -40.0; // dB
 
 // Mountain configuration
@@ -225,7 +225,7 @@ const int MOUNTAIN_STEEP_THRESHOLD = 7;
 const int MOUNTAIN_MAX_SLOPE = 20;
 const int ROPE_CLIMB_SPEED = 1000;
 const int MOUNTAIN_STREAM_SOUND_RANGE = 7;
-const float MOUNTAIN_STREAM_VOLUME_STEP = 4.3;  // 30 dB over 7 tiles
+const float MOUNTAIN_STREAM_VOLUME_STEP = 4.3; // 30 dB over 7 tiles
 const int QUEST_MAX_ACTIVE = 4;
 const int QUEST_CHANCE_PER_FAVOR = 10;
 const int QUEST_MIN_CHANCE = 5;
@@ -235,20 +235,20 @@ const int QUEST_LOG_SCORE = 10;
 const int QUEST_SKIN_SCORE = 14;
 
 // Resident settings
-const int MAX_RESIDENTS = 4;  // Max residents per base (+ player = 5 total)
+const int MAX_RESIDENTS = 4; // Max residents per base (+ player = 5 total)
 const int RESIDENT_WEAPON_BREAK_CHANCE = 10;
 const int RESIDENT_SPEAR_DAMAGE = 2;
 const int RESIDENT_SLING_DAMAGE_MIN = 3;
 const int RESIDENT_SLING_DAMAGE_MAX = 5;
 const int RESIDENT_BOW_DAMAGE_MIN = 4;
 const int RESIDENT_BOW_DAMAGE_MAX = 6;
-const int RESIDENT_COMBAT_BASE_COOLDOWN = 3200;  // Base attack delay (2x player axe)
-const int RESIDENT_COMBAT_TARGET_COOLDOWN = 1600;  // At max horses, about player axe speed
-const int RESIDENT_SNARE_ESCAPE_CHANCE = 5;  // 5% chance game escapes when resident retrieves
-const int RESIDENT_SNARE_CHECK_CHANCE = 15;  // 15% chance per hour to check snares
-const int RESIDENT_FISHING_CHANCE = 6;  // 6% chance per resident per hour to catch a fish
-const int RESIDENT_SMOKE_FISH_CHANCE = 10;  // 10% chance per hour to smoke a stored fish
-const int RESIDENT_TOOL_BREAK_CHANCE = 2;  // 2% chance tools break during resident use (fishing poles, knives, baskets)
+const int RESIDENT_COMBAT_BASE_COOLDOWN = 3200;   // Base attack delay (2x player axe)
+const int RESIDENT_COMBAT_TARGET_COOLDOWN = 1600; // At max horses, about player axe speed
+const int RESIDENT_SNARE_ESCAPE_CHANCE = 5;       // 5% chance game escapes when resident retrieves
+const int RESIDENT_SNARE_CHECK_CHANCE = 15;       // 15% chance per hour to check snares
+const int RESIDENT_FISHING_CHANCE = 6;            // 6% chance per resident per hour to catch a fish
+const int RESIDENT_SMOKE_FISH_CHANCE = 10;        // 10% chance per hour to smoke a stored fish
+const int RESIDENT_TOOL_BREAK_CHANCE = 2; // 2% chance tools break during resident use (fishing poles, knives, baskets)
 const int RESIDENT_CLOTHING_REPAIR_COST = 5;
 const float PLAYER_ITEM_BREAK_CHANCE_MIN = 1.0;
 const float PLAYER_ITEM_BREAK_CHANCE_MAX = 100.0;
@@ -266,8 +266,8 @@ const int PET_LOYALTY_MAX = 10;
 const int PET_ATTACK_COOLDOWN = 1600; // Same as axe
 const int PET_RETRIEVE_COOLDOWN = 1000;
 const int PET_RANDOM_FIND_CHANCE = 20; // Percent per hour when loyalty is high
-const int PET_ADVENTURE_CHANCE = 5; // Percent chance after adventure victory
-const int PET_TREE_HAWK_CHANCE = 10; // Percent chance after reaching top of a tree
+const int PET_ADVENTURE_CHANCE = 5;    // Percent chance after adventure victory
+const int PET_TREE_HAWK_CHANCE = 10;   // Percent chance after reaching top of a tree
 const int PET_LOYALTY_BONUS_THRESHOLD = 5;
 const int PET_TRAVEL_MIN_MS = 100;
 const int PET_RANGE = BOW_RANGE + 2;
@@ -277,18 +277,19 @@ const int PET_KNOCKOUT_COOLDOWN_HOURS = 4;
 const float PET_CHARGE_SPEED_MULTIPLIER = 1.5;
 const int PET_FOLLOW_COMFORT_DISTANCE = 2;
 const int PET_FOLLOW_MAX_DISTANCE = 5;
+const int PET_LEAVE_DESPAWN_DISTANCE = 20;
 
 // Goose settings
 const int GOOSE_HEALTH = 1;
-const int GOOSE_MOVE_INTERVAL_MIN = 800;  // Faster movement
+const int GOOSE_MOVE_INTERVAL_MIN = 800; // Faster movement
 const int GOOSE_MOVE_INTERVAL_MAX = 2000;
 const int GOOSE_FLYING_HEIGHT_MIN = 10;
 const int GOOSE_FLYING_HEIGHT_MAX = 30;
 const float GOOSE_SOUND_VOLUME_STEP = 3.0;
 const int GOOSE_FLIGHT_SOUND_DELAY_MIN = 2000; // Honk more often
 const int GOOSE_FLIGHT_SOUND_DELAY_MAX = 5000;
-const int GOOSE_FALL_SPEED = 100; // ms per foot
-const int GOOSE_FLY_AWAY_CHANCE = 0; // Chance out of 1000 per tick to fly away
+const int GOOSE_FALL_SPEED = 100;        // ms per foot
+const int GOOSE_FLY_AWAY_CHANCE = 0;     // Chance out of 1000 per tick to fly away
 const int GOOSE_MAX_DIST_FROM_WATER = 4; // How far they can wander from water
 const int GOOSE_MAX_COUNT = 3;
 const int GOOSE_HOURLY_SPAWN_CHANCE = 40; // Percent chance per hour to spawn a goose
@@ -303,28 +304,28 @@ const int TURKEY_FLYING_HEIGHT_MAX = 30;
 const float TURKEY_SOUND_VOLUME_STEP = 3.0;
 const int TURKEY_FLIGHT_SOUND_DELAY_MIN = 2000;
 const int TURKEY_FLIGHT_SOUND_DELAY_MAX = 5000;
-const int TURKEY_FALL_SPEED = 100; // ms per foot
-const int TURKEY_FLY_AWAY_CHANCE = 0; // Chance out of 1000 per tick to fly away
+const int TURKEY_FALL_SPEED = 100;         // ms per foot
+const int TURKEY_FLY_AWAY_CHANCE = 0;      // Chance out of 1000 per tick to fly away
 const int TURKEY_MAX_DIST_FROM_FOREST = 0; // How far they can wander from forest
 const int TURKEY_MAX_COUNT = 3;
 const int TURKEY_HOURLY_SPAWN_CHANCE = 40; // Percent chance per hour to spawn a turkey
 const int TURKEY_SIGHT_RANGE = 0;
 
 // Weather settings
-const int WEATHER_FADE_DURATION = 8000;  // 8 seconds for smooth audio transitions
+const int WEATHER_FADE_DURATION = 8000; // 8 seconds for smooth audio transitions
 const float WEATHER_MIN_VOLUME = -30.0;
 const float WEATHER_MAX_VOLUME = 0.0;
 const float RAIN_VOLUME_LIGHT = -18.0;
 const float RAIN_VOLUME_MODERATE = -10.0;
 const float RAIN_VOLUME_HEAVY = -3.0;
-const int WIND_GUST_MIN_DELAY = 30000;   // Min 30 seconds between gusts
-const int WIND_GUST_MAX_DELAY = 60000;   // Max 60 seconds between gusts
-const int THUNDER_MIN_INTERVAL = 8000;   // Min 8 seconds between thunder
-const int THUNDER_MAX_INTERVAL = 35000;  // Max 35 seconds between thunder
-const int THUNDER_MOVEMENT_SPEED = 250;  // ms per tile movement (faster roll across sky)
-const float THUNDER_SOUND_VOLUME_STEP = 0.5;  // Gentler volume falloff
-const int THUNDER_SPAWN_DISTANCE_MIN = 0;  // Min distance from player
-const int THUNDER_SPAWN_DISTANCE_MAX = 20;  // Max distance from player
+const int WIND_GUST_MIN_DELAY = 30000;       // Min 30 seconds between gusts
+const int WIND_GUST_MAX_DELAY = 60000;       // Max 60 seconds between gusts
+const int THUNDER_MIN_INTERVAL = 8000;       // Min 8 seconds between thunder
+const int THUNDER_MAX_INTERVAL = 35000;      // Max 35 seconds between thunder
+const int THUNDER_MOVEMENT_SPEED = 250;      // ms per tile movement (faster roll across sky)
+const float THUNDER_SOUND_VOLUME_STEP = 0.5; // Gentler volume falloff
+const int THUNDER_SPAWN_DISTANCE_MIN = 0;    // Min distance from player
+const int THUNDER_SPAWN_DISTANCE_MAX = 20;   // Max distance from player
 const int CHANCE_CLEAR_TO_WINDY = 15;
 const int CHANCE_CLEAR_TO_RAINY = 6;
 const int CHANCE_CLEAR_TO_STORMY = 5;
@@ -357,7 +358,7 @@ const int FALL_DAMAGE_MAX = 4;
 
 // Base Automation
 const int RESIDENT_COLLECTION_CHANCE = 10; // 10% chance per basket per hour
-const int RESIDENT_FORAGING_CHANCE = 50; // 50% chance per resident per attempt (daily)
+const int RESIDENT_FORAGING_CHANCE = 50;   // 50% chance per resident per attempt (daily)
 
 // Utility functions
 int abs(int value) {

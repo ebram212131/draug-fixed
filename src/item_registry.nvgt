@@ -103,15 +103,20 @@ void init_item_registry() {
     item_registry[ITEM_AXES] = ItemDefinition(ITEM_AXES, "axes", "axe", "Axes", 1.50);
     item_registry[ITEM_SNARES] = ItemDefinition(ITEM_SNARES, "snares", "snare", "Snares", 0.50);
     item_registry[ITEM_KNIVES] = ItemDefinition(ITEM_KNIVES, "knives", "knife", "Knives", 0.80);
-    item_registry[ITEM_FISHING_POLES] = ItemDefinition(ITEM_FISHING_POLES, "fishing poles", "fishing pole", "Fishing Poles", 0.80);
+    item_registry[ITEM_FISHING_POLES] =
+        ItemDefinition(ITEM_FISHING_POLES, "fishing poles", "fishing pole", "Fishing Poles", 0.80);
     item_registry[ITEM_SKIN_HATS] = ItemDefinition(ITEM_SKIN_HATS, "skin hats", "skin hat", "Skin Hats", 0.60);
-    item_registry[ITEM_SKIN_GLOVES] = ItemDefinition(ITEM_SKIN_GLOVES, "skin gloves", "skin glove", "Skin Gloves", 0.60);
+    item_registry[ITEM_SKIN_GLOVES] =
+        ItemDefinition(ITEM_SKIN_GLOVES, "skin gloves", "skin glove", "Skin Gloves", 0.60);
     item_registry[ITEM_SKIN_PANTS] = ItemDefinition(ITEM_SKIN_PANTS, "skin pants", "skin pants", "Skin Pants", 1.20);
-    item_registry[ITEM_SKIN_TUNICS] = ItemDefinition(ITEM_SKIN_TUNICS, "skin tunics", "skin tunic", "Skin Tunics", 1.20);
+    item_registry[ITEM_SKIN_TUNICS] =
+        ItemDefinition(ITEM_SKIN_TUNICS, "skin tunics", "skin tunic", "Skin Tunics", 1.20);
     item_registry[ITEM_MOCCASINS] = ItemDefinition(ITEM_MOCCASINS, "moccasins", "moccasin", "Moccasins", 0.80);
-    item_registry[ITEM_SKIN_POUCHES] = ItemDefinition(ITEM_SKIN_POUCHES, "skin pouches", "skin pouch", "Skin Pouches", 0.80);
+    item_registry[ITEM_SKIN_POUCHES] =
+        ItemDefinition(ITEM_SKIN_POUCHES, "skin pouches", "skin pouch", "Skin Pouches", 0.80);
     item_registry[ITEM_ROPES] = ItemDefinition(ITEM_ROPES, "ropes", "rope", "Ropes", 0.40);
-    item_registry[ITEM_REED_BASKETS] = ItemDefinition(ITEM_REED_BASKETS, "reed baskets", "reed basket", "Reed Baskets", 0.60);
+    item_registry[ITEM_REED_BASKETS] =
+        ItemDefinition(ITEM_REED_BASKETS, "reed baskets", "reed basket", "Reed Baskets", 0.60);
     item_registry[ITEM_CLAY_POTS] = ItemDefinition(ITEM_CLAY_POTS, "clay pots", "clay pot", "Clay Pots", 0.70);
     item_registry[ITEM_FEATHERS] = ItemDefinition(ITEM_FEATHERS, "feathers", "feather", "Feathers", 0.05);
     item_registry[ITEM_DOWN] = ItemDefinition(ITEM_DOWN, "down", "down", "Down", 0.05);
@@ -121,64 +126,36 @@ void init_item_registry() {
     item_registry[ITEM_QUIVERS] = ItemDefinition(ITEM_QUIVERS, "quivers", "quiver", "Quivers", 1.50);
     item_registry[ITEM_BOWSTRINGS] = ItemDefinition(ITEM_BOWSTRINGS, "bowstrings", "bowstring", "Bowstrings", 0.20);
     item_registry[ITEM_SINEW] = ItemDefinition(ITEM_SINEW, "sinew", "piece of sinew", "Sinew", 0.10);
-    item_registry[ITEM_BOAR_CARCASSES] = ItemDefinition(ITEM_BOAR_CARCASSES, "boar carcasses", "boar carcass", "Boar Carcasses", 1.50);
+    item_registry[ITEM_BOAR_CARCASSES] =
+        ItemDefinition(ITEM_BOAR_CARCASSES, "boar carcasses", "boar carcass", "Boar Carcasses", 1.50);
     item_registry[ITEM_BACKPACKS] = ItemDefinition(ITEM_BACKPACKS, "backpacks", "backpack", "Backpacks", 2.50);
     item_registry[ITEM_CANOES] = ItemDefinition(ITEM_CANOES, "canoes", "canoe", "Canoes", 4.00);
     item_registry[ITEM_FISH] = ItemDefinition(ITEM_FISH, "fish", "fish", "Fish", 0.10);
-    item_registry[ITEM_SMOKED_FISH] = ItemDefinition(ITEM_SMOKED_FISH, "smoked fish", "smoked fish", "Smoked Fish", 0.20);
-    item_registry[ITEM_HEAL_SCROLL] = ItemDefinition(ITEM_HEAL_SCROLL, "heal scrolls", "heal scroll", "Heal Scrolls", 0.50);
-    item_registry[ITEM_BASKET_FOOD] = ItemDefinition(ITEM_BASKET_FOOD, "baskets of fruits and nuts", "basket of fruits and nuts", "Baskets of Fruits and Nuts", 0.15);
+    item_registry[ITEM_SMOKED_FISH] =
+        ItemDefinition(ITEM_SMOKED_FISH, "smoked fish", "smoked fish", "Smoked Fish", 0.20);
+    item_registry[ITEM_HEAL_SCROLL] =
+        ItemDefinition(ITEM_HEAL_SCROLL, "heal scrolls", "heal scroll", "Heal Scrolls", 0.50);
+    item_registry[ITEM_BASKET_FOOD] = ItemDefinition(ITEM_BASKET_FOOD, "baskets of fruits and nuts",
+                                                     "basket of fruits and nuts", "Baskets of Fruits and Nuts", 0.15);
 
     // Define display order for inventory menus
     // This controls the order items appear in menus
     inventory_display_order = {
         // Raw materials
-        ITEM_STICKS,
-        ITEM_VINES,
-        ITEM_REEDS,
-        ITEM_STONES,
-        ITEM_LOGS,
-        ITEM_CLAY,
+        ITEM_STICKS, ITEM_VINES, ITEM_REEDS, ITEM_STONES, ITEM_LOGS, ITEM_CLAY,
         // Hunting drops
-        ITEM_SMALL_GAME,
-        ITEM_BOAR_CARCASSES,
-        ITEM_MEAT,
-        ITEM_SKINS,
-        ITEM_FEATHERS,
-        ITEM_DOWN,
-        ITEM_SINEW,
+        ITEM_SMALL_GAME, ITEM_BOAR_CARCASSES, ITEM_MEAT, ITEM_SKINS, ITEM_FEATHERS, ITEM_DOWN, ITEM_SINEW,
         // Food items
-        ITEM_FISH,
-        ITEM_SMOKED_FISH,
-        ITEM_BASKET_FOOD,
+        ITEM_FISH, ITEM_SMOKED_FISH, ITEM_BASKET_FOOD,
         // Misc items
-        ITEM_INCENSE,
-        ITEM_HEAL_SCROLL,
+        ITEM_INCENSE, ITEM_HEAL_SCROLL,
         // Weapons
-        ITEM_SPEARS,
-        ITEM_SLINGS,
-        ITEM_AXES,
-        ITEM_BOWS,
-        ITEM_ARROWS,
-        ITEM_QUIVERS,
-        ITEM_BOWSTRINGS,
+        ITEM_SPEARS, ITEM_SLINGS, ITEM_AXES, ITEM_BOWS, ITEM_ARROWS, ITEM_QUIVERS, ITEM_BOWSTRINGS,
         // Tools
-        ITEM_SNARES,
-        ITEM_KNIVES,
-        ITEM_FISHING_POLES,
-        ITEM_ROPES,
-        ITEM_REED_BASKETS,
-        ITEM_CLAY_POTS,
-        ITEM_CANOES,
+        ITEM_SNARES, ITEM_KNIVES, ITEM_FISHING_POLES, ITEM_ROPES, ITEM_REED_BASKETS, ITEM_CLAY_POTS, ITEM_CANOES,
         // Clothing
-        ITEM_SKIN_HATS,
-        ITEM_SKIN_GLOVES,
-        ITEM_SKIN_PANTS,
-        ITEM_SKIN_TUNICS,
-        ITEM_MOCCASINS,
-        ITEM_SKIN_POUCHES,
-        ITEM_BACKPACKS
-    };
+        ITEM_SKIN_HATS, ITEM_SKIN_GLOVES, ITEM_SKIN_PANTS, ITEM_SKIN_TUNICS, ITEM_MOCCASINS, ITEM_SKIN_POUCHES,
+        ITEM_BACKPACKS};
 
     // Initialize inventory arrays
     personal_inventory.resize(ITEM_COUNT);
@@ -202,36 +179,44 @@ void reset_inventory() {
 
 // Accessor functions for personal inventory
 int get_personal_count(int item_type) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return 0;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return 0;
     return personal_inventory[item_type];
 }
 
 void set_personal_count(int item_type, int count) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return;
     personal_inventory[item_type] = count;
 }
 
 void add_personal_count(int item_type, int amount) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return;
     personal_inventory[item_type] += amount;
-    if (personal_inventory[item_type] < 0) personal_inventory[item_type] = 0;
+    if (personal_inventory[item_type] < 0)
+        personal_inventory[item_type] = 0;
 }
 
 // Accessor functions for storage inventory
 int get_storage_count(int item_type) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return 0;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return 0;
     return storage_inventory[item_type];
 }
 
 void set_storage_count(int item_type, int count) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return;
     storage_inventory[item_type] = count;
 }
 
 void add_storage_count(int item_type, int amount) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return;
     storage_inventory[item_type] += amount;
-    if (storage_inventory[item_type] < 0) storage_inventory[item_type] = 0;
+    if (storage_inventory[item_type] < 0)
+        storage_inventory[item_type] = 0;
 }
 
 int get_default_fish_weight() {
@@ -239,8 +224,10 @@ int get_default_fish_weight() {
 }
 
 int clamp_fish_weight(int weight) {
-    if (weight < FISH_WEIGHT_MIN) return FISH_WEIGHT_MIN;
-    if (weight > FISH_WEIGHT_MAX) return FISH_WEIGHT_MAX;
+    if (weight < FISH_WEIGHT_MIN)
+        return FISH_WEIGHT_MIN;
+    if (weight > FISH_WEIGHT_MAX)
+        return FISH_WEIGHT_MAX;
     return weight;
 }
 
@@ -253,14 +240,16 @@ void add_storage_fish_weight(int weight) {
 }
 
 int pop_personal_fish_weight() {
-    if (personal_fish_weights.length() == 0) return get_default_fish_weight();
+    if (personal_fish_weights.length() == 0)
+        return get_default_fish_weight();
     int weight = personal_fish_weights[0];
     personal_fish_weights.remove_at(0);
     return clamp_fish_weight(weight);
 }
 
 int pop_storage_fish_weight() {
-    if (storage_fish_weights.length() == 0) return get_default_fish_weight();
+    if (storage_fish_weights.length() == 0)
+        return get_default_fish_weight();
     int weight = storage_fish_weights[0];
     storage_fish_weights.remove_at(0);
     return clamp_fish_weight(weight);
@@ -280,30 +269,37 @@ void move_fish_weights_to_personal(int amount) {
 
 int get_smoked_fish_yield(int weight) {
     int clamped = clamp_fish_weight(weight);
-    if (clamped <= 7) return 1;
-    if (clamped <= 17) return 2;
-    if (clamped <= 27) return 3;
+    if (clamped <= 7)
+        return 1;
+    if (clamped <= 17)
+        return 2;
+    if (clamped <= 27)
+        return 3;
     return 4;
 }
 
 // Item metadata lookups
 string get_item_label(int item_type) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return "items";
-    return item_registry[item_type].name;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return i18n_lookup_key_with_fallback("system.item.label.items", "items");
+    return i18n_translate_speech_message(item_registry[item_type].name);
 }
 
 string get_item_label_singular(int item_type) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return "item";
-    return item_registry[item_type].singular;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return i18n_lookup_key_with_fallback("system.item.label.item", "item");
+    return i18n_translate_speech_message(item_registry[item_type].singular);
 }
 
 string get_item_display_name(int item_type) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return "Unknown";
-    return item_registry[item_type].display_name;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return i18n_lookup_key_with_fallback("system.item.label.unknown", "Unknown");
+    return i18n_translate_speech_message(item_registry[item_type].display_name);
 }
 
 double get_item_favor_value(int item_type) {
-    if (item_type < 0 || item_type >= ITEM_COUNT) return 0.01;
+    if (item_type < 0 || item_type >= ITEM_COUNT)
+        return 0.01;
     return item_registry[item_type].favor_value;
 }
 
@@ -313,6 +309,28 @@ string get_item_label_for_count(int item_type, int count) {
         return get_item_label_singular(item_type);
     }
     return get_item_label(item_type);
+}
+
+string format_cant_carry_any_more_label(const string& in item_label) {
+    dictionary args;
+    args.set("item", item_label);
+    return trf("system.inventory.cant_carry_any_more_item", args);
+}
+
+void speak_cant_carry_any_more_label(const string& in item_label) {
+    speak_with_history(format_cant_carry_any_more_label(item_label), true);
+}
+
+void speak_cant_carry_any_more_item(int item_type) {
+    speak_cant_carry_any_more_label(get_item_label(item_type));
+}
+
+string get_need_quiver_for_arrows_message() {
+    return tr("system.inventory.need_quiver_for_arrows");
+}
+
+void speak_need_quiver_for_arrows() {
+    speak_with_history(get_need_quiver_for_arrows_message(), true);
 }
 
 // Encode runed item info into a negative item type

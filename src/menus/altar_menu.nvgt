@@ -2,22 +2,24 @@
 // Functions for sacrificing items at the altar
 
 string format_altar_favor(double value) {
-    if (value < 0) value = 0;
+    if (value < 0)
+        value = 0;
     return "" + int(value);
 }
 
 void check_altar_menu(int player_x) {
-    if (!key_pressed(KEY_S)) return;
+    if (!key_pressed(KEY_S))
+        return;
 
     // Must be in base
     if (player_x > BASE_END) {
-        speak_with_history("Must be in base to use altar.", true);
+        speak_with_history(tr("system.altar.must_be_in_base"), true);
         return;
     }
 
     // Must have altar
     if (world_altars.length() == 0) {
-        speak_with_history("No altar built.", true);
+        speak_with_history(tr("system.altar.no_altar_built"), true);
         return;
     }
 
@@ -26,12 +28,12 @@ void check_altar_menu(int player_x) {
 
 void sacrifice_item(int item_type) {
     if (item_type == -2 || is_runed_item_type(item_type)) {
-        speak_with_history("Runed items cannot be sacrificed.", true);
+        speak_with_history(tr("system.altar.runed_cannot_sacrifice"), true);
         return;
     }
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        speak_with_history("Nothing to sacrifice.", true);
+        speak_with_history(tr("system.altar.nothing_to_sacrifice"), true);
         return;
     }
 
@@ -40,25 +42,28 @@ void sacrifice_item(int item_type) {
         if (personal_small_game_types.length() > 0) {
             personal_small_game_types.remove_at(0);
         }
-    }
-    else {
+    } else {
         add_personal_count(item_type, -1);
     }
 
     cleanup_equipment_after_inventory_change();
     double favor_gain = get_item_favor_value(item_type);
     favor += favor_gain;
-    speak_with_history("Sacrificed 1 " + get_item_label_singular(item_type) + ". Favor +" + format_altar_favor(favor_gain) + ". Total " + format_altar_favor(favor) + ".", true);
+    dictionary args;
+    args.set("item", get_item_label_singular(item_type));
+    args.set("gain", format_altar_favor(favor_gain));
+    args.set("total", format_altar_favor(favor));
+    speak_with_history(trf("system.altar.sacrificed_one", args), true);
 }
 
 void sacrifice_item_max(int item_type) {
     if (item_type == -2 || is_runed_item_type(item_type)) {
-        speak_with_history("Runed items cannot be sacrificed.", true);
+        speak_with_history(tr("system.altar.runed_cannot_sacrifice"), true);
         return;
     }
     int available = get_personal_count(item_type);
     if (available <= 0) {
-        speak_with_history("Nothing to sacrifice.", true);
+        speak_with_history(tr("system.altar.nothing_to_sacrifice"), true);
         return;
     }
 
@@ -67,8 +72,7 @@ void sacrifice_item_max(int item_type) {
     if (item_type == ITEM_SMALL_GAME) {
         set_personal_count(ITEM_SMALL_GAME, 0);
         personal_small_game_types.resize(0);
-    }
-    else {
+    } else {
         set_personal_count(item_type, 0);
     }
 
@@ -76,11 +80,18 @@ void sacrifice_item_max(int item_type) {
     double total_favor = favor_per_item * available;
     favor += total_favor;
 
-    speak_with_history("Sacrificed " + available + " " + get_item_label(item_type) + ". Favor +" + format_altar_favor(total_favor) + ". Total " + format_altar_favor(favor) + ".", true);
+    dictionary args;
+    args.set("count", available);
+    args.set("items", get_item_label(item_type));
+    args.set("gain", format_altar_favor(total_favor));
+    args.set("total", format_altar_favor(favor));
+    speak_with_history(trf("system.altar.sacrificed_many", args), true);
 }
 
 void run_altar_menu() {
-    speak_with_history("Altar. Favor " + format_altar_favor(favor) + ".", true);
+    dictionary favorArgs;
+    favorArgs.set("favor", format_altar_favor(favor));
+    speak_with_history(trf("system.altar.menu.prompt", favorArgs), true);
 
     int selection = 0;
     string[] options;
@@ -91,23 +102,26 @@ void run_altar_menu() {
     string[] filtered_options;
     apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
-        bool filter_changed = update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
+        bool filter_changed =
+            update_menu_filter_state(filter_text, options, filtered_indices, filtered_options, selection);
         if (filter_changed) {
             if (filtered_options.length() == 0) {
                 if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 } else {
-                    speak_with_history("No options.", true);
+                    speak_with_history(tr("system.menu.no_options"), true);
                 }
             } else {
                 speak_with_history(filtered_options[selection], true);
@@ -118,7 +132,8 @@ void run_altar_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection++;
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -127,7 +142,8 @@ void run_altar_menu() {
             if (filtered_options.length() > 0) {
                 play_menu_move_sound();
                 selection--;
-                if (selection < 0) selection = int(filtered_options.length()) - 1;
+                if (selection < 0)
+                    selection = int(filtered_options.length()) - 1;
                 speak_with_history(filtered_options[selection], true);
             }
         }
@@ -138,11 +154,14 @@ void run_altar_menu() {
                 sacrifice_item(item_types[filtered_indices[selection]]);
                 build_personal_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 }
             }
         }
@@ -153,11 +172,14 @@ void run_altar_menu() {
                 sacrifice_item_max(item_types[filtered_indices[selection]]);
                 build_personal_inventory_options(options, item_types);
                 apply_menu_filter(filter_text, options, filtered_indices, filtered_options);
-                if (selection >= int(filtered_options.length())) selection = 0;
+                if (selection >= int(filtered_options.length()))
+                    selection = 0;
                 if (filtered_options.length() > 0) {
                     speak_with_history(filtered_options[selection], true);
                 } else if (filter_text.length() > 0) {
-                    speak_with_history("No matches for " + filter_text + ".", true);
+                    dictionary filterArgs;
+                    filterArgs.set("arg1", filter_text);
+                    speak_with_history(trf("system.menu.no_matches", filterArgs), true);
                 }
             }
         }

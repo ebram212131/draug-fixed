@@ -1,5 +1,19 @@
-string get_footstep_sound(int current_x, int base_end, int grass_end)
-{
+#include "libstorm-nvgt/volume_controls.nvgt"
+
+bool audio_asset_exists(const string& in soundFile) {
+    if (file_exists(soundFile)) {
+        return true;
+    }
+
+    pack @activePack = cast<pack @>(sound_default_pack);
+    if (@activePack != null && activePack.file_exists(soundFile)) {
+        return true;
+    }
+
+    return false;
+}
+
+string get_footstep_sound(int current_x, int base_end, int grass_end) {
     // Check if in water first (regular streams or mountain streams)
     if (is_deep_stream_at(current_x)) {
         return "sounds/terrain/deep_water.ogg";
@@ -13,25 +27,18 @@ string get_footstep_sound(int current_x, int base_end, int grass_end)
         return "sounds/terrain/hard_stone.ogg";
     }
 
-    if (current_x <= base_end)
-    {
+    if (current_x <= base_end) {
         // Base area
         return "sounds/terrain/wood.ogg";
-    }
-    else if (current_x <= grass_end)
-    {
+    } else if (current_x <= grass_end) {
         // Grass area
         return "sounds/terrain/grass.ogg";
-    }
-    else if (current_x <= GRAVEL_END)
-    {
+    } else if (current_x <= GRAVEL_END) {
         // Gravel area
         return "sounds/terrain/gravel.ogg";
-    }
-    else if (expanded_area_start != -1 && current_x >= expanded_area_start && current_x <= expanded_area_end)
-    {
+    } else if (expanded_area_start != -1 && current_x >= expanded_area_start && current_x <= expanded_area_end) {
         // Check for mountain terrain first
-        MountainRange@ mountain = get_mountain_at(current_x);
+        MountainRange @mountain = get_mountain_at(current_x);
         if (mountain !is null) {
             string terrain = mountain.get_terrain_at(current_x);
             if (terrain == "stone") {
@@ -49,8 +56,7 @@ string get_footstep_sound(int current_x, int base_end, int grass_end)
 
         // Regular expanded area - check terrain type
         int index = current_x - expanded_area_start;
-        if (index >= 0 && index < int(expanded_terrain_types.length()))
-        {
+        if (index >= 0 && index < int(expanded_terrain_types.length())) {
             string terrain = expanded_terrain_types[index];
             // Handle "mountain:terrain" format from older saves
             if (terrain.find("mountain:") == 0) {
@@ -76,47 +82,39 @@ string get_footstep_sound(int current_x, int base_end, int grass_end)
     return "sounds/terrain/gravel.ogg";
 }
 
-void play_footstep(int current_x, int base_end, int grass_end)
-{
+void play_footstep(int current_x, int base_end, int grass_end) {
     string sound_file = get_footstep_sound(current_x, base_end, grass_end);
 
-    if(file_exists(sound_file)) {
+    if (audio_asset_exists(sound_file)) {
         p.play_stationary(sound_file, false);
     }
 }
 
-int to_audio_position(int tile_x)
-{
+int to_audio_position(int tile_x) {
     return tile_x * AUDIO_TILE_SCALE;
 }
 
-float to_audio_volume_step(float volume_step)
-{
+float to_audio_volume_step(float volume_step) {
     return volume_step / float(AUDIO_TILE_SCALE);
 }
 
-int play_1d_tile(string sound_file, int listener_x, int sound_x, bool looping, bool persistent = false)
-{
+int play_1d_tile(string sound_file, int listener_x, int sound_x, bool looping, bool persistent = false) {
     return p.play_1d(sound_file, to_audio_position(listener_x), to_audio_position(sound_x), looping, persistent);
 }
 
-bool update_sound_1d_tile(int slot, int sound_x)
-{
+bool update_sound_1d_tile(int slot, int sound_x) {
     return p.update_sound_1d(slot, to_audio_position(sound_x));
 }
 
-void update_listener_tile(int listener_x)
-{
+void update_listener_tile(int listener_x) {
     p.update_listener_1d(to_audio_position(listener_x));
 }
 
-void update_sound_range_1d_tile(int slot, int range_tiles)
-{
+void update_sound_range_1d_tile(int slot, int range_tiles) {
     p.update_sound_range_1d(slot, range_tiles * AUDIO_TILE_SCALE, range_tiles * AUDIO_TILE_SCALE);
 }
 
-int play_1d_with_volume_step(string sound_file, int listener_x, int sound_x, bool looping, float volume_step)
-{
+int play_1d_with_volume_step(string sound_file, int listener_x, int sound_x, bool looping, float volume_step) {
     int slot = p.play_1d(sound_file, listener_x, sound_x, looping);
     if (slot != -1) {
         p.update_sound_positioning_values(slot, -1.0, volume_step, true);
@@ -124,31 +122,29 @@ int play_1d_with_volume_step(string sound_file, int listener_x, int sound_x, boo
     return slot;
 }
 
-void play_positional_footstep(int listener_x, int step_x, int base_end, int grass_end, int max_distance, float volume_step)
-{
+void play_positional_footstep(int listener_x, int step_x, int base_end, int grass_end, int max_distance,
+                              float volume_step) {
     if (abs(step_x - listener_x) > max_distance) {
         return;
     }
 
     string sound_file = get_footstep_sound(step_x, base_end, grass_end);
 
-    if(file_exists(sound_file)) {
+    if (audio_asset_exists(sound_file)) {
         play_1d_with_volume_step(sound_file, listener_x, step_x, false, volume_step);
     }
 }
 
-void play_land_sound(int current_x, int base_end, int grass_end)
-{
+void play_land_sound(int current_x, int base_end, int grass_end) {
     // Reusing the same logic to play the terrain sound on landing
     string sound_file = get_footstep_sound(current_x, base_end, grass_end);
 
-    if(file_exists(sound_file)) {
+    if (audio_asset_exists(sound_file)) {
         p.play_stationary(sound_file, false);
     }
 }
 
-string get_item_collect_sound(string itemName)
-{
+string get_item_collect_sound(string itemName) {
     string lookupName = itemName;
     if (lookupName == "sticks") {
         lookupName = "stick";
@@ -167,16 +163,15 @@ string get_item_collect_sound(string itemName)
     }
 
     string soundFile = "sounds/items/" + lookupName + ".ogg";
-    if (file_exists(soundFile)) {
+    if (audio_asset_exists(soundFile)) {
         return soundFile;
     }
     return "sounds/items/miscellaneous.ogg";
 }
 
-void play_item_collect_sound(string itemName)
-{
+void play_item_collect_sound(string itemName) {
     string soundFile = get_item_collect_sound(itemName);
-    if (file_exists(soundFile)) {
+    if (audio_asset_exists(soundFile)) {
         p.play_stationary(soundFile, false);
     }
 }
@@ -190,54 +185,36 @@ string get_player_damage_sound() {
 
 void play_player_damage_sound() {
     string soundFile = get_player_damage_sound();
-    if (file_exists(soundFile)) {
+    if (audio_asset_exists(soundFile)) {
         p.play_stationary(soundFile, false);
     }
 }
 
 // Safe sound handle cleanup - checks if handle is valid and sound is active before destroying
-void safe_destroy_sound(int &inout handle)
-{
-    if (handle != -1) {
-        if (p.sound_is_active(handle)) {
-            p.destroy_sound(handle);
-        }
-        handle = -1;
-    }
+void safe_destroy_sound(int& inout handle) {
+    safe_destroy_sound_in_pool(p, handle);
 }
 
 float master_volume_db = MASTER_VOLUME_MAX_DB;
 
+void apply_master_volume_from_controls(float volumeDb) {
+    master_volume_db = volumeDb;
+    sound_master_volume = volumeDb;
+}
+
 void init_master_volume() {
-    master_volume_db = MASTER_VOLUME_MAX_DB;
-    sound_master_volume = master_volume_db;
+    volume_controls_set_apply_callback(apply_master_volume_from_controls);
+    volume_controls_configure(MASTER_VOLUME_MIN_DB, MASTER_VOLUME_MAX_DB, MASTER_VOLUME_STEP_DB, MASTER_VOLUME_MAX_DB);
+    volume_controls_set_current_db(MASTER_VOLUME_MAX_DB, false);
+    master_volume_db = volume_controls_get_current_db();
 }
 
 void set_game_master_volume_db(float volume_db, bool announce = true) {
-    float clamped = volume_db;
-    if (clamped > MASTER_VOLUME_MAX_DB) clamped = MASTER_VOLUME_MAX_DB;
-    if (clamped < MASTER_VOLUME_MIN_DB) clamped = MASTER_VOLUME_MIN_DB;
-
-    if (clamped == master_volume_db) return;
-
-    master_volume_db = clamped;
-    sound_master_volume = master_volume_db;
-
-    if (announce) {
-        float range = MASTER_VOLUME_MAX_DB - MASTER_VOLUME_MIN_DB;
-        float normalized = (master_volume_db - MASTER_VOLUME_MIN_DB) / range;
-        int volumePercent = int(normalized * 100.0f + 0.5f);
-        if (volumePercent < 0) volumePercent = 0;
-        if (volumePercent > 100) volumePercent = 100;
-        screen_reader_speak("Volume " + volumePercent + ".", true);
-    }
+    volume_controls_set_current_db(volume_db, announce);
+    master_volume_db = volume_controls_get_current_db();
 }
 
 void handle_global_volume_keys() {
-    if (key_pressed(KEY_PAGEDOWN)) {
-        set_game_master_volume_db(master_volume_db - MASTER_VOLUME_STEP_DB);
-    }
-    if (key_pressed(KEY_PAGEUP)) {
-        set_game_master_volume_db(master_volume_db + MASTER_VOLUME_STEP_DB);
-    }
+    volume_controls_handle_keys(KEY_PAGEDOWN, KEY_PAGEUP, true);
+    master_volume_db = volume_controls_get_current_db();
 }

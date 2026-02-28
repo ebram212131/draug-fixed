@@ -1,50 +1,55 @@
 // Crafting weapons
 void run_weapons_menu() {
     int selection = 0;
-    string[] options = {
-        "Spear (1 Stick, 1 Vine, 1 Stone) [Requires Knife]",
-        "Sling (1 Skin, 2 Vines)",
-        "Bow (1 Stick, 1 Bowstring)"
-    };
-    speak_with_history("Weapons. " + options[selection], true);
+    string[] options = {tr("system.crafting.weapons.option.spear"), tr("system.crafting.weapons.option.sling"),
+                        tr("system.crafting.weapons.option.bow")};
+    speak_menu_prompt("system.crafting.weapons.prompt", options[selection]);
 
-    while(true) {
+    while (true) {
         wait(5);
         if (menu_background_tick()) {
             return;
         }
         if (key_pressed(KEY_ESCAPE)) {
-            speak_with_history("Closed.", true);
+            speak_with_history(tr("system.menu.closed"), true);
             break;
         }
 
         if (key_pressed(KEY_DOWN)) {
             play_menu_move_sound();
             selection++;
-            if (selection >= options.length()) selection = 0;
+            if (selection >= options.length())
+                selection = 0;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_UP)) {
             play_menu_move_sound();
             selection--;
-            if (selection < 0) selection = options.length() - 1;
+            if (selection < 0)
+                selection = options.length() - 1;
             speak_with_history(options[selection], true);
         }
 
         if (key_pressed(KEY_RETURN)) {
             play_menu_select_sound();
-            if (selection == 0) craft_spear();
-            else if (selection == 1) craft_sling();
-            else if (selection == 2) craft_bow();
+            if (selection == 0)
+                craft_spear();
+            else if (selection == 1)
+                craft_sling();
+            else if (selection == 2)
+                craft_bow();
             break;
         }
 
         if (key_pressed(KEY_TAB)) {
             play_menu_select_sound();
-            if (selection == 0) craft_spear_max();
-            else if (selection == 1) craft_sling_max();
-            else if (selection == 2) craft_bow_max();
+            if (selection == 0)
+                craft_spear_max();
+            else if (selection == 1)
+                craft_sling_max();
+            else if (selection == 2)
+                craft_bow_max();
             break;
         }
     }
@@ -52,14 +57,18 @@ void run_weapons_menu() {
 
 void craft_spear() {
     string missing = "";
-    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-    if (get_personal_count(ITEM_STONES) < 1) missing += "1 stone ";
+    if (get_personal_count(ITEM_KNIVES) < 1)
+        missing += "Stone Knife ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_VINES) < 1)
+        missing += "1 vine ";
+    if (get_personal_count(ITEM_STONES) < 1)
+        missing += "1 stone ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_SPEARS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more spears.", true);
+            speak_cant_carry_any_more_item(ITEM_SPEARS);
             return;
         }
         simulate_crafting(3);
@@ -67,19 +76,19 @@ void craft_spear() {
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_STONES, -1);
         add_personal_count(ITEM_SPEARS, 1);
-        speak_with_history("Crafted a Spear.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.spear"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_spear_max() {
     if (get_personal_count(ITEM_KNIVES) < 1) {
-        speak_with_history("Missing: Stone Knife", true);
+        speak_crafting_missing("Stone Knife");
         return;
     }
     if (get_personal_count(ITEM_SPEARS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more spears.", true);
+        speak_cant_carry_any_more_item(ITEM_SPEARS);
         return;
     }
 
@@ -87,18 +96,24 @@ void craft_spear_max() {
     int max_by_vines = get_personal_count(ITEM_VINES);
     int max_by_stones = get_personal_count(ITEM_STONES);
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
-    if (max_by_stones < max_craft) max_craft = max_by_stones;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
+    if (max_by_stones < max_craft)
+        max_craft = max_by_stones;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_SPEARS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-        if (get_personal_count(ITEM_STONES) < 1) missing += "1 stone ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_VINES) < 1)
+            missing += "1 vine ";
+        if (get_personal_count(ITEM_STONES) < 1)
+            missing += "1 stone ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -109,48 +124,56 @@ void craft_spear_max() {
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_STONES, -max_craft);
     add_personal_count(ITEM_SPEARS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Spears.", true);
+    dictionary spearArgs;
+    spearArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.spears", spearArgs), true);
 }
 
 void craft_sling() {
     string missing = "";
-    if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
-    if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
+    if (get_personal_count(ITEM_SKINS) < 1)
+        missing += "1 skin ";
+    if (get_personal_count(ITEM_VINES) < 2)
+        missing += "2 vines ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_SLINGS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more slings.", true);
+            speak_cant_carry_any_more_item(ITEM_SLINGS);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_SKINS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_SLINGS, 1);
-        speak_with_history("Crafted a Sling.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.sling"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_sling_max() {
     if (get_personal_count(ITEM_SLINGS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more slings.", true);
+        speak_cant_carry_any_more_item(ITEM_SLINGS);
         return;
     }
 
     int max_by_skins = get_personal_count(ITEM_SKINS);
     int max_by_vines = get_personal_count(ITEM_VINES) / 2;
     int max_craft = max_by_skins;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_SLINGS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_SKINS) < 1) missing += "1 skin ";
-        if (get_personal_count(ITEM_VINES) < 2) missing += "2 vines ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_SKINS) < 1)
+            missing += "1 skin ";
+        if (get_personal_count(ITEM_VINES) < 2)
+            missing += "2 vines ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -160,48 +183,56 @@ void craft_sling_max() {
     add_personal_count(ITEM_SKINS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SLINGS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Slings.", true);
+    dictionary slingArgs;
+    slingArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.slings", slingArgs), true);
 }
 
 void craft_bow() {
     string missing = "";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_BOWSTRINGS) < 1) missing += "1 bowstring ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_BOWSTRINGS) < 1)
+        missing += "1 bowstring ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more bows.", true);
+            speak_cant_carry_any_more_item(ITEM_BOWS);
             return;
         }
         simulate_crafting(3);
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_BOWSTRINGS, -1);
         add_personal_count(ITEM_BOWS, 1);
-        speak_with_history("Crafted a Bow.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.bow"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_bow_max() {
     if (get_personal_count(ITEM_BOWS) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more bows.", true);
+        speak_cant_carry_any_more_item(ITEM_BOWS);
         return;
     }
 
     int max_by_sticks = get_personal_count(ITEM_STICKS);
     int max_by_bowstrings = get_personal_count(ITEM_BOWSTRINGS);
     int max_craft = max_by_sticks;
-    if (max_by_bowstrings < max_craft) max_craft = max_by_bowstrings;
+    if (max_by_bowstrings < max_craft)
+        max_craft = max_by_bowstrings;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_BOWS);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_BOWSTRINGS) < 1) missing += "1 bowstring ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_BOWSTRINGS) < 1)
+            missing += "1 bowstring ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -211,19 +242,25 @@ void craft_bow_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_BOWSTRINGS, -max_craft);
     add_personal_count(ITEM_BOWS, max_craft);
-    speak_with_history("Crafted " + max_craft + " Bows.", true);
+    dictionary bowArgs;
+    bowArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.bows", bowArgs), true);
 }
 
 void craft_axe() {
     string missing = "";
-    if (get_personal_count(ITEM_KNIVES) < 1) missing += "Stone Knife ";
-    if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-    if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-    if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
+    if (get_personal_count(ITEM_KNIVES) < 1)
+        missing += "Stone Knife ";
+    if (get_personal_count(ITEM_STICKS) < 1)
+        missing += "1 stick ";
+    if (get_personal_count(ITEM_VINES) < 1)
+        missing += "1 vine ";
+    if (get_personal_count(ITEM_STONES) < 2)
+        missing += "2 stones ";
 
     if (missing == "") {
         if (get_personal_count(ITEM_AXES) >= get_personal_stack_limit()) {
-            speak_with_history("You can't carry any more stone axes.", true);
+            speak_cant_carry_any_more_item(ITEM_AXES);
             return;
         }
         simulate_crafting(4);
@@ -231,19 +268,19 @@ void craft_axe() {
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_AXES, 1);
-        speak_with_history("Crafted a Stone Axe.", true);
+        speak_with_history(tr("system.crafting.weapons.crafted.stone_axe"), true);
     } else {
-        speak_with_history("Missing: " + missing, true);
+        speak_crafting_missing(missing);
     }
 }
 
 void craft_axe_max() {
     if (get_personal_count(ITEM_KNIVES) < 1) {
-        speak_with_history("Missing: Stone Knife", true);
+        speak_crafting_missing("Stone Knife");
         return;
     }
     if (get_personal_count(ITEM_AXES) >= get_personal_stack_limit()) {
-        speak_with_history("You can't carry any more stone axes.", true);
+        speak_cant_carry_any_more_item(ITEM_AXES);
         return;
     }
 
@@ -251,18 +288,24 @@ void craft_axe_max() {
     int max_by_vines = get_personal_count(ITEM_VINES);
     int max_by_stones = get_personal_count(ITEM_STONES) / 2;
     int max_craft = max_by_sticks;
-    if (max_by_vines < max_craft) max_craft = max_by_vines;
-    if (max_by_stones < max_craft) max_craft = max_by_stones;
+    if (max_by_vines < max_craft)
+        max_craft = max_by_vines;
+    if (max_by_stones < max_craft)
+        max_craft = max_by_stones;
 
     int space = get_personal_stack_limit() - get_personal_count(ITEM_AXES);
-    if (max_craft > space) max_craft = space;
+    if (max_craft > space)
+        max_craft = space;
 
     if (max_craft <= 0) {
         string missing = "";
-        if (get_personal_count(ITEM_STICKS) < 1) missing += "1 stick ";
-        if (get_personal_count(ITEM_VINES) < 1) missing += "1 vine ";
-        if (get_personal_count(ITEM_STONES) < 2) missing += "2 stones ";
-        speak_with_history("Missing: " + missing, true);
+        if (get_personal_count(ITEM_STICKS) < 1)
+            missing += "1 stick ";
+        if (get_personal_count(ITEM_VINES) < 1)
+            missing += "1 vine ";
+        if (get_personal_count(ITEM_STONES) < 2)
+            missing += "2 stones ";
+        speak_crafting_missing(missing);
         return;
     }
 
@@ -272,5 +315,7 @@ void craft_axe_max() {
     add_personal_count(ITEM_VINES, -max_craft);
     add_personal_count(ITEM_STONES, -(max_craft * 2));
     add_personal_count(ITEM_AXES, max_craft);
-    speak_with_history("Crafted " + max_craft + " Stone Axes.", true);
+    dictionary axeArgs;
+    axeArgs.set("count", max_craft);
+    speak_with_history(trf("system.crafting.weapons.crafted_max.stone_axes", axeArgs), true);
 }

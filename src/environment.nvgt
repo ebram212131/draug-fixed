@@ -8,7 +8,6 @@ void apply_falling_damage(int fall_height) {
     p.play_stationary("sounds/actions/hit_ground.ogg", false);
 
     if (fall_height <= SAFE_FALL_HEIGHT) {
-        speak_with_history("Landed safely.", true);
         return;
     }
 
@@ -20,13 +19,18 @@ void apply_falling_damage(int fall_height) {
 
     // Apply damage
     player_health -= damage;
-    if (player_health < 0) player_health = 0;
+    if (player_health < 0)
+        player_health = 0;
     if (damage > 0) {
         play_player_damage_sound();
     }
 
     // Feedback
-    speak_with_history("Fell " + fall_height + " feet! Took " + damage + " damage. " + player_health + " health remaining.", true);
+    dictionary fallArgs;
+    fallArgs.set("height", fall_height);
+    fallArgs.set("damage", damage);
+    fallArgs.set("health", player_health);
+    speak_with_history(trf("system.environment.fall.damage_report", fallArgs), true);
 }
 // Tree Object
 class Tree {
@@ -74,7 +78,7 @@ class Tree {
             areaEnd = GRASS_END;
         }
 
-        Tree@ currentTree = @this;
+        Tree @currentTree = @ this;
         if (!place_tree_in_area(currentTree, areaStart, areaEnd)) {
             return;
         }
@@ -111,10 +115,12 @@ class Tree {
 
     void try_regen() {
         // Skip if tree is fully stocked
-        if (!depleted && !is_chopped) return;
+        if (!depleted && !is_chopped)
+            return;
 
         // Check every minute (60000ms)
-        if (regen_timer.elapsed < 60000) return;
+        if (regen_timer.elapsed < 60000)
+            return;
 
         // Advance to next minute
         regen_timer.restart();
@@ -142,16 +148,21 @@ class Tree {
 
         // Determine base chance based on minutes elapsed
         int base_chance = 0;
-        if (minutes_since_depletion == 1) base_chance = 25;
-        else if (minutes_since_depletion == 2) base_chance = 50;
-        else if (minutes_since_depletion == 3) base_chance = 75;
-        else if (minutes_since_depletion == 4) base_chance = 100;
+        if (minutes_since_depletion == 1)
+            base_chance = 25;
+        else if (minutes_since_depletion == 2)
+            base_chance = 50;
+        else if (minutes_since_depletion == 3)
+            base_chance = 75;
+        else if (minutes_since_depletion == 4)
+            base_chance = 100;
 
         // Try to add items with decreasing probability
         int current_chance = base_chance;
         while (current_chance >= 25) {
             // Check if we can add anything
-            if (sticks >= 3 && vines >= 2) break;
+            if (sticks >= 3 && vines >= 2)
+                break;
 
             // Roll for success
             int roll = random(1, 100);
@@ -183,8 +194,7 @@ class Tree {
             is_chopped = false;
         }
     }
-}
-Tree@[] trees;
+} Tree @[] trees;
 
 const int SEARCH_POOL_STREAM_BANK = 0;
 const int SEARCH_POOL_FOREST = 1;
@@ -198,7 +208,7 @@ class SearchPool {
     string[] terrain_tags;
 }
 
-SearchPool@[] search_pools;
+SearchPool @[] search_pools;
 int[] search_mass_noun_items;
 
 void init_search_pools() {
@@ -209,26 +219,26 @@ void init_search_pools() {
     search_pools.resize(SEARCH_POOL_COUNT);
 
     @search_pools[SEARCH_POOL_STREAM_BANK] = SearchPool();
-    search_pools[SEARCH_POOL_STREAM_BANK].item_types = { ITEM_REEDS, ITEM_CLAY };
-    search_pools[SEARCH_POOL_STREAM_BANK].weights = { 30, 70 };
-    search_pools[SEARCH_POOL_STREAM_BANK].found_messages = { "Found a reed.", "Found clay." };
-    search_pools[SEARCH_POOL_STREAM_BANK].terrain_tags = { "stream_bank" };
+    search_pools[SEARCH_POOL_STREAM_BANK].item_types = {ITEM_REEDS, ITEM_CLAY};
+    search_pools[SEARCH_POOL_STREAM_BANK].weights = {30, 70};
+    search_pools[SEARCH_POOL_STREAM_BANK].found_messages = {"", ""};
+    search_pools[SEARCH_POOL_STREAM_BANK].terrain_tags = {"stream_bank"};
 
     @search_pools[SEARCH_POOL_FOREST] = SearchPool();
-    search_pools[SEARCH_POOL_FOREST].item_types = { ITEM_STICKS, ITEM_VINES };
-    search_pools[SEARCH_POOL_FOREST].weights = { 1, 1 };
-    search_pools[SEARCH_POOL_FOREST].found_messages = { "Found a stick.", "Found a vine." };
-    search_pools[SEARCH_POOL_FOREST].terrain_tags = { "forest", "deep_forest" };
+    search_pools[SEARCH_POOL_FOREST].item_types = {ITEM_STICKS, ITEM_VINES};
+    search_pools[SEARCH_POOL_FOREST].weights = {1, 1};
+    search_pools[SEARCH_POOL_FOREST].found_messages = {"", ""};
+    search_pools[SEARCH_POOL_FOREST].terrain_tags = {"forest", "deep_forest"};
 
     @search_pools[SEARCH_POOL_STONE_TERRAIN] = SearchPool();
-    search_pools[SEARCH_POOL_STONE_TERRAIN].item_types = { ITEM_STONES };
-    search_pools[SEARCH_POOL_STONE_TERRAIN].weights = { 1 };
-    search_pools[SEARCH_POOL_STONE_TERRAIN].found_messages = { "Found a stone." };
-    search_pools[SEARCH_POOL_STONE_TERRAIN].terrain_tags = { "gravel", "stone", "hard_stone" };
+    search_pools[SEARCH_POOL_STONE_TERRAIN].item_types = {ITEM_STONES};
+    search_pools[SEARCH_POOL_STONE_TERRAIN].weights = {1};
+    search_pools[SEARCH_POOL_STONE_TERRAIN].found_messages = {""};
+    search_pools[SEARCH_POOL_STONE_TERRAIN].terrain_tags = {"gravel", "stone", "hard_stone"};
 
     // Mass nouns for auto "Found X." fallback (no article).
     // Add new mass nouns here when adding search items that should not use "a/an".
-    search_mass_noun_items = { ITEM_CLAY };
+    search_mass_noun_items = {ITEM_CLAY};
 }
 
 string get_tree_area_terrain(int areaStart, int areaEnd) {
@@ -258,7 +268,7 @@ int get_tree_max_for_area(int areaStart, int areaEnd) {
     return TREE_MAX_PER_AREA;
 }
 
-bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out areaEnd, string &out areaTerrain) {
+bool get_tree_area_bounds_for_position(int pos, int& out areaStart, int& out areaEnd, string& out areaTerrain) {
     if (pos >= BASE_END + 1 && pos <= GRASS_END) {
         areaStart = BASE_END + 1;
         areaEnd = GRASS_END;
@@ -271,12 +281,14 @@ bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out are
     }
 
     int index = pos - expanded_area_start;
-    if (index < 0 || index >= int(expanded_terrain_types.length())) return false;
+    if (index < 0 || index >= int(expanded_terrain_types.length()))
+        return false;
     string terrain = expanded_terrain_types[index];
     if (terrain.find("mountain:") == 0) {
         terrain = terrain.substr(9);
     }
-    if (terrain != "grass" && terrain != "forest" && terrain != "deep_forest") return false;
+    if (terrain != "grass" && terrain != "forest" && terrain != "deep_forest")
+        return false;
 
     int left = index;
     while (left > 0) {
@@ -284,7 +296,8 @@ bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out are
         if (leftTerrain.find("mountain:") == 0) {
             leftTerrain = leftTerrain.substr(9);
         }
-        if (leftTerrain != terrain) break;
+        if (leftTerrain != terrain)
+            break;
         left--;
     }
 
@@ -295,7 +308,8 @@ bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out are
         if (rightTerrain.find("mountain:") == 0) {
             rightTerrain = rightTerrain.substr(9);
         }
-        if (rightTerrain != terrain) break;
+        if (rightTerrain != terrain)
+            break;
         right++;
     }
 
@@ -305,10 +319,11 @@ bool get_tree_area_bounds_for_position(int pos, int &out areaStart, int &out are
     return true;
 }
 
-int count_trees_in_area(int areaStart, int areaEnd, Tree@ ignoreTree) {
+int count_trees_in_area(int areaStart, int areaEnd, Tree @ignoreTree) {
     int count = 0;
     for (uint i = 0; i < trees.length(); i++) {
-        if (@trees[i] is ignoreTree) continue;
+        if (@trees[i] is ignoreTree)
+            continue;
         if (trees[i].position >= areaStart && trees[i].position <= areaEnd) {
             count++;
         }
@@ -317,16 +332,19 @@ int count_trees_in_area(int areaStart, int areaEnd, Tree@ ignoreTree) {
 }
 
 bool is_near_required_climb(int pos, int radius) {
-    MountainRange@ mountain = get_mountain_at(pos);
-    if (mountain is null) return false;
+    MountainRange @mountain = get_mountain_at(pos);
+    if (mountain is null)
+        return false;
 
     int startPos = mountain.start_position;
     int endPos = mountain.end_position;
     int edgeStart = pos - radius - 1;
     int edgeEnd = pos + radius;
 
-    if (edgeStart < startPos) edgeStart = startPos;
-    if (edgeEnd > endPos - 1) edgeEnd = endPos - 1;
+    if (edgeStart < startPos)
+        edgeStart = startPos;
+    if (edgeEnd > endPos - 1)
+        edgeEnd = endPos - 1;
 
     for (int xPos = edgeStart; xPos <= edgeEnd; xPos++) {
         if (mountain.is_steep_section(xPos, xPos + 1)) {
@@ -337,7 +355,7 @@ bool is_near_required_climb(int pos, int radius) {
     return false;
 }
 
-bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree@ ignoreTree) {
+bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree @ignoreTree) {
     // Keep trees away from the base edge
     if (pos < BASE_END + 5) {
         return true;
@@ -348,8 +366,10 @@ bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree@ ignoreTre
     }
 
     for (uint i = 0; i < trees.length(); i++) {
-        if (@trees[i] is ignoreTree) continue;
-        if (trees[i].position < areaStart || trees[i].position > areaEnd) continue;
+        if (@trees[i] is ignoreTree)
+            continue;
+        if (trees[i].position < areaStart || trees[i].position > areaEnd)
+            continue;
 
         if (abs(trees[i].position - pos) < TREE_MIN_DISTANCE) {
             return true;
@@ -358,7 +378,7 @@ bool tree_too_close_in_area(int pos, int areaStart, int areaEnd, Tree@ ignoreTre
     return false;
 }
 
-bool place_tree_in_area(Tree@ tree, int areaStart, int areaEnd) {
+bool place_tree_in_area(Tree @tree, int areaStart, int areaEnd) {
     int maxTrees = get_tree_max_for_area(areaStart, areaEnd);
     if (count_trees_in_area(areaStart, areaEnd, tree) >= maxTrees) {
         return false;
@@ -388,7 +408,7 @@ bool spawn_tree_in_area(int areaStart, int areaEnd) {
         if (tree_too_close_in_area(pos, areaStart, areaEnd, null)) {
             continue;
         }
-        Tree@ t = Tree(pos);
+        Tree @t = Tree(pos);
         trees.insert_last(t);
         return true;
     }
@@ -401,14 +421,15 @@ void spawn_trees(int grass_start, int grass_end) {
     }
 }
 
-void get_tree_areas(int[]@ areaStarts, int[]@ areaEnds) {
+void get_tree_areas(int[] @areaStarts, int[] @areaEnds) {
     areaStarts.resize(0);
     areaEnds.resize(0);
 
     areaStarts.insert_last(BASE_END + 1);
     areaEnds.insert_last(GRASS_END);
 
-    if (expanded_area_start == -1) return;
+    if (expanded_area_start == -1)
+        return;
     int total = int(expanded_terrain_types.length());
     int index = 0;
     while (index < total) {
@@ -423,7 +444,8 @@ void get_tree_areas(int[]@ areaStarts, int[]@ areaEnds) {
                 if (nextTerrain.find("mountain:") == 0) {
                     nextTerrain = nextTerrain.substr(9);
                 }
-                if (nextTerrain != terrain) break;
+                if (nextTerrain != terrain)
+                    break;
                 index++;
             }
             int segmentEnd = index;
@@ -434,10 +456,11 @@ void get_tree_areas(int[]@ areaStarts, int[]@ areaEnds) {
     }
 }
 
-bool relocate_tree_to_any_area(Tree@ tree, int[]@ areaStarts, int[]@ areaEnds) {
+bool relocate_tree_to_any_area(Tree @tree, int[] @areaStarts, int[] @areaEnds) {
     for (uint i = 0; i < areaStarts.length(); i++) {
         int maxTrees = get_tree_max_for_area(areaStarts[i], areaEnds[i]);
-        if (count_trees_in_area(areaStarts[i], areaEnds[i], tree) >= maxTrees) continue;
+        if (count_trees_in_area(areaStarts[i], areaEnds[i], tree) >= maxTrees)
+            continue;
         if (place_tree_in_area(tree, areaStarts[i], areaEnds[i])) {
             return true;
         }
@@ -449,7 +472,8 @@ void normalize_tree_positions() {
     int[] areaStarts;
     int[] areaEnds;
     get_tree_areas(areaStarts, areaEnds);
-    if (areaStarts.length() == 0) return;
+    if (areaStarts.length() == 0)
+        return;
 
     for (uint i = 0; i < trees.length(); i++) {
         int areaStart = 0;
@@ -480,7 +504,7 @@ void normalize_tree_positions() {
 
         while (areaTreeIndices.length() > maxTrees) {
             uint treeIndex = areaTreeIndices[areaTreeIndices.length() - 1];
-            Tree@ tree = trees[treeIndex];
+            Tree @tree = trees[treeIndex];
             if (!relocate_tree_to_any_area(tree, areaStarts, areaEnds)) {
                 if (tree.sound_handle != -1) {
                     p.destroy_sound(tree.sound_handle);
@@ -497,8 +521,8 @@ void normalize_tree_positions() {
         }
 
         if (areaTreeIndices.length() == 2) {
-            Tree@ firstTree = trees[areaTreeIndices[0]];
-            Tree@ secondTree = trees[areaTreeIndices[1]];
+            Tree @firstTree = trees[areaTreeIndices[0]];
+            Tree @secondTree = trees[areaTreeIndices[1]];
             if (abs(firstTree.position - secondTree.position) < TREE_MIN_DISTANCE) {
                 if (!place_tree_in_area(secondTree, areaStart, areaEnd)) {
                     place_tree_in_area(firstTree, areaStart, areaEnd);
@@ -514,7 +538,7 @@ void update_environment() {
     get_active_audio_areas(areaStarts, areaEnds);
     bool limit_audio = (areaStarts.length() > 0);
 
-    for(uint i = 0; i < trees.length(); i++) {
+    for (uint i = 0; i < trees.length(); i++) {
         trees[i].try_regen();
 
         if (limit_audio && !range_overlaps_active_areas(trees[i].position, trees[i].position, areaStarts, areaEnds)) {
@@ -528,9 +552,9 @@ void update_environment() {
     }
 }
 
-Tree@ get_tree_at(int target_x) {
-    for(uint i=0; i<trees.length(); i++) {
-        if(trees[i].position == target_x) {
+Tree @get_tree_at(int target_x) {
+    for (uint i = 0; i < trees.length(); i++) {
+        if (trees[i].position == target_x) {
             return @trees[i];
         }
     }
@@ -538,34 +562,34 @@ Tree@ get_tree_at(int target_x) {
 }
 
 void damage_tree(int target_x, int damage) {
-    Tree@ target = null;
-    for(uint i=0; i<trees.length(); i++) {
-        if(trees[i].position == target_x) {
+    Tree @target = null;
+    for (uint i = 0; i < trees.length(); i++) {
+        if (trees[i].position == target_x) {
             @target = @trees[i];
             break;
         }
     }
-    
-    if(@target != null) {
-        if(!target.is_chopped) {
+
+    if (@target != null) {
+        if (!target.is_chopped) {
             target.health -= damage;
             p.play_stationary("sounds/weapons/axe_hit.ogg", false);
-            
-            if(target.health <= 0) {
+
+            if (target.health <= 0) {
                 target.is_chopped = true;
                 target.depleted = true;
                 target.regen_timer.restart();
                 target.minutes_since_depletion = 0;
-                
+
                 // Stop the looping sound
                 if (target.sound_handle != -1) {
                     p.destroy_sound(target.sound_handle);
                     target.sound_handle = -1;
                 }
-                
+
                 // Play the falling sound at the tree's position
                 p.play_1d("sounds/items/tree.ogg", x, target.position, false);
-                
+
                 int sticks_dropped = random(1, 3);
                 int vines_dropped = random(1, 2);
                 int sticks_added = add_to_stack(get_personal_count(ITEM_STICKS), sticks_dropped);
@@ -575,13 +599,19 @@ void damage_tree(int target_x, int damage) {
                 add_personal_count(ITEM_VINES, vines_added);
                 add_personal_count(ITEM_LOGS, logs_added);
 
-                string drop_message = "Tree fell!";
+                string drop_message = tr("system.environment.tree.fell");
                 if (sticks_added > 0 || vines_added > 0 || logs_added > 0) {
-                    string log_label = (logs_added == 1) ? " log" : " logs";
-                    drop_message += " Got " + sticks_added + " sticks, " + vines_added + " vines, and " + logs_added + log_label + ".";
+                    dictionary loot_args;
+                    loot_args.set("sticks", sticks_added);
+                    loot_args.set("vines", vines_added);
+                    loot_args.set("logs", logs_added);
+                    loot_args.set("sticks_label", get_item_label_for_count(ITEM_STICKS, sticks_added));
+                    loot_args.set("vines_label", get_item_label_for_count(ITEM_VINES, vines_added));
+                    loot_args.set("logs_label", get_item_label_for_count(ITEM_LOGS, logs_added));
+                    drop_message = trf("system.environment.tree.fell_with_loot", loot_args);
                 }
                 if (sticks_added < sticks_dropped || vines_added < vines_dropped || logs_added < 1) {
-                    drop_message += " Inventory full.";
+                    drop_message += " " + tr("system.environment.tree.inventory_full");
                 }
 
                 play_item_collect_sound("stick");
@@ -594,7 +624,7 @@ void damage_tree(int target_x, int damage) {
 string build_item_list(int[] item_types) {
     string list_text = "";
     for (uint i = 0; i < item_types.length(); i++) {
-        string item_name = item_registry[item_types[i]].name;
+        string item_name = get_item_label(item_types[i]);
         if (i == 0) {
             list_text = item_name;
         } else if (i == item_types.length() - 1) {
@@ -620,16 +650,9 @@ bool is_mass_noun_item(int item_type) {
 }
 
 string get_auto_found_message(int item_type) {
-    string singular = item_registry[item_type].singular;
-    if (is_mass_noun_item(item_type)) {
-        return "Found " + singular + ".";
-    }
-
-    string first_letter = singular.substr(0, 1);
-    if (first_letter == "a" || first_letter == "e" || first_letter == "i" || first_letter == "o" || first_letter == "u") {
-        return "Found an " + singular + ".";
-    }
-    return "Found a " + singular + ".";
+    dictionary args;
+    args.set("item", get_item_label_singular(item_type));
+    return trf("system.search.found_item", args);
 }
 
 int get_search_weight(int[] weights, uint index) {
@@ -662,7 +685,7 @@ bool try_find_weighted_resource(int[] item_types, int[] weights, string[] found_
     }
 
     if (available_indices.length() == 0) {
-        speak_with_history("You can't carry any more " + build_item_list(item_types) + ".", true);
+        speak_cant_carry_any_more_label(build_item_list(item_types));
         return true;
     }
 
@@ -698,19 +721,18 @@ bool try_search_for_terrain(string terrain_type) {
         }
         for (uint j = 0; j < search_pools[i].terrain_tags.length(); j++) {
             if (search_pools[i].terrain_tags[j] == terrain_type) {
-                return try_find_weighted_resource(search_pools[i].item_types,
-                    search_pools[i].weights, search_pools[i].found_messages);
+                return try_find_weighted_resource(search_pools[i].item_types, search_pools[i].weights,
+                                                  search_pools[i].found_messages);
             }
         }
     }
     return false;
 }
 
-void perform_search(int current_x)
-{
+void perform_search(int current_x) {
     // First priority: Check for world drops on this tile or adjacent
     for (int check_x = current_x - 1; check_x <= current_x + 1; check_x++) {
-        WorldDrop@ drop = get_drop_at(check_x);
+        WorldDrop @drop = get_drop_at(check_x);
         if (drop != null) {
             if (!try_pickup_world_drop(drop)) {
                 return;
@@ -723,36 +745,39 @@ void perform_search(int current_x)
 
     // Check for snares nearby (adjacent within range)
     for (int check_x = current_x - SNARE_COLLECT_RANGE; check_x <= current_x + SNARE_COLLECT_RANGE; check_x++) {
-        // Skip current x? User said "beside". If on top, it breaks. 
+        // Skip current x? User said "beside". If on top, it breaks.
         // But if I stand adjacent and shift...
-        if (check_x == current_x) continue; // Safety against collecting own snare you stand on? (Collision happens on move)
+        if (check_x == current_x)
+            continue; // Safety against collecting own snare you stand on? (Collision happens on move)
         // Actually, collision happens when *moving onto* it. If you placed it, you are on it.
         // If active is false (just placed), you can pick it up.
         // If active is true (you moved away), moving back breaks it.
         // So checking adjacent is correct.
-        
-        WorldSnare@ s = get_snare_at(check_x);
+
+        WorldSnare @s = get_snare_at(check_x);
         if (s != null) {
             if (s.has_catch) {
                 if (get_personal_count(ITEM_SMALL_GAME) >= get_personal_stack_limit()) {
-                    speak_with_history("You can't carry any more small game.", true);
+                    speak_cant_carry_any_more_item(ITEM_SMALL_GAME);
                     return;
                 }
                 if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
-                    speak_with_history("You can't carry any more snares.", true);
+                    speak_cant_carry_any_more_item(ITEM_SNARES);
                     return;
                 }
                 add_personal_count(ITEM_SMALL_GAME, 1);
                 personal_small_game_types.insert_last(s.catch_type);
                 add_personal_count(ITEM_SNARES, 1); // Recover snare
-                speak_with_history("Collected " + s.catch_type + " and snare.", true);
+                dictionary collectedSnareArgs;
+                collectedSnareArgs.set("catch_type", i18n_translate_fragment_value(s.catch_type));
+                speak_with_history(trf("system.environment.snare.collected_with_catch", collectedSnareArgs), true);
             } else {
                 if (get_personal_count(ITEM_SNARES) >= get_personal_stack_limit()) {
-                    speak_with_history("You can't carry any more snares.", true);
+                    speak_cant_carry_any_more_item(ITEM_SNARES);
                     return;
                 }
                 add_personal_count(ITEM_SNARES, 1); // Recover snare
-                speak_with_history("Collected snare.", true);
+                speak_with_history(tr("system.environment.snare.collected_empty"), true);
             }
             string collectSoundItem = s.has_catch ? s.catch_type : "snare";
             play_item_collect_sound(collectSoundItem);
@@ -762,7 +787,7 @@ void perform_search(int current_x)
     }
 
     if (random(1, 100) <= 10) {
-        speak_with_history("Found nothing.", true);
+        speak_with_history(tr("system.search.found_nothing"), true);
         return;
     }
 
@@ -791,7 +816,8 @@ void perform_search(int current_x)
                     break;
                 }
             }
-            if (near_stream_bank) break;
+            if (near_stream_bank)
+                break;
         }
     }
 
@@ -803,17 +829,15 @@ void perform_search(int current_x)
     // Trees (Sticks/Vines) - Check for nearby tree, but only on non-stone terrain
     // Skip tree search if player is on stone terrain (prioritize stone finding)
     string search_terrain = get_terrain_at_position(current_x);
-    bool skip_tree_search = (search_terrain == "stone" || search_terrain == "gravel" ||
-                             search_terrain == "snow" || search_terrain == "hard_stone");
+    bool skip_tree_search = (search_terrain == "stone" || search_terrain == "gravel" || search_terrain == "snow" ||
+                             search_terrain == "hard_stone");
 
-    Tree@ nearest = null;
+    Tree @nearest = null;
     int nearest_distance = 999;
     if (!skip_tree_search) {
-        for(uint i=0; i<trees.length(); i++)
-        {
+        for (uint i = 0; i < trees.length(); i++) {
             int distance = abs(trees[i].position - current_x);
-            if(distance <= 1 && distance < nearest_distance)
-            {
+            if (distance <= 1 && distance < nearest_distance) {
                 nearest_distance = distance;
                 @nearest = @trees[i];
                 if (nearest_distance == 0) {
@@ -823,20 +847,18 @@ void perform_search(int current_x)
         }
     }
 
-    if(@nearest != null)
-    {
-        if(nearest.is_chopped) {
-            speak_with_history("This tree has been cut down.", true);
+    if (@nearest != null) {
+        if (nearest.is_chopped) {
+            speak_with_history(tr("system.environment.tree.cut_down"), true);
             return;
         }
-        
+
         if (nearest.depleted) {
-             speak_with_history("This tree is empty.", true);
-             return;
+            speak_with_history(tr("system.environment.tree.empty"), true);
+            return;
         }
-        
-        if(nearest.sticks > 0 || nearest.vines > 0)
-        {
+
+        if (nearest.sticks > 0 || nearest.vines > 0) {
             bool find_stick = (nearest.vines <= 0) || (nearest.sticks > 0 && random(0, 1) == 0);
             bool took_item = false;
 
@@ -845,13 +867,13 @@ void perform_search(int current_x)
                     nearest.sticks--;
                     add_personal_count(ITEM_STICKS, 1);
                     play_item_collect_sound("stick");
-                    speak_with_history("Found a stick.", true);
+                    speak_with_history(get_auto_found_message(ITEM_STICKS), true);
                     took_item = true;
                 } else if (nearest.vines > 0 && get_personal_count(ITEM_VINES) < get_personal_stack_limit()) {
                     nearest.vines--;
                     add_personal_count(ITEM_VINES, 1);
                     play_item_collect_sound("vine");
-                    speak_with_history("Found a vine.", true);
+                    speak_with_history(get_auto_found_message(ITEM_VINES), true);
                     took_item = true;
                 }
             } else {
@@ -859,37 +881,35 @@ void perform_search(int current_x)
                     nearest.vines--;
                     add_personal_count(ITEM_VINES, 1);
                     play_item_collect_sound("vine");
-                    speak_with_history("Found a vine.", true);
+                    speak_with_history(get_auto_found_message(ITEM_VINES), true);
                     took_item = true;
                 } else if (nearest.sticks > 0 && get_personal_count(ITEM_STICKS) < get_personal_stack_limit()) {
                     nearest.sticks--;
                     add_personal_count(ITEM_STICKS, 1);
                     play_item_collect_sound("stick");
-                    speak_with_history("Found a stick.", true);
+                    speak_with_history(get_auto_found_message(ITEM_STICKS), true);
                     took_item = true;
                 }
             }
 
             if (!took_item) {
                 if (nearest.sticks > 0 && nearest.vines > 0) {
-                    speak_with_history("You can't carry any more sticks or vines.", true);
+                    speak_cant_carry_any_more_label(build_item_list({ITEM_STICKS, ITEM_VINES}));
                 } else if (nearest.sticks > 0) {
-                    speak_with_history("You can't carry any more sticks.", true);
+                    speak_cant_carry_any_more_item(ITEM_STICKS);
                 } else {
-                    speak_with_history("You can't carry any more vines.", true);
+                    speak_cant_carry_any_more_item(ITEM_VINES);
                 }
                 return;
             }
-            
-            if(nearest.sticks == 0 && nearest.vines == 0) {
+
+            if (nearest.sticks == 0 && nearest.vines == 0) {
                 nearest.depleted = true;
                 nearest.regen_timer.restart();
                 nearest.minutes_since_depletion = 0;
             }
-        }
-        else
-        {
-            speak_with_history("This area has nothing left.", true);
+        } else {
+            speak_with_history(tr("system.environment.area.nothing_left"), true);
         }
         return;
     }
@@ -898,12 +918,12 @@ void perform_search(int current_x)
         return;
     }
 
-    speak_with_history("Found nothing.", true);
+    speak_with_history(tr("system.search.found_nothing"), true);
 }
 
 // Climbing functions
 void start_climbing_tree(int target_x) {
-    Tree@ tree = get_tree_at(target_x);
+    Tree @tree = get_tree_at(target_x);
     if (tree == null || tree.is_chopped) {
         return;
     }
@@ -912,11 +932,14 @@ void start_climbing_tree(int target_x) {
     climbing = true;
     climb_target_y = ground_elevation + tree.height;
     climb_timer.restart();
-    speak_with_history("Started climbing tree. Height is " + tree.height + " feet.", true);
+    dictionary climbTreeArgs;
+    climbTreeArgs.set("height", tree.height);
+    speak_with_history(trf("system.environment.tree.climb_started", climbTreeArgs), true);
 }
 
 void update_climbing() {
-    if (!climbing) return;
+    if (!climbing)
+        return;
     if (y == climb_target_y) {
         climbing = false;
         return;
@@ -935,7 +958,9 @@ void update_climbing() {
                 climbing = false;
                 int ground_elevation = get_mountain_elevation_at(x);
                 int height_above_ground = y - ground_elevation;
-                speak_with_history("Reached the top at " + height_above_ground + " feet.", true);
+                dictionary reachedTopArgs;
+                reachedTopArgs.set("height", height_above_ground);
+                speak_with_history(trf("system.environment.tree.climb_reached_top", reachedTopArgs), true);
                 attempt_pet_offer_from_tree();
             }
         }
@@ -947,7 +972,7 @@ void update_climbing() {
             if (y <= climb_target_y) {
                 climbing = false;
                 y = climb_target_y;
-                speak_with_history("Safely reached the ground.", true);
+                speak_with_history(tr("system.environment.tree.climb_reached_ground"), true);
             }
         }
     }
@@ -955,16 +980,18 @@ void update_climbing() {
 
 void climb_down_tree() {
     int ground_elevation = get_mountain_elevation_at(x);
-    if (y == ground_elevation || climbing) return;
+    if (y == ground_elevation || climbing)
+        return;
 
     climbing = true;
     climb_target_y = ground_elevation;
     climb_timer.restart();
-    speak_with_history("Climbing down.", true);
+    speak_with_history(tr("system.environment.tree.climb_down"), true);
 }
 
 void start_falling() {
-    if (y <= 0 || falling) return;
+    if (y <= 0 || falling)
+        return;
 
     falling = true;
     fall_start_y = y; // Remember where we started falling from
@@ -975,7 +1002,8 @@ void start_falling() {
 }
 
 void update_falling() {
-    if (!falling) return;
+    if (!falling)
+        return;
 
     // Get ground level (mountain elevation or 0)
     int ground_level = get_mountain_elevation_at(x);
@@ -995,8 +1023,10 @@ void update_falling() {
             // Pitch ranges from 100 (high up) to 50 (near ground)
             float height_above_ground = float(y - ground_level);
             float pitch_percent = 50.0 + (50.0 * (height_above_ground / 30.0));
-            if (pitch_percent < 50.0) pitch_percent = 50.0;
-            if (pitch_percent > 100.0) pitch_percent = 100.0;
+            if (pitch_percent < 50.0)
+                pitch_percent = 50.0;
+            if (pitch_percent > 100.0)
+                pitch_percent = 100.0;
 
             fall_sound_handle = p.play_stationary_extended("sounds/actions/falling.ogg", true, 0, 0, 0, pitch_percent);
 
@@ -1028,7 +1058,7 @@ void land_on_ground(int ground_level) {
 
 // Mountain movement check
 bool can_move_mountain(int from_x, int to_x) {
-    MountainRange@ mountain = get_mountain_at(to_x);
+    MountainRange @mountain = get_mountain_at(to_x);
     if (mountain is null) {
         // Not entering a mountain
         return true;
@@ -1044,16 +1074,16 @@ bool can_move_mountain(int from_x, int to_x) {
     if (mountain.is_steep_section(from_x, to_x)) {
         // Need rope
         if (get_personal_count(ITEM_ROPES) < 1) {
-            speak_movement_blocked("You'll need a rope to climb there.");
+            speak_movement_blocked(tr("system.environment.movement.need_rope"));
             return false;
         }
 
         // Prompt for rope climb
         int elevation_change = mountain.get_elevation_change(from_x, to_x);
         if (elevation_change > 0) {
-            speak_movement_blocked("Press up to climb up.");
+            speak_movement_blocked(tr("system.environment.movement.press_up_climb"));
         } else {
-            speak_movement_blocked("Press down to climb down.");
+            speak_movement_blocked(tr("system.environment.movement.press_down_climb"));
         }
 
         // Store pending rope climb info
@@ -1066,9 +1096,11 @@ bool can_move_mountain(int from_x, int to_x) {
 }
 
 bool can_enter_stream_tile(int pos) {
-    if (!is_deep_stream_at(pos)) return true;
-    if (get_personal_count(ITEM_CANOES) > 0) return true;
-    speak_movement_blocked("You need a canoe to cross deep water.");
+    if (!is_deep_stream_at(pos))
+        return true;
+    if (get_personal_count(ITEM_CANOES) > 0)
+        return true;
+    speak_movement_blocked(tr("system.environment.movement.need_canoe"));
     return false;
 }
 
@@ -1109,14 +1141,19 @@ void start_rope_climb(bool climbing_up, int target_x, int target_elevation) {
     // Calculate distance to climb (use actual distance from current position)
     int distance = abs(elevation_diff);
 
-    string direction = rope_climb_up ? "up" : "down";
-    speak_with_history("Climbing " + direction + ". " + distance + " feet.", true);
+    string direction = rope_climb_up ? tr("system.environment.rope_climb.direction.up")
+                                     : tr("system.environment.rope_climb.direction.down");
+    dictionary ropeClimbArgs;
+    ropeClimbArgs.set("direction", direction);
+    ropeClimbArgs.set("distance", distance);
+    speak_with_history(trf("system.environment.rope_climb.progress", ropeClimbArgs), true);
 
     rope_climb_sound_handle = -1;
 }
 
 void update_rope_climbing() {
-    if (!rope_climbing) return;
+    if (!rope_climbing)
+        return;
 
     // Check if we're already at the target (shouldn't happen, but safety check)
     if (y == rope_climb_target_y) {
@@ -1164,11 +1201,14 @@ void complete_rope_climb() {
     // Play footstep for new terrain
     play_footstep(x, BASE_END, GRASS_END);
 
-    speak_with_history("Reached elevation " + y + ".", true);
+    dictionary elevationArgs;
+    elevationArgs.set("elevation", y);
+    speak_with_history(trf("system.environment.rope_climb.reached_elevation", elevationArgs), true);
 }
 
 void check_rope_climb_fall() {
-    if (!rope_climbing) return;
+    if (!rope_climbing)
+        return;
 
     if (key_down(KEY_LEFT) || key_down(KEY_RIGHT)) {
         rope_climb_sound_handle = -1;

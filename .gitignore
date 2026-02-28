@@ -1,4 +1,7 @@
 nvgt
+*.apk
+*.idsig
+*.keystore
 *.zip
 lib/
 lib_mac/
@@ -9,5 +12,9 @@ include/
 *.bak
 *.wav
 *.opus
+__pycache__/
+*.pyc
 .aider*
+AGENTS.md
 README.html
+package.sh

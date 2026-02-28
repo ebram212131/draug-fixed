@@ -3,7 +3,7 @@
 const int MS_PER_HOUR = 60000;
 
 int current_hour = 8; // Start at 8 AM
-int current_day = 1; // Track current day
+int current_day = 1;  // Track current day
 timer hour_timer;
 
 int day_sound_handle = -1;
@@ -24,9 +24,9 @@ bool playerItemBreakSoundPending = false;
 bool crossfade_active = false;
 bool crossfade_to_night = false; // true = fading to night, false = fading to day
 timer crossfade_timer;
-const int CROSSFADE_DURATION = 60000; // 1 minute (1 game hour)
+const int CROSSFADE_DURATION = 60000;     // 1 minute (1 game hour)
 const float CROSSFADE_MIN_VOLUME = -25.0; // dB, keep overlap audible during crossfade
-const float CROSSFADE_MAX_VOLUME = 0.0; // dB, full volume
+const float CROSSFADE_MAX_VOLUME = 0.0;   // dB, full volume
 
 // Expansion and invasion tracking
 bool area_expanded_today = false;
@@ -95,15 +95,17 @@ void reset_player_item_break_state() {
     reset_player_item_break_audio_state();
 }
 
-void queue_player_item_break_message(const string&in message) {
-    if (message.length() == 0) return;
+void queue_player_item_break_message(const string& in message) {
+    if (message.length() == 0)
+        return;
     playerItemBreakMessage = message;
     playerItemBreakSoundHandle = p.play_stationary("sounds/items/item_breaks.ogg", false);
     playerItemBreakSoundPending = true;
 }
 
 void update_player_item_break_message() {
-    if (!playerItemBreakSoundPending) return;
+    if (!playerItemBreakSoundPending)
+        return;
     if (playerItemBreakSoundHandle != -1 && p.sound_is_active(playerItemBreakSoundHandle)) {
         return;
     }
@@ -116,8 +118,10 @@ void update_player_item_break_message() {
 }
 
 void resolve_pending_player_item_break() {
-    if (!playerItemBreakPending) return;
-    if (x > BASE_END) return;
+    if (!playerItemBreakPending)
+        return;
+    if (x > BASE_END)
+        return;
     if (playerItemBreakPendingType == -1) {
         playerItemBreakPending = false;
         return;
@@ -132,12 +136,15 @@ void resolve_pending_player_item_break() {
 }
 
 void attempt_player_item_break_check() {
-    if (playerItemBreakPending) return;
-    if (playerItemBreaksToday >= PLAYER_ITEM_BREAKS_PER_DAY) return;
+    if (playerItemBreakPending)
+        return;
+    if (playerItemBreaksToday >= PLAYER_ITEM_BREAKS_PER_DAY)
+        return;
 
     int[] breakableItems;
     get_breakable_personal_item_types(breakableItems);
-    if (breakableItems.length() == 0) return;
+    if (breakableItems.length() == 0)
+        return;
 
     int roll = random(1, PLAYER_ITEM_BREAK_ROLL_MAX);
     int checkChance = int(playerItemBreakChance); // Floor for comparison
@@ -167,7 +174,7 @@ void attempt_player_item_break_check() {
     }
 }
 
-string get_invasion_enemy_type_for_terrain(const string&in terrain_type) {
+string get_invasion_enemy_type_for_terrain(const string& in terrain_type) {
     for (uint i = 0; i < invasion_terrain_enemy_map.length(); i++) {
         string entry = invasion_terrain_enemy_map[i];
         int eq_pos = entry.find("=");
@@ -184,12 +191,13 @@ string get_invasion_enemy_type_for_terrain(const string&in terrain_type) {
     return default_invasion_enemy_type;
 }
 
-string get_invasion_enemy_label(const string&in enemy_type) {
-    if (enemy_type != "") return enemy_type;
+string get_invasion_enemy_label(const string& in enemy_type) {
+    if (enemy_type != "")
+        return enemy_type;
     return default_invasion_enemy_type;
 }
 
-string get_invasion_enemy_plural(const string&in enemy_type) {
+string get_invasion_enemy_plural(const string& in enemy_type) {
     return get_invasion_enemy_label(enemy_type) + "s";
 }
 
@@ -257,14 +265,21 @@ string expand_regular_area() {
         // Fill the new area up to its tree cap with proper spacing
         spawn_trees(new_start, new_end);
     } else {
-        int stream_width = random(1, 5);
-        int stream_start = random(0, EXPANSION_SIZE - stream_width);
-        int actual_start = new_start + stream_start;
-        add_world_stream(actual_start, stream_width);
+        // Keep both extreme edge tiles dry so area transitions are never blocked.
+        int max_stream_width = EXPANSION_SIZE - 2;
+        if (max_stream_width > 0) {
+            int stream_width = random(1, 5);
+            if (stream_width > max_stream_width) {
+                stream_width = max_stream_width;
+            }
+            int stream_start = random(1, EXPANSION_SIZE - stream_width - 1);
+            int actual_start = new_start + stream_start;
+            add_world_stream(actual_start, stream_width);
+        }
     }
 
     area_expanded_today = true;
-    notify("The area has expanded! New territory discovered to the east.");
+    notify(tr("system.time.event.area_expanded"));
     return terrain_type;
 }
 
@@ -280,7 +295,7 @@ void expand_mountain() {
     MAP_SIZE += size;
 
     // Generate mountain range
-    MountainRange@ mountain = MountainRange(new_start, size);
+    MountainRange @mountain = MountainRange(new_start, size);
     world_mountains.insert_last(mountain);
 
     // Fill terrain types array for compatibility with save system
@@ -319,7 +334,7 @@ void expand_mountain() {
     }
 
     area_expanded_today = true;
-    notify("A mountain range has been discovered to the east!");
+    notify(tr("system.time.event.mountain_discovered"));
 }
 
 void start_invasion() {
@@ -328,9 +343,14 @@ void start_invasion() {
     invasion_start_hour = current_hour;
     invasion_enemy_type = get_invasion_enemy_type_for_terrain(expansion_terrain);
     invasion_started_once = true;
-    string source = (expansion_terrain == "mountain") ? "the mountains" : "the new area";
+    string source =
+        (expansion_terrain == "mountain") ? tr("system.time.event.invasion_source_mountains")
+                                          : tr("system.time.event.invasion_source_new_area");
     string enemy_plural = get_invasion_enemy_plural(invasion_enemy_type);
-    notify(enemy_plural + " are invading from " + source + "!");
+    dictionary args;
+    args.set("enemy_plural", enemy_plural);
+    args.set("source", source);
+    notify(trf("system.time.event.invasion_start", args));
 }
 
 void update_invasion_chance_for_new_day() {
@@ -343,14 +363,17 @@ void update_invasion_chance_for_new_day() {
             invasion_chance = 25;
         } else {
             invasion_chance += 25;
-            if (invasion_chance > 100) invasion_chance = 100;
+            if (invasion_chance > 100)
+                invasion_chance = 100;
         }
     }
 }
 
 int get_random_invasion_hour(int min_hour) {
-    if (min_hour < 6) min_hour = 6;
-    if (min_hour > 11) return -1;
+    if (min_hour < 6)
+        min_hour = 6;
+    if (min_hour > 11)
+        return -1;
     return random(min_hour, 11);
 }
 
@@ -359,7 +382,8 @@ bool is_night_hour(int hour) {
 }
 
 int get_random_zombie_swarm_hour(int min_hour) {
-    if (!is_night_hour(min_hour)) return -1;
+    if (!is_night_hour(min_hour))
+        return -1;
     if (min_hour >= 19) {
         return random(min_hour, 23);
     }
@@ -367,14 +391,17 @@ int get_random_zombie_swarm_hour(int min_hour) {
 }
 
 void schedule_invasion() {
-    if (invasion_scheduled_hour != -1) return;
+    if (invasion_scheduled_hour != -1)
+        return;
     int hour = get_random_invasion_hour(current_hour);
-    if (hour == -1) return;
+    if (hour == -1)
+        return;
     invasion_scheduled_hour = hour;
 }
 
 void check_scheduled_invasion() {
-    if (invasion_active) return;
+    if (invasion_active)
+        return;
 
     // Check scheduled invasion regardless of triggered flag (fixes bug where flag was set early in old saves)
     if (invasion_scheduled_hour != -1) {
@@ -388,19 +415,25 @@ void check_scheduled_invasion() {
         return;
     }
 
-    if (invasion_triggered_today) return;
+    if (invasion_triggered_today)
+        return;
 }
 
 void attempt_daily_invasion() {
-    if (current_day < 2) return;
-    if (invasion_triggered_today || invasion_active) return;
-    if (invasion_roll_done_today) return;
-    if (current_hour < 6 || current_hour > 12) return;
+    if (current_day < 2)
+        return;
+    if (invasion_triggered_today || invasion_active)
+        return;
+    if (invasion_roll_done_today)
+        return;
+    if (current_hour < 6 || current_hour > 12)
+        return;
 
     invasion_roll_done_today = true;
 
     int roll = random(1, 100);
-    if (roll > invasion_chance) return;
+    if (roll > invasion_chance)
+        return;
 
     schedule_invasion();
     check_scheduled_invasion();
@@ -412,20 +445,25 @@ bool can_roll_zombie_swarm_today() {
 
 int get_zombie_swarm_duration_hours() {
     int offset = current_day - ZOMBIE_SWARM_START_DAY;
-    if (offset < 0) offset = 0;
+    if (offset < 0)
+        offset = 0;
     int cycles = offset / ZOMBIE_SWARM_INTERVAL_DAYS;
     int duration = ZOMBIE_SWARM_BASE_DURATION_HOURS + (cycles * ZOMBIE_SWARM_DURATION_STEP_HOURS);
-    if (duration < 1) duration = 1;
+    if (duration < 1)
+        duration = 1;
     return duration;
 }
 
 int get_zombie_swarm_chance_for_day() {
     int offset = current_day - ZOMBIE_SWARM_START_DAY;
-    if (offset < 0) offset = 0;
+    if (offset < 0)
+        offset = 0;
     int cycles = offset / ZOMBIE_SWARM_CHANCE_INTERVAL_DAYS;
     int chance = ZOMBIE_SWARM_CHANCE_START + (cycles * ZOMBIE_SWARM_CHANCE_STEP);
-    if (chance > ZOMBIE_SWARM_CHANCE_CAP) chance = ZOMBIE_SWARM_CHANCE_CAP;
-    if (chance < 0) chance = 0;
+    if (chance > ZOMBIE_SWARM_CHANCE_CAP)
+        chance = ZOMBIE_SWARM_CHANCE_CAP;
+    if (chance < 0)
+        chance = 0;
     return chance;
 }
 
@@ -433,7 +471,7 @@ void start_zombie_swarm() {
     zombie_swarm_active = true;
     zombie_swarm_start_hour = current_hour;
     zombie_swarm_duration_hours = get_zombie_swarm_duration_hours();
-    speak_with_history("A swarm of zombies has been spotted.", true);
+    speak_with_history(tr("system.time.event.zombie_swarm_spotted"), true);
 }
 
 void end_zombie_swarm() {
@@ -443,7 +481,8 @@ void end_zombie_swarm() {
 }
 
 void check_zombie_swarm_status() {
-    if (!zombie_swarm_active) return;
+    if (!zombie_swarm_active)
+        return;
     if (!is_night_hour(current_hour)) {
         end_zombie_swarm();
         return;
@@ -458,14 +497,17 @@ void check_zombie_swarm_status() {
 }
 
 void schedule_zombie_swarm() {
-    if (zombie_swarm_scheduled_hour != -1) return;
+    if (zombie_swarm_scheduled_hour != -1)
+        return;
     int hour = get_random_zombie_swarm_hour(current_hour);
-    if (hour == -1) return;
+    if (hour == -1)
+        return;
     zombie_swarm_scheduled_hour = hour;
 }
 
 void check_scheduled_zombie_swarm() {
-    if (zombie_swarm_active) return;
+    if (zombie_swarm_active)
+        return;
     if (zombie_swarm_scheduled_hour != -1) {
         if (!is_night_hour(zombie_swarm_scheduled_hour) || !is_night_hour(current_hour)) {
             zombie_swarm_scheduled_hour = -1;
@@ -478,13 +520,17 @@ void check_scheduled_zombie_swarm() {
         }
         return;
     }
-    if (zombie_swarm_triggered_today) return;
+    if (zombie_swarm_triggered_today)
+        return;
 }
 
 void attempt_daily_zombie_swarm() {
-    if (!can_roll_zombie_swarm_today()) return;
-    if (zombie_swarm_roll_done_today || zombie_swarm_triggered_today || zombie_swarm_active) return;
-    if (!is_night_hour(current_hour)) return;
+    if (!can_roll_zombie_swarm_today())
+        return;
+    if (zombie_swarm_roll_done_today || zombie_swarm_triggered_today || zombie_swarm_active)
+        return;
+    if (!is_night_hour(current_hour))
+        return;
 
     zombie_swarm_roll_done_today = true;
     int chance = get_zombie_swarm_chance_for_day();
@@ -503,13 +549,15 @@ void attempt_daily_zombie_swarm() {
     check_scheduled_zombie_swarm();
 }
 
-void get_expanded_area_segments(int[]@ areaStarts, int[]@ areaEnds, string[]@ areaTypes) {
+void get_expanded_area_segments(int[] @areaStarts, int[] @areaEnds, string[] @areaTypes) {
     areaStarts.resize(0);
     areaEnds.resize(0);
     areaTypes.resize(0);
-    if (expanded_area_start == -1) return;
+    if (expanded_area_start == -1)
+        return;
     int total = int(expanded_terrain_types.length());
-    if (total <= 0) return;
+    if (total <= 0)
+        return;
 
     string current_type = get_expanded_area_type(0);
     int segment_start = 0;
@@ -530,21 +578,28 @@ void get_expanded_area_segments(int[]@ areaStarts, int[]@ areaEnds, string[]@ ar
 }
 
 void attempt_expansion_roamer_spawn() {
-    if (!is_daytime) return;
-    if (invasion_active) return;
-    if (!invasion_started_once) return;
-    if (expanded_area_start == -1) return;
-    if (current_hour % EXPANSION_ROAMER_SPAWN_INTERVAL_HOURS != 0) return;
+    if (!is_daytime)
+        return;
+    if (invasion_active)
+        return;
+    if (!invasion_started_once)
+        return;
+    if (expanded_area_start == -1)
+        return;
+    if (current_hour % EXPANSION_ROAMER_SPAWN_INTERVAL_HOURS != 0)
+        return;
 
     int[] areaStarts;
     int[] areaEnds;
     string[] areaTypes;
     get_expanded_area_segments(areaStarts, areaEnds, areaTypes);
-    if (areaStarts.length() == 0) return;
+    if (areaStarts.length() == 0)
+        return;
 
     for (uint i = 0; i < areaStarts.length(); i++) {
         int count = count_bandits_in_range(areaStarts[i], areaEnds[i]);
-        if (count >= EXPANSION_ROAMER_MAX_PER_AREA) continue;
+        if (count >= EXPANSION_ROAMER_MAX_PER_AREA)
+            continue;
         string invader_type = get_invasion_enemy_type_for_terrain(areaTypes[i]);
         spawn_bandit(areaStarts[i], areaEnds[i], invader_type);
     }
@@ -588,15 +643,23 @@ void attempt_resident_recruitment() {
         added = MAX_RESIDENTS - residents_count;
     }
 
-    if (added <= 0) return;
+    if (added <= 0)
+        return;
 
     residents_count += added;
-    string join_message = (added == 1) ? "A survivor joins your base." : "" + added + " survivors join your base.";
+    string join_message = "";
+    if (added == 1) {
+        join_message = tr("system.time.event.survivor_joins_one");
+    } else {
+        dictionary joinArgs;
+        joinArgs.set("count", added);
+        join_message = trf("system.time.event.survivor_joins_many", joinArgs);
+    }
     notify(join_message);
 
     // Notify if base is now full
     if (residents_count >= MAX_RESIDENTS) {
-        notify("Your base is at maximum capacity.");
+        notify(tr("system.time.event.base_max_capacity"));
     }
 }
 
@@ -604,7 +667,9 @@ void end_invasion() {
     invasion_active = false;
     invasion_start_hour = -1;
     transition_bandits_to_wandering();
-    notify("The " + get_invasion_enemy_label(invasion_enemy_type) + " invasion has ended.");
+    dictionary args;
+    args.set("enemy", get_invasion_enemy_label(invasion_enemy_type));
+    notify(trf("system.time.event.invasion_ended", args));
     attempt_resident_recruitment();
 }
 
@@ -617,13 +682,15 @@ void transition_bandits_to_wandering() {
         }
         bandits[i].behavior_state = "wandering";
         bandits[i].wander_direction = random(-1, 1);
-        bandits[i].wander_direction_change_interval = random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
+        bandits[i].wander_direction_change_interval =
+            random(BANDIT_WANDER_DIRECTION_CHANGE_MIN, BANDIT_WANDER_DIRECTION_CHANGE_MAX);
         bandits[i].wander_direction_timer.restart();
     }
 }
 
 void check_invasion_status() {
-    if (!invasion_active) return;
+    if (!invasion_active)
+        return;
 
     // Check if invasion duration has elapsed
     int hours_elapsed = current_hour - invasion_start_hour;
@@ -656,45 +723,53 @@ void update_blessings() {
     if (blessing_speed_active && blessing_speed_timer.elapsed >= BLESSING_SPEED_DURATION) {
         blessing_speed_active = false;
         update_max_health_from_equipment();
-        speak_with_history("The speed blessing fades.", true);
+        speak_with_history(tr("system.time.event.blessing_speed_fades"), true);
     }
     if (blessing_resident_active && blessing_resident_timer.elapsed >= BLESSING_RESIDENT_DURATION) {
         blessing_resident_active = false;
-        speak_with_history("The residents' purpose fades.", true);
+        speak_with_history(tr("system.time.event.blessing_resident_fades"), true);
     }
     if (blessing_search_active && blessing_search_timer.elapsed >= BLESSING_SEARCH_DURATION) {
         blessing_search_active = false;
-        speak_with_history("The eagle's sight fades.", true);
+        speak_with_history(tr("system.time.event.blessing_search_fades"), true);
     }
 }
 
 void attempt_blessing() {
-    if (favor < 1.0) return;
+    if (favor < 1.0)
+        return;
     int roll = random(1, 100);
-    if (roll > BLESSING_TRIGGER_CHANCE) return;
+    if (roll > BLESSING_TRIGGER_CHANCE)
+        return;
 
     int[] options;
-    if (player_health < max_health) options.insert_last(0);
-    if (!blessing_speed_active) options.insert_last(1);
-    if (barricade_health < BARRICADE_MAX_HEALTH) options.insert_last(2);
-    if (residents_count > 0 && !blessing_resident_active) options.insert_last(3);
-    if (!blessing_search_active) options.insert_last(4);
-    if (options.length() == 0) return;
+    if (player_health < max_health)
+        options.insert_last(0);
+    if (!blessing_speed_active)
+        options.insert_last(1);
+    if (barricade_health < BARRICADE_MAX_HEALTH)
+        options.insert_last(2);
+    if (residents_count > 0 && !blessing_resident_active)
+        options.insert_last(3);
+    if (!blessing_search_active)
+        options.insert_last(4);
+    if (options.length() == 0)
+        return;
 
     int choice = options[random(0, options.length() - 1)];
     favor -= 1.0;
-    if (favor < 0) favor = 0;
+    if (favor < 0)
+        favor = 0;
 
-    string[] god_names = {
-        "Odin's", "Thor's", "Freyja's", "Loki's", "Tyr's", "Baldur's",
-        "Frigg's", "Heimdall's", "Hel's", "Fenrir's", "Freyr's", "The gods'"
-    };
+    string[] god_names = {"Odin's",  "Thor's",     "Freyja's", "Loki's",   "Tyr's",   "Baldur's",
+                          "Frigg's", "Heimdall's", "Hel's",    "Fenrir's", "Freyr's", "The gods'"};
     string god_name = god_names[random(0, god_names.length() - 1)];
 
     if (choice == 0) {
         int before = player_health;
         player_health += BLESSING_HEAL_AMOUNT;
-        if (player_health > max_health) player_health = max_health;
+        if (player_health > max_health)
+            player_health = max_health;
         int healed = player_health - before;
         string bonus = (healed > 0) ? "You feel restored. +" + healed + " health." : "You feel restored.";
         notify(god_name + " favor shines upon you. " + bonus);
@@ -705,9 +780,8 @@ void attempt_blessing() {
         notify(god_name + " favor shines upon you. You feel swift for a while.");
     } else if (choice == 2) {
         int gained = add_barricade_health(BLESSING_BARRICADE_REPAIR);
-        string bonus = (gained > 0)
-            ? "A divine force repairs the barricade. +" + gained + " health."
-            : "A divine force surrounds the barricade.";
+        string bonus = (gained > 0) ? "A divine force repairs the barricade. +" + gained + " health."
+                                    : "A divine force surrounds the barricade.";
         notify(god_name + " favor shines upon you. " + bonus);
     } else if (choice == 3) {
         blessing_resident_active = true;
@@ -722,12 +796,17 @@ void attempt_blessing() {
 
 bool should_attempt_resident_foraging(int hour) {
     int residentCount = residents_count;
-    if (residentCount <= 0) return false;
+    if (residentCount <= 0)
+        return false;
 
-    if (hour == 6) return true;
-    if (residentCount == 1) return false;
-    if (residentCount == 2) return hour == 12;
-    if (residentCount == 3) return hour == 12 || hour == 18;
+    if (hour == 6)
+        return true;
+    if (residentCount == 1)
+        return false;
+    if (residentCount == 2)
+        return hour == 12;
+    if (residentCount == 3)
+        return hour == 12 || hour == 18;
 
     // 4+ residents: spread across daytime hours
     return hour == 10 || hour == 14 || hour == 18;
@@ -762,13 +841,13 @@ void update_time() {
         handle_pet_hourly_update(current_hour);
 
         if (current_hour == 18 && !sun_setting_warned) {
-            notify("The sun is setting.");
+            notify(tr("system.time.event.sun_setting"));
             sun_setting_warned = true;
         } else if (current_hour == 19) {
             sun_setting_warned = false;
         }
         if (current_hour == 5 && !sunrise_warned) {
-            notify("The sky begins to brighten.");
+            notify(tr("system.time.event.sky_brightening"));
             sunrise_warned = true;
         } else if (current_hour == 6) {
             sunrise_warned = false;
@@ -794,13 +873,16 @@ void update_time() {
             if (current_hour >= day_start_hour && current_hour < day_end_hour) {
                 int repair_window_hours = day_end_hour - day_start_hour;
                 int interval = repair_window_hours / residents_count;
-                if (interval < 1) interval = 1;
+                if (interval < 1)
+                    interval = 1;
                 int day_hour = current_hour - day_start_hour;
                 if (day_hour % interval == 0) {
                     if (has_any_storage_food()) {
                         int gained = add_barricade_health(residents_count * get_resident_effect_multiplier());
                         if (gained > 0 && x <= BASE_END) {
-                            speak_with_history("Residents repaired the barricade. +" + gained + " health.", true);
+                            dictionary args;
+                            args.set("health", gained);
+                            speak_with_history(trf("system.time.event.residents_repaired_barricade", args), true);
                         }
                     }
                 }
@@ -854,7 +936,8 @@ void update_time() {
 }
 
 void update_incense_burning() {
-    if (!incense_burning || incense_hours_remaining <= 0) return;
+    if (!incense_burning || incense_hours_remaining <= 0)
+        return;
 
     favor += INCENSE_FAVOR_PER_HOUR;
     incense_hours_remaining--;
@@ -862,7 +945,7 @@ void update_incense_burning() {
     if (incense_hours_remaining <= 0) {
         incense_hours_remaining = 0;
         incense_burning = false;
-        notify("The incense has burned out.");
+        notify(tr("system.time.event.incense_burned_out"));
     }
 }
 
@@ -874,46 +957,57 @@ void check_time_input() {
 
 string get_time_string() {
     int display_hour = current_hour;
-    string period = "am";
-    
+    string periodKey = "system.time.period.am";
+
     if (display_hour == 0) {
         display_hour = 12;
     } else if (display_hour == 12) {
-        period = "pm";
+        periodKey = "system.time.period.pm";
     } else if (display_hour > 12) {
         display_hour -= 12;
-        period = "pm";
+        periodKey = "system.time.period.pm";
     }
-    
-    string result = display_hour + " oclock " + period + " day " + current_day;
+
+    dictionary timeArgs;
+    timeArgs.set("hour", display_hour);
+    timeArgs.set("period", tr(periodKey));
+    timeArgs.set("day", current_day);
+    string result = trf("system.time.report", timeArgs);
+
     string[] conditions;
     if (is_daytime) {
         if (weather_state == WEATHER_CLEAR) {
-            conditions.insert_last("Sunny");
+            conditions.insert_last(tr("system.time.condition.sunny"));
         } else {
-            conditions.insert_last("Daylight");
+            conditions.insert_last(tr("system.time.condition.daylight"));
         }
     } else {
-        conditions.insert_last("Dark");
+        conditions.insert_last(tr("system.time.condition.dark"));
     }
     if (weather_state == WEATHER_WINDY) {
-        conditions.insert_last("Windy");
+        conditions.insert_last(tr("system.time.condition.windy"));
     } else if (weather_state == WEATHER_RAINY) {
-        conditions.insert_last("Raining");
+        conditions.insert_last(tr("system.time.condition.raining"));
     } else if (weather_state == WEATHER_STORMY) {
-        conditions.insert_last("Storming");
+        conditions.insert_last(tr("system.time.condition.storming"));
     }
-    bool can_see_night_sky = (weather_state == WEATHER_CLEAR || weather_state == WEATHER_WINDY);
-    if (!is_daytime && can_see_night_sky) {
-        conditions.insert_last("Moon and stars");
+    bool canSeeNightSky = (weather_state == WEATHER_CLEAR || weather_state == WEATHER_WINDY);
+    if (!is_daytime && canSeeNightSky) {
+        conditions.insert_last(tr("system.time.condition.moon_and_stars"));
     }
+
     if (conditions.length() > 0) {
-        string condition_text = conditions[0];
+        string conditionText = conditions[0];
         for (uint i = 1; i < conditions.length(); i++) {
-            condition_text += ", " + conditions[i];
+            conditionText += ", " + conditions[i];
         }
-        result += ". " + condition_text;
+
+        dictionary conditionArgs;
+        conditionArgs.set("time", result);
+        conditionArgs.set("conditions", conditionText);
+        result = trf("system.time.report_with_conditions", conditionArgs);
     }
+
     return result;
 }
 
@@ -964,7 +1058,8 @@ void start_crossfade(bool to_night) {
 }
 
 void update_crossfade() {
-    if (!crossfade_active) return;
+    if (!crossfade_active)
+        return;
 
     // If a handle went inactive mid-fade, cancel and restart ambience to avoid fading unrelated sounds.
     if (crossfade_to_night) {
@@ -996,22 +1091,27 @@ void update_crossfade() {
     }
 
     float progress = float(crossfade_timer.elapsed) / float(CROSSFADE_DURATION);
-    if (progress > 1.0) progress = 1.0;
+    if (progress > 1.0)
+        progress = 1.0;
 
     // Volume interpolation: use a slow-start curve to make fade-outs more gradual
     float volume_range = CROSSFADE_MAX_VOLUME - CROSSFADE_MIN_VOLUME; // dB range
     float eased_progress = progress * progress;
     float fade_out_vol = CROSSFADE_MAX_VOLUME - (volume_range * eased_progress); // 0 -> min
-    float fade_in_vol = CROSSFADE_MIN_VOLUME + (volume_range * eased_progress); // min -> 0
+    float fade_in_vol = CROSSFADE_MIN_VOLUME + (volume_range * eased_progress);  // min -> 0
 
     if (crossfade_to_night) {
         // Fading day out, night in
-        if (day_sound_handle != -1) p.update_sound_start_values(day_sound_handle, 0.0, fade_out_vol, 1.0);
-        if (night_sound_handle != -1) p.update_sound_start_values(night_sound_handle, 0.0, fade_in_vol, 1.0);
+        if (day_sound_handle != -1)
+            p.update_sound_start_values(day_sound_handle, 0.0, fade_out_vol, 1.0);
+        if (night_sound_handle != -1)
+            p.update_sound_start_values(night_sound_handle, 0.0, fade_in_vol, 1.0);
     } else {
         // Fading night out, day in
-        if (night_sound_handle != -1) p.update_sound_start_values(night_sound_handle, 0.0, fade_out_vol, 1.0);
-        if (day_sound_handle != -1) p.update_sound_start_values(day_sound_handle, 0.0, fade_in_vol, 1.0);
+        if (night_sound_handle != -1)
+            p.update_sound_start_values(night_sound_handle, 0.0, fade_out_vol, 1.0);
+        if (day_sound_handle != -1)
+            p.update_sound_start_values(day_sound_handle, 0.0, fade_in_vol, 1.0);
     }
 
     // Complete the crossfade
@@ -1029,7 +1129,8 @@ void complete_crossfade() {
             p.destroy_sound(day_sound_handle);
             day_sound_handle = -1;
         }
-        if (night_sound_handle != -1) p.update_sound_start_values(night_sound_handle, 0.0, 0.0, 1.0);
+        if (night_sound_handle != -1)
+            p.update_sound_start_values(night_sound_handle, 0.0, 0.0, 1.0);
         is_daytime = false;
         if (night_sound_handle == -1 || !p.sound_is_active(night_sound_handle)) {
             update_ambience(false);
@@ -1040,7 +1141,8 @@ void complete_crossfade() {
             p.destroy_sound(night_sound_handle);
             night_sound_handle = -1;
         }
-        if (day_sound_handle != -1) p.update_sound_start_values(day_sound_handle, 0.0, 0.0, 1.0);
+        if (day_sound_handle != -1)
+            p.update_sound_start_values(day_sound_handle, 0.0, 0.0, 1.0);
         is_daytime = true;
         if (day_sound_handle == -1 || !p.sound_is_active(day_sound_handle)) {
             update_ambience(false);
@@ -1049,7 +1151,8 @@ void complete_crossfade() {
 }
 
 void ensure_ambience_running() {
-    if (crossfade_active) return;
+    if (crossfade_active)
+        return;
 
     if (is_daytime) {
         if (day_sound_handle == -1 || !p.sound_is_active(day_sound_handle)) {

@@ -35,13 +35,19 @@ class WorldFire {
             // Warn when fuel is low (30 seconds remaining)
             if (!low_fuel_warned && fuel_remaining <= 30000 && fuel_remaining > 0) {
                 low_fuel_warned = true;
-                notify("Fire at x " + position + " y " + y + " is getting low!");
+                dictionary fireLowArgs;
+                fireLowArgs.set("position", position);
+                fireLowArgs.set("y", y);
+                notify(trf("system.fire.low_fuel_at", fireLowArgs));
             }
 
             // Fire went out
             if (fuel_remaining <= 0) {
                 fuel_remaining = 0;
-                notify("Fire at x " + position + " y " + y + " has gone out.");
+                dictionary fireOutArgs;
+                fireOutArgs.set("position", position);
+                fireOutArgs.set("y", y);
+                notify(trf("system.fire.went_out_at", fireOutArgs));
                 if (sound_handle != -1) {
                     p.destroy_sound(sound_handle);
                     sound_handle = -1;
@@ -78,11 +84,10 @@ class WorldFire {
             sound_handle = -1;
         }
     }
-}
-WorldFire@[] world_fires;
+} WorldFire @[] world_fires;
 
 void add_world_fire(int pos) {
-    WorldFire@ f = WorldFire(pos);
+    WorldFire @f = WorldFire(pos);
     world_fires.insert_last(f);
 }
 
@@ -95,7 +100,8 @@ void update_fires() {
     // Update all fires and remove any that have burned out
     for (uint i = 0; i < world_fires.length(); i++) {
         world_fires[i].update();
-        if (limit_audio && !range_overlaps_active_areas(world_fires[i].position, world_fires[i].position, areaStarts, areaEnds)) {
+        if (limit_audio &&
+            !range_overlaps_active_areas(world_fires[i].position, world_fires[i].position, areaStarts, areaEnds)) {
             if (world_fires[i].sound_handle != -1) {
                 p.destroy_sound(world_fires[i].sound_handle);
                 world_fires[i].sound_handle = -1;
@@ -113,7 +119,7 @@ void update_fires() {
     }
 }
 
-WorldFire@ get_fire_at(int pos) {
+WorldFire @get_fire_at(int pos) {
     for (uint i = 0; i < world_fires.length(); i++) {
         if (world_fires[i].position == pos) {
             return @world_fires[i];
@@ -122,10 +128,10 @@ WorldFire@ get_fire_at(int pos) {
     return null;
 }
 
-WorldFire@ get_fire_near(int pos) {
+WorldFire @get_fire_near(int pos) {
     // Check for fire at current position or adjacent tiles
     for (int check_x = pos - 1; check_x <= pos + 1; check_x++) {
-        WorldFire@ fire = get_fire_at(check_x);
+        WorldFire @fire = get_fire_at(check_x);
         if (fire != null && fire.is_burning()) {
             return @fire;
         }
@@ -133,10 +139,10 @@ WorldFire@ get_fire_near(int pos) {
     return null;
 }
 
-WorldFire@ get_fire_within_range(int pos, int range) {
+WorldFire @get_fire_within_range(int pos, int range) {
     // Check for fire within specified range
     for (int check_x = pos - range; check_x <= pos + range; check_x++) {
-        WorldFire@ fire = get_fire_at(check_x);
+        WorldFire @fire = get_fire_at(check_x);
         if (fire != null && fire.is_burning()) {
             return @fire;
         }

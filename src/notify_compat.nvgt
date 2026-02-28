@@ -6,12 +6,13 @@ const string NOTIFICATION_SOUND_PATH = "sounds/notify";
 
 bool notificationsCompatConfigured = false;
 
-void notify_compat_speak(const string &in message, bool interrupt) {
+void notify_compat_speak(const string& in message, bool interrupt) {
     speak_with_history(message, interrupt);
 }
 
 void configure_notification_compat_if_needed() {
-    if (notificationsCompatConfigured) return;
+    if (notificationsCompatConfigured)
+        return;
 
     notifications_set_max_history(NOTIFICATION_HISTORY_LIMIT);
     notifications_set_delay_ms(NOTIFICATION_DELAY_MS);

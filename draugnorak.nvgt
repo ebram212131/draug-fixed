@@ -56,8 +56,9 @@ music_manager mainMenuMusic;
 const int MAIN_MENU_NEW_GAME = 0;
 const int MAIN_MENU_LOAD_GAME = 1;
 const int MAIN_MENU_STORY = 2;
-const int MAIN_MENU_LEARN_SOUNDS = 3;
-const int MAIN_MENU_EXIT = 4;
+const int MAIN_MENU_LANGUAGE = 3;
+const int MAIN_MENU_LEARN_SOUNDS = 4;
+const int MAIN_MENU_EXIT = 5;
 
 void start_main_menu_music() {
     menu_music_resume_or_play(mainMenuMusic, MAIN_MENU_MUSIC_TRACK, MAIN_MENU_MUSIC_FADE_IN_MS);
@@ -65,6 +66,35 @@ void start_main_menu_music() {
 
 void stop_main_menu_music() {
     menu_music_pause(mainMenuMusic, MAIN_MENU_MUSIC_FADE_OUT_MS);
+}
+
+void choose_main_menu_language() {
+    string[] languageCodes;
+    string[] languageLabels;
+    i18n_get_available_languages(languageCodes, languageLabels);
+    int currentIndex = i18n_find_language_index(languageCodes, activeLanguageCode);
+    if (currentIndex < 0) {
+        currentIndex = i18n_find_language_index(languageCodes, I18N_DEFAULT_LANGUAGE_CODE);
+    }
+    if (currentIndex < 0)
+        currentIndex = 0;
+
+    int selectedIndex = i18n_run_language_selection_menu(languageCodes, languageLabels, currentIndex, true);
+    if (selectedIndex < 0 || selectedIndex >= int(languageCodes.length()))
+        return;
+
+    string selectedCode = languageCodes[selectedIndex];
+    if (!i18n_load_language(selectedCode))
+        return;
+
+    i18n_save_language_preference(selectedCode);
+    string localizedWindowTitle = tr("system.ui.window_title");
+    show_window(localizedWindowTitle);
+    ui_set_default_window_title(localizedWindowTitle);
+
+    dictionary args;
+    args.set("language", languageLabels[selectedIndex]);
+    speak_with_history(trf("system.language.selected", args), true);
 }
 
 int run_main_menu() {
@@ -92,6 +122,11 @@ int run_main_menu() {
     entry_paths.insert_last("");
     entry_types.insert_last(0);
     action_ids.insert_last(MAIN_MENU_STORY);
+
+    options.insert_last(tr("system.menu.main.language"));
+    entry_paths.insert_last("");
+    entry_types.insert_last(0);
+    action_ids.insert_last(MAIN_MENU_LANGUAGE);
 
     options.insert_last(i18n_text("Learn Sounds"));
     entry_paths.insert_last("");
@@ -209,6 +244,9 @@ void run_game() {
                 }
             } else if (selection == MAIN_MENU_STORY) {
                 run_story_dialog();
+                continue;
+            } else if (selection == MAIN_MENU_LANGUAGE) {
+                choose_main_menu_language();
                 continue;
             } else if (selection == MAIN_MENU_LEARN_SOUNDS) {
                 run_learn_sounds_menu();

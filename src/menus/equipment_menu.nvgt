@@ -220,10 +220,7 @@ void run_equipment_menu() {
         if (slot_index != -1 && filtered_indices.length() > 0) {
             int equip_type = equipment_types[filtered_indices[selection]];
             int rune_type = rune_types[filtered_indices[selection]];
-            quick_slots[slot_index] = equip_type;
-            if (slot_index >= 0 && slot_index < int(quick_slot_runes.length())) {
-                quick_slot_runes[slot_index] = rune_type;
-            }
+            bind_equipment_to_quick_slot(slot_index, equip_type, rune_type);
             string name = get_full_equipment_name(equip_type, rune_type);
             dictionary args;
             args.set("name", name);

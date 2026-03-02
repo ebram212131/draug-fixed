@@ -659,7 +659,7 @@ int i18n_find_language_index(const string[] @languageCodes, const string& in lan
 }
 
 int i18n_run_language_selection_menu(const string[] @languageCodes, const string[] @languageLabels,
-                                     int defaultIndex = 0) {
+                                     int defaultIndex = 0, bool allowCancel = false) {
     if (@languageCodes is null || @languageLabels is null)
         return -1;
     if (languageCodes.length() == 0 || languageLabels.length() == 0)
@@ -705,6 +705,8 @@ int i18n_run_language_selection_menu(const string[] @languageCodes, const string
         }
 
         if (key_pressed(KEY_ESCAPE)) {
+            if (allowCancel)
+                return -1;
             exit();
         }
     }

@@ -59,6 +59,34 @@ void reset_quick_slots() {
     }
 }
 
+void bind_equipment_to_quick_slot(int slot_index, int equip_type, int rune_type) {
+    if (slot_index < 0 || slot_index >= int(quick_slots.length())) {
+        return;
+    }
+
+    quick_slots[slot_index] = equip_type;
+    if (slot_index >= 0 && slot_index < int(quick_slot_runes.length())) {
+        quick_slot_runes[slot_index] = rune_type;
+    }
+    if (slot_index >= 0 && slot_index < int(item_count_slots.length())) {
+        item_count_slots[slot_index] = -1;
+    }
+}
+
+void bind_item_count_to_quick_slot(int slot_index, int item_type) {
+    if (slot_index < 0 || slot_index >= int(item_count_slots.length())) {
+        return;
+    }
+
+    item_count_slots[slot_index] = item_type;
+    if (slot_index >= 0 && slot_index < int(quick_slots.length())) {
+        quick_slots[slot_index] = -1;
+    }
+    if (slot_index >= 0 && slot_index < int(quick_slot_runes.length())) {
+        quick_slot_runes[slot_index] = RUNE_NONE;
+    }
+}
+
 int get_personal_stack_limit() {
     int limit = MAX_ITEM_STACK;
     if (equipped_arms == EQUIP_POUCH) {

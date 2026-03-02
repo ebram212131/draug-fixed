@@ -194,7 +194,7 @@ void run_inventory_menu(bool allow_deposit) {
         if (slot_index != -1 && filtered_indices.length() > 0) {
             int item_type = item_types[filtered_indices[selection]];
             if (slot_index >= 0 && slot_index < int(item_count_slots.length())) {
-                item_count_slots[slot_index] = item_type;
+                bind_item_count_to_quick_slot(slot_index, item_type);
                 string name = get_item_count_binding_name(item_type);
                 dictionary args;
                 args.set("name", name);

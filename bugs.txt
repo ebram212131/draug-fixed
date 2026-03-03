@@ -1,5 +1,0 @@
-Sometimes with shif held down to search the character stops searching.
-Sometimes when arrows are held down the character stops walking.
-pressing the button again fixes the issue, but I wonder why it happens.
-Arrows cannot hit trees. This is inconsistant with sling behavior.
-The bow is not available in the unicorn adventure.

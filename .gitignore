@@ -17,4 +17,6 @@ __pycache__/
 .aider*
 AGENTS.md
 README.html
+todo.txt
+bugs.txt
 package.sh

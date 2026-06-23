@@ -15,6 +15,14 @@ const int EQUIP_POUCH = 8;
 const int EQUIP_BOW = 9;
 const int EQUIP_BACKPACK = 10;
 const int EQUIP_FISHING_POLE = 11;
+const int EQUIP_GREAT_SPEAR = 12;
+
+// Great spear equipment: long reach only after Crafting Mastery 3, with slower
+// attack recovery than a base spear at all levels.
+const int GREAT_SPEAR_BASE_RANGE = 1;
+const int GREAT_SPEAR_MASTERY_RANGE = 2;
+const int GREAT_SPEAR_DAMAGE = 5;
+const int GREAT_SPEAR_ATTACK_COOLDOWN_MS = 1100;
 
 // Health bonuses from equipment
 const int HAT_MAX_HEALTH_BONUS = 1;
@@ -25,6 +33,7 @@ const int MOCCASINS_MAX_HEALTH_BONUS = 2;
 
 // Equipment state
 bool spear_equipped = false;
+bool great_spear_equipped = false;
 bool axe_equipped = false;
 bool sling_equipped = false;
 bool bow_equipped = false;
@@ -136,6 +145,8 @@ string get_equipment_name(int equip_type) {
 
 bool equipment_available(int equip_type) {
     // Check unruned items first, then runed versions
+    if (equip_type == EQUIP_GREAT_SPEAR)
+        return get_personal_count(ITEM_GREAT_SPEARS) > 0 || has_any_runed_version(equip_type);
     if (equip_type == EQUIP_SPEAR)
         return get_personal_count(ITEM_SPEARS) > 0 || has_any_runed_version(equip_type);
     if (equip_type == EQUIP_AXE)
@@ -164,9 +175,10 @@ bool equipment_available(int equip_type) {
 }
 
 void equip_equipment_type(int equip_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW ||
-        equip_type == EQUIP_FISHING_POLE) {
+    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_GREAT_SPEAR || equip_type == EQUIP_AXE ||
+        equip_type == EQUIP_SLING || equip_type == EQUIP_BOW || equip_type == EQUIP_FISHING_POLE) {
         spear_equipped = (equip_type == EQUIP_SPEAR);
+        great_spear_equipped = (equip_type == EQUIP_GREAT_SPEAR);
         axe_equipped = (equip_type == EQUIP_AXE);
         sling_equipped = (equip_type == EQUIP_SLING);
         bow_equipped = (equip_type == EQUIP_BOW);
@@ -193,6 +205,8 @@ void equip_equipment_type(int equip_type) {
 bool equipment_is_equipped(int equip_type) {
     if (equip_type == EQUIP_SPEAR)
         return spear_equipped;
+    if (equip_type == EQUIP_GREAT_SPEAR)
+        return great_spear_equipped;
     if (equip_type == EQUIP_AXE)
         return axe_equipped;
     if (equip_type == EQUIP_SLING)
@@ -221,6 +235,8 @@ bool equipment_is_equipped(int equip_type) {
 void unequip_equipment_type(int equip_type) {
     if (equip_type == EQUIP_SPEAR) {
         spear_equipped = false;
+    } else if (equip_type == EQUIP_GREAT_SPEAR) {
+        great_spear_equipped = false;
     } else if (equip_type == EQUIP_AXE) {
         axe_equipped = false;
     } else if (equip_type == EQUIP_SLING) {
@@ -571,6 +587,8 @@ string format_favor(double value) {
 string get_equipped_weapon_name() {
     if (spear_equipped)
         return get_base_equipment_name(EQUIP_SPEAR);
+    if (great_spear_equipped)
+        return get_base_equipment_name(EQUIP_GREAT_SPEAR);
     if (axe_equipped)
         return get_base_equipment_name(EQUIP_AXE);
     if (sling_equipped)
@@ -601,9 +619,17 @@ string get_speed_status() {
     return i18n_lookup_key_with_fallback("system.character.speed.normal", "normal");
 }
 
+int get_great_spear_range() {
+    if (get_crafting_mastery_level() >= 3)
+        return GREAT_SPEAR_MASTERY_RANGE;
+    return GREAT_SPEAR_BASE_RANGE;
+}
+
 void cleanup_equipment_after_inventory_change() {
     if (!equipment_available(EQUIP_SPEAR))
         spear_equipped = false;
+    if (!equipment_available(EQUIP_GREAT_SPEAR))
+        great_spear_equipped = false;
     if (!equipment_available(EQUIP_AXE))
         axe_equipped = false;
     if (!equipment_available(EQUIP_SLING))
@@ -614,7 +640,8 @@ void cleanup_equipment_after_inventory_change() {
         fishing_pole_equipped = false;
 
     bool any_weapon_equipped =
-        spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
+        spear_equipped || great_spear_equipped || axe_equipped || sling_equipped || bow_equipped ||
+        fishing_pole_equipped;
     if (!any_weapon_equipped)
         equipped_weapon_rune = RUNE_NONE;
 
@@ -648,4 +675,23 @@ void cleanup_equipment_after_inventory_change() {
     }
     clamp_arrows_to_quiver_limit();
     update_max_health_from_equipment();
+}
+
+int get_equipped_weapon_equip_type() {
+    if (spear_equipped) return EQUIP_SPEAR;
+    if (great_spear_equipped) return EQUIP_GREAT_SPEAR;
+    if (axe_equipped) return EQUIP_AXE;
+    if (sling_equipped) return EQUIP_SLING;
+    if (bow_equipped) return EQUIP_BOW;
+    if (fishing_pole_equipped) return EQUIP_FISHING_POLE;
+    return EQUIP_NONE;
+}
+
+void unequip_all_weapons() {
+    spear_equipped = false;
+    great_spear_equipped = false;
+    axe_equipped = false;
+    sling_equipped = false;
+    bow_equipped = false;
+    fishing_pole_equipped = false;
 }

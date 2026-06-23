@@ -122,9 +122,17 @@ void run_character_info_menu() {
     favorArgs.set("favor", format_favor(favor));
     options.insert_last(trf("system.character.info.favor", favorArgs));
 
+    dictionary pointsArgs;
+    pointsArgs.set("unspent", goalPointsUnspent);
+    pointsArgs.set("earned", goalPointsEarned);
+    options.insert_last(trf("system.character.info.goals", pointsArgs));
+
     dictionary speedArgs;
     speedArgs.set("status", get_speed_status());
     options.insert_last(trf("system.character.info.speed", speedArgs));
+
+    int goalsOptionIndex = options.length();
+    options.insert_last(tr("system.character.info.goals_menu"));
 
     if (petActive) {
         dictionary petArgs;
@@ -215,6 +223,11 @@ void run_character_info_menu() {
                 continue;
 
             int optionIndex = filtered_indices[selection];
+            if (optionIndex == goalsOptionIndex) {
+                play_menu_select_sound();
+                run_goals_menu();
+                return;
+            }
             if (optionIndex == petOptionIndex && petActive) {
                 if (is_pet_knocked_out()) {
                     dictionary args;

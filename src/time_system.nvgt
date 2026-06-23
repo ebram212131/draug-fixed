@@ -147,7 +147,8 @@ void attempt_player_item_break_check() {
         return;
 
     int roll = random(1, PLAYER_ITEM_BREAK_ROLL_MAX);
-    int checkChance = int(playerItemBreakChance); // Floor for comparison
+    float masteryMultiplier = get_crafting_mastery_break_multiplier();
+    int checkChance = int(playerItemBreakChance * masteryMultiplier); // Floor for comparison
     if (roll <= checkChance) {
         int pickIndex = random(0, int(breakableItems.length()) - 1);
         int itemType = breakableItems[pickIndex];

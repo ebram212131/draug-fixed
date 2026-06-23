@@ -175,8 +175,13 @@ bool withdraw_runed_item(int equip_type, int rune_type) {
 }
 
 // Get the rune type on equipped item for a given slot
+bool is_weapon_equipment_type(int equip_type) {
+    return equip_type == EQUIP_SPEAR || equip_type == EQUIP_GREAT_SPEAR || equip_type == EQUIP_AXE ||
+           equip_type == EQUIP_SLING || equip_type == EQUIP_BOW;
+}
+
 int get_equipped_rune_for_slot(int equip_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
+    if (is_weapon_equipment_type(equip_type)) {
         return equipped_weapon_rune;
     }
     if (equip_type == EQUIP_HAT)
@@ -196,7 +201,7 @@ int get_equipped_rune_for_slot(int equip_type) {
 
 // Set the rune on an equipped item slot
 void set_equipped_rune_for_slot(int equip_type, int rune_type) {
-    if (equip_type == EQUIP_SPEAR || equip_type == EQUIP_AXE || equip_type == EQUIP_SLING || equip_type == EQUIP_BOW) {
+    if (is_weapon_equipment_type(equip_type)) {
         equipped_weapon_rune = rune_type;
         return;
     }
@@ -235,6 +240,7 @@ void clear_equipped_rune_for_slot(int equip_type) {
 int[] get_runeable_equipment_types() {
     int[] types;
     types.insert_last(EQUIP_SPEAR);
+    types.insert_last(EQUIP_GREAT_SPEAR);
     types.insert_last(EQUIP_AXE);
     types.insert_last(EQUIP_SLING);
     types.insert_last(EQUIP_BOW);
@@ -252,6 +258,7 @@ int[] get_runeable_equipment_types_for_rune(int rune_type) {
     if (rune_type == RUNE_DESTRUCTION) {
         int[] types;
         types.insert_last(EQUIP_SPEAR);
+        types.insert_last(EQUIP_GREAT_SPEAR);
         types.insert_last(EQUIP_AXE);
         types.insert_last(EQUIP_SLING);
         types.insert_last(EQUIP_BOW);

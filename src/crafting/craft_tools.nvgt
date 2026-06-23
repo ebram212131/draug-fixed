@@ -99,6 +99,7 @@ void craft_knife() {
         simulate_crafting(2);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_KNIVES, 1);
+        complete_goal(GOAL_CRAFT_KNIFE);
         speak_with_history(tr("system.crafting.tools.crafted.stone_knife"), true);
     } else {
         speak_crafting_missing(missing);

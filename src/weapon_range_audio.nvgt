@@ -28,6 +28,8 @@ int get_current_weapon_range() {
         return BOW_RANGE;
     if (spear_equipped)
         return 1;
+    if (great_spear_equipped)
+        return get_great_spear_range();
     if (axe_equipped)
         return 0;
     return -1;

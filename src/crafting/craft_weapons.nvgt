@@ -3,6 +3,9 @@ void run_weapons_menu() {
     int selection = 0;
     string[] options = {tr("system.crafting.weapons.option.spear"), tr("system.crafting.weapons.option.sling"),
                         tr("system.crafting.weapons.option.bow")};
+    if (get_crafting_mastery_level() >= 2) {
+        options.insert_last(tr("system.crafting.weapons.option.great_spear"));
+    }
     speak_menu_prompt("system.crafting.weapons.prompt", options[selection]);
 
     while (true) {
@@ -39,6 +42,8 @@ void run_weapons_menu() {
                 craft_sling();
             else if (selection == 2)
                 craft_bow();
+            else if (selection == 3)
+                craft_great_spear();
             break;
         }
 
@@ -50,6 +55,8 @@ void run_weapons_menu() {
                 craft_sling_max();
             else if (selection == 2)
                 craft_bow_max();
+            else if (selection == 3)
+                craft_great_spear();
             break;
         }
     }
@@ -76,6 +83,7 @@ void craft_spear() {
         add_personal_count(ITEM_VINES, -1);
         add_personal_count(ITEM_STONES, -1);
         add_personal_count(ITEM_SPEARS, 1);
+        complete_goal(GOAL_CRAFT_SPEAR);
         speak_with_history(tr("system.crafting.weapons.crafted.spear"), true);
     } else {
         speak_crafting_missing(missing);
@@ -318,4 +326,38 @@ void craft_axe_max() {
     dictionary axeArgs;
     axeArgs.set("count", max_craft);
     speak_with_history(trf("system.crafting.weapons.crafted_max.stone_axes", axeArgs), true);
+}
+
+// Great spear recipe: requires a base spear, extra materials, and Crafting
+// Mastery 2. Range 2 with a slower attack/recovery to balance.
+void craft_great_spear() {
+    if (get_crafting_mastery_level() < 2) {
+        speak_with_history(tr("system.crafting.weapons.great_spear.requires_mastery"), true);
+        return;
+    }
+    string missing = "";
+    if (get_personal_count(ITEM_SPEARS) < 1)
+        missing += "1 spear ";
+    if (get_personal_count(ITEM_LOGS) < 1)
+        missing += "1 log ";
+    if (get_personal_count(ITEM_VINES) < 2)
+        missing += "2 vines ";
+    if (get_personal_count(ITEM_SINEW) < 2)
+        missing += "2 sinew ";
+
+    if (missing == "") {
+        if (get_personal_count(ITEM_GREAT_SPEARS) >= get_personal_stack_limit()) {
+            speak_cant_carry_any_more_item(ITEM_GREAT_SPEARS);
+            return;
+        }
+        simulate_crafting(8);
+        add_personal_count(ITEM_SPEARS, -1);
+        add_personal_count(ITEM_LOGS, -1);
+        add_personal_count(ITEM_VINES, -2);
+        add_personal_count(ITEM_SINEW, -2);
+        add_personal_count(ITEM_GREAT_SPEARS, 1);
+        speak_with_history(tr("system.crafting.weapons.crafted.great_spear"), true);
+    } else {
+        speak_crafting_missing(missing);
+    }
 }

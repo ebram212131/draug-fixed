@@ -624,11 +624,13 @@ void reset_game_state() {
     blessing_search_active = false;
     reset_fylgja_state();
     reset_pet_state();
+    reset_goal_state();
 
     // Reset inventory using the registry system
     reset_inventory();
 
     spear_equipped = false;
+    great_spear_equipped = false;
     axe_equipped = false;
     sling_equipped = false;
     bow_equipped = false;
@@ -876,6 +878,7 @@ bool save_game_state() {
     saveData.set("storage_fish_weights", join_string_array(storageFishWeightsData));
 
     saveData.set("equipment_spear_equipped", spear_equipped);
+    saveData.set("equipment_great_spear_equipped", great_spear_equipped);
     saveData.set("equipment_axe_equipped", axe_equipped);
     saveData.set("equipment_sling_equipped", sling_equipped);
     saveData.set("equipment_bow_equipped", bow_equipped);
@@ -973,6 +976,11 @@ bool save_game_state() {
         questData.insert_last("" + quest_queue[i]);
     }
     saveData.set("quest_queue", join_string_array(questData));
+
+    saveData.set("goals_completed", goals_serialize_completed());
+    saveData.set("goal_points_unspent", goalPointsUnspent);
+    saveData.set("goal_points_earned", goalPointsEarned);
+    saveData.set("crafting_mastery_level", craftingMasteryLevel);
 
     saveData.set("weather_data", serialize_weather());
 
@@ -1314,6 +1322,7 @@ bool load_game_state_from_file(const string& in filename) {
     }
 
     spear_equipped = get_bool(saveData, "equipment_spear_equipped", false);
+    great_spear_equipped = get_bool(saveData, "equipment_great_spear_equipped", false);
     axe_equipped = get_bool(saveData, "equipment_axe_equipped", false);
     sling_equipped = get_bool(saveData, "equipment_sling_equipped", false);
     bow_equipped = get_bool(saveData, "equipment_bow_equipped", false);
@@ -1332,7 +1341,7 @@ bool load_game_state_from_file(const string& in filename) {
         slot_count = quick_slots.length();
     for (uint i = 0; i < slot_count; i++) {
         int slot_value = parse_int(loadedQuickSlots[i]);
-        if (slot_value >= EQUIP_NONE && slot_value <= EQUIP_FISHING_POLE) {
+        if (slot_value >= EQUIP_NONE && slot_value <= EQUIP_GREAT_SPEAR) {
             quick_slots[i] = slot_value;
         }
     }
@@ -1405,6 +1414,8 @@ bool load_game_state_from_file(const string& in filename) {
     // Validate equipped items now that runed items are loaded
     if (!equipment_available(EQUIP_SPEAR))
         spear_equipped = false;
+    if (!equipment_available(EQUIP_GREAT_SPEAR))
+        great_spear_equipped = false;
     if (!equipment_available(EQUIP_AXE))
         axe_equipped = false;
     if (!equipment_available(EQUIP_SLING))
@@ -1415,7 +1426,8 @@ bool load_game_state_from_file(const string& in filename) {
         fishing_pole_equipped = false;
 
     bool any_weapon_equipped =
-        spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
+        spear_equipped || great_spear_equipped || axe_equipped || sling_equipped || bow_equipped ||
+        fishing_pole_equipped;
     if (!any_weapon_equipped)
         equipped_weapon_rune = RUNE_NONE;
 
@@ -1559,6 +1571,23 @@ bool load_game_state_from_file(const string& in filename) {
                 break;
         }
     }
+
+    init_goal_state();
+    string loadedGoals;
+    if (saveData.get("goals_completed", loadedGoals)) {
+        goals_deserialize_completed(loadedGoals);
+    }
+    goalPointsUnspent = int(get_number(saveData, "goal_points_unspent", 0));
+    goalPointsEarned = int(get_number(saveData, "goal_points_earned", 0));
+    craftingMasteryLevel = int(get_number(saveData, "crafting_mastery_level", 0));
+    if (goalPointsUnspent < 0)
+        goalPointsUnspent = 0;
+    if (goalPointsEarned < goalPointsUnspent)
+        goalPointsEarned = goalPointsUnspent;
+    if (craftingMasteryLevel < 0)
+        craftingMasteryLevel = 0;
+    if (craftingMasteryLevel > CRAFTING_MASTERY_MAX_LEVEL)
+        craftingMasteryLevel = CRAFTING_MASTERY_MAX_LEVEL;
 
     if (current_hour < 0)
         current_hour = 0;

@@ -31,6 +31,7 @@ sound_pool p(300);
 #include "src/inventory.nvgt"
 #include "src/pet_system.nvgt"
 #include "src/quest_system.nvgt"
+#include "src/goals.nvgt"
 #include "src/environment.nvgt"
 #include "src/combat.nvgt"
 #include "src/fylgja_system.nvgt"
@@ -211,6 +212,7 @@ void run_game() {
     init_item_registry();
     init_pet_sounds();
     init_search_pools();
+    init_goal_state();
 
     while (true) {
         bool game_started = false;
@@ -375,6 +377,9 @@ void run_game() {
             if (key_pressed(KEY_H)) {
                 speak_with_history(get_health_report(), true);
             }
+
+            // Current goal key (G)
+            check_goal_key();
 
             // Coordinates Key
             if (key_pressed(KEY_X)) {
@@ -623,6 +628,8 @@ void run_game() {
                 int attack_cooldown = 1000;
                 if (spear_equipped)
                     attack_cooldown = 800;
+                if (great_spear_equipped)
+                    attack_cooldown = GREAT_SPEAR_ATTACK_COOLDOWN_MS;
                 if (axe_equipped)
                     attack_cooldown = 1600;
 

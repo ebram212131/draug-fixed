@@ -863,5 +863,6 @@ void give_bandit_hideout_rewards() {
 
     i18n_translate_string_array_in_place(rewards);
     text_reader_lines(rewards, i18n_text("Bandit's Hideout"), true);
+    complete_goal(GOAL_WIN_ADVENTURE);
     attempt_pet_offer_from_adventure();
 }

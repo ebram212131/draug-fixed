@@ -1,0 +1,481 @@
+// Goals and Mastery system
+// Tracks one-time character milestones, goal points, and the
+// initial Crafting Mastery spend path. See goal.md for design notes.
+
+const int GOAL_CRAFT_KNIFE = 0;
+const int GOAL_CRAFT_SPEAR = 1;
+const int GOAL_BUILD_FIREPIT = 2;
+const int GOAL_LIGHT_FIRE = 3;
+const int GOAL_BUILD_STORAGE = 4;
+const int GOAL_BUILD_ALTAR = 5;
+const int GOAL_COMPLETE_QUEST = 6;
+const int GOAL_WIN_ADVENTURE = 7;
+const int GOAL_ENGRAVE_RUNE = 8;
+const int GOAL_COUNT = 9;
+
+// Mastery spend categories.
+const int MASTERY_CRAFTING = 0;
+const int MASTERY_CATEGORY_COUNT = 1;
+
+// Maximum spendable Crafting Mastery level in the first pass.
+const int CRAFTING_MASTERY_MAX_LEVEL = 3;
+
+bool[] goalsCompleted;
+int goalPointsUnspent = 0;
+int goalPointsEarned = 0;
+int craftingMasteryLevel = 0;
+
+int goal_reward_points(int goalId) {
+    if (goalId == GOAL_CRAFT_KNIFE) return 1;
+    if (goalId == GOAL_CRAFT_SPEAR) return 1;
+    if (goalId == GOAL_BUILD_FIREPIT) return 1;
+    if (goalId == GOAL_LIGHT_FIRE) return 1;
+    if (goalId == GOAL_BUILD_STORAGE) return 2;
+    if (goalId == GOAL_BUILD_ALTAR) return 2;
+    if (goalId == GOAL_COMPLETE_QUEST) return 2;
+    if (goalId == GOAL_WIN_ADVENTURE) return 3;
+    if (goalId == GOAL_ENGRAVE_RUNE) return 3;
+    return 0;
+}
+
+string goal_name_key(int goalId) {
+    if (goalId == GOAL_CRAFT_KNIFE) return "system.goals.goal.craft_knife.name";
+    if (goalId == GOAL_CRAFT_SPEAR) return "system.goals.goal.craft_spear.name";
+    if (goalId == GOAL_BUILD_FIREPIT) return "system.goals.goal.build_firepit.name";
+    if (goalId == GOAL_LIGHT_FIRE) return "system.goals.goal.light_fire.name";
+    if (goalId == GOAL_BUILD_STORAGE) return "system.goals.goal.build_storage.name";
+    if (goalId == GOAL_BUILD_ALTAR) return "system.goals.goal.build_altar.name";
+    if (goalId == GOAL_COMPLETE_QUEST) return "system.goals.goal.complete_quest.name";
+    if (goalId == GOAL_WIN_ADVENTURE) return "system.goals.goal.win_adventure.name";
+    if (goalId == GOAL_ENGRAVE_RUNE) return "system.goals.goal.engrave_rune.name";
+    return "system.goals.goal.unknown.name";
+}
+
+string goal_name(int goalId) {
+    return tr(goal_name_key(goalId));
+}
+
+string goal_summary(int goalId) {
+    string name = goal_name(goalId);
+    if (name == goal_name_key(goalId)) {
+        if (goalId == GOAL_CRAFT_KNIFE) name = "Craft a knife.";
+        else if (goalId == GOAL_CRAFT_SPEAR) name = "Craft a spear.";
+        else if (goalId == GOAL_BUILD_FIREPIT) name = "Build a firepit.";
+        else if (goalId == GOAL_LIGHT_FIRE) name = "Light a fire.";
+        else if (goalId == GOAL_BUILD_STORAGE) name = "Build storage.";
+        else if (goalId == GOAL_BUILD_ALTAR) name = "Build an altar.";
+        else if (goalId == GOAL_COMPLETE_QUEST) name = "Complete a quest.";
+        else if (goalId == GOAL_WIN_ADVENTURE) name = "Win an adventure.";
+        else if (goalId == GOAL_ENGRAVE_RUNE) name = "Engrave a rune.";
+    }
+    int points = goal_reward_points(goalId);
+    if (points == 1) {
+        return name + " " + tr("system.goals.reward.one");
+    }
+    dictionary args;
+    args.set("count", points);
+    return name + " " + trf("system.goals.reward.many", args);
+}
+
+void init_goal_state() {
+    goalsCompleted.resize(GOAL_COUNT);
+    for (int i = 0; i < GOAL_COUNT; i++) {
+        goalsCompleted[i] = false;
+    }
+    goalPointsUnspent = 0;
+    goalPointsEarned = 0;
+    craftingMasteryLevel = 0;
+}
+
+void reset_goal_state() {
+    init_goal_state();
+}
+
+bool is_valid_goal_id(int goalId) {
+    return goalId >= 0 && goalId < GOAL_COUNT;
+}
+
+bool is_goal_completed(int goalId) {
+    if (!is_valid_goal_id(goalId))
+        return false;
+    return goalsCompleted[goalId];
+}
+
+int get_current_goal_id() {
+    for (int i = 0; i < GOAL_COUNT; i++) {
+        if (!goalsCompleted[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool complete_goal(int goalId) {
+    if (!is_valid_goal_id(goalId)) {
+        return false;
+    }
+    if (goalsCompleted[goalId]) {
+        return false;
+    }
+    goalsCompleted[goalId] = true;
+    int points = goal_reward_points(goalId);
+    goalPointsUnspent += points;
+    goalPointsEarned += points;
+
+    dictionary args;
+    args.set("goal", goal_name(goalId));
+    args.set("points", points);
+    notify(trf("system.goals.goal.completed", args));
+    return true;
+}
+
+string speak_current_goal() {
+    int currentId = get_current_goal_id();
+    dictionary unspentArgs;
+    unspentArgs.set("unspent", goalPointsUnspent);
+    if (currentId == -1) {
+        return trf("system.goals.all_complete", unspentArgs);
+    }
+    dictionary args;
+    args.set("goal", goal_summary(currentId));
+    args.set("unspent", goalPointsUnspent);
+    return trf("system.goals.current", args);
+}
+
+void check_goal_key() {
+    if (key_pressed(KEY_G)) {
+        speak_with_history(speak_current_goal(), true);
+    }
+}
+
+string mastery_category_name(int categoryId) {
+    if (categoryId == MASTERY_CRAFTING) return tr("system.goals.mastery.crafting.name");
+    return tr("system.goals.mastery.unknown.name");
+}
+
+int mastery_current_level(int categoryId) {
+    if (categoryId == MASTERY_CRAFTING) return craftingMasteryLevel;
+    return 0;
+}
+
+int mastery_max_level(int categoryId) {
+    if (categoryId == MASTERY_CRAFTING) return CRAFTING_MASTERY_MAX_LEVEL;
+    return 0;
+}
+
+int mastery_cost_for_next_level(int categoryId) {
+    int level = mastery_current_level(categoryId);
+    int maxLevel = mastery_max_level(categoryId);
+    if (level >= maxLevel)
+        return -1;
+    if (categoryId == MASTERY_CRAFTING) {
+        if (level == 0) return 2;
+        if (level == 1) return 3;
+        if (level == 2) return 4;
+    }
+    return -1;
+}
+
+string mastery_unlock_key(int categoryId, int level) {
+    if (categoryId == MASTERY_CRAFTING) {
+        if (level == 1) return "system.goals.mastery.crafting.level1";
+        if (level == 2) return "system.goals.mastery.crafting.level2";
+        if (level == 3) return "system.goals.mastery.crafting.level3";
+    }
+    return "system.goals.mastery.unknown_level";
+}
+
+string mastery_unlock_label(int categoryId, int level) {
+    return tr(mastery_unlock_key(categoryId, level));
+}
+
+string mastery_level_summary(int categoryId) {
+    int level = mastery_current_level(categoryId);
+    int maxLevel = mastery_max_level(categoryId);
+    int cost = mastery_cost_for_next_level(categoryId);
+    if (level >= maxLevel) {
+        return tr("system.goals.mastery.maxed");
+    }
+    dictionary args;
+    args.set("category", mastery_category_name(categoryId));
+    args.set("level", level);
+    args.set("max", maxLevel);
+    args.set("cost", cost);
+    return trf("system.goals.mastery.summary", args);
+}
+
+bool can_spend_mastery_point(int categoryId) {
+    if (mastery_current_level(categoryId) >= mastery_max_level(categoryId))
+        return false;
+    int cost = mastery_cost_for_next_level(categoryId);
+    if (cost < 0)
+        return false;
+    return goalPointsUnspent >= cost;
+}
+
+bool spend_mastery_point(int categoryId) {
+    int cost = mastery_cost_for_next_level(categoryId);
+    if (cost < 0)
+        return false;
+    if (goalPointsUnspent < cost)
+        return false;
+    if (categoryId == MASTERY_CRAFTING) {
+        if (craftingMasteryLevel >= CRAFTING_MASTERY_MAX_LEVEL)
+            return false;
+        goalPointsUnspent -= cost;
+        craftingMasteryLevel++;
+        dictionary args;
+        args.set("unlock", mastery_unlock_label(categoryId, craftingMasteryLevel));
+        notify(trf("system.goals.mastery.unlocked", args));
+        return true;
+    }
+    return false;
+}
+
+float get_crafting_mastery_break_multiplier() {
+    if (craftingMasteryLevel >= 1)
+        return 0.5;
+    return 1.0;
+}
+
+int get_goal_points_unspent() {
+    return goalPointsUnspent;
+}
+
+int get_goal_points_earned() {
+    return goalPointsEarned;
+}
+
+int get_crafting_mastery_level() {
+    return craftingMasteryLevel;
+}
+
+void run_goals_menu() {
+    string[] options;
+    int currentId = get_current_goal_id();
+    if (currentId == -1) {
+        options.insert_last(tr("system.goals.menu.current_done"));
+    } else {
+        dictionary args;
+        args.set("goal", goal_summary(currentId));
+        options.insert_last(trf("system.goals.menu.current", args));
+    }
+    options.insert_last(tr("system.goals.menu.completed"));
+    options.insert_last(tr("system.goals.menu.mastery"));
+    dictionary unspentArgs;
+    unspentArgs.set("unspent", goalPointsUnspent);
+    options.insert_last(trf("system.goals.menu.unspent", unspentArgs));
+    dictionary earnedArgs;
+    earnedArgs.set("earned", goalPointsEarned);
+    options.insert_last(trf("system.goals.menu.earned", earnedArgs));
+
+    speak_menu_prompt("system.goals.menu.prompt", options[0]);
+    int selection = 0;
+    speak_with_history(options[selection], true);
+
+    while (true) {
+        wait(5);
+        if (menu_background_tick()) {
+            return;
+        }
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history(tr("system.menu.closed"), true);
+            return;
+        }
+        if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
+            selection++;
+            if (selection >= int(options.length()))
+                selection = 0;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
+            selection--;
+            if (selection < 0)
+                selection = int(options.length()) - 1;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
+            if (selection == 0) {
+                speak_with_history(speak_current_goal(), true);
+            } else if (selection == 1) {
+                run_completed_goals_menu();
+            } else if (selection == 2) {
+                run_mastery_menu();
+            } else if (selection == 3) {
+                dictionary args;
+                args.set("unspent", goalPointsUnspent);
+                speak_with_history(trf("system.goals.menu.unspent_solo", args), true);
+            } else if (selection == 4) {
+                dictionary args;
+                args.set("earned", goalPointsEarned);
+                speak_with_history(trf("system.goals.menu.earned_solo", args), true);
+            }
+        }
+    }
+}
+
+void run_completed_goals_menu() {
+    int completedCount = 0;
+    for (int i = 0; i < GOAL_COUNT; i++) {
+        if (goalsCompleted[i]) {
+            completedCount++;
+        }
+    }
+    if (completedCount == 0) {
+        speak_with_history(tr("system.goals.completed.none"), true);
+        return;
+    }
+
+    string[] options;
+    for (int i = 0; i < GOAL_COUNT; i++) {
+        if (!goalsCompleted[i])
+            continue;
+        int points = goal_reward_points(i);
+        dictionary args;
+        args.set("goal", goal_name(i));
+        if (points == 1) {
+            options.insert_last(trf("system.goals.completed.entry_one", args));
+        } else {
+            args.set("points", points);
+            options.insert_last(trf("system.goals.completed.entry_many", args));
+        }
+    }
+
+    speak_menu_prompt("system.goals.completed.prompt", options[0]);
+    int selection = 0;
+    speak_with_history(options[selection], true);
+
+    while (true) {
+        wait(5);
+        if (menu_background_tick()) {
+            return;
+        }
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history(tr("system.menu.closed"), true);
+            return;
+        }
+        if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
+            selection++;
+            if (selection >= int(options.length()))
+                selection = 0;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
+            selection--;
+            if (selection < 0)
+                selection = int(options.length()) - 1;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
+            speak_with_history(options[selection], true);
+        }
+    }
+}
+
+void run_mastery_menu() {
+    string[] options;
+    int[] optionCategories;
+    for (int i = 0; i < MASTERY_CATEGORY_COUNT; i++) {
+        options.insert_last(mastery_level_summary(i));
+        optionCategories.insert_last(i);
+    }
+    options.insert_last(tr("system.goals.menu.back"));
+    int backIndex = int(options.length()) - 1;
+
+    speak_menu_prompt("system.goals.mastery.prompt", options[0]);
+    int selection = 0;
+    speak_with_history(options[selection], true);
+
+    while (true) {
+        wait(5);
+        if (menu_background_tick()) {
+            return;
+        }
+        if (key_pressed(KEY_ESCAPE)) {
+            speak_with_history(tr("system.menu.closed"), true);
+            return;
+        }
+        if (key_pressed(KEY_DOWN)) {
+            play_menu_move_sound();
+            selection++;
+            if (selection >= int(options.length()))
+                selection = 0;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_UP)) {
+            play_menu_move_sound();
+            selection--;
+            if (selection < 0)
+                selection = int(options.length()) - 1;
+            speak_with_history(options[selection], true);
+        }
+        if (key_pressed(KEY_RETURN)) {
+            play_menu_select_sound();
+            if (selection == backIndex) {
+                return;
+            }
+            int categoryId = optionCategories[selection];
+            if (mastery_current_level(categoryId) >= mastery_max_level(categoryId)) {
+                speak_with_history(tr("system.goals.mastery.already_maxed"), true);
+                continue;
+            }
+            int cost = mastery_cost_for_next_level(categoryId);
+            if (goalPointsUnspent < cost) {
+                dictionary args;
+                args.set("cost", cost);
+                args.set("unspent", goalPointsUnspent);
+                speak_with_history(trf("system.goals.mastery.not_enough_points", args), true);
+                continue;
+            }
+            dictionary promptArgs;
+            promptArgs.set("cost", cost);
+            promptArgs.set("unlock", mastery_unlock_label(categoryId, mastery_current_level(categoryId) + 1));
+            int confirm = ui_question("", trf("system.goals.mastery.confirm", promptArgs));
+            if (confirm != 1) {
+                speak_with_history(tr("system.menu.canceled"), true);
+                continue;
+            }
+            if (spend_mastery_point(categoryId)) {
+                options[selection] = mastery_level_summary(categoryId);
+                speak_with_history(options[selection], true);
+            } else {
+                speak_with_history(tr("system.goals.mastery.spend_failed"), true);
+            }
+        }
+    }
+}
+
+string goals_serialize_completed() {
+    string result = "";
+    for (int i = 0; i < GOAL_COUNT; i++) {
+        if (i > 0)
+            result += ",";
+        result += goalsCompleted[i] ? "1" : "0";
+    }
+    return result;
+}
+
+void goals_deserialize_completed(const string& in data) {
+    if (goalsCompleted.length() != GOAL_COUNT) {
+        goalsCompleted.resize(GOAL_COUNT);
+    }
+    for (int i = 0; i < GOAL_COUNT; i++) {
+        goalsCompleted[i] = false;
+    }
+    if (data.length() == 0)
+        return;
+    string[] @parts = data.split(",");
+    uint count = parts.length();
+    if (count > uint(GOAL_COUNT))
+        count = uint(GOAL_COUNT);
+    for (uint i = 0; i < count; i++) {
+        if (parts[i] == "1")
+            goalsCompleted[i] = true;
+    }
+}

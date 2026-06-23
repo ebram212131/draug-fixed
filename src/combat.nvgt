@@ -3,6 +3,8 @@ void perform_attack(int current_x) {
         perform_sling_attack(current_x);
     } else if (spear_equipped) {
         perform_spear_attack(current_x);
+    } else if (great_spear_equipped) {
+        perform_great_spear_attack(current_x);
     } else if (axe_equipped) {
         perform_axe_attack(current_x);
     } else {
@@ -408,4 +410,26 @@ void release_sling_attack(int player_x) {
                                  PLAYER_WEAPON_SOUND_VOLUME_STEP);
         play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x, ZOMBIE_SOUND_VOLUME_STEP);
     }
+}
+
+void perform_great_spear_attack(int current_x) {
+    p.play_stationary("sounds/weapons/spear_swing.ogg", false);
+
+    int damage = apply_weapon_rune_damage(GREAT_SPEAR_DAMAGE);
+    int reach = get_great_spear_range();
+    int hit_pos = attack_enemy_ranged(current_x - reach, current_x + reach, damage);
+    if (hit_pos != -1) {
+        p.play_stationary("sounds/weapons/spear_hit.ogg", false);
+        if (get_bandit_at(hit_pos) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BANDIT_SOUND_VOLUME_STEP);
+        } else if (get_boar_at(hit_pos) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BOAR_SOUND_VOLUME_STEP);
+        } else {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, ZOMBIE_SOUND_VOLUME_STEP);
+        }
+        return;
+    }
+
+    // Hit tree with great spear (sound only, 0 damage)
+    hit_tree_with_spear(current_x);
 }

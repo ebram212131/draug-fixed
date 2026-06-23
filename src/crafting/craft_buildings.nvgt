@@ -175,6 +175,7 @@ void craft_firepit() {
         simulate_crafting(9);
         add_personal_count(ITEM_STONES, -9);
         add_world_firepit(x);
+        complete_goal(GOAL_BUILD_FIREPIT);
         speak_with_history(tr("system.crafting.buildings.firepit.built"), true);
     } else {
         speak_crafting_missing(missing);
@@ -211,6 +212,7 @@ void craft_campfire() {
         add_personal_count(ITEM_STICKS, -2);
         // Build the fire at the firepit location, not player location
         add_world_fire(firepit.position);
+        complete_goal(GOAL_LIGHT_FIRE);
         speak_with_history(tr("system.crafting.buildings.fire.built"), true);
     } else {
         speak_crafting_missing(missing);
@@ -288,6 +290,7 @@ void craft_storage() {
         add_personal_count(ITEM_VINES, -vineCost);
         if (world_storages.length() == 0) {
             add_world_storage(x);
+            complete_goal(GOAL_BUILD_STORAGE);
         }
         storage_level = targetLevel;
         dictionary storageArgs;
@@ -381,6 +384,7 @@ void craft_altar() {
         add_personal_count(ITEM_STONES, -ALTAR_STONE_COST);
         add_personal_count(ITEM_STICKS, -ALTAR_STICK_COST);
         add_world_altar(x);
+        complete_goal(GOAL_BUILD_ALTAR);
         speak_with_history(tr("system.crafting.buildings.altar.built"), true);
     } else {
         speak_crafting_missing(missing);

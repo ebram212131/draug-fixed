@@ -155,7 +155,7 @@ void consume_food_for_residents() {
 }
 
 void attempt_resident_fishing() {
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
     if (residents_count <= 0)
         return;
@@ -216,7 +216,7 @@ void attempt_resident_fishing() {
 }
 
 void attempt_resident_fish_smoking() {
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
     if (residents_count <= 0)
         return;
@@ -741,8 +741,7 @@ void attempt_resident_clothing_repairs() {
 
 // Resident snare retrieval
 void attempt_resident_snare_retrieval() {
-    // Only during daytime
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
 
     // Need residents
@@ -926,8 +925,7 @@ void attempt_resident_butchering() {
 // Resident resource collection
 
 void attempt_resident_collection() {
-    // Only during daytime
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
 
     // Need residents
@@ -1005,8 +1003,7 @@ void attempt_resident_collection() {
 
 // Resident foraging - produces baskets of fruits and nuts from reed baskets
 void attempt_resident_foraging() {
-    // Only during daytime
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
 
     // Need residents

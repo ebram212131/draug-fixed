@@ -79,6 +79,7 @@ class Undead {
     bool retreating;
     bool suppress_voice;
     bool should_despawn;
+    bool counts_as_lost_resident;
     timer move_timer;
     timer attack_timer;
 
@@ -92,6 +93,7 @@ class Undead {
         retreating = false;
         suppress_voice = false;
         should_despawn = false;
+        counts_as_lost_resident = (undead_type == "undead_resident");
         move_timer.restart();
         attack_timer.restart();
     }
@@ -257,7 +259,7 @@ int pick_undead_spawn_near_player(int min_distance, int max_distance) {
     return candidate;
 }
 
-void spawn_undead(const string& in undead_type = "zombie") {
+void spawn_undead(const string& in undead_type = "zombie", bool counts_as_lost_resident = true) {
     int spawn_x = -1;
     if (undead_type == "zombie" || undead_type == "undead_resident") {
         spawn_x = pick_undead_spawn_near_player(ZOMBIE_SPAWN_MIN_DISTANCE, ZOMBIE_SPAWN_MAX_DISTANCE);
@@ -269,6 +271,7 @@ void spawn_undead(const string& in undead_type = "zombie") {
         return;
 
     Undead @undead = Undead(spawn_x, undead_type);
+    undead.counts_as_lost_resident = (undead_type == "undead_resident" && counts_as_lost_resident);
     undeads.insert_last(undead);
     // Play looping sound that follows the undead
     int[] areaStarts;
@@ -526,7 +529,7 @@ void update_undeads() {
     for (uint i = 0; i < undeads.length(); i++) {
         if (undeads[i].undead_type == "zombie") {
             zombie_count++;
-        } else if (undeads[i].undead_type == "undead_resident") {
+        } else if (undeads[i].undead_type == "undead_resident" && undeads[i].counts_as_lost_resident) {
             undead_resident_count++;
         }
     }
@@ -566,7 +569,7 @@ void update_undeads() {
 }
 
 void attempt_hourly_wight_spawn() {
-    if (current_hour == 19) {
+    if (current_hour == get_current_night_start_hour()) {
         wight_spawned_this_night_count = 0;
     }
 
@@ -602,7 +605,7 @@ void attempt_hourly_wight_spawn() {
 }
 
 void attempt_hourly_vampyr_spawn() {
-    if (current_hour == 19) {
+    if (current_hour == get_current_night_start_hour()) {
         vampyr_spawned_this_night_count = 0;
     }
 
@@ -649,7 +652,7 @@ bool damage_undead_at(int pos, int damage) {
                 if (world_altars.length() > 0) {
                     favor += 0.2;
                 }
-                if (undeads[i].undead_type == "undead_resident") {
+                if (undeads[i].undead_type == "undead_resident" && undeads[i].counts_as_lost_resident) {
                     undead_residents_count--;
                     if (undead_residents_count < 0)
                         undead_residents_count = 0;

@@ -86,6 +86,9 @@ const int ZOMBIE_ATTACK_MAX_HEIGHT = 6;
 const int UNDEAD_RESIDENT_HEALTH = 16;
 const int UNDEAD_RESIDENT_DAMAGE_MIN = 5;
 const int UNDEAD_RESIDENT_DAMAGE_MAX = 7;
+const int UNDEAD_RESIDENT_RAID_BASE_COUNT = 2;
+const int UNDEAD_RESIDENT_RAID_DAYS_PER_EXTRA = 18;
+const int UNDEAD_RESIDENT_RAID_MAX_COUNT = 8;
 
 // Wight settings (undead elite)
 const int WIGHT_HEALTH = 40;

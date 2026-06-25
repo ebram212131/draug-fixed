@@ -484,6 +484,10 @@ int get_resident_food_interval_hours() {
     return 8;
 }
 
+bool leadership_mastery_allows_night_work() {
+    return leadershipMasteryLevel >= 4;
+}
+
 bool taming_mastery_allows_retrieval() {
     return tamingMasteryLevel >= 1;
 }

@@ -1638,7 +1638,7 @@ bool load_game_state_from_file(const string& in filename) {
     if (current_day < 1)
         current_day = 1;
 
-    is_daytime = (current_hour >= 6 && current_hour < 19);
+    is_daytime = is_day_hour_for_day(current_hour, current_day);
     hour_timer.restart();
 
     string weather_data;

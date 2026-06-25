@@ -21,6 +21,7 @@ const int BOW_HIT_BANDIT = 1;
 const int BOW_HIT_BOAR = 2;
 const int BOW_HIT_ZOMBIE = 3;
 const int BOW_HIT_FLYING = 4;
+const int BOW_HIT_CORPSE_WORM = 5;
 
 void speak_ammo_blocked(string message) {
     if (message == lastAmmoBlockMessage && ammoBlockTimer.elapsed < AMMO_BLOCK_COOLDOWN_MS) {
@@ -33,10 +34,11 @@ void speak_ammo_blocked(string message) {
 }
 
 int find_ranged_enemy(int player_x, int range, int direction, bool allow_flying, bool& out hit_bandit,
-                      bool& out hit_boar, bool& out hit_flying_creature) {
+                      bool& out hit_boar, bool& out hit_flying_creature, bool& out hit_corpse_worm) {
     hit_bandit = false;
     hit_boar = false;
     hit_flying_creature = false;
+    hit_corpse_worm = false;
 
     for (int dist = 1; dist <= range; dist++) {
         int check_x = player_x + (dist * direction);
@@ -52,6 +54,12 @@ int find_ranged_enemy(int player_x, int range, int direction, bool allow_flying,
         GroundGame @boar = get_boar_at(check_x);
         if (boar != null) {
             hit_boar = true;
+            return check_x;
+        }
+
+        CorpseWorm @corpse_worm = get_corpse_worm_at(check_x);
+        if (corpse_worm != null) {
+            hit_corpse_worm = true;
             return check_x;
         }
 
@@ -86,6 +94,10 @@ int attack_enemy_ranged(int start_x, int end_x, int damage) {
         if (damage_boar_at(check_x, damage)) {
             return check_x;
         }
+        // Then check corpse worms
+        if (damage_corpse_worm_at(check_x, damage)) {
+            return check_x;
+        }
     }
     return -1;
 }
@@ -97,6 +109,10 @@ bool attack_enemy(int target_x, int damage) {
     }
     // Check boars
     if (damage_boar_at(target_x, damage)) {
+        return true;
+    }
+    // Check corpse worms
+    if (damage_corpse_worm_at(target_x, damage)) {
         return true;
     }
     // Then check zombies
@@ -115,6 +131,8 @@ void perform_spear_attack(int current_x) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BANDIT_SOUND_VOLUME_STEP);
         } else if (get_boar_at(hit_pos) != null) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BOAR_SOUND_VOLUME_STEP);
+        } else if (get_corpse_worm_at(hit_pos) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, CORPSE_WORM_SOUND_VOLUME_STEP);
         } else {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, ZOMBIE_SOUND_VOLUME_STEP);
         }
@@ -136,6 +154,8 @@ void perform_axe_attack(int current_x) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, BANDIT_SOUND_VOLUME_STEP);
         } else if (get_boar_at(current_x) != null) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, BOAR_SOUND_VOLUME_STEP);
+        } else if (get_corpse_worm_at(current_x) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, CORPSE_WORM_SOUND_VOLUME_STEP);
         } else {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, current_x, ZOMBIE_SOUND_VOLUME_STEP);
         }
@@ -259,6 +279,8 @@ void update_bow_shot() {
                 play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, BOAR_SOUND_VOLUME_STEP);
             } else if (hit_type == BOW_HIT_ZOMBIE) {
                 play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, ZOMBIE_SOUND_VOLUME_STEP);
+            } else if (hit_type == BOW_HIT_CORPSE_WORM) {
+                play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_x, CORPSE_WORM_SOUND_VOLUME_STEP);
             }
         }
         if (drop_pending && drop_pos >= 0) {
@@ -284,8 +306,10 @@ void release_bow_attack(int player_x) {
     bool hit_bandit = false;
     bool hit_flying_creature = false;
     bool hit_boar = false;
+    bool hit_corpse_worm = false;
     int target_x =
-        find_ranged_enemy(player_x, BOW_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
+        find_ranged_enemy(player_x, BOW_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature,
+                          hit_corpse_worm);
     bool hit_tree = false;
 
     if (target_x == -1) {
@@ -313,6 +337,9 @@ void release_bow_attack(int player_x) {
         } else if (hit_flying_creature) {
             damage_flying_creature_at(target_x, damage);
             hit_type = BOW_HIT_FLYING;
+        } else if (hit_corpse_worm) {
+            damage_corpse_worm_at(target_x, damage);
+            hit_type = BOW_HIT_CORPSE_WORM;
         } else {
             damage_zombie_at(target_x, damage);
             hit_type = BOW_HIT_ZOMBIE;
@@ -361,8 +388,10 @@ void release_sling_attack(int player_x) {
     bool hit_bandit = false;
     bool hit_flying_creature = false;
     bool hit_boar = false;
+    bool hit_corpse_worm = false;
     target_x =
-        find_ranged_enemy(player_x, SLING_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature);
+        find_ranged_enemy(player_x, SLING_RANGE, search_direction, true, hit_bandit, hit_boar, hit_flying_creature,
+                          hit_corpse_worm);
 
     // If no enemy found, check for trees (but don't damage them)
     if (target_x == -1) {
@@ -404,6 +433,12 @@ void release_sling_attack(int player_x) {
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
                                  PLAYER_WEAPON_SOUND_VOLUME_STEP);
         // Falling sound handled by damage_flying_creature_at
+    } else if (hit_corpse_worm) {
+        damage_corpse_worm_at(target_x, damage);
+        play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
+                                 PLAYER_WEAPON_SOUND_VOLUME_STEP);
+        play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", player_x, target_x,
+                                CORPSE_WORM_SOUND_VOLUME_STEP);
     } else {
         damage_zombie_at(target_x, damage);
         play_1d_with_volume_step("sounds/weapons/sling_hit.ogg", player_x, target_x, false,
@@ -424,6 +459,8 @@ void perform_great_spear_attack(int current_x) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BANDIT_SOUND_VOLUME_STEP);
         } else if (get_boar_at(hit_pos) != null) {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, BOAR_SOUND_VOLUME_STEP);
+        } else if (get_corpse_worm_at(hit_pos) != null) {
+            play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, CORPSE_WORM_SOUND_VOLUME_STEP);
         } else {
             play_creature_hit_sound("sounds/enemies/zombie_hit.ogg", x, hit_pos, ZOMBIE_SOUND_VOLUME_STEP);
         }

@@ -127,6 +127,7 @@ void craft_knife_max() {
     simulate_crafting(craft_time);
     add_personal_count(ITEM_STONES, -(max_possible * 2));
     add_personal_count(ITEM_KNIVES, max_possible);
+    complete_goal(GOAL_CRAFT_KNIFE);
     dictionary knifeArgs;
     knifeArgs.set("count", max_possible);
     speak_with_history(trf("system.crafting.tools.crafted_max.stone_knives", knifeArgs), true);
@@ -148,6 +149,7 @@ void craft_snare() {
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_SNARES, 1);
+        complete_goal(GOAL_CRAFT_SNARE);
         speak_with_history(tr("system.crafting.tools.crafted.snare"), true);
     } else {
         speak_crafting_missing(missing);
@@ -186,6 +188,7 @@ void craft_snare_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_VINES, -(max_craft * 2));
     add_personal_count(ITEM_SNARES, max_craft);
+    complete_goal(GOAL_CRAFT_SNARE);
     dictionary snareArgs;
     snareArgs.set("count", max_craft);
     speak_with_history(trf("system.crafting.tools.crafted_max.snares", snareArgs), true);

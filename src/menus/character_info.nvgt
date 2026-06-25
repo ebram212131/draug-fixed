@@ -138,7 +138,7 @@ void run_character_info_menu() {
         dictionary petArgs;
         petArgs.set("pet", get_pet_display_name());
         petArgs.set("health", petHealth);
-        petArgs.set("max_health", PET_HEALTH_MAX);
+        petArgs.set("max_health", get_pet_max_health());
         petArgs.set("loyalty", petLoyalty);
         petArgs.set("max_loyalty", PET_LOYALTY_MAX);
         string petInfo = trf("system.character.info.pet", petArgs);

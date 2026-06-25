@@ -11,30 +11,44 @@ const int GOAL_BUILD_ALTAR = 5;
 const int GOAL_COMPLETE_QUEST = 6;
 const int GOAL_WIN_ADVENTURE = 7;
 const int GOAL_ENGRAVE_RUNE = 8;
-const int GOAL_COUNT = 9;
+const int GOAL_CRAFT_AXE = 9;
+const int GOAL_CHOP_TREE_1 = 10;
+const int GOAL_CHOP_TREE_4 = 11;
+const int GOAL_CHOP_TREE_9 = 12;
+const int GOAL_CHOP_TREE_27 = 13;
+const int GOAL_CATCH_SNARE = 14;
+const int GOAL_BUTCHER_GAME = 15;
+const int GOAL_CRAFT_SLING = 16;
+const int GOAL_CRAFT_SNARE = 17;
+const int GOAL_COUNT = 18;
 
 // Mastery spend categories.
 const int MASTERY_CRAFTING = 0;
-const int MASTERY_CATEGORY_COUNT = 1;
+const int MASTERY_LEADERSHIP = 1;
+const int MASTERY_TAMING = 2;
+const int MASTERY_CATEGORY_COUNT = 3;
 
-// Maximum spendable Crafting Mastery level in the first pass.
-const int CRAFTING_MASTERY_MAX_LEVEL = 3;
+// Maximum spendable mastery level. Four levels keep the system Norse-themed while preserving a 9-point cap.
+const int MASTERY_MAX_LEVEL = 4;
+const string GOAL_ANNOUNCEMENT_SOUND_PATH = "sounds/new_goal";
 
 bool[] goalsCompleted;
 int goalPointsUnspent = 0;
 int goalPointsEarned = 0;
 int craftingMasteryLevel = 0;
+int leadershipMasteryLevel = 0;
+int tamingMasteryLevel = 0;
+int treesChopped = 0;
+bool goalAnnouncementPending = false;
+bool goalAnnouncementWaitForNextHour = false;
+bool goalAnnouncementWaitingForSound = false;
+int goalAnnouncementGoalId = -1;
+int lastAnnouncedGoalId = -1;
+string lastAnnouncedGoalMessage = "";
+sound goalAnnouncementSound;
 
 int goal_reward_points(int goalId) {
-    if (goalId == GOAL_CRAFT_KNIFE) return 1;
-    if (goalId == GOAL_CRAFT_SPEAR) return 1;
-    if (goalId == GOAL_BUILD_FIREPIT) return 1;
-    if (goalId == GOAL_LIGHT_FIRE) return 1;
-    if (goalId == GOAL_BUILD_STORAGE) return 2;
-    if (goalId == GOAL_BUILD_ALTAR) return 2;
-    if (goalId == GOAL_COMPLETE_QUEST) return 2;
-    if (goalId == GOAL_WIN_ADVENTURE) return 3;
-    if (goalId == GOAL_ENGRAVE_RUNE) return 3;
+    if (is_valid_goal_id(goalId)) return 1;
     return 0;
 }
 
@@ -48,6 +62,15 @@ string goal_name_key(int goalId) {
     if (goalId == GOAL_COMPLETE_QUEST) return "system.goals.goal.complete_quest.name";
     if (goalId == GOAL_WIN_ADVENTURE) return "system.goals.goal.win_adventure.name";
     if (goalId == GOAL_ENGRAVE_RUNE) return "system.goals.goal.engrave_rune.name";
+    if (goalId == GOAL_CRAFT_AXE) return "system.goals.goal.craft_axe.name";
+    if (goalId == GOAL_CHOP_TREE_1) return "system.goals.goal.chop_tree_1.name";
+    if (goalId == GOAL_CHOP_TREE_4) return "system.goals.goal.chop_tree_4.name";
+    if (goalId == GOAL_CHOP_TREE_9) return "system.goals.goal.chop_tree_9.name";
+    if (goalId == GOAL_CHOP_TREE_27) return "system.goals.goal.chop_tree_27.name";
+    if (goalId == GOAL_CRAFT_SNARE) return "system.goals.goal.craft_snare.name";
+    if (goalId == GOAL_CATCH_SNARE) return "system.goals.goal.catch_snare.name";
+    if (goalId == GOAL_BUTCHER_GAME) return "system.goals.goal.butcher_game.name";
+    if (goalId == GOAL_CRAFT_SLING) return "system.goals.goal.craft_sling.name";
     return "system.goals.goal.unknown.name";
 }
 
@@ -67,6 +90,15 @@ string goal_summary(int goalId) {
         else if (goalId == GOAL_COMPLETE_QUEST) name = "Complete a quest.";
         else if (goalId == GOAL_WIN_ADVENTURE) name = "Win an adventure.";
         else if (goalId == GOAL_ENGRAVE_RUNE) name = "Engrave a rune.";
+        else if (goalId == GOAL_CRAFT_AXE) name = "Craft a stone axe.";
+        else if (goalId == GOAL_CHOP_TREE_1) name = "Chop down a tree.";
+        else if (goalId == GOAL_CHOP_TREE_4) name = "Chop down 4 trees.";
+        else if (goalId == GOAL_CHOP_TREE_9) name = "Chop down 9 trees.";
+        else if (goalId == GOAL_CHOP_TREE_27) name = "Chop down 27 trees.";
+        else if (goalId == GOAL_CRAFT_SNARE) name = "Craft a snare.";
+        else if (goalId == GOAL_CATCH_SNARE) name = "Catch something in a snare.";
+        else if (goalId == GOAL_BUTCHER_GAME) name = "Butcher game.";
+        else if (goalId == GOAL_CRAFT_SLING) name = "Craft a sling.";
     }
     int points = goal_reward_points(goalId);
     if (points == 1) {
@@ -78,6 +110,7 @@ string goal_summary(int goalId) {
 }
 
 void init_goal_state() {
+    goalAnnouncementSound.close();
     goalsCompleted.resize(GOAL_COUNT);
     for (int i = 0; i < GOAL_COUNT; i++) {
         goalsCompleted[i] = false;
@@ -85,6 +118,15 @@ void init_goal_state() {
     goalPointsUnspent = 0;
     goalPointsEarned = 0;
     craftingMasteryLevel = 0;
+    leadershipMasteryLevel = 0;
+    tamingMasteryLevel = 0;
+    treesChopped = 0;
+    goalAnnouncementPending = false;
+    goalAnnouncementWaitForNextHour = false;
+    goalAnnouncementWaitingForSound = false;
+    goalAnnouncementGoalId = -1;
+    lastAnnouncedGoalId = -1;
+    lastAnnouncedGoalMessage = "";
 }
 
 void reset_goal_state() {
@@ -102,12 +144,129 @@ bool is_goal_completed(int goalId) {
 }
 
 int get_current_goal_id() {
+    int[] goalOrder = {GOAL_CRAFT_KNIFE, GOAL_CRAFT_AXE, GOAL_CHOP_TREE_1, GOAL_CRAFT_SPEAR,
+                       GOAL_CRAFT_SNARE, GOAL_CATCH_SNARE, GOAL_BUILD_FIREPIT, GOAL_LIGHT_FIRE,
+                       GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_STORAGE, GOAL_BUILD_ALTAR,
+                       GOAL_COMPLETE_QUEST, GOAL_WIN_ADVENTURE, GOAL_ENGRAVE_RUNE, GOAL_CHOP_TREE_4,
+                       GOAL_CHOP_TREE_9, GOAL_CHOP_TREE_27};
+    for (uint i = 0; i < goalOrder.length(); i++) {
+        if (!goalsCompleted[goalOrder[i]]) {
+            return goalOrder[i];
+        }
+    }
     for (int i = 0; i < GOAL_COUNT; i++) {
         if (!goalsCompleted[i]) {
             return i;
         }
     }
     return -1;
+}
+
+string new_goal_announcement_message(int goalId) {
+    dictionary args;
+    args.set("goal", goal_summary(goalId));
+    return trf("system.goals.new", args);
+}
+
+bool speak_new_goal_announcement(int goalId) {
+    string message = new_goal_announcement_message(goalId);
+    if (message == lastAnnouncedGoalMessage) {
+        lastAnnouncedGoalId = goalId;
+        return false;
+    }
+    speak_with_history(message, true);
+    lastAnnouncedGoalId = goalId;
+    lastAnnouncedGoalMessage = message;
+    return true;
+}
+
+bool goal_announcement_try_play_sound() {
+    goalAnnouncementSound.close();
+
+    if (goalAnnouncementSound.load(GOAL_ANNOUNCEMENT_SOUND_PATH)) {
+        goalAnnouncementSound.play();
+        return true;
+    }
+
+    string oggPath = GOAL_ANNOUNCEMENT_SOUND_PATH + ".ogg";
+    if (goalAnnouncementSound.load(oggPath)) {
+        goalAnnouncementSound.play();
+        return true;
+    }
+
+    string wavPath = GOAL_ANNOUNCEMENT_SOUND_PATH + ".wav";
+    if (!goalAnnouncementSound.load(wavPath)) {
+        return false;
+    }
+
+    goalAnnouncementSound.play();
+    return true;
+}
+
+void queue_current_goal_announcement(bool waitForNextHour) {
+    int currentId = get_current_goal_id();
+    if (currentId == -1)
+        return;
+    if (currentId == lastAnnouncedGoalId)
+        return;
+    goalAnnouncementPending = true;
+    goalAnnouncementWaitForNextHour = waitForNextHour;
+    goalAnnouncementWaitingForSound = false;
+    goalAnnouncementGoalId = currentId;
+}
+
+void allow_delayed_goal_announcement() {
+    goalAnnouncementWaitForNextHour = false;
+    if (!goalAnnouncementPending) {
+        queue_current_goal_announcement(false);
+    }
+}
+
+void update_goal_announcements() {
+    if (!goalAnnouncementPending)
+        return;
+    if (goalAnnouncementWaitForNextHour)
+        return;
+
+    int currentId = get_current_goal_id();
+    if (currentId == -1) {
+        goalAnnouncementPending = false;
+        goalAnnouncementWaitingForSound = false;
+        goalAnnouncementGoalId = -1;
+        goalAnnouncementSound.close();
+        return;
+    }
+    if (currentId == lastAnnouncedGoalId) {
+        goalAnnouncementPending = false;
+        goalAnnouncementWaitingForSound = false;
+        goalAnnouncementGoalId = -1;
+        goalAnnouncementSound.close();
+        return;
+    }
+    if (goalAnnouncementGoalId != currentId) {
+        goalAnnouncementGoalId = currentId;
+        goalAnnouncementWaitingForSound = false;
+        goalAnnouncementSound.close();
+    }
+
+    if (goalAnnouncementWaitingForSound) {
+        if (goalAnnouncementSound.playing)
+            return;
+        speak_new_goal_announcement(goalAnnouncementGoalId);
+        goalAnnouncementPending = false;
+        goalAnnouncementWaitingForSound = false;
+        goalAnnouncementGoalId = -1;
+        return;
+    }
+
+    if (goal_announcement_try_play_sound()) {
+        goalAnnouncementWaitingForSound = true;
+        return;
+    }
+
+    speak_new_goal_announcement(goalAnnouncementGoalId);
+    goalAnnouncementPending = false;
+    goalAnnouncementGoalId = -1;
 }
 
 bool complete_goal(int goalId) {
@@ -126,7 +285,16 @@ bool complete_goal(int goalId) {
     args.set("goal", goal_name(goalId));
     args.set("points", points);
     notify(trf("system.goals.goal.completed", args));
+    queue_current_goal_announcement(true);
     return true;
+}
+
+void record_tree_chopped_goal_progress() {
+    treesChopped++;
+    if (treesChopped >= 1) complete_goal(GOAL_CHOP_TREE_1);
+    if (treesChopped >= 4) complete_goal(GOAL_CHOP_TREE_4);
+    if (treesChopped >= 9) complete_goal(GOAL_CHOP_TREE_9);
+    if (treesChopped >= 27) complete_goal(GOAL_CHOP_TREE_27);
 }
 
 string speak_current_goal() {
@@ -142,24 +310,38 @@ string speak_current_goal() {
     return trf("system.goals.current", args);
 }
 
+string speak_current_goal_with_spend_hint() {
+    string message = speak_current_goal();
+    if (goalPointsUnspent > 0) {
+        message += " " + tr("system.goals.spend_hint");
+    }
+    return message;
+}
+
 void check_goal_key() {
     if (key_pressed(KEY_G)) {
-        speak_with_history(speak_current_goal(), true);
+        speak_with_history(speak_current_goal_with_spend_hint(), true);
     }
 }
 
 string mastery_category_name(int categoryId) {
     if (categoryId == MASTERY_CRAFTING) return tr("system.goals.mastery.crafting.name");
+    if (categoryId == MASTERY_LEADERSHIP) return tr("system.goals.mastery.leadership.name");
+    if (categoryId == MASTERY_TAMING) return tr("system.goals.mastery.taming.name");
     return tr("system.goals.mastery.unknown.name");
 }
 
 int mastery_current_level(int categoryId) {
     if (categoryId == MASTERY_CRAFTING) return craftingMasteryLevel;
+    if (categoryId == MASTERY_LEADERSHIP) return leadershipMasteryLevel;
+    if (categoryId == MASTERY_TAMING) return tamingMasteryLevel;
     return 0;
 }
 
 int mastery_max_level(int categoryId) {
-    if (categoryId == MASTERY_CRAFTING) return CRAFTING_MASTERY_MAX_LEVEL;
+    if (categoryId == MASTERY_CRAFTING) return MASTERY_MAX_LEVEL;
+    if (categoryId == MASTERY_LEADERSHIP) return MASTERY_MAX_LEVEL;
+    if (categoryId == MASTERY_TAMING) return MASTERY_MAX_LEVEL;
     return 0;
 }
 
@@ -168,10 +350,11 @@ int mastery_cost_for_next_level(int categoryId) {
     int maxLevel = mastery_max_level(categoryId);
     if (level >= maxLevel)
         return -1;
-    if (categoryId == MASTERY_CRAFTING) {
-        if (level == 0) return 2;
-        if (level == 1) return 3;
-        if (level == 2) return 4;
+    if (categoryId == MASTERY_CRAFTING || categoryId == MASTERY_LEADERSHIP || categoryId == MASTERY_TAMING) {
+        if (level == 0) return 1;
+        if (level == 1) return 2;
+        if (level == 2) return 3;
+        if (level == 3) return 3;
     }
     return -1;
 }
@@ -181,6 +364,19 @@ string mastery_unlock_key(int categoryId, int level) {
         if (level == 1) return "system.goals.mastery.crafting.level1";
         if (level == 2) return "system.goals.mastery.crafting.level2";
         if (level == 3) return "system.goals.mastery.crafting.level3";
+        if (level == 4) return "system.goals.mastery.crafting.level4";
+    }
+    if (categoryId == MASTERY_LEADERSHIP) {
+        if (level == 1) return "system.goals.mastery.leadership.level1";
+        if (level == 2) return "system.goals.mastery.leadership.level2";
+        if (level == 3) return "system.goals.mastery.leadership.level3";
+        if (level == 4) return "system.goals.mastery.leadership.level4";
+    }
+    if (categoryId == MASTERY_TAMING) {
+        if (level == 1) return "system.goals.mastery.taming.level1";
+        if (level == 2) return "system.goals.mastery.taming.level2";
+        if (level == 3) return "system.goals.mastery.taming.level3";
+        if (level == 4) return "system.goals.mastery.taming.level4";
     }
     return "system.goals.mastery.unknown_level";
 }
@@ -194,7 +390,9 @@ string mastery_level_summary(int categoryId) {
     int maxLevel = mastery_max_level(categoryId);
     int cost = mastery_cost_for_next_level(categoryId);
     if (level >= maxLevel) {
-        return tr("system.goals.mastery.maxed");
+        dictionary maxedArgs;
+        maxedArgs.set("category", mastery_category_name(categoryId));
+        return trf("system.goals.mastery.maxed", maxedArgs);
     }
     dictionary args;
     args.set("category", mastery_category_name(categoryId));
@@ -219,23 +417,91 @@ bool spend_mastery_point(int categoryId) {
         return false;
     if (goalPointsUnspent < cost)
         return false;
+    if (mastery_current_level(categoryId) >= mastery_max_level(categoryId))
+        return false;
+
+    int newLevel = mastery_current_level(categoryId) + 1;
+
     if (categoryId == MASTERY_CRAFTING) {
-        if (craftingMasteryLevel >= CRAFTING_MASTERY_MAX_LEVEL)
-            return false;
-        goalPointsUnspent -= cost;
-        craftingMasteryLevel++;
-        dictionary args;
-        args.set("unlock", mastery_unlock_label(categoryId, craftingMasteryLevel));
-        notify(trf("system.goals.mastery.unlocked", args));
-        return true;
+        craftingMasteryLevel = newLevel;
+    } else if (categoryId == MASTERY_LEADERSHIP) {
+        leadershipMasteryLevel = newLevel;
+    } else if (categoryId == MASTERY_TAMING) {
+        tamingMasteryLevel = newLevel;
+        if (petActive && !is_pet_knocked_out()) {
+            int maxHealth = get_pet_max_health();
+            if (petHealth < maxHealth)
+                petHealth = maxHealth;
+        }
+        if (tamingMasteryLevel >= 4 && petActive) {
+            petLoyalty = PET_LOYALTY_MAX;
+            petHungryWarned = false;
+        }
+    } else {
+        return false;
     }
-    return false;
+
+    goalPointsUnspent -= cost;
+    dictionary args;
+    args.set("unlock", mastery_unlock_label(categoryId, newLevel));
+    notify(trf("system.goals.mastery.unlocked", args));
+    return true;
 }
 
 float get_crafting_mastery_break_multiplier() {
     if (craftingMasteryLevel >= 1)
         return 0.5;
     return 1.0;
+}
+
+bool crafting_mastery_prevents_personal_wear() {
+    return craftingMasteryLevel >= 4;
+}
+
+int get_leadership_break_percent() {
+    if (leadershipMasteryLevel >= 1)
+        return 75;
+    return 100;
+}
+
+int get_leadership_success_bonus() {
+    if (leadershipMasteryLevel >= 3)
+        return 10;
+    if (leadershipMasteryLevel >= 2)
+        return 5;
+    return 0;
+}
+
+int get_leadership_cooldown_percent() {
+    if (leadershipMasteryLevel >= 3)
+        return 75;
+    return 100;
+}
+
+int get_resident_food_interval_hours() {
+    if (leadershipMasteryLevel >= 4)
+        return 12;
+    return 8;
+}
+
+bool taming_mastery_allows_retrieval() {
+    return tamingMasteryLevel >= 1;
+}
+
+int get_pet_max_health() {
+    if (tamingMasteryLevel >= 2)
+        return PET_HEALTH_MAX + 1;
+    return PET_HEALTH_MAX;
+}
+
+int get_pet_knockout_cooldown_hours() {
+    if (tamingMasteryLevel >= 3)
+        return 2;
+    return PET_KNOCKOUT_COOLDOWN_HOURS;
+}
+
+bool taming_mastery_prevents_pet_hunger() {
+    return tamingMasteryLevel >= 4;
 }
 
 int get_goal_points_unspent() {
@@ -248,6 +514,14 @@ int get_goal_points_earned() {
 
 int get_crafting_mastery_level() {
     return craftingMasteryLevel;
+}
+
+int get_leadership_mastery_level() {
+    return leadershipMasteryLevel;
+}
+
+int get_taming_mastery_level() {
+    return tamingMasteryLevel;
 }
 
 void run_goals_menu() {
@@ -422,7 +696,9 @@ void run_mastery_menu() {
             }
             int categoryId = optionCategories[selection];
             if (mastery_current_level(categoryId) >= mastery_max_level(categoryId)) {
-                speak_with_history(tr("system.goals.mastery.already_maxed"), true);
+                dictionary maxedArgs;
+                maxedArgs.set("category", mastery_category_name(categoryId));
+                speak_with_history(trf("system.goals.mastery.already_maxed", maxedArgs), true);
                 continue;
             }
             int cost = mastery_cost_for_next_level(categoryId);

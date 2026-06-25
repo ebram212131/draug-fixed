@@ -554,6 +554,7 @@ void clear_world_objects() {
 
     clear_zombies();
     clear_bandits();
+    clear_corpse_worms();
     clear_flying_creatures();
     clear_mountains();
     clear_world_drops();
@@ -628,6 +629,7 @@ void reset_game_state() {
 
     // Reset inventory using the registry system
     reset_inventory();
+    reset_rune_data();
 
     spear_equipped = false;
     great_spear_equipped = false;
@@ -718,6 +720,7 @@ void start_new_game() {
     if (current_save_file == "") {
         current_save_file = get_save_filename_for_name(player_name);
     }
+    queue_current_goal_announcement(false);
     save_game_state();
 }
 
@@ -981,6 +984,9 @@ bool save_game_state() {
     saveData.set("goal_points_unspent", goalPointsUnspent);
     saveData.set("goal_points_earned", goalPointsEarned);
     saveData.set("crafting_mastery_level", craftingMasteryLevel);
+    saveData.set("leadership_mastery_level", leadershipMasteryLevel);
+    saveData.set("taming_mastery_level", tamingMasteryLevel);
+    saveData.set("trees_chopped", treesChopped);
 
     saveData.set("weather_data", serialize_weather());
 
@@ -1224,16 +1230,21 @@ bool load_game_state_from_file(const string& in filename) {
     if (petActive) {
         if (petKnockoutHoursRemaining < 0)
             petKnockoutHoursRemaining = 0;
-        if (petKnockoutHoursRemaining > PET_KNOCKOUT_COOLDOWN_HOURS) {
-            petKnockoutHoursRemaining = PET_KNOCKOUT_COOLDOWN_HOURS;
+        int knockoutCooldown = get_pet_knockout_cooldown_hours();
+        if (petKnockoutHoursRemaining > knockoutCooldown) {
+            petKnockoutHoursRemaining = knockoutCooldown;
         }
         if (petKnockoutHoursRemaining > 0) {
             petHealth = 0;
         } else {
             if (petHealth <= 0)
-                petHealth = PET_HEALTH_MAX;
-            if (petHealth > PET_HEALTH_MAX)
-                petHealth = PET_HEALTH_MAX;
+                petHealth = get_pet_max_health();
+            if (petHealth > get_pet_max_health())
+                petHealth = get_pet_max_health();
+        }
+        if (taming_mastery_prevents_pet_hunger()) {
+            petLoyalty = PET_LOYALTY_MAX;
+            petHungryWarned = false;
         }
         petAttackTimer.restart();
         petRetrieveTimer.restart();
@@ -1580,14 +1591,45 @@ bool load_game_state_from_file(const string& in filename) {
     goalPointsUnspent = int(get_number(saveData, "goal_points_unspent", 0));
     goalPointsEarned = int(get_number(saveData, "goal_points_earned", 0));
     craftingMasteryLevel = int(get_number(saveData, "crafting_mastery_level", 0));
+    leadershipMasteryLevel = int(get_number(saveData, "leadership_mastery_level", 0));
+    tamingMasteryLevel = int(get_number(saveData, "taming_mastery_level", 0));
+    treesChopped = int(get_number(saveData, "trees_chopped", 0));
     if (goalPointsUnspent < 0)
         goalPointsUnspent = 0;
     if (goalPointsEarned < goalPointsUnspent)
         goalPointsEarned = goalPointsUnspent;
     if (craftingMasteryLevel < 0)
         craftingMasteryLevel = 0;
-    if (craftingMasteryLevel > CRAFTING_MASTERY_MAX_LEVEL)
-        craftingMasteryLevel = CRAFTING_MASTERY_MAX_LEVEL;
+    if (craftingMasteryLevel > MASTERY_MAX_LEVEL)
+        craftingMasteryLevel = MASTERY_MAX_LEVEL;
+    if (leadershipMasteryLevel < 0)
+        leadershipMasteryLevel = 0;
+    if (leadershipMasteryLevel > MASTERY_MAX_LEVEL)
+        leadershipMasteryLevel = MASTERY_MAX_LEVEL;
+    if (tamingMasteryLevel < 0)
+        tamingMasteryLevel = 0;
+    if (tamingMasteryLevel > MASTERY_MAX_LEVEL)
+        tamingMasteryLevel = MASTERY_MAX_LEVEL;
+    if (treesChopped < 0)
+        treesChopped = 0;
+    if (petActive) {
+        int knockoutCooldown = get_pet_knockout_cooldown_hours();
+        if (petKnockoutHoursRemaining > knockoutCooldown)
+            petKnockoutHoursRemaining = knockoutCooldown;
+        if (petKnockoutHoursRemaining > 0) {
+            petHealth = 0;
+        } else {
+            int maxPetHealth = get_pet_max_health();
+            if (petHealth <= 0)
+                petHealth = maxPetHealth;
+            if (petHealth > maxPetHealth)
+                petHealth = maxPetHealth;
+        }
+        if (taming_mastery_prevents_pet_hunger()) {
+            petLoyalty = PET_LOYALTY_MAX;
+            petHungryWarned = false;
+        }
+    }
 
     if (current_hour < 0)
         current_hour = 0;

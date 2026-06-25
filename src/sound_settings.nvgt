@@ -34,6 +34,8 @@ void configure_project_learn_sounds() {
     learn_sounds_add_description("sounds/enemies/invasion.ogg", i18n_text("The war drums pound! Prepare for combat!"));
     learn_sounds_add_description("sounds/items/miscellaneous.ogg",
                                  i18n_text("You picked up an item for which there is no specific sound."));
+    learn_sounds_add_description("sounds/enemies/corpse_worm.ogg",
+                                 i18n_text("A weak crawling enemy that starts appearing outside the base after day 1."));
     learn_sounds_add_description("sounds/enemies/goblin1.ogg", i18n_text("Inhabits mountainous regions."));
     learn_sounds_add_description("sounds/enemies/undead_resident1.ogg",
                                  i18n_text("Not quite a zombie nor a vampyr. These undead remember they used to have a home, and "

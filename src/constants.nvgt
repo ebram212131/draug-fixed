@@ -118,6 +118,20 @@ const int BOAR_SIGHT_RANGE = 4;
 const int BOAR_CHARGE_SPEED = 500; // ms per tile when charging
 const int BOAR_SPAWN_CHANCE_PER_HOUR = 30;
 
+// Corpse worm settings
+const int CORPSE_WORM_START_DAY = 2;
+const int CORPSE_WORM_HEALTH = 2;
+const int CORPSE_WORM_MAX_COUNT = 2;
+const int CORPSE_WORM_MOVE_INTERVAL = 1200;
+const int CORPSE_WORM_ATTACK_INTERVAL = 3500;
+const int CORPSE_WORM_DAMAGE = 1;
+const int CORPSE_WORM_SPAWN_ROLL_INTERVAL = 30000;
+const int CORPSE_WORM_SPAWN_CHANCE = 8;
+const int CORPSE_WORM_SPAWN_MIN_DISTANCE = 5;
+const int CORPSE_WORM_SPAWN_MAX_DISTANCE = 14;
+const int CORPSE_WORM_FOOTSTEP_MAX_DISTANCE = 4;
+const float CORPSE_WORM_SOUND_VOLUME_STEP = 3.0;
+
 // Barricade configuration
 const int BARRICADE_BASE_HEALTH = 40;
 const int BARRICADE_MAX_HEALTH = 500;

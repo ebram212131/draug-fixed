@@ -16,6 +16,7 @@ sound_pool p(300);
 #include "src/enemies/bandit.nvgt"
 #include "src/enemies/ground_game.nvgt"
 #include "src/enemies/flying_creatures.nvgt"
+#include "src/enemies/corpse_worm.nvgt"
 #include "src/world/world_drops.nvgt"
 #include "src/world/world_snares.nvgt"
 #include "src/world/world_fires.nvgt"
@@ -313,11 +314,13 @@ void run_game() {
             update_bandits();
             update_boars();
             update_flying_creatures();
+            update_corpse_worms();
             update_weapon_range_audio_all();
             update_world_drops();
             update_pets();
             update_blessings();
             update_notifications();
+            update_goal_announcements();
 
             // Fire damage check (only if not jumping)
             WorldFire @fire_on_tile = get_fire_at(x);

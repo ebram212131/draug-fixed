@@ -442,6 +442,8 @@ void butcher_small_game() {
             speak_with_history(trf("system.crafting.materials.butcher.default", butcherDefaultArgs), true);
         }
 
+        complete_goal(GOAL_BUTCHER_GAME);
+
         // Play sound
         p.play_stationary("sounds/items/miscellaneous.ogg", false);
     } else {
@@ -561,6 +563,7 @@ void butcher_small_game_max() {
     butcherMaxArgs.set("feathers", total_feathers);
     butcherMaxArgs.set("down", total_down);
     butcherMaxArgs.set("sinew", total_sinew);
+    complete_goal(GOAL_BUTCHER_GAME);
     speak_with_history(trf("system.crafting.materials.butcher.max_result", butcherMaxArgs), true);
     p.play_stationary("sounds/items/miscellaneous.ogg", false);
 }

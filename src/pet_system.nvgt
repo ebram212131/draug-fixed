@@ -237,7 +237,7 @@ string get_health_report() {
         dictionary petArgs;
         petArgs.set("pet", get_pet_display_name());
         petArgs.set("health", petHealth);
-        petArgs.set("max", PET_HEALTH_MAX);
+        petArgs.set("max", get_pet_max_health());
         petArgs.set("loyalty", petLoyalty);
         petArgs.set("max_loyalty", PET_LOYALTY_MAX);
         report += ", " + trf("system.character.report.pet", petArgs);
@@ -375,7 +375,7 @@ void knock_out_pet() {
     if (!petActive)
         return;
     petHealth = 0;
-    petKnockoutHoursRemaining = PET_KNOCKOUT_COOLDOWN_HOURS;
+    petKnockoutHoursRemaining = get_pet_knockout_cooldown_hours();
     petOut = false;
     petPositionValid = false;
     stop_pet_travel();
@@ -537,11 +537,18 @@ void clamp_pet_loyalty() {
         petLoyalty = 0;
     if (petLoyalty > PET_LOYALTY_MAX)
         petLoyalty = PET_LOYALTY_MAX;
+    if (taming_mastery_prevents_pet_hunger() && petActive)
+        petLoyalty = PET_LOYALTY_MAX;
 }
 
 void adjust_pet_loyalty(int delta) {
     if (!petActive)
         return;
+    if (taming_mastery_prevents_pet_hunger() && delta < 0) {
+        petLoyalty = PET_LOYALTY_MAX;
+        petHungryWarned = false;
+        return;
+    }
     petLoyalty += delta;
     clamp_pet_loyalty();
     if (petLoyalty <= 0) {
@@ -611,13 +618,13 @@ void adopt_pet(const string& in soundPath) {
     petSoundPath = soundPath;
     petType = get_pet_name_from_sound_path(soundPath);
     petGender = (random(0, 1) == 0) ? "Male" : "Female";
-    petLoyalty = PET_START_LOYALTY;
+    petLoyalty = taming_mastery_prevents_pet_hunger() ? PET_LOYALTY_MAX : PET_START_LOYALTY;
     petHungryWarned = false;
     petOut = false;
     petRecallRequested = false;
     petPosition = 0;
     petPositionValid = false;
-    petHealth = PET_HEALTH_MAX;
+    petHealth = get_pet_max_health();
     petKnockoutHoursRemaining = 0;
     petAttackTimer.restart();
     petRetrieveTimer.restart();
@@ -844,6 +851,8 @@ void update_pet_travel() {
                 hit = damage_undead_at(petTravelTargetPos, damage);
             } else if (petTravelTargetKind == 2) {
                 hit = damage_boar_at(petTravelTargetPos, damage);
+            } else if (petTravelTargetKind == 3) {
+                hit = damage_corpse_worm_at(petTravelTargetPos, damage);
             }
         }
         if (hit) {
@@ -859,7 +868,7 @@ void update_pet_travel() {
         string nextTargetLabel = "";
         int nextTargetKind = -1;
         bool hasNextTarget = find_pet_attack_target(nextTargetPos, nextTargetLabel, nextTargetKind);
-        if (!hasNextTarget) {
+        if (!hasNextTarget && taming_mastery_allows_retrieval()) {
             WorldDrop @drop = find_pet_drop_target();
             if (drop !is null) {
                 petRetrieveTimer.restart();
@@ -1070,6 +1079,8 @@ WorldDrop @find_pet_drop_target() {
 void update_pet_retrieval() {
     if (!petActive)
         return;
+    if (!taming_mastery_allows_retrieval())
+        return;
     if (!petOut)
         return;
     if (petLoyalty <= 0)
@@ -1141,6 +1152,18 @@ bool find_pet_attack_target(int& out targetPos, string& out targetLabel, int& ou
         }
     }
 
+    for (uint i = 0; i < corpse_worms.length(); i++) {
+        int distance = abs(corpse_worms[i].position - origin);
+        if (distance > PET_RANGE)
+            continue;
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            targetPos = corpse_worms[i].position;
+            targetLabel = i18n_text("corpse worm");
+            targetKind = 3;
+        }
+    }
+
     return targetPos != -1;
 }
 
@@ -1189,6 +1212,17 @@ bool find_pet_attack_target_by_kind(int targetKind, int referencePos, int& out t
                 targetPos = ground_games[i].position;
             }
         }
+    } else if (targetKind == 3) {
+        for (uint i = 0; i < corpse_worms.length(); i++) {
+            int distanceToOrigin = abs(corpse_worms[i].position - origin);
+            if (distanceToOrigin > PET_RANGE)
+                continue;
+            int distance = abs(corpse_worms[i].position - referencePos);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                targetPos = corpse_worms[i].position;
+            }
+        }
     }
 
     return targetPos != -1;
@@ -1230,9 +1264,11 @@ void update_pet_follow() {
     if (petTravelActive)
         return;
 
-    WorldDrop @drop = find_pet_drop_target();
-    if (drop !is null)
-        return;
+    if (taming_mastery_allows_retrieval()) {
+        WorldDrop @drop = find_pet_drop_target();
+        if (drop !is null)
+            return;
+    }
 
     int targetPos = -1;
     string targetLabel = "";
@@ -1281,17 +1317,25 @@ void handle_pet_hourly_update(int hour) {
         petKnockoutHoursRemaining--;
         if (petKnockoutHoursRemaining <= 0) {
             petKnockoutHoursRemaining = 0;
-            petHealth = PET_HEALTH_MAX;
+            petHealth = get_pet_max_health();
             dictionary recoveredArgs;
             recoveredArgs.set("pet", get_pet_display_name());
             notify(trf("system.pet.recovered_from_injuries", recoveredArgs));
         }
     }
 
-    if (petKnockoutHoursRemaining <= 0 && !petOut && petHealth > 0 && petHealth < PET_HEALTH_MAX) {
+    int maxHealth = get_pet_max_health();
+    if (petKnockoutHoursRemaining <= 0 && !petOut && petHealth > 0 && petHealth < maxHealth) {
         petHealth += 1;
-        if (petHealth > PET_HEALTH_MAX)
-            petHealth = PET_HEALTH_MAX;
+        if (petHealth > maxHealth)
+            petHealth = maxHealth;
+    }
+
+    if (taming_mastery_prevents_pet_hunger()) {
+        petLoyalty = PET_LOYALTY_MAX;
+        petHungryWarned = false;
+        attempt_pet_random_find();
+        return;
     }
 
     if (petOut) {

@@ -122,6 +122,11 @@ void resolve_pending_player_item_break() {
         return;
     if (x > BASE_END)
         return;
+    if (crafting_mastery_prevents_personal_wear()) {
+        playerItemBreakPending = false;
+        playerItemBreakPendingType = -1;
+        return;
+    }
     if (playerItemBreakPendingType == -1) {
         playerItemBreakPending = false;
         return;
@@ -137,6 +142,8 @@ void resolve_pending_player_item_break() {
 
 void attempt_player_item_break_check() {
     if (playerItemBreakPending)
+        return;
+    if (crafting_mastery_prevents_personal_wear())
         return;
     if (playerItemBreaksToday >= PLAYER_ITEM_BREAKS_PER_DAY)
         return;
@@ -820,6 +827,7 @@ void update_time() {
     if (hour_timer.elapsed >= MS_PER_HOUR) {
         hour_timer.restart();
         current_hour++;
+        allow_delayed_goal_announcement();
         if (current_hour >= 24) {
             current_hour = 0;
             current_day++;
@@ -835,8 +843,8 @@ void update_time() {
             playerItemBreaksToday = 0;
         }
 
-        // Residents consume food every 8 hours (at midnight, 8am, 4pm)
-        if (current_hour % 8 == 0) {
+        // Residents consume food on the interval controlled by Leadership Mastery.
+        if (current_hour % get_resident_food_interval_hours() == 0) {
             consume_food_for_residents();
         }
         handle_pet_hourly_update(current_hour);

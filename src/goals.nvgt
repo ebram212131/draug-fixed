@@ -85,7 +85,7 @@ string goal_summary(int goalId) {
         else if (goalId == GOAL_CRAFT_SPEAR) name = "Craft a spear.";
         else if (goalId == GOAL_BUILD_FIREPIT) name = "Build a firepit.";
         else if (goalId == GOAL_LIGHT_FIRE) name = "Light a fire.";
-        else if (goalId == GOAL_BUILD_STORAGE) name = "Build storage.";
+        else if (goalId == GOAL_BUILD_STORAGE) name = "Upgrade storage.";
         else if (goalId == GOAL_BUILD_ALTAR) name = "Build an altar.";
         else if (goalId == GOAL_COMPLETE_QUEST) name = "Complete a quest.";
         else if (goalId == GOAL_WIN_ADVENTURE) name = "Win an adventure.";
@@ -146,7 +146,7 @@ bool is_goal_completed(int goalId) {
 int get_current_goal_id() {
     int[] goalOrder = {GOAL_CRAFT_KNIFE, GOAL_CRAFT_AXE, GOAL_CHOP_TREE_1, GOAL_CRAFT_SPEAR,
                        GOAL_CRAFT_SNARE, GOAL_CATCH_SNARE, GOAL_BUILD_FIREPIT, GOAL_LIGHT_FIRE,
-                       GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_STORAGE, GOAL_BUILD_ALTAR,
+                       GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_ALTAR, GOAL_BUILD_STORAGE,
                        GOAL_COMPLETE_QUEST, GOAL_WIN_ADVENTURE, GOAL_ENGRAVE_RUNE, GOAL_CHOP_TREE_4,
                        GOAL_CHOP_TREE_9, GOAL_CHOP_TREE_27};
     for (uint i = 0; i < goalOrder.length(); i++) {

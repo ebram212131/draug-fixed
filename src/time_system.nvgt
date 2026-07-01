@@ -891,6 +891,9 @@ void update_time() {
         if (current_hour >= 24) {
             current_hour = 0;
             current_day++;
+            if (current_day >= 9) {
+                complete_goal(GOAL_SURVIVE_DAY_9);
+            }
             area_expanded_today = false; // Reset for new day
             update_invasion_chance_for_new_day();
             invasion_triggered_today = false;

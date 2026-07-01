@@ -215,6 +215,7 @@ void craft_bow() {
         add_personal_count(ITEM_STICKS, -1);
         add_personal_count(ITEM_BOWSTRINGS, -1);
         add_personal_count(ITEM_BOWS, 1);
+        complete_goal(GOAL_CRAFT_BOW);
         speak_with_history(tr("system.crafting.weapons.crafted.bow"), true);
     } else {
         speak_crafting_missing(missing);
@@ -253,6 +254,7 @@ void craft_bow_max() {
     add_personal_count(ITEM_STICKS, -max_craft);
     add_personal_count(ITEM_BOWSTRINGS, -max_craft);
     add_personal_count(ITEM_BOWS, max_craft);
+    complete_goal(GOAL_CRAFT_BOW);
     dictionary bowArgs;
     bowArgs.set("count", max_craft);
     speak_with_history(trf("system.crafting.weapons.crafted_max.bows", bowArgs), true);

@@ -315,6 +315,7 @@ void craft_quiver() {
         add_personal_count(ITEM_SKINS, -2);
         add_personal_count(ITEM_VINES, -2);
         add_personal_count(ITEM_QUIVERS, 1);
+        complete_goal(GOAL_CRAFT_QUIVER);
         speak_with_history(tr("system.crafting.tools.crafted.quiver"), true);
     } else {
         speak_crafting_missing(missing);
@@ -353,6 +354,7 @@ void craft_quiver_max() {
     add_personal_count(ITEM_SKINS, -(maxCraft * 2));
     add_personal_count(ITEM_VINES, -(maxCraft * 2));
     add_personal_count(ITEM_QUIVERS, maxCraft);
+    complete_goal(GOAL_CRAFT_QUIVER);
     dictionary quiverArgs;
     quiverArgs.set("count", maxCraft);
     speak_with_history(trf("system.crafting.tools.crafted_max.quivers", quiverArgs), true);

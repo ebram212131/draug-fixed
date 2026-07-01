@@ -1612,6 +1612,12 @@ bool load_game_state_from_file(const string& in filename) {
         tamingMasteryLevel = MASTERY_MAX_LEVEL;
     if (treesChopped < 0)
         treesChopped = 0;
+    if (current_day >= 9) {
+        complete_goal_silent(GOAL_SURVIVE_DAY_9);
+    }
+    if (petActive) {
+        complete_goal_silent(GOAL_TAME_PET);
+    }
     if (petActive) {
         int knockoutCooldown = get_pet_knockout_cooldown_hours();
         if (petKnockoutHoursRemaining > knockoutCooldown)
@@ -1712,6 +1718,9 @@ bool load_game_state_from_file(const string& in filename) {
     for (uint i = 0; i < herbPositions.length(); i++) {
         add_world_herb_garden(parse_int(herbPositions[i]));
     }
+    if (world_herb_gardens.length() > 0) {
+        complete_goal_silent(GOAL_BUILD_HERB_GARDEN);
+    }
 
     string[] storagePositions = get_string_list_or_split(saveData, "storages_positions");
     for (uint i = 0; i < storagePositions.length(); i++) {
@@ -1723,16 +1732,28 @@ bool load_game_state_from_file(const string& in filename) {
     } else {
         storage_level = (world_storages.length() > 0) ? STORAGE_LEVEL_UPGRADE_1 : STORAGE_LEVEL_BASE;
     }
+    if (storage_level >= STORAGE_LEVEL_UPGRADE_1) {
+        complete_goal_silent(GOAL_BUILD_STORAGE);
+    }
+    if (storage_level >= STORAGE_LEVEL_UPGRADE_2) {
+        complete_goal_silent(GOAL_UPGRADE_STORAGE_2);
+    }
     ensure_base_storage();
 
     string[] pasturePositions = get_string_list_or_split(saveData, "pastures_positions");
     for (uint i = 0; i < pasturePositions.length(); i++) {
         add_world_pasture(parse_int(pasturePositions[i]));
     }
+    if (world_pastures.length() > 0) {
+        complete_goal_silent(GOAL_BUILD_PASTURE);
+    }
 
     string[] stablePositions = get_string_list_or_split(saveData, "stables_positions");
     for (uint i = 0; i < stablePositions.length(); i++) {
         add_world_stable(parse_int(stablePositions[i]));
+    }
+    if (world_stables.length() > 0) {
+        complete_goal_silent(GOAL_BUILD_STABLE);
     }
 
     string[] altarPositions = get_string_list_or_split(saveData, "altars_positions");

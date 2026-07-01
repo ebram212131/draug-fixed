@@ -93,6 +93,7 @@ void craft_arrows() {
         add_personal_count(ITEM_FEATHERS, -4);
         add_personal_count(ITEM_STONES, -2);
         add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT);
+        complete_goal(GOAL_CRAFT_ARROWS);
         dictionary arrowArgs;
         arrowArgs.set("count", ARROWS_PER_CRAFT);
         speak_with_history(trf("system.crafting.materials.crafted.arrows", arrowArgs), true);
@@ -145,6 +146,7 @@ void craft_arrows_max() {
     add_personal_count(ITEM_FEATHERS, -(maxCraft * 4));
     add_personal_count(ITEM_STONES, -(maxCraft * 2));
     add_personal_count(ITEM_ARROWS, ARROWS_PER_CRAFT * maxCraft);
+    complete_goal(GOAL_CRAFT_ARROWS);
     dictionary arrowsMaxArgs;
     arrowsMaxArgs.set("count", ARROWS_PER_CRAFT * maxCraft);
     speak_with_history(trf("system.crafting.materials.crafted.arrows", arrowsMaxArgs), true);

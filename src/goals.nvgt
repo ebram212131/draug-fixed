@@ -20,7 +20,16 @@ const int GOAL_CATCH_SNARE = 14;
 const int GOAL_BUTCHER_GAME = 15;
 const int GOAL_CRAFT_SLING = 16;
 const int GOAL_CRAFT_SNARE = 17;
-const int GOAL_COUNT = 18;
+const int GOAL_CRAFT_BOW = 18;
+const int GOAL_BUILD_HERB_GARDEN = 19;
+const int GOAL_UPGRADE_STORAGE_2 = 20;
+const int GOAL_BUILD_PASTURE = 21;
+const int GOAL_BUILD_STABLE = 22;
+const int GOAL_CRAFT_QUIVER = 23;
+const int GOAL_CRAFT_ARROWS = 24;
+const int GOAL_SURVIVE_DAY_9 = 25;
+const int GOAL_TAME_PET = 26;
+const int GOAL_COUNT = 27;
 
 // Mastery spend categories.
 const int MASTERY_CRAFTING = 0;
@@ -71,6 +80,15 @@ string goal_name_key(int goalId) {
     if (goalId == GOAL_CATCH_SNARE) return "system.goals.goal.catch_snare.name";
     if (goalId == GOAL_BUTCHER_GAME) return "system.goals.goal.butcher_game.name";
     if (goalId == GOAL_CRAFT_SLING) return "system.goals.goal.craft_sling.name";
+    if (goalId == GOAL_CRAFT_BOW) return "system.goals.goal.craft_bow.name";
+    if (goalId == GOAL_BUILD_HERB_GARDEN) return "system.goals.goal.build_herb_garden.name";
+    if (goalId == GOAL_UPGRADE_STORAGE_2) return "system.goals.goal.upgrade_storage_2.name";
+    if (goalId == GOAL_BUILD_PASTURE) return "system.goals.goal.build_pasture.name";
+    if (goalId == GOAL_BUILD_STABLE) return "system.goals.goal.build_stable.name";
+    if (goalId == GOAL_CRAFT_QUIVER) return "system.goals.goal.craft_quiver.name";
+    if (goalId == GOAL_CRAFT_ARROWS) return "system.goals.goal.craft_arrows.name";
+    if (goalId == GOAL_SURVIVE_DAY_9) return "system.goals.goal.survive_day_9.name";
+    if (goalId == GOAL_TAME_PET) return "system.goals.goal.tame_pet.name";
     return "system.goals.goal.unknown.name";
 }
 
@@ -99,6 +117,15 @@ string goal_summary(int goalId) {
         else if (goalId == GOAL_CATCH_SNARE) name = "Catch something in a snare.";
         else if (goalId == GOAL_BUTCHER_GAME) name = "Butcher game.";
         else if (goalId == GOAL_CRAFT_SLING) name = "Craft a sling.";
+        else if (goalId == GOAL_CRAFT_BOW) name = "Craft a bow.";
+        else if (goalId == GOAL_BUILD_HERB_GARDEN) name = "Build an herb garden.";
+        else if (goalId == GOAL_UPGRADE_STORAGE_2) name = "Fully upgrade storage.";
+        else if (goalId == GOAL_BUILD_PASTURE) name = "Build a pasture.";
+        else if (goalId == GOAL_BUILD_STABLE) name = "Build a stable.";
+        else if (goalId == GOAL_CRAFT_QUIVER) name = "Craft a quiver.";
+        else if (goalId == GOAL_CRAFT_ARROWS) name = "Craft arrows.";
+        else if (goalId == GOAL_SURVIVE_DAY_9) name = "Survive until day 9.";
+        else if (goalId == GOAL_TAME_PET) name = "Tame a pet.";
     }
     int points = goal_reward_points(goalId);
     if (points == 1) {
@@ -146,17 +173,11 @@ bool is_goal_completed(int goalId) {
 int get_current_goal_id() {
     int[] goalOrder = {GOAL_CRAFT_KNIFE, GOAL_CRAFT_AXE, GOAL_CHOP_TREE_1, GOAL_CRAFT_SPEAR,
                        GOAL_CRAFT_SNARE, GOAL_CATCH_SNARE, GOAL_BUILD_FIREPIT, GOAL_LIGHT_FIRE,
-                       GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_ALTAR, GOAL_BUILD_STORAGE,
-                       GOAL_COMPLETE_QUEST, GOAL_WIN_ADVENTURE, GOAL_ENGRAVE_RUNE, GOAL_CHOP_TREE_4,
-                       GOAL_CHOP_TREE_9, GOAL_CHOP_TREE_27};
+                       GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_ALTAR, GOAL_COMPLETE_QUEST,
+                       GOAL_CRAFT_BOW, GOAL_WIN_ADVENTURE, GOAL_ENGRAVE_RUNE};
     for (uint i = 0; i < goalOrder.length(); i++) {
         if (!goalsCompleted[goalOrder[i]]) {
             return goalOrder[i];
-        }
-    }
-    for (int i = 0; i < GOAL_COUNT; i++) {
-        if (!goalsCompleted[i]) {
-            return i;
         }
     }
     return -1;
@@ -286,6 +307,20 @@ bool complete_goal(int goalId) {
     args.set("points", points);
     notify(trf("system.goals.goal.completed", args));
     queue_current_goal_announcement(true);
+    return true;
+}
+
+bool complete_goal_silent(int goalId) {
+    if (!is_valid_goal_id(goalId)) {
+        return false;
+    }
+    if (goalsCompleted[goalId]) {
+        return false;
+    }
+    goalsCompleted[goalId] = true;
+    int points = goal_reward_points(goalId);
+    goalPointsUnspent += points;
+    goalPointsEarned += points;
     return true;
 }
 

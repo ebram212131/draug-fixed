@@ -246,6 +246,7 @@ void craft_herb_garden() {
         add_personal_count(ITEM_VINES, -3);
         add_personal_count(ITEM_LOGS, -2);
         add_world_herb_garden(x);
+        complete_goal(GOAL_BUILD_HERB_GARDEN);
         speak_with_history(tr("system.crafting.buildings.herb_garden.built"), true);
     } else {
         speak_crafting_missing(missing);
@@ -290,9 +291,12 @@ void craft_storage() {
         add_personal_count(ITEM_VINES, -vineCost);
         if (world_storages.length() == 0) {
             add_world_storage(x);
-            complete_goal(GOAL_BUILD_STORAGE);
         }
         storage_level = targetLevel;
+        complete_goal(GOAL_BUILD_STORAGE);
+        if (storage_level >= STORAGE_LEVEL_UPGRADE_2) {
+            complete_goal(GOAL_UPGRADE_STORAGE_2);
+        }
         dictionary storageArgs;
         storageArgs.set("capacity", newCapacity);
         speak_with_history(trf("system.crafting.buildings.storage.upgraded", storageArgs), true);
@@ -325,6 +329,7 @@ void craft_pasture() {
         add_personal_count(ITEM_LOGS, -PASTURE_LOG_COST);
         add_personal_count(ITEM_ROPES, -PASTURE_ROPE_COST);
         add_world_pasture(x);
+        complete_goal(GOAL_BUILD_PASTURE);
         speak_with_history(tr("system.crafting.buildings.pasture.built"), true);
     } else {
         speak_crafting_missing(missing);
@@ -358,6 +363,7 @@ void craft_stable() {
         add_personal_count(ITEM_STONES, -STABLE_STONE_COST);
         add_personal_count(ITEM_VINES, -STABLE_VINE_COST);
         add_world_stable(x);
+        complete_goal(GOAL_BUILD_STABLE);
         speak_with_history(tr("system.crafting.buildings.stable.built"), true);
     } else {
         speak_crafting_missing(missing);

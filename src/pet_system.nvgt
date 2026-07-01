@@ -631,6 +631,7 @@ void adopt_pet(const string& in soundPath) {
     petTravelTimer.restart();
     dictionary joinsArgs;
     joinsArgs.set("pet", get_pet_display_name());
+    complete_goal(GOAL_TAME_PET);
     speak_with_history(trf("system.pet.joins_you", joinsArgs), true);
 }
 

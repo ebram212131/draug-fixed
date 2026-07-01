@@ -29,7 +29,8 @@ const int GOAL_CRAFT_QUIVER = 23;
 const int GOAL_CRAFT_ARROWS = 24;
 const int GOAL_SURVIVE_DAY_9 = 25;
 const int GOAL_TAME_PET = 26;
-const int GOAL_COUNT = 27;
+const int GOAL_REINFORCE_BARRICADE = 27;
+const int GOAL_COUNT = 28;
 
 // Mastery spend categories.
 const int MASTERY_CRAFTING = 0;
@@ -89,6 +90,7 @@ string goal_name_key(int goalId) {
     if (goalId == GOAL_CRAFT_ARROWS) return "system.goals.goal.craft_arrows.name";
     if (goalId == GOAL_SURVIVE_DAY_9) return "system.goals.goal.survive_day_9.name";
     if (goalId == GOAL_TAME_PET) return "system.goals.goal.tame_pet.name";
+    if (goalId == GOAL_REINFORCE_BARRICADE) return "system.goals.goal.reinforce_barricade.name";
     return "system.goals.goal.unknown.name";
 }
 
@@ -126,6 +128,7 @@ string goal_summary(int goalId) {
         else if (goalId == GOAL_CRAFT_ARROWS) name = "Craft arrows.";
         else if (goalId == GOAL_SURVIVE_DAY_9) name = "Survive until day 9.";
         else if (goalId == GOAL_TAME_PET) name = "Tame a pet.";
+        else if (goalId == GOAL_REINFORCE_BARRICADE) name = "Reinforce the barricade.";
     }
     int points = goal_reward_points(goalId);
     if (points == 1) {
@@ -171,10 +174,10 @@ bool is_goal_completed(int goalId) {
 }
 
 int get_current_goal_id() {
-    int[] goalOrder = {GOAL_CRAFT_KNIFE, GOAL_CRAFT_AXE, GOAL_CHOP_TREE_1, GOAL_CRAFT_SPEAR,
-                       GOAL_CRAFT_SNARE, GOAL_CATCH_SNARE, GOAL_BUILD_FIREPIT, GOAL_LIGHT_FIRE,
-                       GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_ALTAR, GOAL_COMPLETE_QUEST,
-                       GOAL_CRAFT_BOW, GOAL_WIN_ADVENTURE, GOAL_ENGRAVE_RUNE};
+    int[] goalOrder = {GOAL_CRAFT_KNIFE, GOAL_CRAFT_AXE, GOAL_CHOP_TREE_1, GOAL_REINFORCE_BARRICADE,
+                       GOAL_CRAFT_SPEAR, GOAL_CRAFT_SNARE, GOAL_CATCH_SNARE, GOAL_BUILD_FIREPIT,
+                       GOAL_LIGHT_FIRE, GOAL_BUTCHER_GAME, GOAL_CRAFT_SLING, GOAL_BUILD_ALTAR,
+                       GOAL_COMPLETE_QUEST, GOAL_CRAFT_BOW, GOAL_WIN_ADVENTURE, GOAL_ENGRAVE_RUNE};
     for (uint i = 0; i < goalOrder.length(); i++) {
         if (!goalsCompleted[goalOrder[i]]) {
             return goalOrder[i];

@@ -2,7 +2,7 @@
 int get_food_requirement() {
     if (residents_count <= 0)
         return 0;
-    return residents_count; // 1 food per resident per 8 hours
+    return residents_count;
 }
 
 int get_total_storage_food() {
@@ -68,6 +68,7 @@ int get_horse_resident_cooldown_reduction() {
 
 int get_resident_success_chance(int base_chance) {
     int chance = base_chance * get_resident_effect_multiplier();
+    chance += get_leadership_success_bonus();
     chance += get_horse_success_bonus();
     if (chance > 100)
         chance = 100;
@@ -75,9 +76,12 @@ int get_resident_success_chance(int base_chance) {
 }
 
 int get_resident_break_chance(int base_chance) {
+    int chance = (base_chance * get_leadership_break_percent()) / 100;
+    if (chance < 1 && base_chance > 0)
+        chance = 1;
     if (!blessing_resident_active)
-        return base_chance;
-    int reduced = base_chance / get_resident_effect_multiplier();
+        return chance;
+    int reduced = chance / get_resident_effect_multiplier();
     if (reduced < 1 && base_chance > 0)
         reduced = 1;
     return reduced;
@@ -93,7 +97,8 @@ int get_resident_escape_chance(int base_chance) {
 }
 
 int get_resident_cooldown(int base_cooldown) {
-    int cooldown = base_cooldown / get_resident_effect_multiplier();
+    int cooldown = (base_cooldown * get_leadership_cooldown_percent()) / 100;
+    cooldown = cooldown / get_resident_effect_multiplier();
     if (cooldown < 1)
         cooldown = 1;
     return cooldown;
@@ -150,7 +155,7 @@ void consume_food_for_residents() {
 }
 
 void attempt_resident_fishing() {
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
     if (residents_count <= 0)
         return;
@@ -211,7 +216,7 @@ void attempt_resident_fishing() {
 }
 
 void attempt_resident_fish_smoking() {
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
     if (residents_count <= 0)
         return;
@@ -736,8 +741,7 @@ void attempt_resident_clothing_repairs() {
 
 // Resident snare retrieval
 void attempt_resident_snare_retrieval() {
-    // Only during daytime
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
 
     // Need residents
@@ -921,8 +925,7 @@ void attempt_resident_butchering() {
 // Resident resource collection
 
 void attempt_resident_collection() {
-    // Only during daytime
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
 
     // Need residents
@@ -1000,8 +1003,7 @@ void attempt_resident_collection() {
 
 // Resident foraging - produces baskets of fruits and nuts from reed baskets
 void attempt_resident_foraging() {
-    // Only during daytime
-    if (!is_daytime)
+    if (!is_daytime && !leadership_mastery_allows_night_work())
         return;
 
     // Need residents

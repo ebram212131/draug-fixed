@@ -18,7 +18,7 @@ void run_base_info_menu() {
 
     if (world_storages.length() > 0) {
         options.insert_last("Storage built. Total items " + get_storage_total_items());
-        int daily_food = residents_count * 3; // 1 per resident per 8 hours = 3 per day
+        int daily_food = residents_count * (24 / get_resident_food_interval_hours());
         int meat_in_storage = get_storage_count(ITEM_MEAT);
         int smoked_fish_in_storage = get_storage_count(ITEM_SMOKED_FISH);
         int basket_food_in_storage = get_storage_count(ITEM_BASKET_FOOD);

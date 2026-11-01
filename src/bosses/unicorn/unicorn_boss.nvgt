@@ -733,5 +733,6 @@ void give_unicorn_rewards() {
 
     // Display rewards in text reader
     text_reader_lines(rewards, tr("system.adventure.unicorn.victory_title"), true);
+    complete_goal(GOAL_WIN_ADVENTURE);
     attempt_pet_offer_from_adventure();
 }

@@ -187,6 +187,7 @@ void apply_quest_reward(int score) {
     scoreArgs.set("score", score);
     message += "\n" + trf("system.quest.rewards.score_line", scoreArgs);
     text_reader(message, tr("system.quest.rewards.title"), true);
+    complete_goal(GOAL_COMPLETE_QUEST);
     attempt_pet_offer_from_quest(score);
 }
 

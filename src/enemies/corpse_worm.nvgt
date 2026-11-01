@@ -1,0 +1,222 @@
+// Corpse worms are weak opportunistic enemies that begin appearing after day 1.
+
+string[] corpse_worm_sounds = {"sounds/enemies/corpse_worm.ogg"};
+timer corpse_worm_spawn_timer;
+
+class CorpseWorm {
+    int position;
+    int health;
+    int sound_handle;
+    bool in_weapon_range;
+    timer move_timer;
+    timer attack_timer;
+    string voice_sound;
+
+    CorpseWorm(int pos) {
+        position = pos;
+        health = CORPSE_WORM_HEALTH;
+        sound_handle = -1;
+        in_weapon_range = false;
+        voice_sound = corpse_worm_sounds[random(0, corpse_worm_sounds.length() - 1)];
+        move_timer.restart();
+        attack_timer.restart();
+    }
+} CorpseWorm @[] corpse_worms;
+
+void update_corpse_worm_weapon_range_audio() {
+    for (uint i = 0; i < corpse_worms.length(); i++) {
+        update_weapon_range_audio(corpse_worms[i].position, corpse_worms[i].in_weapon_range);
+    }
+}
+bool corpse_worm_range_audio_registered = false;
+
+void ensure_corpse_worm_range_audio_registration() {
+    if (corpse_worm_range_audio_registered)
+        return;
+    corpse_worm_range_audio_registered = register_weapon_range_audio_callback(@update_corpse_worm_weapon_range_audio);
+}
+
+void clear_corpse_worms() {
+    for (uint i = 0; i < corpse_worms.length(); i++) {
+        force_weapon_range_exit(corpse_worms[i].position, corpse_worms[i].in_weapon_range);
+        if (corpse_worms[i].sound_handle != -1) {
+            p.destroy_sound(corpse_worms[i].sound_handle);
+            corpse_worms[i].sound_handle = -1;
+        }
+    }
+    corpse_worms.resize(0);
+    corpse_worm_spawn_timer.restart();
+}
+
+CorpseWorm @get_corpse_worm_at(int pos) {
+    for (uint i = 0; i < corpse_worms.length(); i++) {
+        if (corpse_worms[i].position == pos) {
+            return @corpse_worms[i];
+        }
+    }
+    return null;
+}
+
+bool can_spawn_corpse_worm_at(int pos) {
+    if (pos <= BASE_END || pos < 0 || pos >= MAP_SIZE)
+        return false;
+    if (pos == x)
+        return false;
+    if (get_corpse_worm_at(pos) != null)
+        return false;
+    if (get_bandit_at(pos) != null)
+        return false;
+    if (get_boar_at(pos) != null)
+        return false;
+    if (get_zombie_at(pos) != null)
+        return false;
+    if (get_flying_creature_at(pos) != null)
+        return false;
+    return true;
+}
+
+int pick_corpse_worm_spawn_position() {
+    for (int attempts = 0; attempts < 20; attempts++) {
+        int distance = random(CORPSE_WORM_SPAWN_MIN_DISTANCE, CORPSE_WORM_SPAWN_MAX_DISTANCE);
+        int direction = (random(0, 1) == 0) ? -1 : 1;
+        int candidate = x + (distance * direction);
+        if (can_spawn_corpse_worm_at(candidate))
+            return candidate;
+    }
+
+    for (int candidate = BASE_END + 1; candidate < MAP_SIZE; candidate++) {
+        if (can_spawn_corpse_worm_at(candidate))
+            return candidate;
+    }
+
+    return -1;
+}
+
+void spawn_corpse_worm() {
+    int spawn_x = pick_corpse_worm_spawn_position();
+    if (spawn_x == -1)
+        return;
+
+    CorpseWorm @worm = CorpseWorm(spawn_x);
+    corpse_worms.insert_last(worm);
+
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    if (areaStarts.length() == 0 || range_overlaps_active_areas(spawn_x, spawn_x, areaStarts, areaEnds)) {
+        worm.sound_handle =
+            play_1d_with_volume_step(worm.voice_sound, x, spawn_x, true, CORPSE_WORM_SOUND_VOLUME_STEP);
+    }
+}
+
+void attempt_corpse_worm_spawn() {
+    if (current_day < CORPSE_WORM_START_DAY)
+        return;
+    if (x <= BASE_END)
+        return;
+    if (corpse_worms.length() >= CORPSE_WORM_MAX_COUNT)
+        return;
+    if (corpse_worm_spawn_timer.elapsed < CORPSE_WORM_SPAWN_ROLL_INTERVAL)
+        return;
+
+    corpse_worm_spawn_timer.restart();
+    if (random(1, 100) <= CORPSE_WORM_SPAWN_CHANCE) {
+        spawn_corpse_worm();
+    }
+}
+
+bool try_attack_player_corpse_worm(CorpseWorm @worm) {
+    if (player_health <= 0)
+        return false;
+    if (x <= BASE_END)
+        return false;
+    if (y != 0)
+        return false;
+    if (worm.position != x)
+        return false;
+    if (worm.attack_timer.elapsed < CORPSE_WORM_ATTACK_INTERVAL)
+        return false;
+
+    worm.attack_timer.restart();
+    player_health -= CORPSE_WORM_DAMAGE;
+    if (player_health < 0)
+        player_health = 0;
+    play_player_damage_sound();
+    return true;
+}
+
+void update_corpse_worm(CorpseWorm @worm, bool audio_active) {
+    if (!audio_active) {
+        if (worm.sound_handle != -1) {
+            p.destroy_sound(worm.sound_handle);
+            worm.sound_handle = -1;
+        }
+    } else if (worm.sound_handle != -1 && p.sound_is_active(worm.sound_handle)) {
+        p.update_sound_1d(worm.sound_handle, worm.position);
+    } else if (worm.sound_handle == -1 || !p.sound_is_active(worm.sound_handle)) {
+        if (worm.sound_handle != -1) {
+            p.destroy_sound(worm.sound_handle);
+        }
+        worm.sound_handle =
+            play_1d_with_volume_step(worm.voice_sound, x, worm.position, true, CORPSE_WORM_SOUND_VOLUME_STEP);
+    }
+
+    if (try_attack_player_corpse_worm(worm))
+        return;
+    if (worm.move_timer.elapsed < CORPSE_WORM_MOVE_INTERVAL)
+        return;
+
+    worm.move_timer.restart();
+    int target_x = (x > BASE_END) ? x : BASE_END + 1;
+    if (target_x == worm.position)
+        return;
+
+    int direction = (target_x > worm.position) ? 1 : -1;
+    int next_pos = worm.position + direction;
+    if (next_pos <= BASE_END || next_pos < 0 || next_pos >= MAP_SIZE)
+        return;
+    if (get_corpse_worm_at(next_pos) != null)
+        return;
+
+    worm.position = next_pos;
+    if (audio_active) {
+        play_creature_footstep(x, worm.position, BASE_END, GRASS_END, CORPSE_WORM_FOOTSTEP_MAX_DISTANCE,
+                               CORPSE_WORM_SOUND_VOLUME_STEP);
+    }
+}
+
+void update_corpse_worms() {
+    ensure_corpse_worm_range_audio_registration();
+    attempt_corpse_worm_spawn();
+
+    int[] areaStarts;
+    int[] areaEnds;
+    get_active_audio_areas(areaStarts, areaEnds);
+    bool limit_audio = (areaStarts.length() > 0);
+    for (uint i = 0; i < corpse_worms.length(); i++) {
+        bool audio_active =
+            !limit_audio || range_overlaps_active_areas(corpse_worms[i].position, corpse_worms[i].position, areaStarts,
+                                                        areaEnds);
+        update_corpse_worm(corpse_worms[i], audio_active);
+    }
+}
+
+bool damage_corpse_worm_at(int pos, int damage) {
+    for (uint i = 0; i < corpse_worms.length(); i++) {
+        if (corpse_worms[i].position == pos) {
+            corpse_worms[i].health -= damage;
+            if (corpse_worms[i].health <= 0) {
+                force_weapon_range_exit(corpse_worms[i].position, corpse_worms[i].in_weapon_range);
+                if (corpse_worms[i].sound_handle != -1) {
+                    p.destroy_sound(corpse_worms[i].sound_handle);
+                    corpse_worms[i].sound_handle = -1;
+                }
+                play_creature_death_sounds("sounds/enemies/enemy_falls.ogg", corpse_worms[i].voice_sound, x, pos,
+                                           CORPSE_WORM_SOUND_VOLUME_STEP);
+                corpse_worms.remove_at(i);
+            }
+            return true;
+        }
+    }
+    return false;
+}

@@ -4,7 +4,8 @@
 // Check if player has any equipment (including runed items)
 bool has_any_equipment() {
     // Check unruned items
-    if (get_personal_count(ITEM_SPEARS) > 0 || get_personal_count(ITEM_AXES) > 0 ||
+    if (get_personal_count(ITEM_SPEARS) > 0 || get_personal_count(ITEM_GREAT_SPEARS) > 0 ||
+        get_personal_count(ITEM_AXES) > 0 ||
         get_personal_count(ITEM_SLINGS) > 0 || get_personal_count(ITEM_BOWS) > 0 ||
         get_personal_count(ITEM_FISHING_POLES) > 0 || get_personal_count(ITEM_SKIN_HATS) > 0 ||
         get_personal_count(ITEM_SKIN_GLOVES) > 0 || get_personal_count(ITEM_SKIN_PANTS) > 0 ||
@@ -71,6 +72,12 @@ void run_equipment_menu() {
         string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_SPEAR, RUNE_NONE));
         options.insert_last(get_full_equipment_name(EQUIP_SPEAR, RUNE_NONE) + status);
         equipment_types.insert_last(EQUIP_SPEAR);
+        rune_types.insert_last(RUNE_NONE);
+    }
+    if (get_personal_count(ITEM_GREAT_SPEARS) > 0) {
+        string status = get_equipment_menu_equipped_suffix(is_runed_item_equipped(EQUIP_GREAT_SPEAR, RUNE_NONE));
+        options.insert_last(get_full_equipment_name(EQUIP_GREAT_SPEAR, RUNE_NONE) + status);
+        equipment_types.insert_last(EQUIP_GREAT_SPEAR);
         rune_types.insert_last(RUNE_NONE);
     }
     if (get_personal_count(ITEM_SLINGS) > 0) {

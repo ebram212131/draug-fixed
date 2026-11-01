@@ -1,6 +1,9 @@
 // Time System
 // 1 real minute = 1 in-game hour
 const int MS_PER_HOUR = 60000;
+const int DAY_START_HOUR = 6;
+const int NIGHT_START_BASE_HOUR = 19;
+const int NIGHT_START_SHIFT_DAYS = 9;
 
 int current_hour = 8; // Start at 8 AM
 int current_day = 1;  // Track current day
@@ -122,6 +125,11 @@ void resolve_pending_player_item_break() {
         return;
     if (x > BASE_END)
         return;
+    if (crafting_mastery_prevents_personal_wear()) {
+        playerItemBreakPending = false;
+        playerItemBreakPendingType = -1;
+        return;
+    }
     if (playerItemBreakPendingType == -1) {
         playerItemBreakPending = false;
         return;
@@ -138,6 +146,8 @@ void resolve_pending_player_item_break() {
 void attempt_player_item_break_check() {
     if (playerItemBreakPending)
         return;
+    if (crafting_mastery_prevents_personal_wear())
+        return;
     if (playerItemBreaksToday >= PLAYER_ITEM_BREAKS_PER_DAY)
         return;
 
@@ -147,7 +157,8 @@ void attempt_player_item_break_check() {
         return;
 
     int roll = random(1, PLAYER_ITEM_BREAK_ROLL_MAX);
-    int checkChance = int(playerItemBreakChance); // Floor for comparison
+    float masteryMultiplier = get_crafting_mastery_break_multiplier();
+    int checkChance = int(playerItemBreakChance * masteryMultiplier); // Floor for comparison
     if (roll <= checkChance) {
         int pickIndex = random(0, int(breakableItems.length()) - 1);
         int itemType = breakableItems[pickIndex];
@@ -353,6 +364,24 @@ void start_invasion() {
     notify(trf("system.time.event.invasion_start", args));
 }
 
+int get_undead_resident_raid_count() {
+    int count = UNDEAD_RESIDENT_RAID_BASE_COUNT + (current_day / UNDEAD_RESIDENT_RAID_DAYS_PER_EXTRA);
+    if (count > UNDEAD_RESIDENT_RAID_MAX_COUNT)
+        count = UNDEAD_RESIDENT_RAID_MAX_COUNT;
+    return count;
+}
+
+void start_undead_resident_raid() {
+    int count = get_undead_resident_raid_count();
+    for (int i = 0; i < count; i++) {
+        spawn_undead("undead_resident", false);
+    }
+
+    dictionary args;
+    args.set("count", count);
+    notify(trf("system.time.event.undead_resident_raid", args));
+}
+
 void update_invasion_chance_for_new_day() {
     if (current_day == 2) {
         invasion_chance = 100;
@@ -377,17 +406,52 @@ int get_random_invasion_hour(int min_hour) {
     return random(min_hour, 11);
 }
 
+int get_night_start_hour_for_day(int day) {
+    if (day < 1)
+        day = 1;
+    int nightStartHour = NIGHT_START_BASE_HOUR - (day / NIGHT_START_SHIFT_DAYS);
+    if (nightStartHour < DAY_START_HOUR)
+        nightStartHour = DAY_START_HOUR;
+    return nightStartHour;
+}
+
+int get_current_night_start_hour() {
+    return get_night_start_hour_for_day(current_day);
+}
+
+bool is_night_hour_for_day(int hour, int day) {
+    int nightStartHour = get_night_start_hour_for_day(day);
+    return hour < DAY_START_HOUR || hour >= nightStartHour;
+}
+
 bool is_night_hour(int hour) {
-    return hour < 6 || hour >= 19;
+    return is_night_hour_for_day(hour, current_day);
+}
+
+bool is_day_hour_for_day(int hour, int day) {
+    return !is_night_hour_for_day(hour, day);
+}
+
+bool is_day_hour(int hour) {
+    return !is_night_hour(hour);
+}
+
+bool has_daylight_for_day(int day) {
+    return get_night_start_hour_for_day(day) > DAY_START_HOUR;
+}
+
+bool has_daylight_today() {
+    return has_daylight_for_day(current_day);
 }
 
 int get_random_zombie_swarm_hour(int min_hour) {
     if (!is_night_hour(min_hour))
         return -1;
-    if (min_hour >= 19) {
+    int nightStartHour = get_current_night_start_hour();
+    if (min_hour >= nightStartHour) {
         return random(min_hour, 23);
     }
-    return random(min_hour, 5);
+    return random(min_hour, DAY_START_HOUR - 1);
 }
 
 void schedule_invasion() {
@@ -408,7 +472,11 @@ void check_scheduled_invasion() {
         if (current_hour == invasion_scheduled_hour) {
             invasion_scheduled_hour = -1;
             invasion_triggered_today = true;
-            start_invasion();
+            if (is_daytime) {
+                start_invasion();
+            } else {
+                start_undead_resident_raid();
+            }
         } else if (current_hour > 11) {
             invasion_scheduled_hour = -1;
         }
@@ -819,9 +887,13 @@ void update_time() {
     if (hour_timer.elapsed >= MS_PER_HOUR) {
         hour_timer.restart();
         current_hour++;
+        allow_delayed_goal_announcement();
         if (current_hour >= 24) {
             current_hour = 0;
             current_day++;
+            if (current_day >= 9) {
+                complete_goal(GOAL_SURVIVE_DAY_9);
+            }
             area_expanded_today = false; // Reset for new day
             update_invasion_chance_for_new_day();
             invasion_triggered_today = false;
@@ -834,22 +906,24 @@ void update_time() {
             playerItemBreaksToday = 0;
         }
 
-        // Residents consume food every 8 hours (at midnight, 8am, 4pm)
-        if (current_hour % 8 == 0) {
+        // Residents consume food on the interval controlled by Leadership Mastery.
+        if (current_hour % get_resident_food_interval_hours() == 0) {
             consume_food_for_residents();
         }
         handle_pet_hourly_update(current_hour);
 
-        if (current_hour == 18 && !sun_setting_warned) {
+        int nightStartHour = get_current_night_start_hour();
+        int sunsetWarningHour = nightStartHour - 1;
+        if (has_daylight_today() && current_hour == sunsetWarningHour && !sun_setting_warned) {
             notify(tr("system.time.event.sun_setting"));
             sun_setting_warned = true;
-        } else if (current_hour == 19) {
+        } else if (current_hour == nightStartHour) {
             sun_setting_warned = false;
         }
-        if (current_hour == 5 && !sunrise_warned) {
+        if (has_daylight_today() && current_hour == DAY_START_HOUR - 1 && !sunrise_warned) {
             notify(tr("system.time.event.sky_brightening"));
             sunrise_warned = true;
-        } else if (current_hour == 6) {
+        } else if (current_hour == DAY_START_HOUR) {
             sunrise_warned = false;
         }
 
@@ -860,7 +934,7 @@ void update_time() {
         check_ambience_transition();
         // Safety: if crossfade failed or was skipped, align day/night with the current hour.
         if (!crossfade_active) {
-            bool expected_daytime = (current_hour >= 6 && current_hour < 19);
+            bool expected_daytime = is_day_hour(current_hour);
             if (expected_daytime != is_daytime) {
                 is_daytime = expected_daytime;
                 update_ambience(true);
@@ -868,7 +942,7 @@ void update_time() {
         }
 
         if (is_daytime && residents_count > 0 && barricade_health < BARRICADE_MAX_HEALTH) {
-            const int day_start_hour = 6;
+            const int day_start_hour = DAY_START_HOUR;
             const int day_end_hour = 18; // Exclusive for repair scheduling (12-hour window)
             if (current_hour >= day_start_hour && current_hour < day_end_hour) {
                 int repair_window_hours = day_end_hour - day_start_hour;
@@ -889,7 +963,7 @@ void update_time() {
             }
         }
 
-        if (current_hour == 6) {
+        if (current_hour == DAY_START_HOUR) {
             if (undead_residents_pending > 0) {
                 undead_residents_count += undead_residents_pending;
                 undead_residents_pending = 0;
@@ -921,7 +995,7 @@ void update_time() {
         attempt_resident_fishing();
         attempt_resident_fish_smoking();
         attempt_livestock_production();
-        if (current_hour == 6) {
+        if (current_hour == DAY_START_HOUR) {
             save_game_state();
         }
     }
@@ -1012,16 +1086,16 @@ string get_time_string() {
 }
 
 void check_ambience_transition() {
-    // Day is 6 (6AM) to 18 (6PM inclusive, so transition starts at hour 18)
-    // Night is 19 (7PM) to 5 (5AM inclusive, so transition starts at hour 5)
-    // Crossfade begins at hour 18 (sunset) and hour 5 (sunrise)
+    int nightStartHour = get_current_night_start_hour();
+    if (!has_daylight_today())
+        return;
 
-    // Start crossfade to night at hour 18
-    if (current_hour == 18 && is_daytime && !crossfade_active) {
+    // Start crossfade to night one hour before the current day's night boundary.
+    if (current_hour == nightStartHour - 1 && is_daytime && !crossfade_active) {
         start_crossfade(true); // Fade to night
     }
     // Start crossfade to day at hour 5
-    else if (current_hour == 5 && !is_daytime && !crossfade_active) {
+    else if (current_hour == DAY_START_HOUR - 1 && !is_daytime && !crossfade_active) {
         start_crossfade(false); // Fade to day
     }
 }

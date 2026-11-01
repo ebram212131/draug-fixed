@@ -16,6 +16,7 @@ sound_pool p(300);
 #include "src/enemies/bandit.nvgt"
 #include "src/enemies/ground_game.nvgt"
 #include "src/enemies/flying_creatures.nvgt"
+#include "src/enemies/corpse_worm.nvgt"
 #include "src/world/world_drops.nvgt"
 #include "src/world/world_snares.nvgt"
 #include "src/world/world_fires.nvgt"
@@ -31,6 +32,7 @@ sound_pool p(300);
 #include "src/inventory.nvgt"
 #include "src/pet_system.nvgt"
 #include "src/quest_system.nvgt"
+#include "src/goals.nvgt"
 #include "src/environment.nvgt"
 #include "src/combat.nvgt"
 #include "src/fylgja_system.nvgt"
@@ -211,6 +213,7 @@ void run_game() {
     init_item_registry();
     init_pet_sounds();
     init_search_pools();
+    init_goal_state();
 
     while (true) {
         bool game_started = false;
@@ -311,11 +314,13 @@ void run_game() {
             update_bandits();
             update_boars();
             update_flying_creatures();
+            update_corpse_worms();
             update_weapon_range_audio_all();
             update_world_drops();
             update_pets();
             update_blessings();
             update_notifications();
+            update_goal_announcements();
 
             // Fire damage check (only if not jumping)
             WorldFire @fire_on_tile = get_fire_at(x);
@@ -375,6 +380,9 @@ void run_game() {
             if (key_pressed(KEY_H)) {
                 speak_with_history(get_health_report(), true);
             }
+
+            // Current goal key (G)
+            check_goal_key();
 
             // Coordinates Key
             if (key_pressed(KEY_X)) {
@@ -623,6 +631,8 @@ void run_game() {
                 int attack_cooldown = 1000;
                 if (spear_equipped)
                     attack_cooldown = 800;
+                if (great_spear_equipped)
+                    attack_cooldown = GREAT_SPEAR_ATTACK_COOLDOWN_MS;
                 if (axe_equipped)
                     attack_cooldown = 1600;
 

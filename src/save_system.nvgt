@@ -554,6 +554,7 @@ void clear_world_objects() {
 
     clear_zombies();
     clear_bandits();
+    clear_corpse_worms();
     clear_flying_creatures();
     clear_mountains();
     clear_world_drops();
@@ -624,11 +625,14 @@ void reset_game_state() {
     blessing_search_active = false;
     reset_fylgja_state();
     reset_pet_state();
+    reset_goal_state();
 
     // Reset inventory using the registry system
     reset_inventory();
+    reset_rune_data();
 
     spear_equipped = false;
+    great_spear_equipped = false;
     axe_equipped = false;
     sling_equipped = false;
     bow_equipped = false;
@@ -716,6 +720,7 @@ void start_new_game() {
     if (current_save_file == "") {
         current_save_file = get_save_filename_for_name(player_name);
     }
+    queue_current_goal_announcement(false);
     save_game_state();
 }
 
@@ -876,6 +881,7 @@ bool save_game_state() {
     saveData.set("storage_fish_weights", join_string_array(storageFishWeightsData));
 
     saveData.set("equipment_spear_equipped", spear_equipped);
+    saveData.set("equipment_great_spear_equipped", great_spear_equipped);
     saveData.set("equipment_axe_equipped", axe_equipped);
     saveData.set("equipment_sling_equipped", sling_equipped);
     saveData.set("equipment_bow_equipped", bow_equipped);
@@ -973,6 +979,14 @@ bool save_game_state() {
         questData.insert_last("" + quest_queue[i]);
     }
     saveData.set("quest_queue", join_string_array(questData));
+
+    saveData.set("goals_completed", goals_serialize_completed());
+    saveData.set("goal_points_unspent", goalPointsUnspent);
+    saveData.set("goal_points_earned", goalPointsEarned);
+    saveData.set("crafting_mastery_level", craftingMasteryLevel);
+    saveData.set("leadership_mastery_level", leadershipMasteryLevel);
+    saveData.set("taming_mastery_level", tamingMasteryLevel);
+    saveData.set("trees_chopped", treesChopped);
 
     saveData.set("weather_data", serialize_weather());
 
@@ -1216,16 +1230,21 @@ bool load_game_state_from_file(const string& in filename) {
     if (petActive) {
         if (petKnockoutHoursRemaining < 0)
             petKnockoutHoursRemaining = 0;
-        if (petKnockoutHoursRemaining > PET_KNOCKOUT_COOLDOWN_HOURS) {
-            petKnockoutHoursRemaining = PET_KNOCKOUT_COOLDOWN_HOURS;
+        int knockoutCooldown = get_pet_knockout_cooldown_hours();
+        if (petKnockoutHoursRemaining > knockoutCooldown) {
+            petKnockoutHoursRemaining = knockoutCooldown;
         }
         if (petKnockoutHoursRemaining > 0) {
             petHealth = 0;
         } else {
             if (petHealth <= 0)
-                petHealth = PET_HEALTH_MAX;
-            if (petHealth > PET_HEALTH_MAX)
-                petHealth = PET_HEALTH_MAX;
+                petHealth = get_pet_max_health();
+            if (petHealth > get_pet_max_health())
+                petHealth = get_pet_max_health();
+        }
+        if (taming_mastery_prevents_pet_hunger()) {
+            petLoyalty = PET_LOYALTY_MAX;
+            petHungryWarned = false;
         }
         petAttackTimer.restart();
         petRetrieveTimer.restart();
@@ -1314,6 +1333,7 @@ bool load_game_state_from_file(const string& in filename) {
     }
 
     spear_equipped = get_bool(saveData, "equipment_spear_equipped", false);
+    great_spear_equipped = get_bool(saveData, "equipment_great_spear_equipped", false);
     axe_equipped = get_bool(saveData, "equipment_axe_equipped", false);
     sling_equipped = get_bool(saveData, "equipment_sling_equipped", false);
     bow_equipped = get_bool(saveData, "equipment_bow_equipped", false);
@@ -1332,7 +1352,7 @@ bool load_game_state_from_file(const string& in filename) {
         slot_count = quick_slots.length();
     for (uint i = 0; i < slot_count; i++) {
         int slot_value = parse_int(loadedQuickSlots[i]);
-        if (slot_value >= EQUIP_NONE && slot_value <= EQUIP_FISHING_POLE) {
+        if (slot_value >= EQUIP_NONE && slot_value <= EQUIP_GREAT_SPEAR) {
             quick_slots[i] = slot_value;
         }
     }
@@ -1405,6 +1425,8 @@ bool load_game_state_from_file(const string& in filename) {
     // Validate equipped items now that runed items are loaded
     if (!equipment_available(EQUIP_SPEAR))
         spear_equipped = false;
+    if (!equipment_available(EQUIP_GREAT_SPEAR))
+        great_spear_equipped = false;
     if (!equipment_available(EQUIP_AXE))
         axe_equipped = false;
     if (!equipment_available(EQUIP_SLING))
@@ -1415,7 +1437,8 @@ bool load_game_state_from_file(const string& in filename) {
         fishing_pole_equipped = false;
 
     bool any_weapon_equipped =
-        spear_equipped || axe_equipped || sling_equipped || bow_equipped || fishing_pole_equipped;
+        spear_equipped || great_spear_equipped || axe_equipped || sling_equipped || bow_equipped ||
+        fishing_pole_equipped;
     if (!any_weapon_equipped)
         equipped_weapon_rune = RUNE_NONE;
 
@@ -1560,6 +1583,60 @@ bool load_game_state_from_file(const string& in filename) {
         }
     }
 
+    init_goal_state();
+    string loadedGoals;
+    if (saveData.get("goals_completed", loadedGoals)) {
+        goals_deserialize_completed(loadedGoals);
+    }
+    goalPointsUnspent = int(get_number(saveData, "goal_points_unspent", 0));
+    goalPointsEarned = int(get_number(saveData, "goal_points_earned", 0));
+    craftingMasteryLevel = int(get_number(saveData, "crafting_mastery_level", 0));
+    leadershipMasteryLevel = int(get_number(saveData, "leadership_mastery_level", 0));
+    tamingMasteryLevel = int(get_number(saveData, "taming_mastery_level", 0));
+    treesChopped = int(get_number(saveData, "trees_chopped", 0));
+    if (goalPointsUnspent < 0)
+        goalPointsUnspent = 0;
+    if (goalPointsEarned < goalPointsUnspent)
+        goalPointsEarned = goalPointsUnspent;
+    if (craftingMasteryLevel < 0)
+        craftingMasteryLevel = 0;
+    if (craftingMasteryLevel > MASTERY_MAX_LEVEL)
+        craftingMasteryLevel = MASTERY_MAX_LEVEL;
+    if (leadershipMasteryLevel < 0)
+        leadershipMasteryLevel = 0;
+    if (leadershipMasteryLevel > MASTERY_MAX_LEVEL)
+        leadershipMasteryLevel = MASTERY_MAX_LEVEL;
+    if (tamingMasteryLevel < 0)
+        tamingMasteryLevel = 0;
+    if (tamingMasteryLevel > MASTERY_MAX_LEVEL)
+        tamingMasteryLevel = MASTERY_MAX_LEVEL;
+    if (treesChopped < 0)
+        treesChopped = 0;
+    if (current_day >= 9) {
+        complete_goal_silent(GOAL_SURVIVE_DAY_9);
+    }
+    if (petActive) {
+        complete_goal_silent(GOAL_TAME_PET);
+    }
+    if (petActive) {
+        int knockoutCooldown = get_pet_knockout_cooldown_hours();
+        if (petKnockoutHoursRemaining > knockoutCooldown)
+            petKnockoutHoursRemaining = knockoutCooldown;
+        if (petKnockoutHoursRemaining > 0) {
+            petHealth = 0;
+        } else {
+            int maxPetHealth = get_pet_max_health();
+            if (petHealth <= 0)
+                petHealth = maxPetHealth;
+            if (petHealth > maxPetHealth)
+                petHealth = maxPetHealth;
+        }
+        if (taming_mastery_prevents_pet_hunger()) {
+            petLoyalty = PET_LOYALTY_MAX;
+            petHungryWarned = false;
+        }
+    }
+
     if (current_hour < 0)
         current_hour = 0;
     if (current_hour > 23)
@@ -1567,7 +1644,7 @@ bool load_game_state_from_file(const string& in filename) {
     if (current_day < 1)
         current_day = 1;
 
-    is_daytime = (current_hour >= 6 && current_hour < 19);
+    is_daytime = is_day_hour_for_day(current_hour, current_day);
     hour_timer.restart();
 
     string weather_data;
@@ -1641,6 +1718,9 @@ bool load_game_state_from_file(const string& in filename) {
     for (uint i = 0; i < herbPositions.length(); i++) {
         add_world_herb_garden(parse_int(herbPositions[i]));
     }
+    if (world_herb_gardens.length() > 0) {
+        complete_goal_silent(GOAL_BUILD_HERB_GARDEN);
+    }
 
     string[] storagePositions = get_string_list_or_split(saveData, "storages_positions");
     for (uint i = 0; i < storagePositions.length(); i++) {
@@ -1652,16 +1732,28 @@ bool load_game_state_from_file(const string& in filename) {
     } else {
         storage_level = (world_storages.length() > 0) ? STORAGE_LEVEL_UPGRADE_1 : STORAGE_LEVEL_BASE;
     }
+    if (storage_level >= STORAGE_LEVEL_UPGRADE_1) {
+        complete_goal_silent(GOAL_BUILD_STORAGE);
+    }
+    if (storage_level >= STORAGE_LEVEL_UPGRADE_2) {
+        complete_goal_silent(GOAL_UPGRADE_STORAGE_2);
+    }
     ensure_base_storage();
 
     string[] pasturePositions = get_string_list_or_split(saveData, "pastures_positions");
     for (uint i = 0; i < pasturePositions.length(); i++) {
         add_world_pasture(parse_int(pasturePositions[i]));
     }
+    if (world_pastures.length() > 0) {
+        complete_goal_silent(GOAL_BUILD_PASTURE);
+    }
 
     string[] stablePositions = get_string_list_or_split(saveData, "stables_positions");
     for (uint i = 0; i < stablePositions.length(); i++) {
         add_world_stable(parse_int(stablePositions[i]));
+    }
+    if (world_stables.length() > 0) {
+        complete_goal_silent(GOAL_BUILD_STABLE);
     }
 
     string[] altarPositions = get_string_list_or_split(saveData, "altars_positions");

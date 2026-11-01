@@ -577,6 +577,7 @@ void damage_tree(int target_x, int damage) {
 
             if (target.health <= 0) {
                 target.is_chopped = true;
+                record_tree_chopped_goal_progress();
                 target.depleted = true;
                 target.regen_timer.restart();
                 target.minutes_since_depletion = 0;

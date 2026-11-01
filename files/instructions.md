@@ -11,10 +11,6 @@ Explore gather craft defend your base through the day and night cycle
 chmod +x draugnorak
 ```
 
-### Android Note
-- Android builds require an external keyboard (USB or Bluetooth)
-- Touch controls are not implemented because too many game controls to do this in a good way for playability
-
 ## Quick Start
 - Move with Left or Right
 - Jump with Up
@@ -42,6 +38,7 @@ Some of the first things you will want are a stone knife a spear a stone axe and
 - **F** fylgja menu once unlocked
 - **Tab** adventure menu outside base once per day
 - **H** health
+- **G** current goal speaks the next incomplete goal and unspent goal points
 - **T** time
 - **X** coordinates and terrain
 - **1 to 0** quick slots press in Equipment to bind an item to equip or in Inventory to bind a count check
@@ -194,6 +191,17 @@ Pets are optional companions that can fight and retrieve drops
 - Arrows require quivers each quiver adds capacity for 12 arrows
 - Bowstrings are crafted from sinew at a fire and used to craft bows
 - Storage is separate and accessed in the base Inventory menu when storage exists
+
+## Goals and Mastery
+Completing one-time character milestones awards goal points.
+- Press **G** to hear your current goal and unspent points.
+- Open **P** (Character info) and choose **Goals** for the full menu.
+- Spend goal points in **Mastery** to unlock concrete benefits.
+
+Current categories:
+- **Crafting Mastery 1** (2 points) crafted basic tools are sturdier.
+- **Crafting Mastery 2** (3 points) unlocks the great spear recipe.
+- **Crafting Mastery 3** (4 points) great spear reaches 2 tiles but has a slower attack window.
 
 ## Saving and Loading
 - The game auto saves daily at 6 AM in game time

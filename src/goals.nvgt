@@ -15,22 +15,21 @@ const int GOAL_CRAFT_AXE = 9;
 const int GOAL_CHOP_TREE_1 = 10;
 const int GOAL_CHOP_TREE_4 = 11;
 const int GOAL_CHOP_TREE_9 = 12;
-const int GOAL_CHOP_TREE_27 = 13;
-const int GOAL_CATCH_SNARE = 14;
-const int GOAL_BUTCHER_GAME = 15;
-const int GOAL_CRAFT_SLING = 16;
-const int GOAL_CRAFT_SNARE = 17;
-const int GOAL_CRAFT_BOW = 18;
-const int GOAL_BUILD_HERB_GARDEN = 19;
-const int GOAL_UPGRADE_STORAGE_2 = 20;
-const int GOAL_BUILD_PASTURE = 21;
-const int GOAL_BUILD_STABLE = 22;
-const int GOAL_CRAFT_QUIVER = 23;
-const int GOAL_CRAFT_ARROWS = 24;
-const int GOAL_SURVIVE_DAY_9 = 25;
-const int GOAL_TAME_PET = 26;
-const int GOAL_REINFORCE_BARRICADE = 27;
-const int GOAL_COUNT = 28;
+const int GOAL_CATCH_SNARE = 13;
+const int GOAL_BUTCHER_GAME = 14;
+const int GOAL_CRAFT_SLING = 15;
+const int GOAL_CRAFT_SNARE = 16;
+const int GOAL_CRAFT_BOW = 17;
+const int GOAL_BUILD_HERB_GARDEN = 18;
+const int GOAL_UPGRADE_STORAGE_2 = 19;
+const int GOAL_BUILD_PASTURE = 20;
+const int GOAL_BUILD_STABLE = 21;
+const int GOAL_CRAFT_QUIVER = 22;
+const int GOAL_CRAFT_ARROWS = 23;
+const int GOAL_SURVIVE_DAY_9 = 24;
+const int GOAL_TAME_PET = 25;
+const int GOAL_REINFORCE_BARRICADE = 26;
+const int GOAL_COUNT = 27;
 
 // Mastery spend categories.
 const int MASTERY_CRAFTING = 0;
@@ -76,7 +75,6 @@ string goal_name_key(int goalId) {
     if (goalId == GOAL_CHOP_TREE_1) return "system.goals.goal.chop_tree_1.name";
     if (goalId == GOAL_CHOP_TREE_4) return "system.goals.goal.chop_tree_4.name";
     if (goalId == GOAL_CHOP_TREE_9) return "system.goals.goal.chop_tree_9.name";
-    if (goalId == GOAL_CHOP_TREE_27) return "system.goals.goal.chop_tree_27.name";
     if (goalId == GOAL_CRAFT_SNARE) return "system.goals.goal.craft_snare.name";
     if (goalId == GOAL_CATCH_SNARE) return "system.goals.goal.catch_snare.name";
     if (goalId == GOAL_BUTCHER_GAME) return "system.goals.goal.butcher_game.name";
@@ -114,7 +112,6 @@ string goal_summary(int goalId) {
         else if (goalId == GOAL_CHOP_TREE_1) name = "Chop down a tree.";
         else if (goalId == GOAL_CHOP_TREE_4) name = "Chop down 4 trees.";
         else if (goalId == GOAL_CHOP_TREE_9) name = "Chop down 9 trees.";
-        else if (goalId == GOAL_CHOP_TREE_27) name = "Chop down 27 trees.";
         else if (goalId == GOAL_CRAFT_SNARE) name = "Craft a snare.";
         else if (goalId == GOAL_CATCH_SNARE) name = "Catch something in a snare.";
         else if (goalId == GOAL_BUTCHER_GAME) name = "Butcher game.";
@@ -332,7 +329,6 @@ void record_tree_chopped_goal_progress() {
     if (treesChopped >= 1) complete_goal(GOAL_CHOP_TREE_1);
     if (treesChopped >= 4) complete_goal(GOAL_CHOP_TREE_4);
     if (treesChopped >= 9) complete_goal(GOAL_CHOP_TREE_9);
-    if (treesChopped >= 27) complete_goal(GOAL_CHOP_TREE_27);
 }
 
 string speak_current_goal() {

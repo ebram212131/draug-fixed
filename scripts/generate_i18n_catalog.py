@@ -758,7 +758,6 @@ def write_catalog(entries: Dict[str, Dict[str, object]], output_path: Path) -> N
         ("system.goals.goal.chop_tree_1.name", "Chop down a tree."),
         ("system.goals.goal.chop_tree_4.name", "Chop down 4 trees."),
         ("system.goals.goal.chop_tree_9.name", "Chop down 9 trees."),
-        ("system.goals.goal.chop_tree_27.name", "Chop down 27 trees."),
         ("system.goals.goal.craft_snare.name", "Craft a snare."),
         ("system.goals.goal.catch_snare.name", "Catch something in a snare."),
         ("system.goals.goal.butcher_game.name", "Butcher game."),

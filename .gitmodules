@@ -1,3 +1,3 @@
 [submodule "libstorm-nvgt"]
 	path = libstorm-nvgt
-	url = https://git.stormux.org/storm/libstorm-nvgt
+	url = https://github.com/ebram212131/libstorm-nvgt-fixed.git

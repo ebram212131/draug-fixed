@@ -5,7 +5,7 @@ bool audio_asset_exists(const string& in soundFile) {
         return true;
     }
 
-    pack @activePack = cast<pack @>(sound_default_pack);
+    pack_file @activePack = cast<pack_file @>(sound_default_pack);
     if (@activePack != null && activePack.file_exists(soundFile)) {
         return true;
     }
